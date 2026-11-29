@@ -712,3 +712,34 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
  #resultModal .resultButtons{grid-template-columns:repeat(3,minmax(0,1fr))}
  #resultModal .resultButtons #newGameAction,#resultModal .resultButtons #resultLog,#resultModal .resultButtons #menuGameAction{grid-column:auto;grid-row:1;min-height:44px;font-size:13px;order:0}
 }
+
+/* 0.13 — daily streak, derived from completed games. */
+#streakBtn{display:flex;align-items:center;justify-content:center;gap:3px;min-width:44px;height:38px;min-height:38px;padding:5px 7px;border:0;background:transparent;box-shadow:none;border-radius:9px;color:var(--muted);font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;flex-shrink:0}
+#streakBtn svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#streakBtn.streakActive{color:#a66c22}
+:root[data-theme="dark"] #streakBtn.streakActive{color:#e4b46b}
+#streakBtn.streakDone svg>path:first-child{fill:currentColor}
+#streakBtn.streakDone svg>path:last-child{fill:var(--panel);stroke:var(--panel)}
+#streakModal{z-index:38;place-items:center;padding:calc(var(--tafl-top,0px) + 12px) 14px calc(var(--tafl-bottom,0px) + 12px)}
+#streakModal[hidden]{display:none!important}
+.streakSheet{width:min(100%,400px);max-height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 24px);overflow:auto;padding:18px;display:flex;flex-direction:column;gap:16px;border-radius:20px;animation:taflAppear .22s ease-out}
+.streakSheet .sheetHead{margin:0}
+.streakSheet .sheetHead h3{font-size:22px;line-height:1.2;margin:0}
+.streakMetrics{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:13px;padding:13px 6px;background:var(--panel2)}
+.streakMetrics>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 4px}
+.streakMetrics>div+div{border-left:1px solid var(--line)}
+.streakMetrics strong{font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.streakMetrics span{font-size:13px;color:var(--muted);line-height:1.3}
+.streakMonthHead{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:6px;align-items:center;text-align:center}
+.streakMonthHead strong{font-size:16px;text-transform:capitalize}
+.streakMonthHead button{height:38px;padding:0;font-size:23px;line-height:1;border-radius:9px}
+#streakCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:center;text-align:center}
+.streakWeekday{font-size:11px;color:var(--muted);font-weight:650;padding-bottom:3px}
+.streakDay{display:grid;place-items:center;aspect-ratio:1;min-width:0;border-radius:50%;border:1px solid transparent;font-size:13px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.streakDay.played{background:var(--gold);color:#292217}
+.streakDay.today{border:2px solid var(--gold2)}
+.streakDay.future{color:var(--muted);opacity:.45}
+#streakToday{font-size:14px;text-align:center;color:var(--muted);font-weight:600;padding:9px 0 0;border-top:1px solid var(--line)}
+#streakToday.done{color:var(--win)}
+@media(max-width:350px){#streakBtn{min-width:36px;padding-inline:3px;font-size:14px;gap:2px}#streakBtn svg{width:18px;height:18px}.streakSheet{padding:14px;gap:12px}#streakCalendar{gap:3px}}
+@media(orientation:landscape) and (max-height:550px){.streakSheet{gap:9px;padding:12px;width:min(100%,370px)}.streakMetrics{padding:8px}.streakMetrics strong{font-size:26px}#streakCalendar{gap:2px}.streakDay{aspect-ratio:auto;height:28px}}

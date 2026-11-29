@@ -492,4 +492,23 @@ const align=await page.evaluate(()=>{const board=$('board').getBoundingClientRec
 assert(align.white<=24&&align.black<=24&&align.rotation==='matrix(-1, 0, 0, -1, 0, 0)',JSON.stringify(align));
 await page.screenshot({path:'previews/local-aligned.png'});
 console.log('Gallery views, favorites, tile detail actions, hiding, persistence, saved-game isolation and local alignment OK');
+// Daily streak uses actual results and does not modify saved matches.
+await page.evaluate(()=>{menu();lang='ru';applyLanguage();const day=streakLocalDay();localStorage.setItem(RESULTS,JSON.stringify([1,2].map((n)=>({id:'streak-fixture-'+n,mode:'brandubh',opponent:'ai',human:2,level:1,win:2,why:'Король спасся',moves:20,day:day-n,at:Date.now()-n*86400000}))));renderStreak()});
+assert.equal(await page.locator('#streakNumber').textContent(),'2');
+await page.locator('#streakBtn').click();assert(await page.locator('#streakModal').isVisible());assert.equal(await page.locator('#streakCurrent').textContent(),'2');assert.equal(await page.locator('#streakBest').textContent(),'2');assert.equal(await page.locator('#streakToday').textContent(),'Заверши партию сегодня');
+const month=await page.locator('#streakMonth').textContent();await page.locator('#streakPrev').click();assert.notEqual(await page.locator('#streakMonth').textContent(),month);await page.locator('#streakNext').click();assert.equal(await page.locator('#streakMonth').textContent(),month);assert(await page.locator('#streakNext').isDisabled());
+await page.evaluate(()=>window.taflBack());assert(await page.locator('#streakModal').isHidden());
+await page.evaluate(()=>{stop();mode='brandubh';opponent='local';human=2;gameId='streak-fixture-today';recordResult({win:2,why:'Король спасся',log:[1,2,3]})});
+assert.equal(await page.locator('#streakNumber').textContent(),'3');
+await page.evaluate(()=>recordResult({win:2,why:'Король спасся',log:[1,2,3]}));assert.equal(await page.locator('#streakNumber').textContent(),'3');
+await page.evaluate(()=>recordResult({win:0,why:'',log:[1,2]}));assert.equal(await page.locator('#streakNumber').textContent(),'2');
+await page.evaluate(()=>recordResult({win:2,why:'Король спасся',log:[1,2,3]}));assert.equal(await page.locator('#streakNumber').textContent(),'3');
+await page.reload();assert.equal(await page.locator('#streakNumber').textContent(),'3');await page.locator('#streakBtn').click();assert.equal(await page.locator('#streakToday').textContent(),'Сегодня выполнено');assert.equal(await page.locator('#streakCalendar .today.played').count(),1);
+for(const theme of ['light','dark'])for(const locale of ['en','es','ru'])for(const [width,height] of [[320,640],[390,844],[844,390]]){
+ await page.setViewportSize({width,height});await page.evaluate(({theme,locale})=>{document.documentElement.dataset.theme=theme;lang=locale;applyLanguage()},{theme,locale});
+ const fit=await page.evaluate(()=>{const sheet=document.querySelector('.streakSheet'),r=sheet.getBoundingClientRect(),toolbar=document.querySelector('.galleryToolbar'),b=$('galleryView').getBoundingClientRect(),a=$('streakBtn').getBoundingClientRect(),filter=$('galleryFavorites').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&sheet.scrollWidth<=sheet.clientWidth+1&&filter.right<=a.left+1&&b.right<=innerWidth+1&&toolbar.scrollWidth<=toolbar.clientWidth+1});
+ assert(fit,JSON.stringify({theme,locale,width,height}));
+}
+await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage()});await page.screenshot({path:'previews/streak.png'});await page.locator('#streakClose').click();
+console.log('Streak calendar, old results, daily deduplication, undo, reload, locales and layout verified');
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}

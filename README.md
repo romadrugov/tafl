@@ -187,3 +187,7 @@ Match result modal after the final move animation, with victory/defeat/draw or l
 ## 0.12.6
 
 Equal full-width result buttons in portrait and equal columns in landscape. On the completed board, the pause icon becomes a labeled Result button for AI and local games; undo restores pause. No engine or save changes.
+
+## 0.13.0
+
+Daily streak replaces the planned archive milestone (archive deferred). One completed AI or local match per local calendar date; wins, losses and draws count. Zero-move and one-move timeout games are excluded. Uses existing result ledger with local day frozen at completion (legacy results inferred once from stored timestamps). Current/best streak, month calendar, toolbar flame, offline persistence and rollback-aware updates. No accounts, notifications or match archive.
