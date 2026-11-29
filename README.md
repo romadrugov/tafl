@@ -175,3 +175,7 @@ TAFL Club branding in the launcher and in-app header/About; unchanged applicatio
 ## 0.12.3
 
 New TAFL Club mark based on the actual board, black round soldiers and white crowned king with an open escape direction. The same SVG is used in the web favicon, in-app header/About and converted into the Android launcher vector at build time. No chess glyphs, package ID or signing changes.
+
+## 0.12.4
+
+Simplified crown-only identity, based on the approved cream/gold/brown concept. Shared vector artwork in the app and native launcher resources: full-bleed background, separate adaptive foreground, round and legacy vector fallbacks, monochrome themed icon on Android 13+. No package ID or signing changes. Device-specific launcher rendering still requires on-device verification.

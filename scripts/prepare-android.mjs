@@ -4,7 +4,7 @@ const run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit',shell:process.platf
 const edit=(p,f)=>writeFileSync(p,f(readFileSync(p,'utf8')));
 mkdirSync('dist',{recursive:true});
 cpSync('www','dist',{recursive:true});
-edit('dist/index.html',html=>html.replace('href="icon.png"','href="icon.svg"').replaceAll('0.6.5','0.12.3').replace('</style>',`
+edit('dist/index.html',html=>html.replace('href="icon.png"','href="icon.svg"').replaceAll('0.6.5','0.12.4').replace('</style>',`
 /* Capacitor 8 SystemBars safe area fallback for older Android WebViews. */
 :root{--tafl-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--tafl-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--tafl-left:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--tafl-right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))}
 body{padding:var(--tafl-top) var(--tafl-right) var(--tafl-bottom) var(--tafl-left);background-color:var(--bg)}
@@ -15,7 +15,7 @@ main.inGame{min-height:calc(100dvh - var(--tafl-top) - var(--tafl-bottom))}
 if(!existsSync('android'))run('npx',['cap','add','android']);
 if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))throw new Error('Generated Android project has stale package ID; remove generated android/ and regenerate.');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 48').replace(/versionName\s+["'][^"']+["']/,'versionName "0.12.3"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 49').replace(/versionName\s+["'][^"']+["']/,'versionName "0.12.4"'));
 // Test variant installs beside the production app and never overwrites existing saves.
 edit('android/app/build.gradle',s=>s.includes('applicationIdSuffix')?s:s.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug { applicationIdSuffix ".test" }'));
 mkdirSync('android/app/src/debug',{recursive:true});
@@ -25,19 +25,43 @@ const res='android/app/src/main/res';
 edit(res+'/values/strings.xml',s=>s.replace(/(<string name="(?:app_name|title_activity_main)">)[^<]*(<\/string>)/g,'$1TAFL Club$2'));
 mkdirSync(res+'/drawable',{recursive:true});
 
- // The web mark is the sole source of the Android vector. No duplicate art.
+// Generate all launcher variants from the same editable crown artwork.
 const iconSvg=readFileSync('www/icon.svg','utf8');
 if(!iconSvg.includes('viewBox="0 0 108 108"'))throw Error('Unexpected icon viewport');
-const iconPaths=[...iconSvg.matchAll(/<path\s+([^>]*?)\s*\/>/g)].map(m=>{
- const attrs=Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map(x=>[x[1],x[2]]));
- if(!attrs.d||!attrs.fill)throw Error('Icon path missing required attributes');
- const names={d:'pathData',fill:'fillColor',stroke:'strokeColor','stroke-width':'strokeWidth','stroke-linecap':'strokeLineCap','stroke-linejoin':'strokeLineJoin'};
- return '<path '+Object.entries(attrs).map(([k,v])=>{
-  if(!names[k])throw Error('Unsupported icon attribute: '+k);
-  return 'android:'+names[k]+'="'+(v==='none'?'#00000000':v)+'"';
- }).join(' ')+'/>';
+const art=[...iconSvg.matchAll(/<path\s+([^>]*?)\s*\/>/g)].map(m=>Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map(x=>[x[1],x[2]])));
+if(art.length!==4||art[0].d!=='M0 0H108V108H0Z')throw Error('Unexpected crown asset structure');
+const bg=art[0].fill,crown=art.slice(1);
+const ns='xmlns:android="http://schemas.android.com/apk/res/android"';
+const names={d:'pathData',fill:'fillColor',stroke:'strokeColor','stroke-width':'strokeWidth','stroke-linecap':'strokeLineCap','stroke-linejoin':'strokeLineJoin'};
+const path=attrs=>'<path '+Object.entries(attrs).map(([k,v])=>{
+ if(!names[k])throw Error('Unsupported icon attribute '+k);
+ return 'android:'+names[k]+'="'+(v==='none'?'#00000000':v)+'"';
+}).join(' ')+'/>';
+const vector=content=>'<vector '+ns+' android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'+content+'\n</vector>\n';
+const group=(scale,content)=>'<group android:pivotX="54" android:pivotY="54" android:scaleX="'+scale+'" android:scaleY="'+scale+'">\n'+content+'\n</group>';
+const write=(file,xml)=>writeFileSync(res+'/'+file,xml);
+const symbol=crown.map(path).join('\n');
+// 0.70 × 83dp = 58.1dp total width: within the 66dp adaptive safe zone.
+// No background or baked-in mask in foreground or monochrome layers.
+write('drawable/tafl_crown_foreground.xml',vector(group(.70,symbol)));
+write('drawable/tafl_crown_background.xml',vector(path(art[0])));
+const mono={...crown.at(-1),stroke:'#ffffff'};
+write('drawable/tafl_crown_monochrome.xml',vector(group(.70,path(mono))));
+// Android 24/25 fallback: vectors are supported at our minSdk, including
+// a separate round shape. Modern launchers receive adaptive icon resources.
+for(const dir of ['mipmap-anydpi','mipmap-anydpi-v26','mipmap-anydpi-v33'])mkdirSync(res+'/'+dir,{recursive:true});
+const round={d:'M54 0A54 54 0 1 1 54 108A54 54 0 1 1 54 0Z',fill:bg};
+write('mipmap-anydpi/tafl_launcher.xml',vector(path(art[0])+'\n'+symbol));
+write('mipmap-anydpi/tafl_launcher_round.xml',vector(path(round)+'\n'+group(.94,symbol)));
+for(const api of [26,33]){
+ const adaptive='<adaptive-icon '+ns+'>\n<background android:drawable="@drawable/tafl_crown_background"/>\n<foreground android:drawable="@drawable/tafl_crown_foreground"/>\n'+(api>=33?'<monochrome android:drawable="@drawable/tafl_crown_monochrome"/>\n':'')+'</adaptive-icon>\n';
+ for(const name of ['tafl_launcher','tafl_launcher_round'])write('mipmap-anydpi-v'+api+'/'+name+'.xml',adaptive);
+}
+// Do not point the manifest at a flattened legacy drawable: that caused
+// launcher normalization and extra backgrounds on modern Android.
+edit('android/app/src/main/AndroidManifest.xml',s=>{
+ const manifest=s.replace(/android:icon="[^"]*"/,'android:icon="@mipmap/tafl_launcher"').replace(/android:roundIcon="[^"]*"/,'android:roundIcon="@mipmap/tafl_launcher_round"');
+ if(!manifest.includes('android:icon="@mipmap/tafl_launcher"')||!manifest.includes('android:roundIcon="@mipmap/tafl_launcher_round"'))throw Error('Missing launcher icon manifest attributes');
+ return manifest;
 });
-if(iconPaths.length<12)throw Error('Incomplete icon');
-writeFileSync(res+'/drawable/tafl_icon.xml','<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'+iconPaths.join('\n')+'\n</vector>\n');
-edit('android/app/src/main/AndroidManifest.xml',s=>s.replace(/@mipmap\/ic_launcher_round/g,'@drawable/tafl_icon').replace(/@mipmap\/ic_launcher/g,'@drawable/tafl_icon'));
 console.log('Capacitor Android project prepared');
