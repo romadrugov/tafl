@@ -590,3 +590,38 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
  main.localGame .localPlayerLine small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  main.localGame .localPlayerDetail{flex-wrap:wrap}
 }
+
+/* 0.12.1 — gallery as a compact catalogue, not miniature game menus. */
+.galleryFilters{padding:3px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;gap:3px}
+#galleryStage .galleryFilters button{min-height:36px;border:1px solid transparent;background:transparent;box-shadow:none;color:var(--muted);font-weight:650}
+#galleryStage .galleryFilters button[aria-pressed="true"]{background:var(--gold);color:#292217;border-color:transparent;font-weight:750}
+#galleryStage .galleryCardTools button{display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;box-shadow:none;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;font-size:19px;font-weight:650}
+#galleryStage .galleryCardTools .galleryStar.isFavorite{color:#99702e;background:color-mix(in srgb,var(--gold) 22%,var(--panel))}
+:root[data-theme="dark"] #galleryStage .galleryCardTools .galleryStar.isFavorite{color:var(--gold3)}
+.galleryDescription{margin:0;color:var(--text);font-size:14px;line-height:1.4;text-align:left}
+#variants:not(.galleryGrid) .galleryDescription{font-size:15px;line-height:1.45}
+#variants.galleryGrid .slide{position:relative;align-self:stretch;gap:9px;padding:10px;cursor:pointer}
+#variants.galleryGrid .slideHead{display:flex;flex-direction:column;min-height:0;gap:5px;padding:0;align-items:stretch;position:static}
+#variants.galleryGrid .slideHead>div:first-child{display:flex;flex-direction:column;width:100%;min-width:0}
+#variants.galleryGrid .slideHead h2{font-size:17px;line-height:1.15;margin:0;min-height:2.3em;display:flex;align-items:end}
+#variants.galleryGrid .slideHead small{font-size:11px;line-height:1.3;min-height:2.6em}
+#variants.galleryGrid .galleryCardTools{order:-1;align-self:flex-end;margin:0;gap:4px;position:relative;z-index:2}
+#variants.galleryGrid .galleryCardTools button{width:32px;height:32px;min-width:32px;min-height:32px;font-size:17px}
+#variants.galleryGrid .galleryCardTools svg{width:18px;height:18px}
+#variants.galleryGrid .galleryDescription{font-size:12px;line-height:1.4;color:var(--muted)}
+#variants.galleryGrid .slide .preview{width:100%;max-width:220px;box-shadow:none}
+#variants.galleryGrid .galleryTileOpen{position:absolute;inset:0;z-index:1;border:0;background:transparent!important;box-shadow:none;padding:0;width:100%;height:100%;border-radius:14px}
+#variants.galleryGrid .galleryTileOpen:focus-visible{outline:2px solid var(--gold2);outline-offset:-3px}
+#variants.galleryGrid .tutorialCard .slideHead{min-height:83px}
+#galleryGameModal{z-index:38}
+.galleryGameSheet{max-height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 28px);overflow:auto}
+.galleryGameSheet .sheetHead{margin-bottom:5px}
+.galleryGameSheet .sheetHead h3{font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+#galleryGameBody{display:flex;flex-direction:column;gap:12px}
+.galleryGameMeta{font-size:13px;color:var(--muted);margin:0}
+#galleryGameBody .preview{width:min(100%,240px,32dvh);margin:0 auto}
+#galleryGameBody .galleryDescription{font-size:15px;line-height:1.45}
+.galleryGameActions{display:flex;flex-direction:column;gap:8px}
+.galleryGameActions button{width:100%;min-height:46px;font-size:15px;font-weight:700}
+.galleryGameActions .gallerySecondary{background:transparent;border:1px solid var(--line)}
+@media(max-width:350px){#variants.galleryGrid .slide{padding:8px;gap:7px}#variants.galleryGrid .slideHead h2{font-size:15px}#variants.galleryGrid .galleryDescription{font-size:12px}#galleryStage .galleryFilters button{padding-inline:8px}}

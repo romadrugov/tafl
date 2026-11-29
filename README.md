@@ -163,3 +163,7 @@ Rebuilt all nine per-variant rule references using engine-validated before/after
 ## 0.12.0
 
 Gallery organization: original swipeable cards plus compact grid, favorites, sorting by default/name/size/recent play, reversible visibility settings, persisted preferences. Hidden variants retain all saves and statistics. Tutorial remains first in All games when enabled. Local two-player rows align with the board in each player's orientation. No rules or AI changes.
+
+## 0.12.1
+
+Remove sorting and restore canonical order. Compact gallery tiles open a game-action sheet rather than displaying match buttons. Clear selected filter, unified favorite/rules controls, localized human-readable descriptions. Existing favorites, view, hidden games and saves remain intact.
