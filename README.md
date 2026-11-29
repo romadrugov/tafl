@@ -159,3 +159,7 @@ Top-aligned tutorial content, larger readable lesson titles and body text, align
 ## 0.11.4
 
 Rebuilt all nine per-variant rule references using engine-validated before/after illustrations with real square markings and piece symbols. Expanded Berserk into seven separate special-rule examples, corrected Copenhagen fort explanation, Magpie edge behavior, throneless variants and distinct king-capture situations. Reference documents the implemented game, including third-repetition outcomes. No game-engine changes. External published rules may differ (notably Copenhagen/Brandubh/Tablut repetition, Tawlbwrdd throne, and exhaustive draw/fort adjudication); these are follow-up ruleset decisions, not silently changed in a reference update. Sources: https://aagenielsen.dk/berserk_rules.php , https://aagenielsen.dk/copenhagen_rules.php , https://aagenielsen.dk/fetlar_rules_en.php , https://aagenielsen.dk/historical_hnefatafl_rules.php .
+
+## 0.12.0
+
+Gallery organization: original swipeable cards plus compact grid, favorites, sorting by default/name/size/recent play, reversible visibility settings, persisted preferences. Hidden variants retain all saves and statistics. Tutorial remains first in All games when enabled. Local two-player rows align with the board in each player's orientation. No rules or AI changes.

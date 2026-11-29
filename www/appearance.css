@@ -540,3 +540,53 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 :root[data-theme="light"] .guideRuleList .guideCard{background:#fff8eb}
 :root[data-theme="light"] .guideRuleList .guideCard p{color:var(--text)}
 @media(max-width:340px){.guideScroll.ruleReference{padding-inline:12px}.guideRuleList .guideCard{padding:12px}.guideRuleList .guideCard h4{font-size:18px}.guideExamples.paired{gap:7px}}
+
+/* 0.12 — gallery organization. The original carousel remains the default. */
+.galleryStage{justify-content:flex-start;gap:10px}
+.galleryToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:2px 0}
+.galleryFilters,.galleryTools,.galleryCardTools{display:flex;align-items:center;gap:5px;min-width:0}
+.galleryFilters button{font-size:13px;font-weight:650;min-height:38px;padding:7px 11px;border-radius:10px;background:transparent;border:1px solid transparent;white-space:nowrap}
+.galleryFilters button[aria-pressed="true"]{background:var(--panel2);border-color:var(--line)}
+.galleryTool,.galleryStar{display:grid;place-items:center;width:38px;height:38px;min-width:38px;padding:0;border:0;background:transparent;border-radius:9px;flex-shrink:0}
+.galleryTool svg,.galleryStar svg{width:21px;height:21px}
+.galleryTool.hasSort,.galleryStar.isFavorite{color:var(--gold2)}
+.galleryStar.isFavorite svg{fill:currentColor}
+.galleryCardTools{flex-shrink:0;gap:3px}
+.slideHead .galleryStar{min-width:36px;min-height:36px;padding:0}
+.galleryCardTools .rulesMini{min-width:36px;min-height:36px;width:36px;height:36px;padding:0}
+.galleryStage:not(.gridView) .carousel{margin-top:auto;margin-bottom:auto}
+#variants.galleryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0 0 14px;scroll-snap-type:none;overflow:visible;align-items:stretch;width:100%}
+#variants.galleryGrid .slide{width:100%;min-width:0;max-width:none;padding:11px;gap:9px;display:flex;flex-direction:column;align-items:stretch;scroll-snap-align:none;border-radius:14px;box-shadow:none}
+#variants.galleryGrid .slideHead{gap:4px;align-items:flex-start;min-height:49px;position:relative;flex-direction:column}
+#variants.galleryGrid .slideHead>div:first-child{min-width:0;width:100%}
+#variants.galleryGrid .slideHead h2{font-size:17px;line-height:1.16;margin:0 0 3px;overflow-wrap:anywhere}
+#variants.galleryGrid .slideHead small{font-size:11px;line-height:1.25}
+#variants.galleryGrid .galleryCardTools{align-self:flex-end;gap:2px;margin-top:-1px}
+#variants.galleryGrid .galleryCardTools button{width:32px;height:32px;min-width:32px;min-height:32px}
+#variants.galleryGrid .galleryCardTools svg{width:19px;height:19px}
+#variants.galleryGrid .preview{width:min(100%,220px);margin:0 auto;flex-shrink:0;border-width:3px}
+#variants.galleryGrid .slideActions{margin-top:auto;gap:5px;width:100%}
+#variants.galleryGrid .slideActions button{font-size:12px;line-height:1.25;min-height:38px;padding:7px 5px;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+#variants.galleryGrid .tutorialCard .slideHead{justify-content:flex-start}
+#variants.galleryGrid .tutorialCard .tutorialLearned{white-space:normal;font-size:11px}
+#variants.galleryGrid .tutorialCard .tutorialHide{font-size:11px}
+.galleryEmpty{grid-column:1/-1;width:100%;padding:44px 12px;text-align:center;color:var(--muted)}
+.galleryEmpty button{margin-top:8px}
+.galleryManageBtn{margin-top:12px;font-weight:650}
+.gallerySheet{max-height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 28px);overflow:auto}
+.galleryManageRow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px}
+.galleryManageRow input{width:21px;height:21px;accent-color:var(--gold2);flex-shrink:0}
+#galleryManageReset,#galleryManageDone{margin-top:10px}
+#galleryManageModal,#gallerySortModal{z-index:38}
+@media(min-width:560px){#variants.galleryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){.galleryFilters button{font-size:12px;padding:7px 8px}.galleryToolbar{gap:3px}.galleryTool{width:34px;min-width:34px}.galleryTools{gap:2px}#variants.galleryGrid .slide{padding:8px}#variants.galleryGrid .slideHead h2{font-size:15px}}
+/* Local seats align with the board's own left edge in each player's view. */
+@media(orientation:portrait){
+ main.localGame .localSeat{justify-content:flex-start;align-items:center;width:var(--local-seat-width,min(100%,420px));align-self:center}
+ main.localGame .seatInner,main.localGame.timedGame .seatInner{width:fit-content;max-width:100%;padding:6px 9px;grid-template-columns:26px minmax(0,1fr)}
+ main.localGame .seatText{border-left:2px solid var(--line);padding-left:8px}
+ main.localGame .activeSeat .seatText{border-left-color:var(--gold)}
+ main.localGame .localSeat .seatInner{box-shadow:none}
+ main.localGame .localPlayerLine small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ main.localGame .localPlayerDetail{flex-wrap:wrap}
+}

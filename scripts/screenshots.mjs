@@ -416,4 +416,39 @@ for(const theme of ['light','dark'])for(const locale of ['en','es','ru']){
  }
 }
 console.log('All 54 localized reference layouts and special piece diagrams verified');
+// Gallery preferences, persistence, filters, hidden saves and local alignment.
+await page.evaluate(()=>{menu();lang='ru';applyLanguage();galleryChange(()=>{galleryPrefs.filter='all';galleryPrefs.hidden=[];galleryPrefs.favorites=[];galleryPrefs.view='cards';galleryPrefs.sort='default'});setTutorialVisible(true)});
+await page.setViewportSize({width:390,height:844});
+assert.equal(await page.locator('#variants .slide').count(),10);
+await page.locator('#galleryView').click();assert(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid')));
+await page.locator('[data-variant="brandubh"] .galleryStar').click();await page.locator('[data-variant="berserk"] .galleryStar').click();
+await page.locator('#galleryFavorites').click();assert.deepEqual(await page.locator('#variants .slide').evaluateAll(xs=>xs.map(x=>x.dataset.variant)),['brandubh','berserk']);
+await page.locator('#gallerySort').click();await page.locator('[data-sort="name"]').click();assert.deepEqual(await page.locator('#variants .slide').evaluateAll(xs=>xs.map(x=>x.dataset.variant)),['berserk','brandubh']);
+await page.reload();assert(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid')));assert.equal(await page.locator('#variants .slide').count(),2);
+await page.locator('#galleryAll').click();assert.equal(await page.locator('#variants .slide').first().getAttribute('data-variant'),'tutorial');
+const saveBefore=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('tafl.saved.')||k==='tafl.results.v1')));
+await page.locator('#settingsBtn').click();await page.locator('#galleryManageBtn').click();await page.locator('#galleryManageList [data-variant="brandubh"]').uncheck();
+assert.equal(await page.locator('#variants .slide[data-variant="brandubh"]').count(),0);
+await page.locator('#galleryManageDone').click();await page.locator('#closeSettings').click();
+await page.reload();assert.equal(await page.locator('#variants .slide[data-variant="brandubh"]').count(),0);
+assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('tafl.saved.')||k==='tafl.results.v1'))),saveBefore);
+await page.locator('#settingsBtn').click();await page.locator('#galleryManageBtn').click();await page.locator('#galleryManageReset').click();await page.locator('#galleryManageDone').click();await page.locator('#closeSettings').click();
+assert.equal(await page.locator('#variants .slide').count(),10);
+await page.evaluate(()=>galleryChange(()=>{galleryPrefs.recent.brandubh=10;galleryPrefs.recent.berserk=20;galleryPrefs.sort='recent'}));
+assert.equal(await page.locator('#variants .slide').nth(1).getAttribute('data-variant'),'berserk');
+await page.evaluate(()=>galleryChange(()=>galleryPrefs.sort='size'));
+assert.deepEqual(await page.locator('#variants .slide').evaluateAll(xs=>xs.slice(1).map(x=>variants[x.dataset.variant].n)),[7,7,7,9,11,11,11,11,11]);
+for(const theme of ['light','dark'])for(const locale of ['en','es','ru']){
+ await page.setViewportSize({width:320,height:640});await page.evaluate(({theme,locale})=>{document.documentElement.dataset.theme=theme;lang=locale;applyLanguage()},{theme,locale});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert(await page.locator('#galleryView').isVisible());
+}
+await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage();galleryChange(()=>galleryPrefs.sort='default')});await page.screenshot({path:'previews/gallery-grid.png'});
+await page.locator('#galleryView').click();assert(!(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid'))));
+await page.evaluate(()=>{mode='brandubh';opponent='local';clockChoice=5;start();stop();render()});
+await page.waitForFunction(()=>document.querySelector('main').style.getPropertyValue('--local-seat-width'));
+const align=await page.evaluate(()=>{const board=$('board').getBoundingClientRect(),white=$('localWhite').querySelector('.seatInner').getBoundingClientRect(),black=$('localBlack').querySelector('.seatInner').getBoundingClientRect();return {white:Math.abs(white.left-board.left),black:Math.abs(black.right-board.right),rotation:getComputedStyle($('localBlack')).transform}});
+assert(align.white<=24&&align.black<=24&&align.rotation==='matrix(-1, 0, 0, -1, 0, 0)',JSON.stringify(align));
+await page.screenshot({path:'previews/local-aligned.png'});
+console.log('Gallery views, favorites, sorting, hiding, persistence, saved-game isolation and local alignment OK');
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}
