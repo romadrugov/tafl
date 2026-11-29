@@ -72,7 +72,7 @@ assert.equal(await page.evaluate(()=>hist.at(-1).log.at(-1).m.join()),'23,25');a
 // Results are keyed per game, undo removes result, redo restores it once.
 await page.evaluate(()=>{stop();mode='brandubh';opponent='local';e=Engine(mode);gameId=newGameId();const b=Array(e.L).fill(0);b[1]=3;b[24]=1;b[16]=2;const before={...e.start(),b,turn:2,keys:[b.join('')+'2']};hist=[before,e.record(before,[1,0])];future=[];persist();showGame();persist()});
 assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),1);
-await page.locator('#undo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),0);
+await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),0);
 await page.locator('#redo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),1);
 await page.evaluate(()=>{stop();gameId=newGameId();mode='tablut';opponent='ai';human=2;level=1;recordResult({win:2,why:'Король спасся',log:[1,2]});gameId=newGameId();mode='brandubh';human=1;level=0;recordResult({win:2,why:'Король спасся',log:[1]});menu()});
 await page.locator('#statsBtn').click();assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.deepEqual(await page.locator('#statsLocal strong').allTextContents(),['1','0','1','0']);
@@ -204,9 +204,10 @@ for(const kind of ['ai','local']){
   assert.equal(await page.locator('#redo').isVisible(),true);assert.equal(await page.locator('#redo').isDisabled(),true);
   assert.equal(await page.locator('#newGameAction').isVisible(),true);assert.equal(await page.locator('#menuGameAction').isVisible(),true);
  }
- await page.locator('#resultLog').click();assert.equal(await page.locator('#historyModal').isVisible(),true);await page.locator('#closeHistory').click();
+ await page.locator('#resultLog').click();assert.equal(await page.locator('#historyModal').isVisible(),true);await page.locator('#closeHistory').click();assert(await page.locator('#resultModal').isVisible());
  await page.screenshot({path:'previews/'+kind+'-result-controls.png'});
- await page.locator('#undo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert.equal(await page.locator('#resultLog').isHidden(),true);assert.equal(await page.locator('#redo').isVisible(),true);
+ await page.locator('#resultClose').click();assert(await page.locator('#resultModal').isHidden());await page.evaluate(()=>render());assert(await page.locator('#resultModal').isHidden());await page.locator('#menuBtn').click();assert(await page.locator('#resultModal').isVisible());
+ await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert.equal(await page.locator('#resultLog').isHidden(),true);assert.equal(await page.locator('#redo').isVisible(),true);
  await page.locator('#redo').click();assert.equal(await page.locator('#resultLog').isVisible(),true);assert.equal(await page.locator('#redo').isVisible(),true);assert.equal(await page.locator('#redo').isDisabled(),true);
  if(kind==='local'){const rect=await page.locator('#gameActions').boundingBox();assert(rect.y+rect.height<=640+1)}
 }
@@ -314,16 +315,30 @@ console.log('Active turn indicator, compact inline history, timed restrictions a
 await page.setViewportSize({width:390,height:844});
 await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';start();clockStarted-=310000;clockCheck()});
 assert(await page.locator('#undo').isEnabled());assert.equal(await page.evaluate(()=>hist.at(-1).timeoutEnd),true);
-await page.locator('#undo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert(await page.locator('#redo').isEnabled());assert((await page.evaluate(()=>clockLeft(1)))>298000);
+await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert(await page.locator('#redo').isEnabled());assert((await page.evaluate(()=>clockLeft(1)))>298000);
 await page.locator('#redo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),2);assert.equal(await page.evaluate(()=>clockLeft(1)),0);
 await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='ai';human=2;start();stop();const b=Array(e.L).fill(0);b[1]=3;b[24]=1;b[16]=2;const before={...e.start(),b,turn:2,keys:[b.join('')+'2'],clockAt:[0,280000,250000]};hist=[before];future=[];clockReset(5,[0,280000,240000]);hist.push(stampClock(e.record(before,[1,0])));persist();render()});
 assert(await page.locator('#undo').isEnabled());assert(await page.locator('#matchResult').isVisible());
 const result=await page.locator('#matchResult').boundingBox(),board=await page.locator('#board').boundingBox();assert(result.y+result.height<=board.y);
 assert(await page.locator('#resultLog').isVisible());await page.screenshot({path:'previews/timed-result-above-board.png'});
-await page.locator('#undo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert(await page.locator('#matchResult').isHidden());assert(await page.locator('#redo').isEnabled());assert((await page.evaluate(()=>clockLeft(2)))>248000);assert.equal(await page.evaluate(()=>clockLeft(1)),280000);
+await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert(await page.locator('#matchResult').isHidden());assert(await page.locator('#redo').isEnabled());assert((await page.evaluate(()=>clockLeft(2)))>248000);assert.equal(await page.evaluate(()=>clockLeft(1)),280000);
 assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),0);
 await page.locator('#redo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),2);assert.equal(await page.evaluate(()=>clockLeft(2)),240000);assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),1);
 console.log('Timed result rollback, timeout rollback, redo, clock restoration and top result placement OK');
+// Result modal content, localization, small screens and animation completion.
+for(const theme of ['light','dark'])for(const locale of ['en','es','ru'])for(const [width,height] of [[320,640],[390,844],[844,390]]){
+ await page.setViewportSize({width,height});
+ const data=await page.evaluate(({theme,locale})=>{
+  document.documentElement.dataset.theme=theme;lang=locale;applyLanguage();render();openResult();
+  const box=$('resultModal').querySelector('.resultSheet').getBoundingClientRect(),undo=$('resultUndo').getBoundingClientRect();
+  return {visible:!$('resultModal').hidden,moves:$('resultTotalMoves').textContent,captures:$('resultTotalCaptures').textContent,undo:!$('resultUndo').disabled,fit:box.top>=0&&box.bottom<=innerHeight+1&&box.left>=0&&box.right<=innerWidth+1&&undo.right<=box.right,scroll:$('resultModal').querySelector('.resultSheet').scrollWidth<=$('resultModal').querySelector('.resultSheet').clientWidth+1};
+ },{theme,locale});
+ assert(data.visible&&data.undo&&data.fit&&data.scroll&&data.moves==='1'&&data.captures==='0',JSON.stringify({theme,locale,width,height,...data}));
+}
+await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage();render();openResult()});await page.screenshot({path:'previews/result-dialog.png'});
+await page.evaluate(()=>{resetResult();busy=true;render()});assert(await page.locator('#resultModal').isHidden());await page.evaluate(()=>{busy=false;render()});assert(await page.locator('#resultModal').isVisible());
+await page.locator('#resultClose').click();assert(await page.locator('#resultModal').isHidden());await page.evaluate(()=>render());assert(await page.locator('#resultModal').isHidden());
+await page.locator('#menuBtn').click();assert(await page.locator('#resultModal').isVisible());await page.locator('#menuGameAction').click();assert(await page.locator('#resultModal').isHidden());assert(await page.locator('#galleryStage').isVisible());
 // Complete the restructured course through actual UI, including automatic
 // transitions, animation, exit/resume, reading pages and saved-game isolation.
 await page.setViewportSize({width:390,height:844});

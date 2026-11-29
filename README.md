@@ -179,3 +179,7 @@ New TAFL Club mark based on the actual board, black round soldiers and white cro
 ## 0.12.4
 
 Simplified crown-only identity, based on the approved cream/gold/brown concept. Shared vector artwork in the app and native launcher resources: full-bleed background, separate adaptive foreground, round and legacy vector fallbacks, monochrome themed icon on Android 13+. No package ID or signing changes. Device-specific launcher rendering still requires on-device verification.
+
+## 0.12.5
+
+Match result modal after the final move animation, with victory/defeat/draw or local winner, reason, move/capture counts by side, and time used for timed matches. Undo in the upper right uses existing reversible history and clock checkpoints. Close to inspect the board; pause button reopens the result. New game, log and main menu actions. No archive or engine changes.

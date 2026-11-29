@@ -653,3 +653,45 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 #brandHeader .brandMark{background:none!important;box-shadow:none!important;border:0;border-radius:14px;overflow:hidden}
 #brandHeader .brandMark img{width:100%;height:100%;display:block;object-fit:contain;border-radius:inherit}
 .guideHero img{object-fit:contain;border-radius:18px}
+
+/* 0.12.5 — result dialog, with the completed board still available underneath. */
+#resultModal{z-index:31;place-items:center;padding:max(12px,var(--tafl-top,0px)) 18px max(12px,var(--tafl-bottom,0px))}
+#resultModal[hidden]{display:none!important}
+.resultSheet{width:min(100%,420px);max-height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 24px);overflow:auto;padding:15px 18px 18px;border-radius:22px;display:flex;flex-direction:column;gap:16px;animation:taflAppear .22s ease-out}
+.resultTools{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.resultTools button{width:42px;height:42px;padding:0;display:grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:11px;box-shadow:none}
+.resultTools svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.resultHero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+#resultMedal{width:60px;height:60px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:50%;background:color-mix(in srgb,var(--gold) 20%,var(--panel));color:var(--gold2);margin-bottom:6px}
+#resultMedal svg{width:35px;height:35px;stroke:currentColor;stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#resultTitle{font-size:clamp(25px,7vw,32px);line-height:1.15;letter-spacing:-.5px;margin:0;overflow-wrap:anywhere}
+#resultModal[data-outcome=win] #resultTitle{color:var(--win)}
+#resultModal[data-outcome=loss] #resultTitle{color:var(--lose)}
+#resultModal[data-outcome=draw] #resultTitle{color:var(--draw)}
+#resultCause{font-size:15px;margin:0;color:var(--text)}
+#resultMeta{font-size:13px;color:var(--muted);margin:3px 0 0}
+.resultSummary{border:1px solid var(--line);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--panel2) 70%,var(--panel))}
+.resultTotals{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.resultTotals>div{display:flex;flex-direction:column;gap:3px}
+.resultTotals>div+div{border-left:1px solid var(--line)}
+.resultTotals strong{font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
+.resultTotals span{font-size:12px;color:var(--muted)}
+.resultSideTable{padding-top:9px}
+.resultTableHead,.resultTableRow{display:grid;grid-template-columns:minmax(0,1fr) 52px 58px;gap:5px;align-items:center;text-align:right}
+.resultTimed .resultTableHead,.resultTimed .resultTableRow{grid-template-columns:minmax(0,1fr) 43px 45px 58px}
+.resultTableHead{font-size:11px;color:var(--muted);padding:0 0 5px}
+.resultTableRow{min-height:35px;font-size:14px;font-variant-numeric:tabular-nums}
+.resultPlayer{display:flex;align-items:center;gap:7px;min-width:0;text-align:left}
+.resultPlayer span{overflow-wrap:anywhere;min-width:0;font-weight:600}
+.resultToken{width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:1px solid #80766b}
+.resultToken.black{background:#292b2b;border-color:#151515}.resultToken.white{background:#f5f3ec;border-color:#b8b6ad}
+.resultWinner .resultPlayer{color:var(--win)}
+.resultButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resultButtons button{min-height:46px;padding:8px 10px;font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.resultButtons #newGameAction{grid-column:1/-1;grid-row:1;font-size:16px}
+#matchResult{background:transparent;border:0;box-shadow:none}
+#resultHeadline,#resultReason{display:block}
+main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(190px,calc(var(--match-height) - 230px)))}
+@media(orientation:portrait){main.localGame.resultGame .boardWrap{width:min(100%,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 240px))}}
+@media(max-height:550px) and (orientation:landscape){.resultSheet{gap:10px;padding:10px 16px}.resultHero{gap:3px}#resultMedal{display:none}#resultTitle{font-size:23px}.resultSummary{padding:8px}.resultTotals{padding-bottom:7px}.resultTotals strong{font-size:22px}.resultTableRow{min-height:27px}.resultTools button{width:36px;height:36px}.resultButtons{grid-template-columns:1fr 1fr 1fr}.resultButtons #newGameAction{grid-column:auto;grid-row:auto;order:-1}main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(140px,calc(var(--match-height) - 168px)))}main.localGame.resultGame #game{padding-bottom:50px}}
+@media(max-width:350px){.resultSheet{padding:12px;gap:12px}.resultSummary{padding:9px}.resultTimed .resultTableHead,.resultTimed .resultTableRow{grid-template-columns:minmax(0,1fr) 36px 41px 47px}.resultTableHead{font-size:10px}.resultTableRow{font-size:13px}.resultButtons button{font-size:13px}}
