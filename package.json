@@ -1,8 +1,8 @@
 {
   "name": "tafl",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "private": true,
-  "description": "Games of the North",
+  "description": "TAFL Club — Games of the North",
   "scripts": {
     "android:prepare": "node scripts/prepare-android.mjs",
     "android:debug": "npm run android:prepare && cd android && ./gradlew assembleDebug",

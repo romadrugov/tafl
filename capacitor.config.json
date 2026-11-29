@@ -1,6 +1,6 @@
 {
   "appId": "com.taflclub",
-  "appName": "TAFL",
+  "appName": "TAFL Club",
   "webDir": "dist",
   "server": {
     "hostname": "localhost",

@@ -49,21 +49,33 @@ function renderGalleryManage(){
 }
 function openGalleryManage(){renderGalleryManage();$('galleryManageModal').hidden=false}
 function closeGalleryManage(){$('galleryManageModal').hidden=true}
+function selectGalleryFilter(filter){
+ if(galleryPrefs.filter===filter)return;
+ galleryChange(()=>galleryPrefs.filter=filter);
+ const box=$('variants');box.classList.remove('galleryFilterEnter');void box.offsetWidth;box.classList.add('galleryFilterEnter');
+}
 function initGallery(){
  $('galleryGameClose').onclick=closeGalleryGame;
- $('galleryAll').onclick=()=>galleryChange(()=>galleryPrefs.filter='all');
- $('galleryFavorites').onclick=()=>galleryChange(()=>galleryPrefs.filter='favorites');
+ $('galleryAll').onclick=()=>selectGalleryFilter('all');
+ $('galleryFavorites').onclick=()=>selectGalleryFilter('favorites');
+ $('variants').addEventListener('animationend',ev=>{if(ev.target===$('variants')&&ev.animationName==='taflAppear')$('variants').classList.remove('galleryFilterEnter')});
  $('galleryView').onclick=()=>galleryChange(()=>galleryPrefs.view=galleryPrefs.view==='grid'?'cards':'grid');
  $('galleryManageBtn').onclick=openGalleryManage;$('galleryManageDone').onclick=closeGalleryManage;$('galleryManageClose').onclick=closeGalleryManage;
  $('galleryManageReset').onclick=()=>{galleryChange(()=>galleryPrefs.hidden=[]);renderGalleryManage()};
  for(const id of ['galleryGameModal','galleryManageModal'])$(id).onclick=ev=>{if(ev.target===$(id))$(id).hidden=true};
 }
 
-const galleryDescriptions={"brandubh":["A small Irish game in which a handful of guards must find a route for their king through the attacking army.","В этой небольшой ирландской игре горстке защитников предстоит провести короля сквозь ряды нападающих.","En este pequeño juego irlandés, un puñado de defensores debe abrirle paso al rey entre los atacantes."],"tablut":["The king's guards can escape anywhere along the edge, making it a race to block open routes.","Королю достаточно добраться до края доски, поэтому нападающим важно вовремя перекрыть пути отхода.","Al rey le basta llegar al borde, así que los atacantes deben bloquear a tiempo las rutas de escape."],"hnefatafl":["A large battlefield where the attackers must surround a well-protected king before he reaches a corner.","На большом поле нападающим нужно окружить хорошо защищённого короля, пока он не добрался до угла.","En un tablero amplio, los atacantes deben rodear a un rey bien protegido antes de que llegue a una esquina."],"copenhagen":["A tournament variant where entire lines of soldiers can be captured and the king can win by building a secure refuge.","В турнирной версии можно захватывать целые ряды солдат, а король способен спастись в неприступной крепости.","Una variante de torneo en la que se pueden capturar filas enteras y el rey puede ganar desde una fortaleza segura."],"historical":["On this large board the king can escape anywhere along the edge, but is vulnerable when away from his throne.","На большой доске король может спастись через любой край, но вдали от трона он особенно уязвим.","En este tablero grande, el rey puede escapar por cualquier borde, pero queda vulnerable lejos del trono."],"ardri":["A compact Scottish variant where every square is open to soldiers and the king can flee to any edge.","В компактной шотландской игре все клетки доступны солдатам, а король может спастись через любой край.","En esta variante escocesa compacta, los soldados pueden ocupar cualquier casilla y el rey escapar por cualquier borde."],"tawlbwrdd":["The Welsh game starts with a distinctive cross of defenders; the king seeks safety at the edge of the board.","В валлийской игре защитники начинают в форме креста, а королю нужно пробиться к краю доски.","En el juego galés, los defensores empiezan en forma de cruz y el rey debe abrirse paso hasta el borde."],"magpie":["The king can take only one step at a time, so his guards must gradually clear a safe route to a corner.","Король ходит лишь на одну клетку, поэтому защитникам приходится постепенно прокладывать ему безопасный путь к углу.","El rey avanza de a una casilla, así que sus defensores deben abrirle poco a poco un camino seguro a una esquina."],"berserk":["Commanders and a knight can jump over enemies, and a successful capture can lead to another in the same turn.","Командиры и рыцарь умеют перепрыгивать врагов, а удачный захват может перерасти в целую цепочку за один ход.","Los comandantes y el caballero pueden saltar enemigos, y una captura puede iniciar una cadena en el mismo turno."],"tutorial":["Learn the rules by playing through short examples.","Изучи правила на коротких игровых примерах.","Aprendé las reglas con ejemplos breves e interactivos."]};
-function galleryDescription(k){return galleryDescriptions[k][lang==='ru'?1:lang==='es'?2:0]}
-function galleryDescriptionNode(k){const p=document.createElement('p');p.className='galleryDescription';p.textContent=galleryDescription(k);return p}
 function bindGridCard(card,k){
  if(galleryPrefs.view!=='grid')return;
+ // A separate top utility row leaves the full card width for the game name.
+ // Board dimensions never compete for space with the title.
+ const head=card.querySelector('.slideHead'),board=card.querySelector('.preview');
+ const top=document.createElement('div');top.className='galleryTileTop';
+ if(k!=='tutorial'){
+  const v=variants[k],size=document.createElement('span');size.className='galleryTileSize';size.textContent=v.n+'×'+v.n;top.append(size,head.querySelector('.galleryCardTools'));head.querySelector('small').textContent=t(v.sub);
+ }else{const badge=head.querySelector('.tutorialLearned');if(badge)top.append(badge)}
+ card.insertBefore(top,head);card.insertBefore(board,head);
+
  const trigger=document.createElement('button');trigger.type='button';trigger.className='galleryTileOpen';trigger.setAttribute('aria-label',k==='tutorial'?tw('title'):variants[k].title);trigger.onclick=()=>openGalleryGame(k);card.append(trigger);
  // All game actions live in the detail sheet in grid view.
  card.querySelector('.slideActions')?.remove();
@@ -78,7 +90,6 @@ function openGalleryGame(k){
  $('galleryGameClose').setAttribute('aria-label',t('close'));
  const meta=document.createElement('p');meta.className='galleryGameMeta';meta.textContent=k==='tutorial'?(tutorialProgress.done?'✓ '+tw('learned'):''):sub(k);if(meta.textContent)body.append(meta);
  if(source?.querySelector('.preview'))body.append(source.querySelector('.preview').cloneNode(true));
- body.append(galleryDescriptionNode(k));
  const actions=document.createElement('div');actions.className='galleryGameActions';
  const action=(label,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=()=>{closeGalleryGame();fn()};actions.append(b)};
  if(k==='tutorial'){

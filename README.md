@@ -1,4 +1,4 @@
-# TAFL — Games of the North
+# TAFL Club — Games of the North
 
 Offline collection of Brandubh, Tablut, Hnefatafl (Fetlar-inspired) and Copenhagen. Three AI levels, both sides, EN/ES/RU, independent saves, sound, history and undo.
 
@@ -167,3 +167,7 @@ Gallery organization: original swipeable cards plus compact grid, favorites, sor
 ## 0.12.1
 
 Remove sorting and restore canonical order. Compact gallery tiles open a game-action sheet rather than displaying match buttons. Clear selected filter, unified favorite/rules controls, localized human-readable descriptions. Existing favorites, view, hidden games and saves remain intact.
+
+## 0.12.2
+
+TAFL Club branding in the launcher and in-app header/About; unchanged application ID and save origin. Remove gallery descriptions. Grid tiles use independent utility, board and title rows to prevent overlap on narrow devices. Filter changes reuse the existing motion-aware entrance animation.

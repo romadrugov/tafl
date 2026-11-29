@@ -439,21 +439,36 @@ assert.equal(await page.locator('#variants .slide').count(),10);
 // The compact view has no match action buttons until a tile is selected.
 assert.equal(await page.locator('#variants .slideActions').count(),0);
 assert.equal(await page.locator('#variants .galleryTileOpen').count(),10);
-assert.equal(await page.locator('#variants .galleryDescription').count(),10);
+assert.equal(await page.locator('#variants .galleryDescription').count(),0);assert.equal(await page.locator('#brandHeader h1').textContent(),'TAFL Club');assert.match(await page.title(),/^TAFL Club/);
 await page.locator('[data-variant="brandubh"] .galleryTileOpen').click();
 assert(await page.locator('#galleryGameModal').isVisible());
-assert.equal(await page.locator('#galleryGameTitle').textContent(),'Brandubh');
+assert.equal(await page.locator('#galleryGameTitle').textContent(),'Brandubh');assert.equal(await page.locator('#galleryGameBody .galleryDescription').count(),0);
 const hasAI=await page.evaluate(()=>!!readSave('brandubh','ai')),hasLocal=await page.evaluate(()=>!!readSave('brandubh','local'));
 assert.equal(await page.locator('#galleryGameBody .galleryGameActions button').count(),1+Number(hasAI)+Number(hasLocal));
 await page.screenshot({path:'previews/gallery-game-sheet.png'});
 await page.evaluate(()=>window.taflBack());assert(await page.locator('#galleryGameModal').isHidden());
 await page.locator('[data-variant="brandubh"] .rulesMini').click();assert(await page.locator('#guidePage').isVisible());assert(await page.locator('#galleryGameModal').isHidden());await page.locator('#guideBack').click();
 await page.locator('[data-variant="tutorial"] .galleryTileOpen').click();assert(await page.locator('#galleryGameModal').isVisible());await page.locator('#galleryGameClose').click();
-for(const theme of ['light','dark'])for(const locale of ['en','es','ru']){
- await page.setViewportSize({width:320,height:640});await page.evaluate(({theme,locale})=>{document.documentElement.dataset.theme=theme;lang=locale;applyLanguage()},{theme,locale});
- assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+for(const theme of ['light','dark'])for(const locale of ['en','es','ru'])for(const [width,height] of [[320,640],[360,740],[390,844],[412,915],[844,390]]){
+ await page.setViewportSize({width,height});await page.evaluate(({theme,locale})=>{document.documentElement.dataset.theme=theme;lang=locale;applyLanguage()},{theme,locale});
+ const geometry=await page.evaluate(()=>{
+  const header=$('brandHeader'),brand=header.querySelector('.brand'),tools=header.querySelector('.headerTools'),title=header.querySelector('h1');
+  const a=brand.getBoundingClientRect(),b=tools.getBoundingClientRect(),tr=title.getBoundingClientRect();
+  const bad=[...$('variants').querySelectorAll('.slide')].map(card=>{
+   const top=card.querySelector('.galleryTileTop').getBoundingClientRect(),board=card.querySelector('.preview').getBoundingClientRect(),head=card.querySelector('.slideHead').getBoundingClientRect(),box=card.getBoundingClientRect(),icons=card.querySelector('.galleryCardTools')?.getBoundingClientRect();
+   return {id:card.dataset.variant,ok:top.bottom<=board.top+1&&board.bottom<=head.top+1&&head.bottom<=box.bottom+1&&Math.abs(board.width-board.height)<2&&(!icons||icons.right<=top.right+1&&icons.top>=top.top-1&&icons.bottom<=top.bottom+1)&&card.scrollWidth<=card.clientWidth+1};
+  }).filter(x=>!x.ok);
+  return {bad,header:a.right<=b.left+1&&tr.right<=b.left+1,overflow:document.documentElement.scrollWidth>innerWidth+1};
+ });
+ assert(geometry.header&&!geometry.overflow&&!geometry.bad.length,JSON.stringify({width,height,theme,locale,...geometry}));
  assert(await page.locator('#galleryView').isVisible());
 }
+// Filter change uses the game's existing entrance animation, respects reduced motion.
+await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'no-preference'});
+const motion=await page.evaluate(()=>{document.documentElement.dataset.motion='on';$('galleryFavorites').click();const active=getComputedStyle($('variants')).animationName;document.documentElement.dataset.motion='off';$('galleryAll').click();const reduced=getComputedStyle($('variants')).animationName;return {active,reduced}});
+assert.deepEqual(motion,{active:'taflAppear',reduced:'none'});
+await page.emulateMedia({reducedMotion:'reduce'});
+console.log('Gallery geometry: 30 viewport/theme/locale combinations and filter motion verified');
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage();galleryChange(()=>{})});await page.screenshot({path:'previews/gallery-grid.png'});
 await page.locator('#galleryView').click();assert(!(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid'))));
 await page.evaluate(()=>{mode='brandubh';opponent='local';clockChoice=5;start();stop();render()});
