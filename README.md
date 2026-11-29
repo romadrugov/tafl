@@ -183,3 +183,7 @@ Simplified crown-only identity, based on the approved cream/gold/brown concept. 
 ## 0.12.5
 
 Match result modal after the final move animation, with victory/defeat/draw or local winner, reason, move/capture counts by side, and time used for timed matches. Undo in the upper right uses existing reversible history and clock checkpoints. Close to inspect the board; pause button reopens the result. New game, log and main menu actions. No archive or engine changes.
+
+## 0.12.6
+
+Equal full-width result buttons in portrait and equal columns in landscape. On the completed board, the pause icon becomes a labeled Result button for AI and local games; undo restores pause. No engine or save changes.

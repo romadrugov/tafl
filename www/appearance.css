@@ -695,3 +695,20 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 @media(orientation:portrait){main.localGame.resultGame .boardWrap{width:min(100%,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 240px))}}
 @media(max-height:550px) and (orientation:landscape){.resultSheet{gap:10px;padding:10px 16px}.resultHero{gap:3px}#resultMedal{display:none}#resultTitle{font-size:23px}.resultSummary{padding:8px}.resultTotals{padding-bottom:7px}.resultTotals strong{font-size:22px}.resultTableRow{min-height:27px}.resultTools button{width:36px;height:36px}.resultButtons{grid-template-columns:1fr 1fr 1fr}.resultButtons #newGameAction{grid-column:auto;grid-row:auto;order:-1}main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(140px,calc(var(--match-height) - 168px)))}main.localGame.resultGame #game{padding-bottom:50px}}
 @media(max-width:350px){.resultSheet{padding:12px;gap:12px}.resultSummary{padding:9px}.resultTimed .resultTableHead,.resultTimed .resultTableRow{grid-template-columns:minmax(0,1fr) 36px 41px 47px}.resultTableHead{font-size:10px}.resultTableRow{font-size:13px}.resultButtons button{font-size:13px}}
+
+/* 0.12.6: independent result action grid and explicit reopen control. */
+#resultModal .resultButtons{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#resultModal .resultButtons>button{grid-column:1/-1;grid-row:auto;width:100%;min-width:0;min-height:46px;justify-self:stretch}
+#resultModal .resultButtons #newGameAction{grid-row:1}
+#resultModal .resultButtons #resultLog{grid-row:2}
+#resultModal .resultButtons #menuGameAction{grid-row:3}
+#resultReopenLabel[hidden]{display:none!important}
+.gameTop:has(#menuBtn.resultReopen),main.localGame .gameTop:has(#menuBtn.resultReopen),main.localGame.timedGame .gameTop:has(#menuBtn.resultReopen){grid-template-columns:minmax(0,1fr) auto}
+.gameTop #menuBtn.resultReopen{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;max-width:100%;padding:8px 12px;height:44px;min-height:44px;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
+.gameTop #menuBtn.resultReopen .pauseGlyph{display:none}
+.gameTop #menuBtn.resultReopen #resultReopenLabel{display:block}
+.gameTop:has(#menuBtn.resultReopen) h2{min-width:0;overflow-wrap:anywhere}
+@media(max-height:550px) and (orientation:landscape){
+ #resultModal .resultButtons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #resultModal .resultButtons #newGameAction,#resultModal .resultButtons #resultLog,#resultModal .resultButtons #menuGameAction{grid-column:auto;grid-row:1;min-height:44px;font-size:13px;order:0}
+}

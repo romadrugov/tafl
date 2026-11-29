@@ -1,5 +1,5 @@
 // Terminal presentation only: the existing history and clocks are authoritative.
-const resultWords={en:{moves:'Moves',captures:'Captures',taken:'Captured',time:'Time used',local:'Local game',victory:'Victory',defeat:'Defeat',draw:'Draw',wins:' wins',inspect:'View board'},ru:{moves:'Ходы',captures:'Захваты',taken:'Взято',time:'Время',local:'Игра вдвоём',victory:'Победа!',defeat:'Поражение',draw:'Ничья',wins:' — победа',inspect:'Посмотреть доску'},es:{moves:'Jugadas',captures:'Capturas',taken:'Capturas',time:'Tiempo',local:'Partida local',victory:'¡Victoria!',defeat:'Derrota',draw:'Empate',wins:' gana',inspect:'Ver tablero'}};
+const resultWords={en:{moves:'Moves',captures:'Captures',taken:'Captured',time:'Time used',local:'Local game',victory:'Victory',defeat:'Defeat',draw:'Draw',wins:' wins',inspect:'View board',reopen:'Result'},ru:{moves:'Ходы',captures:'Захваты',taken:'Взято',time:'Время',local:'Игра вдвоём',victory:'Победа!',defeat:'Поражение',draw:'Ничья',wins:' — победа',inspect:'Посмотреть доску',reopen:'Результат'},es:{moves:'Jugadas',captures:'Capturas',taken:'Capturas',time:'Tiempo',local:'Partida local',victory:'¡Victoria!',defeat:'Derrota',draw:'Empate',wins:' gana',inspect:'Ver tablero',reopen:'Resultado'}};
 const rt=k=>(resultWords[lang]||resultWords.en)[k];
 let resultSeen=null,resultHistoryReturn=false;
 function resultMetrics(log){
@@ -8,7 +8,7 @@ function resultMetrics(log){
  return {sides,moves:sides[1].moves+sides[2].moves,captures:sides[1].captures+sides[2].captures};
 }
 function resultName(side){return opponent==='local'?sideName(side):side===human?t('you'):t('ai')}
-function closeResult(){ $('resultModal').hidden=true;resultHistoryReturn=false }
+function closeResult(){ const wasOpen=!$('resultModal').hidden;$('resultModal').hidden=true;resultHistoryReturn=false;if(wasOpen&&hist.at(-1)?.win&&!$('game').hidden)$('menuBtn').focus({preventScroll:true}) }
 function resetResult(){closeResult();resultSeen=null}
 function renderResultSheet(g){
  const node=$('resultModal'),draw=g.win===3,local=opponent==='local',won=g.win===human;
@@ -33,7 +33,9 @@ function openResult(){
  const g=hist.at(-1);if(!g?.win||busy||$('game').hidden)return;
  resultSeen=g;renderResultSheet(g);$('resultModal').hidden=false;
 }
+function syncResultToolbar(ended){const button=$('menuBtn'),label=$('resultReopenLabel');label.textContent=rt('reopen');label.hidden=!ended;button.classList.toggle('resultReopen',ended);button.setAttribute('aria-label',ended?rt('reopen'):t('pauseGame'));button.title=ended?rt('reopen'):t('pauseGame');button.setAttribute('aria-haspopup','dialog');button.disabled=ended&&busy;}
 function syncResult(g){
+ syncResultToolbar(!!g.win);
  if(!g.win||$('game').hidden){resetResult();return}
  if(busy)return;
  if(resultSeen!==g){openResult();return}

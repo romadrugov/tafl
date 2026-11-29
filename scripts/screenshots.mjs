@@ -206,8 +206,8 @@ for(const kind of ['ai','local']){
  }
  await page.locator('#resultLog').click();assert.equal(await page.locator('#historyModal').isVisible(),true);await page.locator('#closeHistory').click();assert(await page.locator('#resultModal').isVisible());
  await page.screenshot({path:'previews/'+kind+'-result-controls.png'});
- await page.locator('#resultClose').click();assert(await page.locator('#resultModal').isHidden());await page.evaluate(()=>render());assert(await page.locator('#resultModal').isHidden());await page.locator('#menuBtn').click();assert(await page.locator('#resultModal').isVisible());
- await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert.equal(await page.locator('#resultLog').isHidden(),true);assert.equal(await page.locator('#redo').isVisible(),true);
+ await page.locator('#resultClose').click();assert(await page.locator('#resultModal').isHidden());assert(await page.locator('#resultReopenLabel').isVisible());assert(await page.locator('#menuBtn .pauseGlyph').isHidden());await page.evaluate(()=>render());assert(await page.locator('#resultModal').isHidden());await page.locator('#menuBtn').click();assert(await page.locator('#resultModal').isVisible());await page.evaluate(()=>window.taflBack());assert(await page.locator('#resultModal').isHidden());await page.locator('#menuBtn').click();assert(await page.locator('#resultModal').isVisible());
+ await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert(await page.locator('#resultReopenLabel').isHidden());assert(await page.locator('#menuBtn .pauseGlyph').isVisible());assert.equal(await page.locator('#resultLog').isHidden(),true);assert.equal(await page.locator('#redo').isVisible(),true);
  await page.locator('#redo').click();assert.equal(await page.locator('#resultLog').isVisible(),true);assert.equal(await page.locator('#redo').isVisible(),true);assert.equal(await page.locator('#redo').isDisabled(),true);
  if(kind==='local'){const rect=await page.locator('#gameActions').boundingBox();assert(rect.y+rect.height<=640+1)}
 }
@@ -330,14 +330,14 @@ for(const theme of ['light','dark'])for(const locale of ['en','es','ru'])for(con
  await page.setViewportSize({width,height});
  const data=await page.evaluate(({theme,locale})=>{
   document.documentElement.dataset.theme=theme;lang=locale;applyLanguage();render();openResult();
-  const box=$('resultModal').querySelector('.resultSheet').getBoundingClientRect(),undo=$('resultUndo').getBoundingClientRect();
+  const box=$('resultModal').querySelector('.resultSheet').getBoundingClientRect(),undo=$('resultUndo').getBoundingClientRect();const actions=[...document.querySelectorAll('#resultModal .resultButtons button')].map(b=>b.getBoundingClientRect()),container=document.querySelector('#resultModal .resultButtons').getBoundingClientRect();const aligned=innerWidth<innerHeight?actions.every(b=>Math.abs(b.width-container.width)<1&&Math.abs(b.left-container.left)<1):actions.every(b=>Math.abs(b.width-actions[0].width)<1&&Math.abs(b.top-actions[0].top)<1);if(!aligned)throw Error('Misaligned result actions '+JSON.stringify(actions));
   return {visible:!$('resultModal').hidden,moves:$('resultTotalMoves').textContent,captures:$('resultTotalCaptures').textContent,undo:!$('resultUndo').disabled,fit:box.top>=0&&box.bottom<=innerHeight+1&&box.left>=0&&box.right<=innerWidth+1&&undo.right<=box.right,scroll:$('resultModal').querySelector('.resultSheet').scrollWidth<=$('resultModal').querySelector('.resultSheet').clientWidth+1};
  },{theme,locale});
  assert(data.visible&&data.undo&&data.fit&&data.scroll&&data.moves==='1'&&data.captures==='0',JSON.stringify({theme,locale,width,height,...data}));
 }
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage();render();openResult()});await page.screenshot({path:'previews/result-dialog.png'});
 await page.evaluate(()=>{resetResult();busy=true;render()});assert(await page.locator('#resultModal').isHidden());await page.evaluate(()=>{busy=false;render()});assert(await page.locator('#resultModal').isVisible());
-await page.locator('#resultClose').click();assert(await page.locator('#resultModal').isHidden());await page.evaluate(()=>render());assert(await page.locator('#resultModal').isHidden());
+await page.locator('#resultClose').click();assert(await page.locator('#resultModal').isHidden());assert.equal(await page.locator('#resultReopenLabel').textContent(),'Результат');await page.screenshot({path:'previews/result-board-reopen.png'});await page.evaluate(()=>render());assert(await page.locator('#resultModal').isHidden());
 await page.locator('#menuBtn').click();assert(await page.locator('#resultModal').isVisible());await page.locator('#menuGameAction').click();assert(await page.locator('#resultModal').isHidden());assert(await page.locator('#galleryStage').isVisible());
 // Complete the restructured course through actual UI, including automatic
 // transitions, animation, exit/resume, reading pages and saved-game isolation.
