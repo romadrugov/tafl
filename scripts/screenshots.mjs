@@ -434,8 +434,14 @@ await page.reload();assert.equal(await page.locator('#variants .slide[data-varia
 assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('tafl.saved.')||k==='tafl.results.v1'))),saveBefore);
 await page.locator('#settingsBtn').click();await page.locator('#galleryManageBtn').click();await page.locator('#galleryManageReset').click();await page.locator('#galleryManageDone').click();await page.locator('#closeSettings').click();
 assert.equal(await page.locator('#variants .slide').count(),10);
-await page.evaluate(()=>galleryChange(()=>{galleryPrefs.recent.brandubh=10;galleryPrefs.recent.berserk=20;galleryPrefs.sort='recent'}));
-assert.equal(await page.locator('#variants .slide').nth(1).getAttribute('data-variant'),'berserk');
+// Earlier integration tests played several variants and left real timestamps.
+ // Isolate the ordering fixture rather than mixing synthetic dates with those.
+await page.evaluate(()=>galleryChange(()=>{galleryPrefs.recent={brandubh:10,berserk:20,tablut:5};galleryPrefs.sort='recent'}));
+assert.deepEqual(await page.locator('#variants .slide').evaluateAll(xs=>xs.slice(1,4).map(x=>x.dataset.variant)),['berserk','brandubh','tablut']);
+await page.evaluate(()=>{mode='tablut';opponent='local';clockChoice=0;start();menu()});
+assert.equal(await page.locator('#variants .slide').nth(1).getAttribute('data-variant'),'tablut');
+await page.reload();
+assert.equal(await page.locator('#variants .slide').nth(1).getAttribute('data-variant'),'tablut');
 await page.evaluate(()=>galleryChange(()=>galleryPrefs.sort='size'));
 assert.deepEqual(await page.locator('#variants .slide').evaluateAll(xs=>xs.slice(1).map(x=>variants[x.dataset.variant].n)),[7,7,7,9,11,11,11,11,11]);
 for(const theme of ['light','dark'])for(const locale of ['en','es','ru']){
