@@ -171,3 +171,7 @@ Remove sorting and restore canonical order. Compact gallery tiles open a game-ac
 ## 0.12.2
 
 TAFL Club branding in the launcher and in-app header/About; unchanged application ID and save origin. Remove gallery descriptions. Grid tiles use independent utility, board and title rows to prevent overlap on narrow devices. Filter changes reuse the existing motion-aware entrance animation.
+
+## 0.12.3
+
+New TAFL Club mark based on the actual board, black round soldiers and white crowned king with an open escape direction. The same SVG is used in the web favicon, in-app header/About and converted into the Android launcher vector at build time. No chess glyphs, package ID or signing changes.
