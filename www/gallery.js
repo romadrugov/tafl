@@ -33,6 +33,7 @@ function favoriteButton(k){
  b.type='button';b.className='galleryStar'+(on?' isFavorite':'');b.innerHTML=galleryStar;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',gt(on?'unstar':'star')+' · '+variants[k].title);b.title=gt(on?'unstar':'star');b.onclick=()=>toggleFavorite(k);return b;
 }
 function renderGalleryTools(){
+ $('constructorBtn').title=ct('create');$('constructorBtn').setAttribute('aria-label',ct('create'));
  const box=$('variants');box.classList.toggle('galleryGrid',galleryPrefs.view==='grid');$('galleryStage').classList.toggle('gridView',galleryPrefs.view==='grid');
  for(const id of ['all','favorites']){const b=$('gallery'+(id==='all'?'All':'Favorites'));b.textContent=gt(id);b.setAttribute('aria-pressed',String(galleryPrefs.filter===id))}
  $('galleryView').innerHTML=galleryPrefs.view==='grid'?galleryCardsIcon:galleryGridIcon;$('galleryView').setAttribute('aria-label',gt(galleryPrefs.view==='grid'?'cards':'grid'));$('galleryView').title=gt(galleryPrefs.view==='grid'?'cards':'grid');
@@ -100,6 +101,7 @@ function openGalleryGame(k){
   if(ai)action(t('continueBot'),'primary',()=>resume(k,'ai'));
   if(local)action(t('continueLocal'),'primary',()=>resume(k,'local'));
   action(t('new'),ai||local?'gallerySecondary':'primary',()=>setup(k));
+  if(isCustom(k))action(ct('edit'),'gallerySecondary',()=>openConstructor(k));
  }
  body.append(actions);$('galleryGameModal').hidden=false;
 }

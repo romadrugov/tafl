@@ -539,4 +539,35 @@ await page.setViewportSize({width:390,height:844});await page.locator('#variants
 await page.locator('#galleryView').click();assert(!(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid'))));
 console.log('Grid scroll isolation, fixed header and filters, safe areas and carousel restoration verified');
 
+// Full custom game flow: editor, validation, save, rules, gameplay, edit snapshot and deletion.
+await page.locator('#constructorBtn').click();await page.locator('#constructorPage').waitFor();
+assert(await page.locator('#constructorSave').isDisabled());
+await page.locator('#constructorName').fill('Test <custom> 5');
+page.once('dialog',d=>d.accept());await page.locator('#constructor-size').selectOption('5');
+assert.equal(await page.locator('#constructorBoard .sq').count(),25);
+await page.locator('#constructorPalette [data-piece="1"]').click();await page.locator('#constructorBoard [data-index="6"]').click();
+await page.locator('#constructor-firstTurn').selectOption('2');
+await page.locator('#constructor-escape').selectOption('edge');
+await page.locator('#constructor-restrictedCorners').uncheck();
+await page.locator('#constructor-throne').uncheck();
+assert(await page.locator('#constructorSave').isEnabled());
+await page.locator('#constructorTransfer summary').click();await page.locator('#constructorExport').click();
+const exported=JSON.parse(await page.locator('#constructorJSON').inputValue());assert.equal(exported.config.boardSize,5);assert.equal(exported.config.firstTurn,2);
+await page.screenshot({path:'previews/constructor.png'});await page.locator('#constructorSave').click();
+const id=await page.evaluate(()=>Object.keys(customGames)[0]);assert(id.startsWith('custom-'));
+const card=page.locator('[data-variant="'+id+'"]');assert.equal(await card.locator('h2').textContent(),'Test <custom> 5');assert.equal(await card.locator('h2 custom').count(),0);
+await card.locator('.newChoice').click();await page.locator('#howToPlay').click();assert(await page.locator('#guidePage').isVisible());assert.equal(await page.locator('.guideCard').count(),15);await page.locator('#guideBack').click();
+await page.locator('#opponents [data-value="local"]').click();await page.locator('#play').click();
+assert.equal(await page.locator('#board .sq').count(),25);assert.equal(await page.evaluate(()=>hist.at(-1).turn),2);
+await page.locator('#board .sq').nth(12).click();await page.locator('#board .sq').nth(7).click();
+assert.equal(await page.evaluate(()=>hist.at(-1).log.length),1);assert.equal(await page.evaluate(()=>readSave(mode,'local').customConfig.boardSize),5);
+await page.evaluate(()=>menu());await page.locator('[data-variant="'+id+'"] .customEdit').click();
+await page.locator('#constructorName').fill('Edited custom');page.once('dialog',d=>d.accept());await page.locator('#constructor-size').selectOption('7');await page.locator('#constructorPalette [data-piece="1"]').click();await page.locator('#constructorBoard [data-index="8"]').click();await page.locator('#constructorSave').click();
+assert.equal(await page.evaluate(id=>customGames[id].config.boardSize,id),7);
+await page.reload();assert.equal(await page.evaluate(id=>customGames[id].title,id),'Edited custom');
+await page.locator('[data-variant="'+id+'"] .continueLocalChoice').click();assert.equal(await page.locator('#board .sq').count(),25);assert.equal(await page.evaluate(()=>hist.at(-1).log.length),1);
+await page.evaluate(()=>{menu();galleryChange(()=>{galleryPrefs.view='grid';galleryPrefs.filter='all'})});await page.locator('[data-variant="'+id+'"] .galleryTileOpen').click();
+await page.locator('#galleryGameBody .galleryGameActions button').last().click();assert(await page.locator('#constructorPage').isVisible());
+page.once('dialog',d=>d.accept());await page.locator('#constructorActions .danger').click();assert.equal(await page.evaluate(id=>!!customGames[id],id),false);assert.equal(await page.evaluate(id=>readSave(id,'local'),id),null);
+assert.equal(await page.locator('[data-variant="'+id+'"]').count(),0);console.log('Custom constructor save, rules, snapshot, reload, grid edit and delete passed');
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}

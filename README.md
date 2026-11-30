@@ -211,3 +211,7 @@ AI: Magpie king path/mobility/capture-side evaluation, bounded exact lone-king c
 ## 0.14.2
 
 Configuration-driven rules engine with explicit nine built-in presets, validated JSON schema and standalone AI worker transport. Existing saves and rules remain unchanged. Alternate board sizes (5–13), initial placement, first side, escape, king behavior, encirclement, special squares, shieldwall, forts, officers, chains and repetition supported subject to compatibility validation. See ENGINE-CONFIG.md. Constructor UI deferred to 0.15.
+
+## 0.15.0
+
+Custom game constructor: editable 5–13 boards, preset templates, pieces and eraser, configurable rule options, validation, persistent local gallery entries, edit/duplicate/delete, JSON import/export, custom rules reference, AI/local matches and immutable configuration snapshots in saved matches. Existing results survive deletion. Local only; no online sharing or cloud sync.

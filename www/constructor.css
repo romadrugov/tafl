@@ -1,0 +1,39 @@
+
+#constructorPage{position:fixed;inset:0;z-index:55;background:var(--bg);color:var(--text);display:flex;flex-direction:column;padding:var(--tafl-top,0px) var(--tafl-right,0px) var(--tafl-bottom,0px) var(--tafl-left,0px);overflow:hidden}
+#constructorPage[hidden]{display:none!important}
+.constructorHead{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:9px;width:min(100%,640px);margin:0 auto;padding:12px 14px;border-bottom:1px solid var(--line);flex-shrink:0}
+.constructorHead h2{font-size:19px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.constructorHead button{height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:700}
+#constructorBack{font-size:26px;padding:0}
+#constructorScroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;width:min(100%,640px);margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:16px}
+#constructorFields,#constructorRules,.constructorBoardSection,#constructorActions{display:flex;flex-direction:column;gap:9px;flex-shrink:0}
+#constructorFields,#constructorRules,.constructorBoardSection{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.constructorField,.constructorToggle{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;font-size:13px}
+.constructorField>span,.constructorToggle>span{flex:1;min-width:0}
+.constructorField input,.constructorField select{width:55%;min-width:0;min-height:40px;font:inherit;padding:8px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.constructorToggle input{accent-color:var(--gold2);width:20px;height:20px;flex-shrink:0;margin:0 3px}
+#constructorRules h3{font-size:17px;margin:0 0 4px}
+.constructorBoardHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.constructorBoardHead button{font-size:12px;padding:7px 10px;min-height:34px;border-radius:8px}
+#constructorPalette{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#constructorPalette .constructorToken{width:42px;height:42px;display:grid;place-items:center;padding:4px;border-radius:9px;background:var(--panel2)}
+#constructorPalette .constructorToken[aria-pressed=true]{outline:2px solid var(--gold2);outline-offset:-2px}
+.constructorToken .piece{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;border:1px solid #a7a297;background:var(--royal-white);color:var(--royal-black)}
+.constructorToken .piece.black{background:var(--royal-black);color:var(--royal-white);border-color:#151515}
+.constructorToken .pieceIcon{width:75%;height:75%}
+.constructorErase{font-size:25px;color:var(--muted)}
+#constructorBoard{display:grid;width:min(100%,410px);aspect-ratio:1;align-self:center;margin:0;flex-shrink:0}
+#constructorBoard .sq{min-width:0;min-height:0;aspect-ratio:1;padding:0;display:grid;place-items:center}
+#constructorCounts,.constructorHint{font-size:12px;color:var(--muted);text-align:center;margin:0}
+#constructorError{margin:0;padding:10px;border:1px solid var(--danger);color:var(--text);border-radius:10px;font-size:13px}
+#constructorError[hidden]{display:none}
+#constructorActions:empty{display:none}
+#constructorActions button{min-height:42px}
+#constructorActions .danger{color:var(--danger)}
+#constructorTransfer{border:1px solid var(--line);padding:12px;border-radius:12px;background:var(--panel);flex-shrink:0}
+#constructorTransfer summary{cursor:pointer;font-weight:650}
+#constructorJSON{display:block;width:100%;margin:10px 0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px monospace;resize:vertical}
+.constructorTransferButtons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.constructorTransferButtons button{font-size:12px;padding:8px}
+#constructorBtn{color:var(--text);background:var(--panel2);border:1px solid var(--line)}
+@media(max-width:350px){.constructorHead{padding:9px 12px}.constructorHead h2{font-size:16px}#constructorScroll{padding:10px}.constructorField,.constructorToggle{font-size:12px}#constructorPalette .constructorToken{width:36px;height:36px}.constructorToken .piece{width:25px;height:25px}#galleryStage .galleryFilters button{padding-inline:6px}}
