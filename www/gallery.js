@@ -2,19 +2,19 @@
 const galleryKey='tafl.gallery.preferences.v1';
 function normalizeGallery(raw){
  const x=raw&&typeof raw==='object'?raw:{},ids=a=>Array.isArray(a)?[...new Set(a.filter(v=>typeof v==='string'))]:[];
- return {view:x.view==='grid'?'grid':'cards',filter:x.filter==='favorites'?'favorites':'all',favorites:ids(x.favorites),hidden:ids(x.hidden),recent:Object.fromEntries(Object.entries(x.recent&&typeof x.recent==='object'?x.recent:{}).filter(([k,v])=>Number.isFinite(v)&&v>0))};
+ return {view:x.view==='grid'?'grid':'cards',filter:['favorites','my'].includes(x.filter)?x.filter:'all',favorites:ids(x.favorites),hidden:ids(x.hidden),recent:Object.fromEntries(Object.entries(x.recent&&typeof x.recent==='object'?x.recent:{}).filter(([k,v])=>Number.isFinite(v)&&v>0))};
 }
 const galleryPrefs=(()=>{try{return normalizeGallery(JSON.parse(localStorage.getItem(galleryKey)||'{}'))}catch{return normalizeGallery(null)}})();
 const galleryCopy={
- en:{all:'All games',favorites:'Favorites',sort:'Sort by',default:'Default',name:'Name',size:'Board size',recent:'Recently played',cards:'Cards',grid:'Grid',manage:'Visible games',done:'Done',empty:'No favorites yet',emptyAll:'No visible games',showAll:'Show all games',star:'Add to favorites',unstar:'Remove from favorites',filter:'Filter games',manageShort:'Manage games',hidden:'Hidden'},
- ru:{all:'Все игры',favorites:'Избранное',sort:'Сортировка',default:'По умолчанию',name:'По названию',size:'По размеру доски',recent:'Недавние игры',cards:'Карточки',grid:'Сетка',manage:'Видимые игры',done:'Готово',empty:'Нет избранных игр',emptyAll:'Нет видимых игр',showAll:'Показать все игры',star:'В избранное',unstar:'Убрать из избранного',filter:'Фильтр игр',manageShort:'Управление играми',hidden:'Скрыто'},
- es:{all:'Todos',favorites:'Favoritos',sort:'Ordenar por',default:'Predeterminado',name:'Nombre',size:'Tamaño del tablero',recent:'Jugados recientemente',cards:'Tarjetas',grid:'Cuadrícula',manage:'Juegos visibles',done:'Listo',empty:'No hay favoritos',emptyAll:'No hay juegos visibles',showAll:'Mostrar todos',star:'Agregar a favoritos',unstar:'Quitar de favoritos',filter:'Filtrar juegos',manageShort:'Administrar juegos',hidden:'Oculto'}
+ en:{all:'All',favorites:'Favorites',my:'My',emptyMy:'No custom games yet',sort:'Sort by',default:'Default',name:'Name',size:'Board size',recent:'Recently played',cards:'Cards',grid:'Grid',manage:'Visible games',done:'Done',empty:'No favorites yet',emptyAll:'No visible games',showAll:'Show all games',star:'Add to favorites',unstar:'Remove from favorites',filter:'Filter games',manageShort:'Manage games',hidden:'Hidden'},
+ ru:{all:'Все',favorites:'Избранное',my:'Мои',emptyMy:'Своих игр пока нет',sort:'Сортировка',default:'По умолчанию',name:'По названию',size:'По размеру доски',recent:'Недавние игры',cards:'Карточки',grid:'Сетка',manage:'Видимые игры',done:'Готово',empty:'Нет избранных игр',emptyAll:'Нет видимых игр',showAll:'Показать все игры',star:'В избранное',unstar:'Убрать из избранного',filter:'Фильтр игр',manageShort:'Управление играми',hidden:'Скрыто'},
+ es:{all:'Todos',favorites:'Favoritos',my:'Míos',emptyMy:'Todavía no creaste juegos',sort:'Ordenar por',default:'Predeterminado',name:'Nombre',size:'Tamaño del tablero',recent:'Jugados recientemente',cards:'Tarjetas',grid:'Cuadrícula',manage:'Juegos visibles',done:'Listo',empty:'No hay favoritos',emptyAll:'No hay juegos visibles',showAll:'Mostrar todos',star:'Agregar a favoritos',unstar:'Quitar de favoritos',filter:'Filtrar juegos',manageShort:'Administrar juegos',hidden:'Oculto'}
 };
 const gt=k=>(galleryCopy[lang]||galleryCopy.en)[k];
 const galleryStar='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2.7 2.9 6 6.6.9-4.8 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.8-4.6 6.6-.9Z"/></svg>';
 const galleryGridIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
 const galleryCardsIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M3 6v12M21 6v12"/></svg>';
-function visibleGames(){return modes.filter(k=>!galleryPrefs.hidden.includes(k)&&(galleryPrefs.filter!=='favorites'||galleryPrefs.favorites.includes(k)))}
+function visibleGames(){return modes.filter(k=>galleryPrefs.filter==='my'?isCustom(k):!galleryPrefs.hidden.includes(k)&&(galleryPrefs.filter!=='favorites'||galleryPrefs.favorites.includes(k)))}
 function saveGalleryPrefs(){try{localStorage.setItem(galleryKey,JSON.stringify(galleryPrefs))}catch{}}
 function rememberPlayed(k){galleryPrefs.recent[k]=Date.now();saveGalleryPrefs()}
 function galleryChange(change,anchor=galleryModes()[slideIndex]){
@@ -35,14 +35,14 @@ function favoriteButton(k){
 function renderGalleryTools(){
  $('constructorBtn').title=ct('create');$('constructorBtn').setAttribute('aria-label',ct('create'));
  const box=$('variants');box.classList.toggle('galleryGrid',galleryPrefs.view==='grid');$('galleryStage').classList.toggle('gridView',galleryPrefs.view==='grid');
- for(const id of ['all','favorites']){const b=$('gallery'+(id==='all'?'All':'Favorites'));b.textContent=gt(id);b.setAttribute('aria-pressed',String(galleryPrefs.filter===id))}
+ for(const id of ['all','favorites','my']){const b=$('gallery'+({all:'All',favorites:'Favorites',my:'My'}[id]));b.textContent=gt(id);b.setAttribute('aria-pressed',String(galleryPrefs.filter===id))}
  $('galleryView').innerHTML=galleryPrefs.view==='grid'?galleryCardsIcon:galleryGridIcon;$('galleryView').setAttribute('aria-label',gt(galleryPrefs.view==='grid'?'cards':'grid'));$('galleryView').title=gt(galleryPrefs.view==='grid'?'cards':'grid');
  $('galleryManageBtn').textContent=gt('manage');$('galleryManageTitle').textContent=gt('manage');$('galleryManageDone').textContent=gt('done');$('galleryManageReset').textContent=gt('showAll');
 }
 function galleryEmpty(){
  const box=$('variants');if(galleryModes().length)return;
- const node=document.createElement('div');node.className='galleryEmpty';const label=document.createElement('p');label.textContent=gt(galleryPrefs.filter==='favorites'?'empty':'emptyAll');
- const button=document.createElement('button');button.type='button';button.textContent=gt(galleryPrefs.filter==='favorites'?'all':'showAll');button.onclick=()=>galleryChange(()=>{if(galleryPrefs.filter==='favorites')galleryPrefs.filter='all';else galleryPrefs.hidden=[]});node.append(label,button);box.append(node);
+ const node=document.createElement('div');node.className='galleryEmpty';const label=document.createElement('p');label.textContent=gt(galleryPrefs.filter==='my'?'emptyMy':galleryPrefs.filter==='favorites'?'empty':'emptyAll');
+ const button=document.createElement('button');button.type='button';button.textContent=galleryPrefs.filter==='my'?ct('create'):gt(galleryPrefs.filter==='favorites'?'all':'showAll');button.onclick=()=>galleryPrefs.filter==='my'?openConstructor():galleryChange(()=>{if(galleryPrefs.filter==='favorites')galleryPrefs.filter='all';else galleryPrefs.hidden=[]});node.append(label,button);box.append(node);
 }
 function renderGalleryManage(){
  const box=$('galleryManageList');box.replaceChildren();
@@ -58,7 +58,7 @@ function selectGalleryFilter(filter){
 function initGallery(){
  $('galleryGameClose').onclick=closeGalleryGame;
  $('galleryAll').onclick=()=>selectGalleryFilter('all');
- $('galleryFavorites').onclick=()=>selectGalleryFilter('favorites');
+ $('galleryFavorites').onclick=()=>selectGalleryFilter('favorites');$('galleryMy').onclick=()=>selectGalleryFilter('my');
  $('variants').addEventListener('animationend',ev=>{if(ev.target===$('variants')&&ev.animationName==='taflAppear')$('variants').classList.remove('galleryFilterEnter')});
  $('galleryView').onclick=()=>galleryChange(()=>galleryPrefs.view=galleryPrefs.view==='grid'?'cards':'grid');
  $('galleryManageBtn').onclick=openGalleryManage;$('galleryManageDone').onclick=closeGalleryManage;$('galleryManageClose').onclick=closeGalleryManage;
