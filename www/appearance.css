@@ -146,7 +146,7 @@ main.pausedGame.timedGame #boardWrap{filter:blur(9px);pointer-events:none;user-s
 .settingsLine .settingPicker{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 min(46%,164px);width:min(46%,164px);min-width:0;height:44px;padding:0 12px;border-radius:14px;font-size:14px;text-align:left}
 .settingPicker span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .settingPicker svg{flex:0 0 18px;opacity:.8}
-#pickerModal{z-index:32;place-items:center}
+#pickerModal{z-index:75;place-items:center}
 .pickerSheet{max-width:360px;border-radius:22px;padding:16px}
 #pickerOptions{display:grid;gap:8px}
 .pickerOption{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-radius:13px;padding:11px 14px;font-size:15px;text-align:left}

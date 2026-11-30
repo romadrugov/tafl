@@ -60,14 +60,19 @@ let constructorDraft=null,constructorOriginal='',constructorPiece=1;
 function constructorState(){return JSON.stringify({title:constructorDraft?.title,config:constructorDraft?.config})}
 function editableConfig(config){const n=config.boardSize,L=n*n,C=[0,n-1,L-n,L-1];return {...config,initialBoard:Array.from(config.initialBoard,Number),escapeSquares:config.escapeSquares?[...config.escapeSquares]:Array.from({length:L},(_,i)=>i).filter(i=>config.escape==='corners'?C.includes(i):i<n||i>=L-n||i%n===0||i%n===n-1),throneSquares:config.throneSquares?[...config.throneSquares]:config.throne?[(L-1)/2]:[]}}
 function blankConfig(){const c=editableConfig(Engine('brandubh').config);return {...c,initialBoard:Array(c.boardSize**2).fill(0),escapeSquares:[],throneSquares:[],throne:false,restrictedCorners:false}}
-let constructorModalTrigger=null;
-function closeConstructorModal(){ $('constructorModal').hidden=true;constructorModalTrigger?.focus();constructorModalTrigger=null}
-function showConstructorModal(title,trigger){constructorModalTrigger=trigger;$('constructorModalTitle').textContent=title;$('constructorModalBody').replaceChildren();$('constructorModal').hidden=false;return $('constructorModalBody')}
+let constructorModalTrigger=null,constructorCancel=null;
+function closeConstructorModal(accepted=false){const cancel=constructorCancel,trigger=constructorModalTrigger;constructorCancel=null;constructorModalTrigger=null;$('constructorModal').hidden=true;trigger?.focus({preventScroll:true});if(!accepted)cancel?.()}
+function showConstructorModal(title,trigger){constructorCancel=null;constructorModalTrigger=trigger;$('constructorModalClose').setAttribute('aria-label',t('close'));$('constructorModalTitle').textContent=title;$('constructorModalBody').replaceChildren();$('constructorModal').hidden=false;return $('constructorModalBody')}
 function constructorFailure(){const body=showConstructorModal(ct('save'),document.activeElement);body.append(constructorEl('p','',ct('storageError')))}
 function constructorHelp(k,trigger){const body=showConstructorModal(ct(k),trigger);body.append(constructorEl('p','',ct(k+'Help')));$('constructorModalClose').focus()}
 function constructorEl(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}
 function constructorButton(label,fn,cls=''){const b=constructorEl('button',cls,label);b.type='button';b.onclick=fn;return b}
-function constructorConfirm(message,fn){if(window.confirm(ct(message)))fn()}
+function constructorHasBoard(c){return c.initialBoard.some(Boolean)||c.escapeSquares.length>0||c.throneSquares.length>0}
+function constructorConfirm(message,fn,{trigger=document.activeElement,onCancel=null,title=ct('confirmTitle'),confirmLabel=ct('confirmAction')}={}){
+ const body=showConstructorModal(title,trigger);constructorCancel=onCancel;body.append(constructorEl('p','',ct(message)));const actions=constructorEl('div','constructorConfirmActions');
+ const cancel=constructorButton(t('cancel'),()=>closeConstructorModal()),ok=constructorButton(confirmLabel,()=>{closeConstructorModal(true);fn()},'primary');ok.id='constructorConfirmAccept';cancel.id='constructorConfirmCancel';actions.append(cancel,ok);body.append(actions);cancel.focus({preventScroll:true});
+}
+for(const [l,title,action] of [['en','Confirm','Continue'],['ru','Подтверждение','Продолжить'],['es','Confirmar','Continuar']])Object.assign(customCopy[l],{confirmTitle:title,confirmAction:action});
 function constructorCheck(){
  const title=customTitle(constructorDraft.title),c=constructorDraft.config;
  let msg='',eng=null;
@@ -78,9 +83,14 @@ function constructorCheck(){
  return msg?null:eng;
 }
 function constructorSelect(parent,key,values,selected,onchange,labelFn=v=>customValue(key,v)){
- const row=constructorEl('div','constructorField'),label=constructorEl('span','',ct(key)),button=constructorButton(labelFn(selected),()=>{const list=showConstructorModal(ct(key),button);for(const v of values){const option=constructorButton(labelFn(v),()=>{closeConstructorModal();onchange(v);if(key!=='template'){selected=v;button.textContent=labelFn(v)}},'pickerOption');option.dataset.value=String(v);option.setAttribute('aria-pressed',String(v===selected));list.append(option)}list.querySelector('[aria-pressed=true]')?.focus()},'settingPicker constructorPicker');button.id='constructor-'+key;button.setAttribute('aria-haspopup','dialog');row.append(label,button);parent.append(row);return button;
+ const row=constructorEl('div','settingsLine constructorField'),label=constructorEl('label','',ct(key)),button=constructorButton('',()=>openChoicePicker(ct(key),button,values.map(v=>({value:v,label:labelFn(v)})),selected,v=>{onchange(v);if(key!=='template'){selected=v;value.textContent=labelFn(v)}}),'settingPicker');button.id='constructor-'+key;label.id=button.id+'-label';label.htmlFor=button.id;const value=constructorEl('span','',labelFn(selected));value.id=button.id+'-value';button.append(value);button.insertAdjacentHTML('beforeend',$( 'languagePicker').querySelector('svg').outerHTML);button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');button.setAttribute('aria-labelledby',label.id+' '+value.id);row.append(label,button);parent.append(row);return button;
 }
-function constructorSize(parent,c,q){const row=constructorEl('label','constructorField'),caption=constructorEl('span','',ct('size')+' · '+c.boardSize+'×'+c.boardSize),slider=constructorEl('input');slider.type='range';slider.id='constructor-size';slider.min=5;slider.max=13;slider.step=2;slider.value=c.boardSize;slider.oninput=()=>caption.textContent=ct('size')+' · '+slider.value+'×'+slider.value;slider.onchange=()=>{const n=Number(slider.value);if(n===c.boardSize)return;constructorConfirm('resize',()=>{q.config={...c,boardSize:n,initialBoard:Array(n*n).fill(0),escapeSquares:[],throneSquares:[],throne:false};constructorRender()});slider.value=String(q.config.boardSize);caption.textContent=ct('size')+' · '+q.config.boardSize+'×'+q.config.boardSize};row.append(caption,slider);parent.append(row)}
+function constructorSize(parent,c,q){
+ const row=constructorEl('label','constructorField'),caption=constructorEl('span','',ct('size')+' · '+c.boardSize+'×'+c.boardSize),slider=constructorEl('input');slider.type='range';slider.id='constructor-size';slider.min=5;slider.max=13;slider.step=2;slider.value=c.boardSize;
+ const reset=()=>{slider.value=String(c.boardSize);caption.textContent=ct('size')+' · '+c.boardSize+'×'+c.boardSize};
+ slider.oninput=()=>caption.textContent=ct('size')+' · '+slider.value+'×'+slider.value;
+ slider.onchange=()=>{const n=Number(slider.value);if(n===c.boardSize)return;const apply=()=>{q.config={...c,boardSize:n,initialBoard:Array(n*n).fill(0),escapeSquares:[],throneSquares:[],throne:false};constructorRender()};if(constructorHasBoard(c)){reset();constructorConfirm('resize',apply,{trigger:slider,onCancel:reset})}else apply()};row.append(caption,slider);parent.append(row)
+}
 function constructorBoardRender(){
  const c=constructorDraft.config,n=c.boardSize,L=n*n,T=(L-1)/2,C=[0,n-1,L-n,L-1],board=$('constructorBoard'),palette=$('constructorPalette');
  const eng={n,T,C,isThrone:i=>c.throneSquares.includes(i),restricted:i=>c.throneSquares.includes(i)||c.restrictedCorners&&(C.includes(i)||c.escapeSquares.includes(i)),goal:i=>c.escapeSquares.includes(i)};
@@ -103,14 +113,15 @@ function constructorBoardRender(){
   b.dataset.index=i;b.setAttribute('aria-label','ABCDEFGHIJKLM'[i%n]+(n-Math.floor(i/n))+(p?' · '+ct(['empty','black','white','king','commander','knight'][p]):''));b.innerHTML=squareIcon(eng,i);
   if(p){const token=constructorEl('span','piece '+pieceClass(p));token.innerHTML=pieceIcon(p);b.append(token)}board.append(b);
  }
- $('constructorCounts').textContent=ct('black')+': '+c.initialBoard.filter(p=>p===1||p===4).length+' · '+ct('white')+': '+c.initialBoard.filter(p=>p===2||p===5).length+' · '+ct('king')+': '+c.initialBoard.filter(p=>p===3).length;
+ $('constructorClear').disabled=!constructorHasBoard(c);$('constructorCounts').textContent=ct('black')+': '+c.initialBoard.filter(p=>p===1||p===4).length+' · '+ct('white')+': '+c.initialBoard.filter(p=>p===2||p===5).length+' · '+ct('king')+': '+c.initialBoard.filter(p=>p===3).length;
 }
+function constructorRuleFieldsChanged(c){const initial=blankConfig();return customRuleFields.some(([k])=>c[k]!==initial[k])}
 function constructorRender(){
  const q=constructorDraft,c=q.config;
  $('constructorTitle').textContent=ct(q.id?'edit':'create');$('constructorBack').setAttribute('aria-label',t('back'));$('constructorSave').textContent=ct('save');$('constructorBoardTitle').textContent=ct('board');$('constructorClear').textContent=ct('clear');
  const fields=$('constructorFields');fields.replaceChildren();
  const label=constructorEl('label','constructorField'),input=constructorEl('input');input.id='constructorName';input.type='text';input.maxLength=40;input.autocomplete='off';input.value=q.title;input.oninput=()=>{q.title=input.value;constructorCheck()};label.append(constructorEl('span','',ct('name')),input);fields.append(label);
- const template=constructorSelect(fields,'template',['',...builtinModes],'',k=>{if(!k)return;constructorConfirm('reset',()=>{q.config=editableConfig(Engine(k).config);constructorRender()})},k=>k?variants[k].title:ct('choose'));
+ const template=constructorSelect(fields,'template',['',...builtinModes],'',k=>{if(!k)return;const apply=()=>{q.config=editableConfig(Engine(k).config);constructorRender()};if(constructorHasBoard(q.config)||constructorRuleFieldsChanged(q.config))constructorConfirm('reset',apply,{trigger:template});else apply()},k=>k?variants[k].title:ct('choose'));
  constructorSize(fields,c,q);
  constructorBoardRender();
  const rules=$('constructorRules');rules.replaceChildren(constructorEl('h3','',ct('rules')));
@@ -134,11 +145,10 @@ function finishConstructor(id){
  if(id&&galleryPrefs.view==='grid')requestAnimationFrame(()=>$('variants').querySelector('[data-variant="'+id+'"]')?.scrollIntoView({block:'nearest'}));
 }
 function closeConstructor(){
- if(constructorDraft&&constructorOriginal!==constructorState()&&!window.confirm(ct('discard')))return;
- $('constructorPage').hidden=true;constructorDraft=null;$('constructorBtn').focus({preventScroll:true});
+ const exit=()=>{$('constructorPage').hidden=true;constructorDraft=null;$('constructorBtn').focus({preventScroll:true})};if(constructorDraft&&constructorOriginal!==constructorState())constructorConfirm('discard',exit,{trigger:$('constructorBack')});else exit();
 }
 function initConstructor(){
- $('constructorModalClose').onclick=closeConstructorModal;$('constructorModal').onclick=e=>{if(e.target===$('constructorModal'))closeConstructorModal()};$('constructorBtn').onclick=()=>openConstructor();$('constructorBack').onclick=closeConstructor;
+ $('constructorModalClose').onclick=()=>closeConstructorModal();$('constructorModal').onclick=e=>{if(e.target===$('constructorModal'))closeConstructorModal()};$('constructorBtn').onclick=()=>openConstructor();$('constructorBack').onclick=closeConstructor;
  $('constructorSave').onclick=()=>{const eng=constructorCheck();if(!eng)return;try{const q=putCustomGame(constructorDraft.title,eng.config,constructorDraft.id);finishConstructor(q.id)}catch{constructorFailure()}};
- $('constructorClear').onclick=()=>constructorConfirm('clearQuestion',()=>{constructorDraft.config.initialBoard.fill(0);constructorDraft.config.escapeSquares=[];constructorDraft.config.throneSquares=[];constructorDraft.config.throne=false;constructorBoardRender();constructorCheck()});
+ $('constructorClear').onclick=()=>{if(!constructorHasBoard(constructorDraft.config))return;constructorConfirm('clearQuestion',()=>{constructorDraft.config.initialBoard.fill(0);constructorDraft.config.escapeSquares=[];constructorDraft.config.throneSquares=[];constructorDraft.config.throne=false;constructorBoardRender();constructorCheck()},{trigger:$('constructorClear'),confirmLabel:ct('clear')})};
 }
