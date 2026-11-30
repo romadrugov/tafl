@@ -28,7 +28,7 @@ function customTests(Engine){
  const make=(n,coords,extra={})=>{const b=Array(n*n).fill(0);for(const [x,y,p] of coords)b[y*n+x]=p;return {schemaVersion:1,boardSize:n,initialBoard:b,...extra}};
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  // Arbitrary interior escape and multiple thrones survive JSON and worker transport.
- const custom=Engine(make(5,[[2,2,3],[0,0,1]],{escapeSquares:[7,23],throneSquares:[6,18],restrictedCorners:true,firstTurn:2,encirclement:false}));
+ const custom=Engine(make(5,[[2,2,3],[1,0,1]],{escapeSquares:[7,23],throneSquares:[6,18],restrictedCorners:true,firstTurn:2,encirclement:false}));
  check(custom.goal(7)&&custom.goal(23)&&!custom.goal(0)&&custom.isThrone(6)&&custom.isThrone(18)&&!custom.isThrone(12),'explicit special squares');
  check(custom.record(custom.start(),[12,7]).win===2,'interior escape');
  check(Engine(JSON.parse(JSON.stringify(custom.config))).isThrone(18),'special squares roundtrip');
