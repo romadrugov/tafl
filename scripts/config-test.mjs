@@ -1,0 +1,167 @@
+import {readFileSync} from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const src=readFileSync('www/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1];const ctx=vm.createContext({console});vm.runInContext(src.slice(0,src.indexOf('const $='))+'\nthis.Engine=Engine;',ctx);
+
+function compatibilitySignature(Engine,mode,revision){
+ const e=Engine(mode,revision),roundtrip=Engine(JSON.parse(JSON.stringify(e.config||{})),revision);
+ // Roundtrip is optional for the 0.14.1 baseline; caller supplies a wrapper.
+ let hash=2166136261,plies=0,positions=0,choices=0,seed=0x7142+revision;
+ function feed(x){const s=JSON.stringify(x);for(let i=0;i<s.length;i++){hash^=s.charCodeAt(i);hash=Math.imul(hash,16777619)>>>0}}
+ const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ feed([e.n,e.initial(),e.repeatLoss]);
+ for(let game=0;game<3;game++){
+  let g=e.start(),q=roundtrip.start();feed(g);
+  for(let ply=0;ply<70&&!g.win;ply++){
+   const legal=e.moves(g.b,g.turn),other=roundtrip.moves(q.b,q.turn);
+   if(JSON.stringify(legal)!==JSON.stringify(other))throw Error('Config roundtrip moves '+mode);
+   feed(legal);positions++;choices+=legal.length;
+   for(const m of legal.slice(0,4))feed(e.apply(g.b,m));
+   const m=legal[Math.floor(rng()*legal.length)];g=e.record(g,m);q=roundtrip.record(q,m);
+   if(JSON.stringify(g)!==JSON.stringify(q))throw Error('Config roundtrip record '+mode);
+   feed([g.b,g.turn,g.win,g.why,g.cap,g.last]);plies++;
+  }
+ }
+ return {hash:hash.toString(16).padStart(8,'0'),plies,positions,choices};
+}
+
+function customTests(Engine){
+ const check=(ok,msg)=>{if(!ok)throw Error('Custom config: '+msg)};
+ const make=(n,coords,extra={})=>{const b=Array(n*n).fill(0);for(const [x,y,p] of coords)b[y*n+x]=p;return {schemaVersion:1,boardSize:n,initialBoard:b,...extra}};
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // Different setup and board size, edge escape, no throne, white starts.
+ const x=make(5,[[2,2,3],[1,1,2],[3,1,1],[4,3,1]],{escape:'edge',throne:false,restrictedCorners:false,firstTurn:2});
+ const e=Engine(x),start=e.start();check(e.n===5&&e.startA===2&&e.startW===1&&start.turn===2,'custom size, counts and first turn');
+ check(!e.restricted(e.T)&&e.goal(1)&&e.name(24)==='E1','custom squares');
+ x.initialBoard[12]=0;check(e.initial()[12]===3,'input copy');const b=e.initial();b[12]=0;check(e.initial()[12]===3,'initial board copy');check(Object.isFrozen(e.config),'immutable config');
+ check(e.record(start,[12,2]).win===2,'edge escape');
+ const step=Engine({...e.config,kingMovement:'step'});check(step.dest(step.initial(),12).length===4,'one-square king movement');
+ const large=Engine(make(13,[[6,6,3],[3,3,1],[7,7,2]],{kingCapture:'strong'}));check(large.n===13&&large.name(168)==='M1'&&large.moves(large.initial(),1).length>0,'13x13');
+ // Strong and weak captures with identical starting position.
+ const c=make(7,[[2,2,3],[1,2,1],[3,0,1]],{encirclement:false});const weak=Engine(c),strong=Engine({...c,kingCapture:'strong'});check(weak.record(weak.start(),[3,17]).win===1&&!strong.record(strong.start(),[3,17]).win,'king strength independent');
+ // Independent capture chain: two ordinary captures in one turn, no officers.
+ const chain=Engine(make(7,[[1,2,2],[3,2,1],[4,2,2],[2,4,1],[2,5,2],[5,5,3],[6,3,1]],{firstTurn:2,captureChains:true,encirclement:false}));
+ const chainPath=[15,16,23];check(chain.moves(chain.initial(),2).some(m=>same(m,chainPath)),'ordinary capture chain generated');check(chain.record(chain.start(),chainPath).cap.length===2,'ordinary chain atomic');
+ const noChain=Engine({...chain.config,captureChains:false});check(!noChain.moves(noChain.initial(),2).some(m=>m.length>2),'chain independently disabled');
+ // Configurable repetition and revision survives JSON transport and AI worker.
+ const cyc=Engine(make(7,[[2,2,3],[5,5,1]],{repetition:'whiteLoss',repetitionCount:2}));
+ let q=cyc.start();for(const m of [[40,39],[16,9],[39,40],[9,16]])q=cyc.record(q,m);
+ check(q.win===1&&q.log.length===4,'twofold repetition');
+ const draw=Engine({...cyc.config,repetition:'draw'});q=draw.start();for(const m of [[40,39],[16,9],[39,40],[9,16]])q=draw.record(q,m);check(q.win===3,'draw repetition');
+ const serialized=Engine(JSON.parse(JSON.stringify(e.config)));check(same(serialized.start(),start),'JSON transport');
+ const workerEngine=new Function(Engine.toString()+';return Engine')();const worker=workerEngine(JSON.parse(JSON.stringify(e.config)));const ai=worker.choose(worker.start(),0,{random:()=>.5});check(ai&&worker.moves(worker.initial(),2).some(m=>same(m,ai.m)),'standalone worker with custom rules');
+ const bad=[null,'unknown',{}, {...e.config,schemaVersion:2},{...e.config,boardSize:6},{...e.config,initialBoard:'0'.repeat(25)},{...e.config,initialBoard:'3'.repeat(25)},{...e.config,initialBoard:e.config.initialBoard.slice(1)},{...e.config,kingMovement:'diagonal'},{...e.config,throne:'true'},{...e.config,repetitionCount:1},{...e.config,exitFort:true},{...e.config,officers:true},{...e.config,typo:true}];
+ for(const config of bad){let rejected=false;try{Engine(config)}catch{rejected=true}check(rejected,'invalid input rejected '+JSON.stringify(config))}
+ return {invalidRejected:bad.length,customBoardSizes:[5,7,13],customWorker:true};
+}
+
+const golden={
+  "brandubh:1": {
+    "hash": "ee5077ae",
+    "plies": 210,
+    "positions": 210,
+    "choices": 7077
+  },
+  "brandubh:2": {
+    "hash": "6be0bb25",
+    "plies": 146,
+    "positions": 146,
+    "choices": 4816
+  },
+  "tablut:1": {
+    "hash": "c0d4c24f",
+    "plies": 210,
+    "positions": 210,
+    "choices": 15338
+  },
+  "tablut:2": {
+    "hash": "37e10813",
+    "plies": 196,
+    "positions": 196,
+    "choices": 14176
+  },
+  "hnefatafl:1": {
+    "hash": "8dc45c9b",
+    "plies": 210,
+    "positions": 210,
+    "choices": 22986
+  },
+  "hnefatafl:2": {
+    "hash": "08d6d36a",
+    "plies": 210,
+    "positions": 210,
+    "choices": 22147
+  },
+  "copenhagen:1": {
+    "hash": "8dc45c9b",
+    "plies": 210,
+    "positions": 210,
+    "choices": 22986
+  },
+  "copenhagen:2": {
+    "hash": "81ba1197",
+    "plies": 210,
+    "positions": 210,
+    "choices": 22147
+  },
+  "historical:1": {
+    "hash": "fa002aed",
+    "plies": 168,
+    "positions": 168,
+    "choices": 17912
+  },
+  "historical:2": {
+    "hash": "ac471a3b",
+    "plies": 210,
+    "positions": 210,
+    "choices": 23700
+  },
+  "ardri:1": {
+    "hash": "c87809c8",
+    "plies": 95,
+    "positions": 95,
+    "choices": 3796
+  },
+  "ardri:2": {
+    "hash": "603144ba",
+    "plies": 106,
+    "positions": 106,
+    "choices": 4113
+  },
+  "tawlbwrdd:1": {
+    "hash": "580f4b29",
+    "plies": 210,
+    "positions": 210,
+    "choices": 23534
+  },
+  "tawlbwrdd:2": {
+    "hash": "bdce8f50",
+    "plies": 210,
+    "positions": 210,
+    "choices": 23679
+  },
+  "magpie:1": {
+    "hash": "06090085",
+    "plies": 210,
+    "positions": 210,
+    "choices": 6727
+  },
+  "magpie:2": {
+    "hash": "d0879d20",
+    "plies": 210,
+    "positions": 210,
+    "choices": 6454
+  },
+  "berserk:1": {
+    "hash": "10070224",
+    "plies": 210,
+    "positions": 210,
+    "choices": 23270
+  },
+  "berserk:2": {
+    "hash": "da5c4304",
+    "plies": 210,
+    "positions": 210,
+    "choices": 23392
+  }
+};
+for(const [id,expected] of Object.entries(golden)){const [mode,revision]=id.split(':');assert.deepEqual(compatibilitySignature(ctx.Engine,mode,Number(revision)),expected,id)}
+console.log('All 18 legacy preset fingerprints match 0.14.1');console.log(customTests(ctx.Engine));

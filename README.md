@@ -207,3 +207,7 @@ Rules audit: revisioned repetition policy for Brandubh, Tablut and Copenhagen, m
 ## 0.14.1
 
 AI: Magpie king path/mobility/capture-side evaluation, bounded exact lone-king capture proof, Medium safeguards against avoidable lone-king captures, root net capture and repetition bias with shifted alpha-beta windows. Preserve immediate wins and legal-move safety across all modes; no rule changes. Reported 71-ply Magpie replay and two tactical blunders added to AI regression tests. Optional `npm run benchmark:ai` runs paired self-play across all nine variants and reports wins, unfinished games, depth and latency. See AI-AUDIT.md.
+
+## 0.14.2
+
+Configuration-driven rules engine with explicit nine built-in presets, validated JSON schema and standalone AI worker transport. Existing saves and rules remain unchanged. Alternate board sizes (5–13), initial placement, first side, escape, king behavior, encirclement, special squares, shieldwall, forts, officers, chains and repetition supported subject to compatibility validation. See ENGINE-CONFIG.md. Constructor UI deferred to 0.15.

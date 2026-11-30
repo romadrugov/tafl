@@ -47,14 +47,55 @@ main.inGame{padding:12px 14px 18px;gap:0;min-height:100vh;min-height:100dvh}.inG
 <div class="tutorialFooter"><div class="tutorialActions"><button id="tutorialPrevious" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span id="tutorialPreviousLabel"></span></button><button id="tutorialHint" type="button"></button><button class="primary" id="tutorialNext" type="button"></button><button class="primary" id="tutorialPlay" type="button" hidden></button></div></div>
 </section><script src="streak.js"></script><script src="result.js"></script><script src="gallery.js"></script><script src="tutorial-data.js"></script><script src="tutorial.js"></script><script>
 function Engine(mode,rulesVersion=2){
+// A self-contained, JSON-serializable schema. Keep the factory inside Engine:
+// the Android AI worker and existing test harness serialize Engine.toString().
 if(![1,2].includes(rulesVersion))throw Error('Unsupported rules version');
-const berserk=mode==='berserk',magpie=mode==='magpie',throneless=mode==='ardri'||mode==='tawlbwrdd',historical=mode==='historical'||throneless,newMode=historical||magpie||berserk; const n=['brandubh','ardri','magpie'].includes(mode)?7:mode==='tablut'?9:11,L=n*n,T=(L-1)/2,M=n>>1,corner=['brandubh','hnefatafl','copenhagen','magpie','berserk'].includes(mode),strong=['hnefatafl','copenhagen','magpie','berserk'].includes(mode),shield=mode==='copenhagen',S=[0,1,2,2,1,2],C=[0,n-1,L-n,L-1],D=[[1,0],[-1,0],[0,1],[0,-1]],at=(x,y)=>x>=0&&x<n&&y>=0&&y<n?y*n+x:-1,edge=i=>i>=0&&(i<n||i>=L-n||i%n===0||i%n===n-1),goal=i=>corner?C.includes(i):edge(i),restricted=i=>!throneless&&i===T||corner&&C.includes(i),N=Array.from({length:L},(_,i)=>D.map(([x,y])=>at(i%n+x,Math.floor(i/n)+y))),R=N.map(ns=>ns.map((j,d)=>{let a=[];while(j>=0){a.push(j);j=N[j][d]}return a})),dist=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n)),name=i=>'ABCDEFGHIJK'[i%n]+(n-Math.floor(i/n)),key=(b,s)=>b.join('')+s;
-// Rule revision 2 aligns the chosen historical and Copenhagen repetition policy.
-const repeatLoss=historical||berserk||rulesVersion>=2&&['brandubh','tablut','copenhagen'].includes(mode);
-const repetitionWinner=repeatLoss?1:3;
-function initial(){let b=Array(L).fill(0),span=n===7?0:n===9?1:2;for(let j=-span;j<=span;j++){b[at(M+j,0)]=b[at(M+j,n-1)]=b[at(0,M+j)]=b[at(n-1,M+j)]=1}for(let p of [[M,1],[M,n-2],[1,M],[n-2,M]])b[at(...p)]=1;for(let d=1;d<=(n===7?1:2);d++)for(let [x,y] of D)b[at(M+x*d,M+y*d)]=2;if(n===11)for(let x of [-1,1])for(let y of [-1,1])b[at(M+x,M+y)]=2;b[T]=3;if(mode==='tawlbwrdd'){b.fill(0);for(let r=0;r<4;r++){for(let [x,y] of [[4,0],[5,0],[6,0],[4,1],[5,1],[6,1]]){for(let j=0;j<r;j++)[x,y]=[n-1-y,x];b[at(x,y)]=1}}for(let d=1;d<=3;d++)for(const [x,y] of D)b[at(M+x*d,M+y*d)]=2;b[T]=3}if(berserk){for(const [x,y] of [[M,1],[M,n-2],[1,M],[n-2,M]])b[at(x,y)]=4;b[at(M-1,M-1)]=5}return b}
+const PRESETS={
+  brandubh:{"boardSize":7,"initialBoard":"0001000000100000020001123211000200000010000001000","firstTurn":1,"escape":"corners","throne":true,"restrictedCorners":true,"kingMovement":"rook","kingCapture":"weak","encirclement":true,"blockedKing":false,"shieldwall":false,"exitFort":false,"officers":false,"captureChains":false,"repetition":"whiteLoss","repetitionCount":3},
+  tablut:{"boardSize":9,"initialBoard":"000111000000010000000020000100020001112232211100020001000020000000010000000111000","firstTurn":1,"escape":"edge","throne":true,"restrictedCorners":false,"kingMovement":"rook","kingCapture":"weak","encirclement":true,"blockedKing":false,"shieldwall":false,"exitFort":false,"officers":false,"captureChains":false,"repetition":"whiteLoss","repetitionCount":3},
+  hnefatafl:{"boardSize":11,"initialBoard":"0001111100000000100000000000000001000020000110002220001110223220111000222000110000200001000000000000000010000000011111000","firstTurn":1,"escape":"corners","throne":true,"restrictedCorners":true,"kingMovement":"rook","kingCapture":"strong","encirclement":true,"blockedKing":true,"shieldwall":false,"exitFort":false,"officers":false,"captureChains":false,"repetition":"draw","repetitionCount":3},
+  copenhagen:{"boardSize":11,"initialBoard":"0001111100000000100000000000000001000020000110002220001110223220111000222000110000200001000000000000000010000000011111000","firstTurn":1,"escape":"corners","throne":true,"restrictedCorners":true,"kingMovement":"rook","kingCapture":"strong","encirclement":true,"blockedKing":false,"shieldwall":true,"exitFort":true,"officers":false,"captureChains":false,"repetition":"whiteLoss","repetitionCount":3},
+  historical:{"boardSize":11,"initialBoard":"0001111100000000100000000000000001000020000110002220001110223220111000222000110000200001000000000000000010000000011111000","firstTurn":1,"escape":"edge","throne":true,"restrictedCorners":false,"kingMovement":"rook","kingCapture":"weak","encirclement":true,"blockedKing":false,"shieldwall":false,"exitFort":false,"officers":false,"captureChains":false,"repetition":"whiteLoss","repetitionCount":3},
+  ardri:{"boardSize":7,"initialBoard":"0001000000100000020001123211000200000010000001000","firstTurn":1,"escape":"edge","throne":false,"restrictedCorners":false,"kingMovement":"rook","kingCapture":"weak","encirclement":true,"blockedKing":false,"shieldwall":false,"exitFort":false,"officers":false,"captureChains":false,"repetition":"whiteLoss","repetitionCount":3},
+  tawlbwrdd:{"boardSize":11,"initialBoard":"0000111000000001110000000002000000000020000011000200011112223222111100020001100000200000000002000000000111000000001110000","firstTurn":1,"escape":"edge","throne":false,"restrictedCorners":false,"kingMovement":"rook","kingCapture":"weak","encirclement":true,"blockedKing":false,"shieldwall":false,"exitFort":false,"officers":false,"captureChains":false,"repetition":"whiteLoss","repetitionCount":3},
+  magpie:{"boardSize":7,"initialBoard":"0001000000100000020001123211000200000010000001000","firstTurn":1,"escape":"corners","throne":true,"restrictedCorners":true,"kingMovement":"step","kingCapture":"edge","encirclement":true,"blockedKing":false,"shieldwall":false,"exitFort":false,"officers":false,"captureChains":false,"repetition":"draw","repetitionCount":3},
+  berserk:{"boardSize":11,"initialBoard":"0001111100000000400000000000000001000020000110005220001140223220411000222000110000200001000000000000000040000000011111000","firstTurn":1,"escape":"corners","throne":true,"restrictedCorners":true,"kingMovement":"rook","kingCapture":"strong","encirclement":false,"blockedKing":false,"shieldwall":false,"exitFort":false,"officers":true,"captureChains":true,"repetition":"whiteLoss","repetitionCount":3}
+};
+const preset=typeof mode==='string';
+if(preset&&!Object.prototype.hasOwnProperty.call(PRESETS,mode))throw Error('Unknown game variant: '+mode);
+if(!preset&&(!mode||typeof mode!=='object'||Array.isArray(mode)))throw Error('Expected rules configuration');
+const raw=preset?{schemaVersion:1,...PRESETS[mode]}:mode;
+if(preset&&rulesVersion===1&&["brandubh","tablut","copenhagen"].includes(mode))raw.repetition='draw';
+const fields=['schemaVersion','boardSize','initialBoard','firstTurn','escape','throne','restrictedCorners','kingMovement','kingCapture','encirclement','blockedKing','shieldwall','exitFort','officers','captureChains','repetition','repetitionCount'];
+const invalid=msg=>{throw Error('Invalid rules configuration: '+msg)};
+if(Object.keys(raw).some(k=>!fields.includes(k)))invalid('unknown field');
+if(raw.schemaVersion!==1)invalid('schemaVersion');
+if(!Number.isInteger(raw.boardSize)||raw.boardSize<5||raw.boardSize>13||raw.boardSize%2!==1)invalid('boardSize (odd 5–13)');
+const defaults={firstTurn:1,escape:'corners',throne:true,restrictedCorners:true,kingMovement:'rook',kingCapture:'weak',encirclement:true,blockedKing:false,shieldwall:false,exitFort:false,officers:false,captureChains:false,repetition:'draw',repetitionCount:3};
+const cfg={...defaults,...raw};
+for(const field of ['throne','restrictedCorners','encirclement','blockedKing','shieldwall','exitFort','officers','captureChains'])if(typeof cfg[field]!=='boolean')invalid(field);
+for(const [field,allowed] of Object.entries({firstTurn:[1,2],escape:['corners','edge'],kingMovement:['rook','step'],kingCapture:['weak','strong','edge'],repetition:['draw','whiteLoss']}))if(!allowed.includes(cfg[field]))invalid(field);
+if(!Number.isInteger(cfg.repetitionCount)||cfg.repetitionCount<2||cfg.repetitionCount>5)invalid('repetitionCount (2–5)');
+const n=cfg.boardSize,L=n*n,T=(L-1)/2,M=n>>1,corner=cfg.escape==='corners',strong=cfg.kingCapture!=='weak',edgeKing=cfg.kingCapture==='edge',magpie=cfg.kingMovement==='step',throneless=!cfg.throne,berserk=cfg.captureChains,officers=cfg.officers,shield=cfg.shieldwall,fort=cfg.exitFort;
+if(shield&&!cfg.restrictedCorners)invalid('shieldwall requires restricted corners');
+if(fort&&(!shield||!corner||cfg.kingCapture!=='strong'||officers))invalid('exitFort requires shieldwall, corner escape, strong king and no officers');
+if(officers&&(!cfg.restrictedCorners||!corner||cfg.kingMovement!=='rook'||cfg.kingCapture!=='strong'))invalid('officers require rook-moving strong king and restricted corner escape');
+if(cfg.blockedKing&&(!corner||!strong))invalid('blockedKing requires corner escape and strong king');
+const S=[0,1,2,2,1,2],C=[0,n-1,L-n,L-1],D=[[1,0],[-1,0],[0,1],[0,-1]],at=(x,y)=>x>=0&&x<n&&y>=0&&y<n?y*n+x:-1,edge=i=>i>=0&&i<L&&(i<n||i>=L-n||i%n===0||i%n===n-1),goal=i=>i>=0&&i<L&&(corner?C.includes(i):edge(i)),restricted=i=>!throneless&&i===T||cfg.restrictedCorners&&C.includes(i),N=Array.from({length:L},(_,i)=>D.map(([x,y])=>at(i%n+x,Math.floor(i/n)+y))),R=N.map(ns=>ns.map((j,d)=>{let a=[];while(j>=0){a.push(j);j=N[j][d]}return a})),dist=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n)),name=i=>'ABCDEFGHIJKLM'[i%n]+(n-Math.floor(i/n)),key=(b,s)=>b.join('')+s;
+let setup;
+if(typeof cfg.initialBoard==='string'&&/^[0-5]+$/.test(cfg.initialBoard))setup=Array.from(cfg.initialBoard,Number);
+else if(Array.isArray(cfg.initialBoard))setup=Array.from(cfg.initialBoard);
+else invalid('initialBoard');
+if(setup.length!==L||setup.some(x=>!Number.isInteger(x)||x<0||x>(officers?5:3)))invalid('initialBoard size or piece codes');
+if(setup.filter(x=>x===3).length!==1||!setup.some(x=>S[x]===1))invalid('exactly one king and at least one attacker required');
+if(goal(setup.indexOf(3)))invalid('king already on escape square');
+if(setup.some((p,i)=>p!==0&&p!==3&&restricted(i)))invalid('soldier on restricted square');
+const config=Object.freeze({...cfg,initialBoard:setup.join('')});
+const repeatLoss=config.repetition==='whiteLoss',repetitionWinner=repeatLoss?1:3,repeatCount=config.repetitionCount;
+const startA=setup.filter(x=>S[x]===1).length,startW=setup.filter(x=>S[x]===2&&x!==3).length;
+function initial(){return setup.slice()}
 function dest(b,f){let a=[],p=b[f];if(!p)return a;for(const ray of R[f])for(const t of ray){if(b[t])break;if(!restricted(t)||p===3)a.push(t);if(magpie&&p===3)break}
- if(berserk&&[3,4,5].includes(p))for(const ray of R[f]){const [over,to]=ray;if(to===undefined||b[to]||b[over]!== (S[p]===1?2:1))continue;if(p===3?restricted(f)||restricted(to):!restricted(to))a.push(to)}
+ if(officers&&[3,4,5].includes(p))for(const ray of R[f]){const [over,to]=ray;if(to===undefined||b[to]||b[over]!== (S[p]===1?2:1))continue;if(p===3?restricted(f)||restricted(to):!restricted(to))a.push(to)}
  return a}
 function continuations(b,f){if(!berserk)return [];return dest(b,f).filter(t=>{const r=applyStep(b,[f,t]);return r.cap.length>0||b[f]===3&&r.win===2})}
 function moves(b,s){let a=[];function add(board,path,r){a.push(path);if(berserk&&!r.win&&r.cap.length)for(const t of continuations(r.b,path.at(-1))){const q=applyStep(r.b,[path.at(-1),t]);add(r.b,[...path,t],q)}}for(let i=0;i<L;i++)if(S[b[i]]===s)for(let j of dest(b,i)){const m=[i,j];if(berserk)add(b,m,applyStep(b,m));else a.push(m)}return a}
@@ -65,7 +106,7 @@ const borders=[{a:Array.from({length:n},(_,i)=>i),d:n},{a:Array.from({length:n},
 // accessible exterior square. Repeatedly remove potentially vulnerable supports.
 // This is a sufficient condition, not an exhaustive solution of future play.
 function exitFort(b,k=b.indexOf(3)){
- if(!shield||k<0||!edge(k)||goal(k)||!dest(b,k).length)return false;
+ if(!fort||k<0||!edge(k)||goal(k)||!dest(b,k).length)return false;
  const inside=new Uint8Array(L),wall=new Set(),q=[k];inside[k]=1;
  for(let i=0;i<q.length;i++)for(const j of N[q[i]]){
   if(j<0||inside[j])continue;if(b[j]===1)return false;
@@ -94,7 +135,7 @@ function exitFort(b,k=b.indexOf(3)){
  }}
  return true;
 }
-function applyStep(b,m){let [f,t]=m,c=b.slice(),p=c[f],s=S[p],cap=new Set();c[f]=0;c[t]=p;if(berserk&&p===5&&dist(f,t)===2){const mid=(f+t)/2;if(b[mid]===1)cap.add(mid)}for(let d=0;d<4;d++){let a=N[t][d];if(a<0||c[a]===3||S[c[a]]!==3-s)continue;let z=N[a][d];if(z>=0&&(S[c[z]]===s||restricted(z)&&!c[z]))cap.add(a)}if(shield)for(let {a,d} of borders){for(let i=1;i<n-1;){if(S[c[a[i]]]!==3-s){i++;continue}let j=i;while(j<n-1&&S[c[a[j]]]===3-s)j++;let run=a.slice(i,j),l=a[i-1],r=a[j],br=x=>S[c[x]]===s||C.includes(x)&&!c[x];if(run.length>=2&&br(l)&&br(r)&&run.every(x=>S[c[x+d]]===s)&&[l,r,...run.map(x=>x+d)].includes(t))for(let x of run)if(c[x]!==3)cap.add(x);i=j}}for(let i of cap)c[i]=0;let k=c.indexOf(3),win=0,why='';if(goal(k)){win=2;why='Король спасся'}else if(s===1){let ns=N[k],black=i=>S[c[i]]===1,hostile=i=>black(i)||restricted(i)&&!c[i],pair=(a,z)=>ns.includes(t)&&[a,z].includes(t)&&hostile(a)&&hostile(z),comm=(a,z)=>[a,z].includes(t)&&((c[a]===4&&(c[z]===4||C.includes(z)&&!c[z]))||(c[z]===4&&(c[a]===4||C.includes(a)&&!c[a]))),caught=!throneless&&k===T?ns.includes(t)&&ns.every(black):!throneless&&ns.includes(T)?ns.includes(t)&&ns.every(i=>i===T||black(i)):strong?ns.includes(t)&&(magpie?ns.every(i=>i<0||hostile(i)):!edge(k)&&ns.every(black))||berserk&&[0,2].some(d=>comm(ns[d],ns[d+1])):[0,2].some(d=>pair(ns[d],ns[d+1]));if(caught){c[k]=0;cap.add(k);win=1;why='Король захвачен'}else{let starts=[];for(let i=0;i<L;i++)if(S[c[i]]===2)starts.push(i);if(!berserk&&!region(c,starts)[1]){win=1;why='Защитники окружены'}else if(strong&&!shield&&!berserk&&!magpie&&starts.length===1&&edge(k)&&!dest(c,k).length){win=1;why='Король заблокирован'}}}if(!win&&exitFort(c,k)){win=2;why='Выходная крепость'}return {b:c,win,why,cap:[...cap]}}
+function applyStep(b,m){let [f,t]=m,c=b.slice(),p=c[f],s=S[p],cap=new Set();c[f]=0;c[t]=p;if(officers&&p===5&&dist(f,t)===2){const mid=(f+t)/2;if(b[mid]===1)cap.add(mid)}for(let d=0;d<4;d++){let a=N[t][d];if(a<0||c[a]===3||S[c[a]]!==3-s)continue;let z=N[a][d];if(z>=0&&(S[c[z]]===s||restricted(z)&&!c[z]))cap.add(a)}if(shield)for(let {a,d} of borders){for(let i=1;i<n-1;){if(S[c[a[i]]]!==3-s){i++;continue}let j=i;while(j<n-1&&S[c[a[j]]]===3-s)j++;let run=a.slice(i,j),l=a[i-1],r=a[j],br=x=>S[c[x]]===s||C.includes(x)&&!c[x];if(run.length>=2&&br(l)&&br(r)&&run.every(x=>S[c[x+d]]===s)&&[l,r,...run.map(x=>x+d)].includes(t))for(let x of run)if(c[x]!==3)cap.add(x);i=j}}for(let i of cap)c[i]=0;let k=c.indexOf(3),win=0,why='';if(goal(k)){win=2;why='Король спасся'}else if(s===1){let ns=N[k],black=i=>S[c[i]]===1,hostile=i=>black(i)||restricted(i)&&!c[i],pair=(a,z)=>ns.includes(t)&&[a,z].includes(t)&&hostile(a)&&hostile(z),comm=(a,z)=>[a,z].includes(t)&&((c[a]===4&&(c[z]===4||C.includes(z)&&!c[z]))||(c[z]===4&&(c[a]===4||C.includes(a)&&!c[a]))),caught=!throneless&&k===T?ns.includes(t)&&ns.every(black):!throneless&&ns.includes(T)?ns.includes(t)&&ns.every(i=>i===T||black(i)):strong?ns.includes(t)&&(edgeKing?ns.every(i=>i<0||hostile(i)):!edge(k)&&ns.every(black))||officers&&[0,2].some(d=>comm(ns[d],ns[d+1])):[0,2].some(d=>pair(ns[d],ns[d+1]));if(caught){c[k]=0;cap.add(k);win=1;why='Король захвачен'}else{let starts=[];for(let i=0;i<L;i++)if(S[c[i]]===2)starts.push(i);if(config.encirclement&&!region(c,starts)[1]){win=1;why='Защитники окружены'}else if(config.blockedKing&&starts.length===1&&edge(k)&&!dest(c,k).length){win=1;why='Король заблокирован'}}}if(!win&&exitFort(c,k)){win=2;why='Выходная крепость'}return {b:c,win,why,cap:[...cap]}}
 function apply(b,m){if(m.length===2)return applyStep(b,m);let r={b,cap:[],win:0,why:''};const cap=[];for(let j=1;j<m.length;j++){r=applyStep(r.b,[m[j-1],m[j]]);cap.push(...r.cap);if(r.win)break}return {...r,cap:[...new Set(cap)]}}
 function exits(b,k,ignore=-1){let count=0;for(let ray of R[k])for(let j of ray){if(j!==ignore&&b[j])break;if(goal(j)){count++;break}}return count}
 
@@ -106,7 +147,7 @@ const AI_PROFILES=[
  {depth:6,work:[180000,240000,320000],ms:3500,band:0},
  {depth:8,work:[700000,850000,1000000],ms:8500,band:0}
 ];
-const aiSize=n===7?0:n===9?1:2,winScore=100000;
+const aiSize=n<=7?0:n<=9?1:2,winScore=100000;
 const aiGoals=Array.from({length:L},(_,i)=>i).filter(goal);
 const aiGoalDist=Array.from({length:L},(_,i)=>Math.min(...aiGoals.map(j=>dist(i,j))));
 function hasMove(b,s){for(let i=0;i<L;i++)if(S[b[i]]===s&&dest(b,i).length)return true;return false}
@@ -131,12 +172,12 @@ function evaluate(b,s){
  const [space,outs]=region(b,[k]);let kd=N[k].filter(i=>S[b[i]]===1).length;
  let routes=0,routeSquares=0;
  for(let j of km){let count=exits(b,j,k);if(count){routes+=Math.min(2,count);routeSquares++}}
- if(magpie){routes=0;routeSquares=0;for(const j of km){const c=b.slice();c[k]=0;c[j]=3;const d=dest(c,j).filter(goal).length;routes+=d;if(d)routeSquares++}}const startA=n===7?8:n===9?16:24,startW=startA/2;
+ if(magpie){routes=0;routeSquares=0;for(const j of km){const c=b.slice();c[k]=0;c[j]=3;const d=dest(c,j).filter(goal).length;routes+=d;if(d)routeSquares++}}
  // Normalize the material baseline: the initial numerical advantage is not a winning position.
  let v=(a-startA)*100-(w-startW)*190;
  v+=links*7+pressure*2+aiGoalDist[k]*13+kd*(strong?12:23)-guard*5;
  v+=(mobA/Math.max(1,a)-mobW/Math.max(1,w+1))*3-km.length*4;
- v-=routes*12+routeSquares*9+outs*5+space*1.5;if(berserk)v+=b.filter(p=>p===4).length*80-b.filter(p=>p===5).length*220;
+ v-=routes*12+routeSquares*9+outs*5+space*1.5;if(officers)v+=b.filter(p=>p===4).length*80-b.filter(p=>p===5).length*220;
  v+=threatsW*(s===1?75:25)-threatsA*(s===2?58:20);
  // Magpie's king walks, so rook-line distance is not a useful endgame metric.
  if(magpie){
@@ -172,7 +213,7 @@ function choose(g,level,options={}){
  function visit(k,d){let v=(counts.get(k)||0)+d;if(v)counts.set(k,v);else counts.delete(k)}
  function terminal(r,next,ply){
   if(r.win)return r.win===1?winScore-ply:-winScore+ply;
-  if((counts.get(key(r.b,next))||0)>=2)return repeatLoss?winScore-ply:0;
+  if((counts.get(key(r.b,next))||0)>=repeatCount-1)return repeatLoss?winScore-ply:0;
   if(!hasMove(r.b,next))return next===1?-winScore+ply:winScore-ply;
   return null;
  }
@@ -434,9 +475,10 @@ function choose(g,level,options={}){
  }
  return {m:best.m,...stats()};
 }
-function start(){let b=initial();return {b,turn:1,keys:[key(b,1)],log:[],win:0,why:'',last:[],cap:[]}}
-function record(g,m){if(g.win||!Array.isArray(m)||m.length<2||S[g.b[m[0]]]!==g.turn||!dest(g.b,m[0]).includes(m[1])||(!berserk&&m.length!==2))throw Error('Illegal move');let r=applyStep(g.b,m.slice(0,2));let cap=[...r.cap];for(let j=2;j<m.length;j++){if(r.win||!r.cap.length||!continuations(r.b,m[j-1]).includes(m[j]))throw Error('Illegal continuation');r=applyStep(r.b,[m[j-1],m[j]]);cap.push(...r.cap)}r.cap=[...new Set(cap)];let turn=3-g.turn,keys=[...g.keys,key(r.b,turn)],win=r.win,why=r.why;if(!win&&keys.filter(x=>x===keys[keys.length-1]).length>=3){win=repetitionWinner;why=win===1?'Повторение: поражение белых':'Троекратное повторение'}if(!win&&!hasMove(r.b,turn)){win=g.turn;why='У соперника нет ходов'}return {...r,turn,win,why,keys,last:[m[0],m.at(-1)],log:[...g.log,{s:g.turn,m,cap:r.cap.length}]}}
-return {n,L,T,C,edge,goal,restricted,S,name,initial,dest,moves,apply,choose,start,record,exitFort,continuations,berserk,magpie,strong,corner,throneless,rulesVersion,repeatLoss};}
+function start(){let b=initial(),turn=config.firstTurn;return {b,turn,keys:[key(b,turn)],log:[],win:0,why:'',last:[],cap:[]}}
+function record(g,m){if(g.win||!Array.isArray(m)||m.length<2||S[g.b[m[0]]]!==g.turn||!dest(g.b,m[0]).includes(m[1])||(!berserk&&m.length!==2))throw Error('Illegal move');let r=applyStep(g.b,m.slice(0,2));let cap=[...r.cap];for(let j=2;j<m.length;j++){if(r.win||!r.cap.length||!continuations(r.b,m[j-1]).includes(m[j]))throw Error('Illegal continuation');r=applyStep(r.b,[m[j-1],m[j]]);cap.push(...r.cap)}r.cap=[...new Set(cap)];let turn=3-g.turn,keys=[...g.keys,key(r.b,turn)],win=r.win,why=r.why;if(!win&&keys.filter(x=>x===keys[keys.length-1]).length>=repeatCount){win=repetitionWinner;why=win===1?'Повторение: поражение белых':'Троекратное повторение'}if(!win&&!hasMove(r.b,turn)){win=g.turn;why='У соперника нет ходов'}return {...r,turn,win,why,keys,last:[m[0],m.at(-1)],log:[...g.log,{s:g.turn,m,cap:r.cap.length}]}}
+if(!preset&&!hasMove(setup,config.firstTurn))invalid('opening side has no legal move');
+return {n,L,T,C,edge,goal,restricted,S,name,initial,dest,moves,apply,choose,start,record,exitFort,continuations,berserk,magpie,strong,corner,throneless,rulesVersion,repeatLoss,config,officers,shield,fort,startA,startW};}
 
 
 const $=s=>document.getElementById(s);
@@ -563,7 +605,7 @@ function clockSuspend(){if(!clockLimit||$('game').hidden||!hist.length||hist.at(
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clockSuspend();else if(clockLimit&&!$('game').hidden&&!hist.at(-1)?.win){if(clockSide)clockStart(clockSide);else clockReady()}});
 window.addEventListener('pagehide',clockSuspend);
 setInterval(()=>{if(!clockLimit||$('game').hidden||!clockSide||clockStarted===null)return;if(!clockCheck())return;renderClocks();const now=performance.now();if(now-clockCheckpoint>=5000){clockCheckpoint=now;persist()}},100);
-const workerSource=Engine.toString()+'\nself.onmessage=e=>{let {mode,g,level,rulesVersion}=e.data;try{self.postMessage(Engine(mode,rulesVersion).choose(g,level))}catch(err){self.postMessage({error:String(err)})}}';
+const workerSource=Engine.toString()+'\nself.onmessage=e=>{let {mode,config,g,level,rulesVersion}=e.data;try{self.postMessage(Engine(config??mode,rulesVersion).choose(g,level))}catch(err){self.postMessage({error:String(err)})}}';
 const modes=Object.keys(variants);let slideIndex=0,stage='gallery',sound=true,audio=null;
 try{sound=localStorage.getItem('tafl.sound')!=='off';const last=localStorage.getItem('tafl.gallery');if(galleryModes().includes(last))slideIndex=galleryModes().indexOf(last)}catch(err){}
 function unlockAudio(){if(!sound)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audio=new AC()}if(audio&&audio.state==='suspended')audio.resume().catch(()=>{})}catch(err){}}
@@ -657,11 +699,11 @@ function render(){let g=hist[hist.length-1];if(draft.length){const q=e.apply(g.b
  meta.textContent=side===human?'':difficulty(level);meta.hidden=side===human;card.setAttribute('aria-label',t(side===1?'black':'white')+' · '+(side===human?t('you'):t('ai')+' · '+difficulty(level)));
  const active=!g.win&&!matchPaused&&g.turn===side;card.classList.toggle('activePlayer',active);if(active)card.setAttribute('aria-current','true');else card.removeAttribute('aria-current');
 }
-$('bc').textContent=b.filter(x=>e.S[x]===1).length+'/'+(n===7?8:n===9?16:24);
-$('wc').textContent=b.filter(x=>e.S[x]===2&&x!==3).length+'/'+(n===7?4:n===9?8:12);
+$('bc').textContent=b.filter(x=>e.S[x]===1).length+'/'+e.startA;
+$('wc').textContent=b.filter(x=>e.S[x]===2&&x!==3).length+'/'+e.startW;
 $('blackLocalCount').textContent=$('bc').textContent;$('whiteLocalCount').textContent=$('wc').textContent;
 let labels='ABCDEFGHIJK'.slice(0,n).split('');if(flip)labels.reverse();for(let id of ['labels','labels2']){$(id).style.gridTemplateColumns=`repeat(${n},1fr)`;$(id).innerHTML=labels.map(x=>`<span>${x}</span>`).join('')}$('ranks').style.gridTemplateRows=`repeat(${n},1fr)`;$('ranks').innerHTML=Array.from({length:n},(_,i)=>`<span>${n-i}</span>`).join('');$('board').style.gridTemplateColumns=`repeat(${n},1fr)`;$('board').innerHTML='';for(let j=0;j<e.L;j++){let i=flip?e.L-1-j:j,p=b[i],el=document.createElement('button');el.className='sq '+((i%n+Math.floor(i/n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'')+(g.last.includes(i)?'last ':'')+(g.cap.includes(i)?'cap ':'')+(sel===i?'sel':'');el.setAttribute('aria-label',e.name(i));el.innerHTML=squareIcon(e,i,j)+(p?`<span class="piece ${pieceClass(p)}">${pieceIcon(p)}</span>`:targets.includes(i)?'<span class="dot"></span>':'');el.onclick=()=>click(i);$('board').append(el)}const ended=!!g.win;if(ended){$('status').textContent=t('finished')+' · '+t(g.win===3?'draw':g.win===human?'won':'lost');$('statusSub').textContent=reason(g.why);$('status').style.color=g.win===3?'var(--draw)':(g.win===human?'var(--win)':'var(--lose)');}else if(matchPaused){$('status').textContent=t('pausedGame');$('statusSub').textContent='';$('status').style.color='';}else if(busy){$('status').textContent=t('thinking');$('statusSub').textContent='';$('status').style.color='';}else{$('status').textContent=t('yourTurn');$('statusSub').textContent=sel>=0?e.name(sel)+' · '+targets.length+' '+t('moves'):'';$('status').style.color='';}if(opponent==='local')renderLocal(g);document.querySelector('main').classList.toggle('pausedGame',matchPaused);if(draft.length&&!matchPaused)$('statusSub').textContent=t('chainHint');const canUndo=historyAllowed()&&undoIndex()>=0;$('undo').disabled=!canUndo;$('redo').disabled=!historyAllowed()||!future.length||ended;$('redo').hidden=false;$('undo').hidden=false;$('redo').title=clockLimit&&!ended&&!future.length?t('clockNoUndo'):'';$('undo').title=clockLimit&&!ended&&!future.length?t('clockNoUndo'):'';renderClocks();$('newGameAction').hidden=!ended;$('menuGameAction').hidden=!ended;$('gameActions').classList.toggle('ended',ended);$('matchResult').hidden=opponent==='local'||!ended;if(ended&&opponent!=='local'){$('resultHeadline').textContent=$('status').textContent;$('resultHeadline').style.color=$('status').style.color;$('resultReason').textContent=$('statusSub').textContent;}$('resultLog').hidden=!ended;$('moveControls').hidden=false;$('gameActions').hidden=opponent!=='local'&&!draft.length;const announcement=opponent==='local'?'':ended?$('status').textContent+' · '+$('statusSub').textContent:matchPaused?t('pausedGame'):g.turn===human?t('yourTurn'):t('thinking');if($('turnAnnouncement').textContent!==announcement)$('turnAnnouncement').textContent=announcement;document.querySelector('main').classList.toggle('resultGame',ended);if(!$('historyModal').hidden)renderHistory();syncResult(g)}
-function ai(){let g=hist[hist.length-1];if(matchPaused||opponent==='local'||g.win||g.turn===human)return;busy=true;clockStart(g.turn);if(hist.at(-1).win)return;render();let t=++token;async function done(o){if(t!==token||!clockFinishTurn())return;if(worker){worker.terminate();worker=null}if(o&&o.m){hist.push(stampClock(e.record(g,o.m)));stats='ИИ: глубина '+o.depth+' · '+o.nodes.toLocaleString('ru-RU')+' узлов'}else if(o&&o.error){stats='Ошибка поиска: '+o.error;let m=e.moves(g.b,g.turn)[0];if(m)hist.push(stampClock(e.record(g,m)))}const next=hist[hist.length-1];persist();tone(next.win?'end':next.cap.length?'capture':'move');render();if(next!==g)await animateBoardMove(g,next);if(t!==token)return;busy=false;render();clockReady();ai()}try{worker=new Worker(URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})));worker.onmessage=x=>done(x.data);worker.onerror=()=>{if(t!==token)return;worker.terminate();worker=null;setTimeout(()=>{if(t===token)done(e.choose(g,level))},20)};worker.postMessage({mode,g,level,rulesVersion:e.rulesVersion})}catch(err){setTimeout(()=>{if(t===token)done(e.choose(g,level))},20)}}
+function ai(){let g=hist[hist.length-1];if(matchPaused||opponent==='local'||g.win||g.turn===human)return;busy=true;clockStart(g.turn);if(hist.at(-1).win)return;render();let t=++token;async function done(o){if(t!==token||!clockFinishTurn())return;if(worker){worker.terminate();worker=null}if(o&&o.m){hist.push(stampClock(e.record(g,o.m)));stats='ИИ: глубина '+o.depth+' · '+o.nodes.toLocaleString('ru-RU')+' узлов'}else if(o&&o.error){stats='Ошибка поиска: '+o.error;let m=e.moves(g.b,g.turn)[0];if(m)hist.push(stampClock(e.record(g,m)))}const next=hist[hist.length-1];persist();tone(next.win?'end':next.cap.length?'capture':'move');render();if(next!==g)await animateBoardMove(g,next);if(t!==token)return;busy=false;render();clockReady();ai()}try{worker=new Worker(URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})));worker.onmessage=x=>done(x.data);worker.onerror=()=>{if(t!==token)return;worker.terminate();worker=null;setTimeout(()=>{if(t===token)done(e.choose(g,level))},20)};worker.postMessage({mode,config:e.config,g,level,rulesVersion:e.rulesVersion})}catch(err){setTimeout(()=>{if(t===token)done(e.choose(g,level))},20)}}
 async function commitMove(m){let g=hist.at(-1);if(!clockFinishTurn())return;const next=stampClock(e.record(g,m));draft=[];future=[];hist.push(next);sel=-1;busy=true;const turnToken=++token;persist();tone(next.win?'end':next.cap.length?'capture':'move');render();await animateBoardMove(g,next);if(turnToken!==token)return;busy=false;render();clockReady();ai()}
 async function click(i){let g=hist.at(-1),player=opponent==='local'?g.turn:human;if(matchPaused||busy||g.win||g.turn!==player||!clockCheck())return;const b=draft.length?e.apply(g.b,draft).b:g.b;if(!draft.length&&e.S[b[i]]===player){sel=sel===i?-1:i;render();return}if(sel<0||!(draft.length?e.continuations(b,sel):e.dest(b,sel)).includes(i))return;const m=draft.length?[...draft,i]:[sel,i],r=e.apply(g.b,m);if(e.berserk&&!r.win&&r.cap.length&&e.continuations(r.b,i).length){draft=m;sel=i;future=[];persist();tone('capture');render();return}await commitMove(m)}
 $('finishChain').onclick=()=>{if(draft.length&&!busy&&!matchPaused)commitMove(draft.slice())};

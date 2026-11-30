@@ -1,13 +1,13 @@
 {
   "name": "tafl",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "private": true,
   "description": "TAFL Club — Games of the North",
   "scripts": {
     "android:prepare": "node scripts/prepare-android.mjs",
     "android:debug": "npm run android:prepare && cd android && ./gradlew assembleDebug",
     "android:release": "npm run android:prepare && cd android && ./gradlew assembleRelease bundleRelease",
-    "test": "node scripts/smoke.mjs && node scripts/rules-audit.mjs",
+    "test": "node scripts/smoke.mjs && node scripts/rules-audit.mjs && node scripts/config-test.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "test:ai": "node scripts/ai-test.mjs",
     "benchmark:ai": "node scripts/ai-benchmark.mjs"
