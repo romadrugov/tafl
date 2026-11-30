@@ -51,17 +51,17 @@ function removeCustomGame(id){
  galleryPrefs.favorites=galleryPrefs.favorites.filter(k=>k!==id);galleryPrefs.hidden=galleryPrefs.hidden.filter(k=>k!==id);delete galleryPrefs.recent[id];saveGalleryPrefs();
 }
 const customRuleFields=[
- ['firstTurn',[1,2]],['kingMovement',['rook','step']],['kingCapture',['weak','strong','edge']],['restrictedCorners'],['encirclement'],['blockedKing'],['shieldwall'],['exitFort'],['officers'],['captureChains'],['repetition',['draw','whiteLoss']],['repetitionCount',[2,3,4,5]]
+ ['firstTurn',[1,2]],['kingMovement',['rook','step']],['kingCapture',['weak','strong','edge']],['restrictedCorners'],['encirclement'],['blockedKing'],['shieldwall'],['exitFort'],['captureChains'],['repetition',['draw','whiteLoss']],['repetitionCount',[2,3,4,5]]
 ];
 function customValue(k,v){if(typeof v==='boolean')return ct(v?'on':'off');if(k==='firstTurn')return t(v===1?'black':'white');if(k==='kingCapture'&&v==='edge')return ct('edgeKing');return typeof v==='number'?String(v):ct(v)}
 function customRuleSummary(config){
- const n=config.boardSize,coords=a=>a.map(i=>'ABCDEFGHIJKLM'[i%n]+(n-Math.floor(i/n))).join(', ');const eng=Engine(config);const rows=[[ct('exit'),coords(Array.from({length:n*n},(_,i)=>i).filter(eng.goal))],[ct('throne'),coords(Array.from({length:n*n},(_,i)=>i).filter(eng.isThrone))||ct('off')],...customRuleFields.map(([k])=>[ct(k),customValue(k,config[k])])];
+ const n=config.boardSize,coords=a=>a.map(i=>'ABCDEFGHIJKLM'[i%n]+(n-Math.floor(i/n))).join(', ');const eng=Engine(config);const rows=[[ct('exit'),coords(Array.from({length:n*n},(_,i)=>i).filter(eng.goal))],[ct('throne'),coords(Array.from({length:n*n},(_,i)=>i).filter(eng.isThrone))||ct('off')],...customRuleFields.map(([k])=>[ct(k),customValue(k,config[k])]),[ct('officers'),customValue('officers',config.officers)]];
  rows.push([ct('rules'),ct('noMove')+' '+ct('armed')+(config.throne?' '+ct('throneDetail'):'')+(config.captureChains?' '+ct('chainDetail'):'')+(config.officers?' '+ct('officerDetail'):'')]);
  return rows;
 }
 let constructorDraft=null,constructorOriginal='',constructorPiece=1;
 function constructorState(){return JSON.stringify({title:constructorDraft?.title,config:constructorDraft?.config})}
-function editableConfig(config){const n=config.boardSize,L=n*n,C=[0,n-1,L-n,L-1];return {...config,initialBoard:Array.from(config.initialBoard,Number),escapeSquares:config.escapeSquares?[...config.escapeSquares]:Array.from({length:L},(_,i)=>i).filter(i=>config.escape==='corners'?C.includes(i):i<n||i>=L-n||i%n===0||i%n===n-1),throneSquares:config.throneSquares?[...config.throneSquares]:config.throne?[(L-1)/2]:[]}}
+function editableConfig(config){const n=config.boardSize,L=n*n,C=[0,n-1,L-n,L-1];return {...config,officers:Array.from(config.initialBoard,Number).some(p=>p===4||p===5),initialBoard:Array.from(config.initialBoard,Number),escapeSquares:config.escapeSquares?[...config.escapeSquares]:Array.from({length:L},(_,i)=>i).filter(i=>config.escape==='corners'?C.includes(i):i<n||i>=L-n||i%n===0||i%n===n-1),throneSquares:config.throneSquares?[...config.throneSquares]:config.throne?[(L-1)/2]:[]}}
 function blankConfig(){const c=editableConfig(Engine('brandubh').config);return {...c,initialBoard:Array(c.boardSize**2).fill(0),escapeSquares:[],throneSquares:[],throne:false,restrictedCorners:false}}
 let constructorModalTrigger=null,constructorCancel=null;
 function closeConstructorModal(accepted=false){const cancel=constructorCancel,trigger=constructorModalTrigger;constructorCancel=null;constructorModalTrigger=null;$('constructorModal').hidden=true;trigger?.focus({preventScroll:true});if(!accepted)cancel?.()}
@@ -77,7 +77,7 @@ function constructorConfirm(message,fn,{trigger=document.activeElement,onCancel=
 }
 for(const [l,title,action] of [['en','Confirm','Continue'],['ru','Подтверждение','Продолжить'],['es','Confirmar','Continuar']])Object.assign(customCopy[l],{confirmTitle:title,confirmAction:action});
 function constructorCheck(){
- const title=customTitle(constructorDraft.title),c=constructorDraft.config;
+ const title=customTitle(constructorDraft.title),c=constructorDraft.config;c.officers=c.initialBoard.some(p=>p===4||p===5);
  let msg='',eng=null;
  if(!title)msg=ct('invalidName');
  else if(c.initialBoard.filter(x=>x===3).length!==1||!c.initialBoard.some(x=>x===1||x===4))msg=ct('invalidBoard');
@@ -92,29 +92,30 @@ function constructorSize(parent,c,q){
  const row=constructorEl('label','constructorField'),caption=constructorEl('span','',ct('size')+' · '+c.boardSize+'×'+c.boardSize),slider=constructorEl('input');slider.type='range';slider.id='constructor-size';slider.min=5;slider.max=13;slider.step=2;slider.value=c.boardSize;
  const reset=()=>{slider.value=String(c.boardSize);caption.textContent=ct('size')+' · '+c.boardSize+'×'+c.boardSize};
  slider.oninput=()=>caption.textContent=ct('size')+' · '+slider.value+'×'+slider.value;
- slider.onchange=()=>{const n=Number(slider.value);if(n===c.boardSize)return;const apply=()=>{q.config={...c,boardSize:n,initialBoard:Array(n*n).fill(0),escapeSquares:[],throneSquares:[],throne:false};constructorRender()};if(constructorHasBoard(c)){reset();constructorConfirm('resize',apply,{trigger:slider,onCancel:reset})}else apply()};row.append(caption,slider);parent.append(row)
+ slider.onchange=()=>{const n=Number(slider.value);if(n===c.boardSize)return;const apply=()=>{q.config={...c,boardSize:n,initialBoard:Array(n*n).fill(0),escapeSquares:[],throneSquares:[],throne:false,officers:false};constructorRender()};if(constructorHasBoard(c)){reset();constructorConfirm('resize',apply,{trigger:slider,onCancel:reset})}else apply()};row.append(caption,slider);parent.append(row)
 }
 function constructorBoardRender(){
  const c=constructorDraft.config,n=c.boardSize,L=n*n,T=(L-1)/2,C=[0,n-1,L-n,L-1],board=$('constructorBoard'),palette=$('constructorPalette');
  const eng={n,T,C,isThrone:i=>c.throneSquares.includes(i),restricted:i=>c.throneSquares.includes(i)||c.restrictedCorners&&(C.includes(i)||c.escapeSquares.includes(i)),goal:i=>c.escapeSquares.includes(i)};
- if(!c.officers&&typeof constructorPiece==='number'&&constructorPiece>3)constructorPiece=1;
  palette.replaceChildren();
- for(const [p,key] of [[0,'empty'],[1,'black'],[2,'white'],[3,'king'],...(c.officers?[[4,'commander'],[5,'knight']]:[])]){
+ for(const [p,key] of [[0,'empty'],[1,'black'],[2,'white'],[3,'king'],[4,'commander'],[5,'knight']]){
   const b=constructorButton('',()=>{constructorPiece=p;constructorBoardRender()},'constructorToken');b.dataset.piece=p;b.setAttribute('aria-label',ct(key));b.setAttribute('aria-pressed',String(constructorPiece===p));b.title=ct(key);
   if(p){const token=constructorEl('span','piece '+pieceClass(p));token.innerHTML=pieceIcon(p);b.append(token)}else b.append(constructorEl('span','constructorErase','×'));
   palette.append(b);
  }
  // Use the same square marker renderer as the actual board. Interior exits,
  // edge exits and corner exits automatically get their proper in-game symbol.
- const iconEngine={n:5,T:12,C:[0,4,20,24],isThrone:i=>i===12,restricted:i=>i===12,goal:i=>i===6};
- for(const [p,key,index] of [['exit','exit',6],['throne','throne',12],['eraseSpecial','eraseSpecial',12]]){
+ const iconEngine={n:5,T:12,C:[0,4,20,24],isThrone:i=>i===12,restricted:i=>i===12,goal:i=>i===2};
+ for(const [p,key,index] of [['exit','exit',2],['throne','throne',12]]){
   const b=constructorButton('',()=>{constructorPiece=p;constructorBoardRender()},'constructorToken constructorSpecialToken');b.dataset.special=p;b.title=ct(key);b.setAttribute('aria-label',ct(key));b.setAttribute('aria-pressed',String(constructorPiece===p));
-  const mark=constructorEl('span','constructorSquareToken');mark.innerHTML=squareIcon(iconEngine,index);if(p==='eraseSpecial'){mark.classList.add('constructorSquareErase');mark.append(constructorEl('span','constructorErase','×'))}b.append(mark);palette.append(b);
+  const mark=constructorEl('span','constructorSquareToken');mark.innerHTML=squareIcon(iconEngine,index);b.append(mark);palette.append(b);
  }
+ const help=$('constructorOfficerHelp');help.hidden=constructorPiece!==4&&constructorPiece!==5;help.textContent=ct('officers')+' · ?';
  board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';board.replaceChildren();
  for(let i=0;i<L;i++){
   const p=c.initialBoard[i],b=constructorButton('',()=>{
-   if(typeof constructorPiece==='string'){const target=constructorPiece==='exit'?'escapeSquares':constructorPiece==='throne'?'throneSquares':null;const existed=target&&c[target].includes(i);for(const key of ['escapeSquares','throneSquares'])c[key]=c[key].filter(j=>j!==i);if(target&&!existed)c[target].push(i);c.throne=c.throneSquares.length>0;constructorBoardRender();constructorCheck();return}
+   if(constructorPiece===0){if(p)c.initialBoard[i]=0;else{c.escapeSquares=c.escapeSquares.filter(j=>j!==i);c.throneSquares=c.throneSquares.filter(j=>j!==i);c.throne=c.throneSquares.length>0}constructorBoardRender();constructorCheck();return}
+   if(typeof constructorPiece==='string'){const target=constructorPiece==='exit'?'escapeSquares':'throneSquares';const existed=target&&c[target].includes(i);for(const key of ['escapeSquares','throneSquares'])c[key]=c[key].filter(j=>j!==i);if(target&&!existed)c[target].push(i);c.throne=c.throneSquares.length>0;constructorBoardRender();constructorCheck();return}
    if(constructorPiece===3){for(let j=0;j<L;j++)if(c.initialBoard[j]===3)c.initialBoard[j]=0}
    c.initialBoard[i]=p===constructorPiece?0:constructorPiece;constructorBoardRender();constructorCheck();
   },'sq '+((i%n+Math.floor(i/n))%2?'alt ':'')+(eng.goal(i)?'goal ':'')+(eng.restricted(i)?'restricted ':''));
@@ -135,7 +136,7 @@ function constructorRender(){
  const rules=$('constructorRules');rules.replaceChildren(constructorEl('h3','',ct('rules')));
  for(const [k,values] of customRuleFields){
   if(values)constructorSelect(rules,k,values,c[k],v=>{c[k]=v;constructorBoardRender();constructorCheck()});
-  else{const row=constructorEl('div','constructorToggle'),check=constructorEl('input');check.id='constructor-'+k;check.type='checkbox';check.checked=c[k];check.onchange=()=>{c[k]=check.checked;constructorBoardRender();constructorCheck()};const label=constructorEl('label','',ct(k));label.htmlFor=check.id;const help=constructorButton('?',()=>constructorHelp(k,help),'constructorHelp');help.setAttribute('aria-label',ct(k)+' · ?');row.append(label,help,check);rules.append(row)}
+  else{const row=constructorEl('div','constructorToggle'),check=constructorEl('input');check.id='constructor-'+k;check.type='checkbox';check.checked=c[k];check.onchange=()=>{c[k]=check.checked;constructorBoardRender();constructorCheck()};const label=constructorEl('label','',ct(k));label.htmlFor=check.id;const help=constructorButton('?',()=>constructorHelp(k,help),'constructorHelp');help.dataset.rule=k;help.setAttribute('aria-label',ct(k)+' · ?');row.append(label,help,check);rules.append(row)}
  }
  const actions=$('constructorActions');actions.replaceChildren();
  if(q.id){actions.append(constructorEl('p','constructorHint',ct('saveHint')),constructorButton(ct('duplicate'),()=>{const eng=constructorCheck();if(!eng)return;try{const row=putCustomGame(q.title,eng.config);finishConstructor(row.id)}catch{constructorFailure()} }),constructorButton(ct('remove'),()=>constructorConfirm('deleteQuestion',()=>{try{removeCustomGame(q.id);finishConstructor(null)}catch{constructorFailure()}}),'danger'))}
@@ -156,6 +157,7 @@ function closeConstructor(){
  const exit=()=>{$('constructorPage').hidden=true;constructorDraft=null;$('constructorBtn').focus({preventScroll:true})};if(constructorDraft&&constructorOriginal!==constructorState())constructorConfirm('discard',exit,{trigger:$('constructorBack')});else exit();
 }
 function initConstructor(){
+ $('constructorOfficerHelp').onclick=()=>constructorHelp('officers',$('constructorOfficerHelp'));
  $('constructorModalClose').onclick=()=>closeConstructorModal();$('constructorModal').onclick=e=>{if(e.target===$('constructorModal'))closeConstructorModal()};$('constructorBtn').onclick=()=>openConstructor();$('constructorBack').onclick=closeConstructor;
  $('constructorSave').onclick=()=>{const eng=constructorCheck();if(!eng)return;try{const q=putCustomGame(constructorDraft.title,eng.config,constructorDraft.id);finishConstructor(q.id)}catch{constructorFailure()}};
  $('constructorClear').onclick=()=>{if(!constructorHasBoard(constructorDraft.config))return;constructorConfirm('clearQuestion',()=>{constructorDraft.config.initialBoard.fill(0);constructorDraft.config.escapeSquares=[];constructorDraft.config.throneSquares=[];constructorDraft.config.throne=false;constructorBoardRender();constructorCheck()},{trigger:$('constructorClear'),confirmLabel:ct('clear')})};

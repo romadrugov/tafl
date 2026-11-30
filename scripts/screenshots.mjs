@@ -544,10 +544,10 @@ await page.locator('#constructorBtn').click();await page.locator('#constructorPa
 assert(await page.locator('#constructorSave').isDisabled());
 assert.equal(await page.locator('#constructorName').inputValue(),'TAFL game #1');
 assert.equal(await page.locator('#constructor-template-value').textContent(),await page.evaluate(()=>ct('choose')));
-assert.equal(await page.locator('#constructorPalette [data-special]').count(),3);
+assert.equal(await page.locator('#constructorPalette [data-special]').count(),2);assert.equal(await page.locator('#constructorPalette [data-piece]').count(),6);assert.equal(await page.locator('#constructor-officers').count(),0);
 assert.equal(await page.locator('#constructorSpecialPalette').count(),0);
 assert(await page.locator('#constructorPalette [data-special=throne] .throneMark').count());
-assert(await page.locator('#constructorPalette [data-special=exit] svg').count());
+assert(await page.locator('#constructorPalette [data-special=exit] .edgeMark').count());
 assert(await page.evaluate(()=>document.getElementById('constructorPalette').getBoundingClientRect().bottom<document.getElementById('constructorBoard').getBoundingClientRect().top));
 await page.locator('#constructor-template').click();await page.locator('#pickerOptions [data-value="brandubh"]').click();assert.equal(await page.locator('#constructor-template-value').textContent(),'Brandubh');
 await page.locator('#constructor-template').click();await page.locator('#pickerOptions [data-value=""]').click();assert(await page.locator('#constructorModal').isVisible());await page.locator('#constructorConfirmCancel').click();assert.equal(await page.locator('#constructor-template-value').textContent(),'Brandubh');
@@ -559,11 +559,12 @@ const specialCustom=async (p,i)=>{await page.locator('#constructorPalette [data-
 assert(await page.locator('#constructorClear').isDisabled());await resizeCustom(9);assert.equal(await page.locator('#constructorBoard .sq').count(),81);await resizeCustom(5);assert.equal(await page.locator('#constructorBoard .sq').count(),25);
 assert.equal(await page.locator('#constructorBoard .piece').count(),0);
 await specialCustom('throne',18);assert(await page.locator('#constructorClear').isEnabled());await page.locator('#constructorClear').click();assert(await page.locator('#constructorModal').isVisible());await page.locator('#constructorConfirmCancel').click();assert.equal(await page.locator('#constructorBoard .throneMark').count(),1);assert.equal(await page.locator('#constructorPalette [data-special=throne] .throneMark path').getAttribute('d'),await page.locator('#constructorBoard .throneMark path').getAttribute('d'));await page.locator('#constructorClear').click();await page.locator('#constructorConfirmAccept').click();assert.equal(await page.locator('#constructorBoard .throneMark').count(),0);assert(await page.locator('#constructorClear').isDisabled());
-await placeCustom(1,6);await placeCustom(3,12);assert(await page.locator('#constructorSave').isDisabled());await specialCustom('exit',2);await specialCustom('throne',18);await specialCustom('throne',19);assert.equal(await page.locator('#constructorBoard .throneMark').count(),2);await specialCustom('eraseSpecial',18);await specialCustom('eraseSpecial',19);
+await placeCustom(1,6);await placeCustom(3,12);assert(await page.locator('#constructorSave').isDisabled());await specialCustom('exit',2);await specialCustom('throne',18);await specialCustom('throne',19);assert.equal(await page.locator('#constructorBoard .throneMark').count(),2);await placeCustom(0,18);await placeCustom(0,19);assert.equal(await page.locator('#constructorBoard .throneMark').count(),0);
+await placeCustom(4,6);await placeCustom(5,8);assert(await page.locator('#constructorSave').isEnabled());assert(await page.evaluate(()=>constructorCheck().config.officers));assert(await page.locator('#constructorOfficerHelp').isVisible());await page.locator('#constructorOfficerHelp').click();assert(await page.locator('#tutorialPage').isVisible());await page.locator('#tutorialBack').click();await placeCustom(0,8);await placeCustom(1,6);assert(!(await page.evaluate(()=>constructorCheck().config.officers)));
 const helpBefore=await page.evaluate(()=>({draft:constructorState(),progress:JSON.stringify(tutorialProgress),locale:lang}));
 for(const locale of ['en','ru','es']){
  await page.evaluate(l=>{lang=l;constructorRender()},locale);
- for(let j=0;j<7;j++){
+ for(let j=0;j<6;j++){
   await page.locator('.constructorHelp').nth(j).click();assert(await page.locator('#tutorialPage').isVisible());assert(await page.locator('#tutorialPage').evaluate(el=>el.classList.contains('constructorHelpMode')));assert(await page.locator('#constructorPage').evaluate(el=>el.inert));
   const count=await page.evaluate(()=>tutorialHelpSession.scenes.length);assert(count>=2);assert(await page.locator('#tutorialPrevious').isDisabled());
   for(let k=0;k<count;k++){assert((await page.locator('#tutorialInstruction').textContent()).length>10);assert(await page.locator('#tutorialBoard .sq').count()>=49);assert.equal(await page.locator('#tutorialCounter').textContent(),(k+1)+' / '+count);if(locale==='ru')await page.screenshot({path:'previews/constructor-help-'+j+'-'+k+'.png'});if(k+1<count)await page.locator('#tutorialNext').click()}
@@ -573,7 +574,7 @@ for(const locale of ['en','ru','es']){
 await page.locator('.constructorHelp').first().click();await page.evaluate(()=>window.taflBack());assert(await page.locator('#tutorialPage').isHidden());assert(!(await page.locator('#constructorPage').evaluate(el=>el.inert)));
 await page.evaluate(l=>{lang=l;constructorRender()},helpBefore.locale);
 assert.deepEqual(await page.evaluate(()=>({draft:constructorState(),progress:JSON.stringify(tutorialProgress),locale:lang})),helpBefore);
-console.log('All seven illustrated constructor help topics, three locales, navigation and isolated draft/progress passed');
+console.log('All six checkbox help topics and officer palette help, navigation and isolated draft/progress passed');
 await page.locator('#constructor-firstTurn').click();assert(await page.locator('#pickerModal').isVisible());assert.equal(await page.locator('#pickerOptions .pickerMark').count(),2);await page.keyboard.press('Escape');assert(!(await page.locator('#pickerModal').isVisible()));assert(await page.locator('#constructorPage').isVisible());await page.locator('#constructor-firstTurn').click();await page.locator('#pickerOptions [data-value="2"]').click();
 assert(await page.locator('#constructorSave').isEnabled());assert.equal(await page.locator('#constructorTransfer').count(),0);
 const exported=await page.evaluate(()=>({config:constructorCheck().config}));assert.equal(exported.config.boardSize,5);assert.equal(exported.config.firstTurn,2);
