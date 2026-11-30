@@ -32,3 +32,7 @@ Production Medium reproduced the player's 23rd and 31st plies (B4–B6 and A4–
 
 ## Benchmark
 Run `npm run benchmark:ai` (long), or `TAFL_MODES=magpie TAFL_PAIRS=0:1 TAFL_PLIES=40 TAFL_WORK=6000 npm run benchmark:ai` for a short constrained run. Paired colors, seeded Easy choices. Work limit only reduces optional minimax; mandatory safety and bounded proofs still run. Wall-clock budgets make exact results machine-dependent. No claim of solved play or statistically established win rates. Full strength/performance validation on Android remains necessary.
+
+## Additional executed checks
+- Independent exhaustive two-black-move fixture: king C1, attackers B1/E1/D2/C3. No immediate victory. Exactly two winning first moves (C3–C2 and B1–B2); production Medium chose C3–C2 with the proof flag, independently confirmed against every legal reply. Fixture now runs at Medium, Hard and Impossible in CI.
+- From the reported final board, with fresh repetition history, a 12-ply production Medium-vs-Medium continuation remained unfinished, with no captures. Thus the original endgame is not proven solved, and the AI may still shuffle. This is not a claim of a guaranteed win or a complete strength benchmark.

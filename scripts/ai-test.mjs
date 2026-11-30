@@ -56,3 +56,13 @@ for(const mode of ['historical','ardri','tawlbwrdd','magpie','berserk']){
 
 // Regression from the reported Medium game, using production profiles.
 console.log('Magpie corner-trap regression',JSON.stringify(new Function(ctx.Engine.toString()+'\n'+"\n // User-reported Magpie game: two avoidable losses to the identical corner trap.\n const e=Engine('magpie'),seq=\"D6-C6 D5-E5 B4-B5 E4-E3 F4-E4 E3-F3 C6-E6 F3-F4 E6-E4 D4-D5 B5-B4 D5-E5 E4-E3 E5-E6 G4-G6 E6-F6 D7-F7 F6-F5 G6-G5 F5-F6 G5-G6 F6-F5 B4-B6 F5-G5 B6-G6 G5-F5 G6-G5 F5-F6 G5-G6 F6-F5 A4-A6 F5-G5 A6-G6 G5-F5 G6-G5 F5-F6 G5-G6 F6-F5 G6-G5 F5-F6 D1-C1 F6-F5 C1-C3 F5-F6 E3-E7 F6-E6 F7-F6 E6-D6 C3-C6 D6-D5 D2-B2 D5-D4 B2-B7 D4-D3 C6-D6 D3-D2 B7-B3 D2-C2 B3-B2 C2-C1 D6-D1 C1-C2 D1-C1 C2-D2 E7-E2 D2-C2 F6-A6 C2-D2 A6-A3 D2-D1 E2-E1\".split(' '),parse=s=>s.split('-').map(x=>(7-Number(x[1]))*7+x.charCodeAt(0)-65),name=m=>m.map(e.name).join('-');\n let g=e.start();const reports=[];\n function risk(g,m){const q=e.record(g,m);return q.win?0:Math.max(0,...e.moves(q.b,2).map(x=>e.record(q,x).cap.length))}\n for(let i=0;i<seq.length;i++){\n  if([22,30].includes(i)){\n   if(risk(g,parse(seq[i]))!==1)throw Error('Reported corner trap not reproduced');\n   const start=Date.now(),r=e.choose(g,1,{random:()=>.5});\n   if(!r||risk(g,r.m)!==0)throw Error('Medium still sacrifices a soldier on ply '+(i+1)+' '+name(r.m));\n   reports.push({ply:i+1,old:seq[i],now:name(r.m),replyCapture:0,depth:r.depth,ms:Date.now()-start});\n  }\n  g=e.record(g,parse(seq[i]));\n }\n if(g.b.join('')!==['0000000','0000000','0000001','0000000','1000000','0100000','0013100'].join(''))throw Error('Magpie full replay differs');\n return reports;")()));
+
+ // Independent exhaustive two-black-move proof (no immediate victory).
+{
+ const e=ctx.Engine('magpie'),idx=s=>(7-Number(s[1]))*7+s.charCodeAt(0)-65,b=Array(49).fill(0);
+ b[idx('C1')]=3;for(const s of ['B1','E1','D2','C3'])b[idx(s)]=1;
+ const g=state(e,b,1),legal=e.moves(b,1);
+ const force2=m=>{const q=e.record(g,m);return q.win===1||!q.win&&e.moves(q.b,2).every(w=>{const r=e.record(q,w);return r.win===1||!r.win&&e.moves(r.b,1).some(a=>e.record(r,a).win===1)})};
+ assert(!legal.some(m=>e.record(g,m).win===1));assert(legal.some(force2));
+ for(const level of [1,2,3]){const r=check(e,g,level);assert(force2(r.m),'Magpie forced capture missed at level '+level);console.log('Magpie exact two-turn capture',level,r.m.map(e.name).join('-'),r.forcedCapture===true)}
+}
