@@ -203,3 +203,7 @@ Move streak to the left of statistics and settings. Grid gallery scrolls indepen
 ## 0.14.0
 
 Rules audit: revisioned repetition policy for Brandubh, Tablut and Copenhagen, matching AI and guide, backward-compatible saves and worker. Deterministic movement/capture/replay tests for all nine variants and rotated shieldwalls. See RULES-AUDIT.md for sources, results and limitations. No general AI strength changes.
+
+## 0.14.1
+
+AI: Magpie king path/mobility/capture-side evaluation, bounded exact lone-king capture proof, Medium safeguards against avoidable lone-king captures, root net capture and repetition bias with shifted alpha-beta windows. Preserve immediate wins and legal-move safety across all modes; no rule changes. Reported 71-ply Magpie replay and two tactical blunders added to AI regression tests. Optional `npm run benchmark:ai` runs paired self-play across all nine variants and reports wins, unfinished games, depth and latency. See AI-AUDIT.md.
