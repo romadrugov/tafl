@@ -548,13 +548,14 @@ const placeCustom=async (p,i)=>{await page.locator('#constructorPalette [data-pi
 const specialCustom=async (p,i)=>{await page.locator('#constructorSpecialPalette [data-special="'+p+'"]').click();await page.locator('#constructorBoard [data-index="'+i+'"]').click()};
 await resizeCustom(5);assert.equal(await page.locator('#constructorBoard .sq').count(),25);
 assert.equal(await page.locator('#constructorBoard .piece').count(),0);
-await placeCustom(1,6);await placeCustom(3,12);await specialCustom('exit',2);
+await placeCustom(1,6);await placeCustom(3,12);assert(await page.locator('#constructorSave').isDisabled());await specialCustom('exit',2);await specialCustom('throne',18);await specialCustom('throne',19);assert.equal(await page.locator('#constructorBoard .throneMark').count(),2);await specialCustom('eraseSpecial',18);await specialCustom('eraseSpecial',19);
+await page.locator('.constructorHelp').first().click();assert(await page.locator('#constructorModal').isVisible());await page.locator('#constructorModalClose').click();
 await page.locator('#constructor-firstTurn').click();await page.locator('#constructorModalBody [data-value="2"]').click();
 assert(await page.locator('#constructorSave').isEnabled());assert.equal(await page.locator('#constructorTransfer').count(),0);
 const exported=await page.evaluate(()=>({config:constructorCheck().config}));assert.equal(exported.config.boardSize,5);assert.equal(exported.config.firstTurn,2);
 const customAI=await page.evaluate(async config=>{const eng=Engine(config),url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})),w=new Worker(url);try{const result=await new Promise((resolve,reject)=>{w.onmessage=ev=>resolve(ev.data);w.onerror=reject;w.postMessage({config,g:eng.start(),level:0,rulesVersion:2})});return !result.error&&eng.moves(eng.initial(),2).some(m=>m.join()===result.m.join())}finally{w.terminate();URL.revokeObjectURL(url)}},exported.config);assert(customAI);
 await page.screenshot({path:'previews/constructor.png'});await page.locator('#constructorSave').click();
-const id=await page.evaluate(()=>Object.keys(customGames)[0]);assert(id.startsWith('custom-'));
+const id=await page.evaluate(()=>Object.keys(customGames)[0]);assert(id.startsWith('custom-'));assert.equal(await page.locator('#galleryMy').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#variants .slide').count(),1);await page.locator('#galleryAll').click();assert(await page.locator('[data-variant="'+id+'"]').count());await page.locator('#galleryMy').click();
 const card=page.locator('[data-variant="'+id+'"]');assert.equal(await card.locator('h2').textContent(),'Test <custom> 5');assert.equal(await card.locator('h2 custom').count(),0);
 await card.locator('.newChoice').click();await page.locator('#howToPlay').click();assert(await page.locator('#guidePage').isVisible());assert.equal(await page.locator('.guideCard').count(),15);await page.locator('#guideBack').click();
 await page.locator('#opponents [data-value="local"]').click();await page.locator('#play').click();
