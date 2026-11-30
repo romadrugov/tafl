@@ -40,7 +40,7 @@ function saveCustomRows(rows){localStorage.setItem(CUSTOM_KEY,JSON.stringify(row
 function putCustomGame(title,config,id=null){
  const row=customNormalize({id:id||'custom-'+newGameId().toLowerCase(),title,config});
  const next=Object.values(customGames);const index=next.findIndex(q=>q.id===row.id);if(index>=0)next[index]=row;else next.push(row);
- saveCustomRows(next);customGames[row.id]=row;if(index<0){try{localStorage.setItem(CUSTOM_NUMBER_KEY,String(nextCustomNumber()))}catch{}}syncCustomCatalog();return row;
+ const number=index<0?nextCustomNumber():null;saveCustomRows(next);customGames[row.id]=row;if(number!==null){try{localStorage.setItem(CUSTOM_NUMBER_KEY,String(Math.max(number+1,nextCustomNumber())))}catch{}}syncCustomCatalog();return row;
 }
 function removeCustomGame(id){
  if(!customGames[id])return;
