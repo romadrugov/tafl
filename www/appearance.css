@@ -762,4 +762,4 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #bra
 main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #menu{flex:1 1 0;min-height:0;overflow:hidden}
 #galleryStage.gridView:not([hidden]){flex:1 1 0;min-height:0;overflow:hidden}
 #galleryStage.gridView .galleryToolbar{flex:0 0 auto}
-#galleryStage.gridView #variants.galleryGrid{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;align-content:start;scrollbar-width:none;padding-bottom:10px}
+#galleryStage.gridView #variants.galleryGrid{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;align-content:start;grid-auto-rows:max-content;scrollbar-width:none;padding-bottom:10px}
