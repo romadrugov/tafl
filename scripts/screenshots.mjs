@@ -553,6 +553,8 @@ await page.locator('#constructor-throne').uncheck();
 assert(await page.locator('#constructorSave').isEnabled());
 await page.locator('#constructorTransfer summary').click();await page.locator('#constructorExport').click();
 const exported=JSON.parse(await page.locator('#constructorJSON').inputValue());assert.equal(exported.config.boardSize,5);assert.equal(exported.config.firstTurn,2);
+page.once('dialog',d=>d.accept());await page.locator('#constructorImport').click();assert.equal(await page.locator('#constructorName').inputValue(),'Test <custom> 5');assert(await page.locator('#constructorSave').isEnabled());
+const customAI=await page.evaluate(async config=>{const eng=Engine(config),url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})),w=new Worker(url);try{const result=await new Promise((resolve,reject)=>{w.onmessage=ev=>resolve(ev.data);w.onerror=reject;w.postMessage({config,g:eng.start(),level:0,rulesVersion:2})});return !result.error&&eng.moves(eng.initial(),2).some(m=>m.join()===result.m.join())}finally{w.terminate();URL.revokeObjectURL(url)}},exported.config);assert(customAI);
 await page.screenshot({path:'previews/constructor.png'});await page.locator('#constructorSave').click();
 const id=await page.evaluate(()=>Object.keys(customGames)[0]);assert(id.startsWith('custom-'));
 const card=page.locator('[data-variant="'+id+'"]');assert.equal(await card.locator('h2').textContent(),'Test <custom> 5');assert.equal(await card.locator('h2 custom').count(),0);
@@ -566,8 +568,9 @@ await page.locator('#constructorName').fill('Edited custom');page.once('dialog',
 assert.equal(await page.evaluate(id=>customGames[id].config.boardSize,id),7);
 await page.reload();assert.equal(await page.evaluate(id=>customGames[id].title,id),'Edited custom');
 await page.locator('[data-variant="'+id+'"] .continueLocalChoice').click();assert.equal(await page.locator('#board .sq').count(),25);assert.equal(await page.evaluate(()=>hist.at(-1).log.length),1);
-await page.evaluate(()=>{menu();galleryChange(()=>{galleryPrefs.view='grid';galleryPrefs.filter='all'})});await page.locator('[data-variant="'+id+'"] .galleryTileOpen').click();
+await page.locator('#board .sq').nth(6).click();await page.locator('#board .sq').nth(5).click();await page.waitForFunction(()=>!busy);await page.locator('#board .sq').nth(7).click();await page.locator('#board .sq').nth(2).click();await page.waitForFunction(()=>hist.at(-1).win===2&&!busy);assert.equal(await page.evaluate(id=>readResults().filter(r=>r.mode===id).length,id),1);
+await page.evaluate(()=>{start(true);stop();persist();menu();galleryChange(()=>{galleryPrefs.view='grid';galleryPrefs.filter='all'})});await page.locator('[data-variant="'+id+'"] .galleryTileOpen').click();
 await page.locator('#galleryGameBody .galleryGameActions button').last().click();assert(await page.locator('#constructorPage').isVisible());
 page.once('dialog',d=>d.accept());await page.locator('#constructorActions .danger').click();assert.equal(await page.evaluate(id=>!!customGames[id],id),false);assert.equal(await page.evaluate(id=>readSave(id,'local'),id),null);
-assert.equal(await page.locator('[data-variant="'+id+'"]').count(),0);console.log('Custom constructor save, rules, snapshot, reload, grid edit and delete passed');
+assert.equal(await page.locator('[data-variant="'+id+'"]').count(),0);assert.equal(await page.evaluate(id=>readResults().filter(r=>r.mode===id).length,id),1);console.log('Custom constructor import/export, worker, save, rules, snapshot, reload, results, grid edit and delete passed');
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}

@@ -30,7 +30,7 @@ function statsGameOptions(){const map=new Map(modes.map(k=>[k,variants[k].title]
 function saveCustomRows(rows){localStorage.setItem(CUSTOM_KEY,JSON.stringify(rows))}
 function putCustomGame(title,config,id=null){
  const row=customNormalize({id:id||'custom-'+newGameId().toLowerCase(),title,config});
- const next=Object.values(customGames).filter(q=>q.id!==row.id).concat(row);
+ const next=Object.values(customGames);const index=next.findIndex(q=>q.id===row.id);if(index>=0)next[index]=row;else next.push(row);
  saveCustomRows(next);customGames[row.id]=row;syncCustomCatalog();return row;
 }
 function removeCustomGame(id){
@@ -61,7 +61,7 @@ function constructorCheck(){
  let msg='',eng=null;
  if(!title)msg=ct('invalidName');
  else if(c.initialBoard.filter(x=>x===3).length!==1||!c.initialBoard.some(x=>x===1||x===4))msg=ct('invalidBoard');
- else try{eng=Engine(c);if(!eng.moves(eng.initial(),eng.config.firstTurn).length)throw Error('no moves')}catch{msg=ct('invalidRules')}
+ else try{eng=Engine(c)}catch{msg=ct('invalidRules')}
  err.textContent=msg;err.hidden=!msg;$('constructorSave').disabled=!!msg;
  return msg?null:eng;
 }

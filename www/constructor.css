@@ -37,3 +37,5 @@
 .constructorTransferButtons button{font-size:12px;padding:8px}
 #constructorBtn{color:var(--text);background:var(--panel2);border:1px solid var(--line)}
 @media(max-width:350px){.constructorHead{padding:9px 12px}.constructorHead h2{font-size:16px}#constructorScroll{padding:10px}.constructorField,.constructorToggle{font-size:12px}#constructorPalette .constructorToken{width:36px;height:36px}.constructorToken .piece{width:25px;height:25px}#galleryStage .galleryFilters button{padding-inline:6px}}
+
+#constructorError{width:min(calc(100% - 28px),612px);margin:8px auto 0;flex-shrink:0}
