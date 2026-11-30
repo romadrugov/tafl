@@ -195,3 +195,7 @@ Daily streak replaces the planned archive milestone (archive deferred). One comp
 ## 0.13.1
 
 Streak shortcut is the third header action, alongside statistics and settings. Compact seven-day rolling window including today, actual in-game king pieces for completed days, empty markers for missed days and a separate today outline. No change to the result ledger or streak qualification.
+
+## 0.13.2
+
+Move streak to the left of statistics and settings. Grid gallery scrolls independently while the header and filters remain in place, including under Android safe-area insets. Remove redundant completion footer from streak dialog. Streak calculations and stored results are unchanged.

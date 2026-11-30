@@ -21,9 +21,9 @@ function streakSummary(rows,now=new Date()){
  return {today,days,current,best,done};
 }
 const streakWords={
- en:{title:'Daily streak',current:'Current streak',best:'Best streak',done:'Today completed',todo:'Finish a game today',week:'Last 7 days',played:'Played',today:'Today',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},
- ru:{title:'Серия дней',current:'Текущая серия',best:'Рекорд',done:'Сегодня выполнено',todo:'Заверши партию сегодня',week:'Последние 7 дней',played:'Сыграно',today:'Сегодня',days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс']},
- es:{title:'Racha diaria',current:'Racha actual',best:'Récord',done:'Hoy completado',todo:'Terminá una partida hoy',week:'Últimos 7 días',played:'Jugado',today:'Hoy',days:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
+ en:{title:'Daily streak',current:'Current streak',best:'Best streak',week:'Last 7 days',played:'Played',today:'Today',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},
+ ru:{title:'Серия дней',current:'Текущая серия',best:'Рекорд',week:'Последние 7 дней',played:'Сыграно',today:'Сегодня',days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс']},
+ es:{title:'Racha diaria',current:'Racha actual',best:'Récord',week:'Últimos 7 días',played:'Jugado',today:'Hoy',days:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
 };
 const streakText=k=>(streakWords[lang]||streakWords.en)[k];
 const streakLocale=()=>({en:'en-US',ru:'ru-RU',es:'es-AR'}[lang]||'en-US');
@@ -37,7 +37,6 @@ function renderStreak(){
  if($('streakModal').hidden)return;
  $('streakTitle').textContent=streakText('title');$('streakCurrent').textContent=info.current;$('streakBest').textContent=info.best;
  $('streakCurrentLabel').textContent=streakText('current');$('streakBestLabel').textContent=streakText('best');
- $('streakToday').textContent=streakText(info.done?'done':'todo');$('streakToday').classList.toggle('done',info.done);
  $('streakClose').setAttribute('aria-label',t('close'));
  $('streakWeekTitle').textContent=streakText('week');
  const grid=$('streakCalendar');grid.replaceChildren();

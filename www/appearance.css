@@ -749,8 +749,17 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 .streakDate{font-size:13px;font-weight:650;color:var(--muted)}
 .streakDay.today{border-color:var(--gold2);background:color-mix(in srgb,var(--gold) 12%,transparent)}
 .streakDay.today .streakDate,.streakDay.today .streakWeekday{color:var(--text);font-weight:750}
-#streakToday{font-size:14px;text-align:center;color:var(--muted);font-weight:600;padding:12px 0 0;border-top:1px solid var(--line)}
-#streakToday.done{color:var(--win)}
 @media(max-width:370px){#brandHeader .headerTools{gap:4px}#brandHeader .headerTools .gear{width:36px;height:38px;flex-basis:36px}#brandHeader .headerTools .gear svg{width:20px;height:20px}#brandHeader .brandMark{width:34px;height:34px;flex-basis:34px}#brandHeader .brand{gap:5px}#brandHeader h1{font-size:19px;letter-spacing:-.6px}#brandHeader .badge{font-size:8px;letter-spacing:.2px}.streakSheet{padding:14px;gap:14px}#streakCalendar{gap:2px}.streakDay{gap:5px;padding-inline:0}}
 @media(max-width:299px){#brandHeader .brandMark{display:none}}
 @media(orientation:landscape) and (max-height:550px){.streakSheet{gap:10px;padding:12px}.streakMetrics{padding:8px}.streakMetrics strong{font-size:26px}#streakWeekTitle{margin-bottom:5px}.streakDay{gap:3px;padding-block:3px}.streakSlot{width:min(100%,30px)}}
+
+/* 0.13.2 — scroll only the grid, keeping the header and gallery filters fixed.
+   Constrain the flex ancestors only while the grid gallery is visible. */
+main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])){
+ height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px));min-height:0;overflow:hidden;
+}
+main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #brandHeader{flex:0 0 auto}
+main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #menu{flex:1 1 0;min-height:0;overflow:hidden}
+#galleryStage.gridView:not([hidden]){flex:1 1 0;min-height:0;overflow:hidden}
+#galleryStage.gridView .galleryToolbar{flex:0 0 auto}
+#galleryStage.gridView #variants.galleryGrid{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;align-content:start;scrollbar-width:none;padding-bottom:10px}

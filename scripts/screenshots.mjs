@@ -495,19 +495,19 @@ console.log('Gallery views, favorites, tile detail actions, hiding, persistence,
 // Daily streak uses actual results and does not modify saved matches.
 await page.evaluate(()=>{menu();$('language').value='ru';$('language').dispatchEvent(new Event('change'));const day=streakLocalDay();localStorage.setItem(RESULTS,JSON.stringify([1,2].map((n)=>({id:'streak-fixture-'+n,mode:'brandubh',opponent:'ai',human:2,level:1,win:2,why:'Король спасся',moves:20,day:day-n,at:Date.now()-n*86400000}))));renderStreak()});
 assert.equal(await page.locator('#streakNumber').textContent(),'2');
-await page.locator('#streakBtn').click();assert(await page.locator('#streakModal').isVisible());assert.equal(await page.locator('#streakCurrent').textContent(),'2');assert.equal(await page.locator('#streakBest').textContent(),'2');assert.equal(await page.locator('#streakToday').textContent(),'Заверши партию сегодня');
+await page.locator('#streakBtn').click();assert(await page.locator('#streakModal').isVisible());assert.equal(await page.locator('#streakCurrent').textContent(),'2');assert.equal(await page.locator('#streakBest').textContent(),'2');assert.equal(await page.locator('#streakToday').count(),0);
 assert.equal(await page.locator('#streakCalendar .streakDay').count(),7);
 assert.equal(await page.locator('#streakCalendar .piece.king').count(),2);
 assert.equal(await page.locator('#streakCalendar .today').count(),1);
 assert.deepEqual(await page.locator('#streakCalendar .streakDay').evaluateAll(xs=>xs.map(x=>Number(x.dataset.day))),await page.evaluate(()=>Array.from({length:7},(_,i)=>streakLocalDay()-6+i)));
-assert.deepEqual(await page.locator('#brandHeader .headerTools button').evaluateAll(xs=>xs.map(x=>x.id)),['statsBtn','settingsBtn','streakBtn']);
+assert.deepEqual(await page.locator('#brandHeader .headerTools button').evaluateAll(xs=>xs.map(x=>x.id)),['streakBtn','statsBtn','settingsBtn']);
 await page.evaluate(()=>window.taflBack());assert(await page.locator('#streakModal').isHidden());
 await page.evaluate(()=>{stop();mode='brandubh';opponent='local';human=2;gameId='streak-fixture-today';recordResult({win:2,why:'Король спасся',log:[1,2,3]})});
 assert.equal(await page.locator('#streakNumber').textContent(),'3');
 await page.evaluate(()=>recordResult({win:2,why:'Король спасся',log:[1,2,3]}));assert.equal(await page.locator('#streakNumber').textContent(),'3');
 await page.evaluate(()=>recordResult({win:0,why:'',log:[1,2]}));assert.equal(await page.locator('#streakNumber').textContent(),'2');
 await page.evaluate(()=>recordResult({win:2,why:'Король спасся',log:[1,2,3]}));assert.equal(await page.locator('#streakNumber').textContent(),'3');
-await page.reload();assert.equal(await page.evaluate(()=>lang),'ru');assert.equal(await page.locator('#streakNumber').textContent(),'3');await page.locator('#streakBtn').click();assert.equal(await page.locator('#streakToday').textContent(),'Сегодня выполнено');assert.equal(await page.locator('#streakCalendar .today.played .piece.king').count(),1);assert.equal(await page.locator('#streakCalendar .piece.king').count(),3);
+await page.reload();assert.equal(await page.evaluate(()=>lang),'ru');assert.equal(await page.locator('#streakNumber').textContent(),'3');await page.locator('#streakBtn').click();assert.equal(await page.locator('#streakToday').count(),0);assert.equal(await page.locator('#streakCalendar .today.played .piece.king').count(),1);assert.equal(await page.locator('#streakCalendar .piece.king').count(),3);
 for(const theme of ['light','dark'])for(const locale of ['en','es','ru'])for(const [width,height] of [[320,640],[390,844],[844,390]]){
  await page.setViewportSize({width,height});await page.evaluate(({theme,locale})=>{document.documentElement.dataset.theme=theme;lang=locale;applyLanguage()},{theme,locale});
  const fit=await page.evaluate(()=>{const sheet=document.querySelector('.streakSheet'),r=sheet.getBoundingClientRect(),header=$('brandHeader'),brand=header.querySelector('.brand').getBoundingClientRect(),tools=header.querySelector('.headerTools').getBoundingClientRect(),title=header.querySelector('h1').getBoundingClientRect(),cells=[...document.querySelectorAll('#streakCalendar .streakDay')].map(x=>x.getBoundingClientRect());return r.top>=0&&r.bottom<=innerHeight+1&&sheet.scrollWidth<=sheet.clientWidth+1&&brand.right<=tools.left+1&&title.right<=tools.left+1&&tools.right<=innerWidth+1&&cells.length===7&&cells.every(x=>Math.abs(x.top-cells[0].top)<1&&x.width>=25)&&document.documentElement.scrollWidth<=innerWidth+1});
@@ -515,4 +515,28 @@ for(const theme of ['light','dark'])for(const locale of ['en','es','ru'])for(con
 }
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage()});await page.screenshot({path:'previews/streak.png'});await page.locator('#streakClose').click();
 console.log('Streak calendar, old results, daily deduplication, undo, reload, locales and layout verified');
+// Only the grid itself scrolls, including under Android's safe-area insets.
+await page.evaluate(()=>{galleryChange(()=>{galleryPrefs.view='grid';galleryPrefs.filter='all';galleryPrefs.hidden=[]});});
+for(const [width,height,top,bottom] of [[320,640,24,20],[390,844,62,24],[412,915,30,24],[844,390,0,0]]){
+ await page.setViewportSize({width,height});
+ const layout=await page.evaluate(([top,bottom])=>{
+  const root=document.documentElement,body=document.body;
+  const original=[root.style.getPropertyValue('--tafl-top'),root.style.getPropertyValue('--tafl-bottom'),body.style.padding];
+  root.style.setProperty('--tafl-top',top+'px');root.style.setProperty('--tafl-bottom',bottom+'px');body.style.padding=top+'px 0 '+bottom+'px';
+  const grid=$('variants'),header=$('brandHeader'),toolbar=document.querySelector('.galleryToolbar');
+  grid.scrollTop=0;window.scrollTo(0,0);
+  const a=header.getBoundingClientRect(),b=toolbar.getBoundingClientRect(),before=grid.firstElementChild.getBoundingClientRect().top;
+  grid.scrollTop=grid.scrollHeight;const moved=grid.scrollTop;
+  const after=grid.firstElementChild.getBoundingClientRect().top,aa=header.getBoundingClientRect(),bb=toolbar.getBoundingClientRect(),last=grid.lastElementChild.getBoundingClientRect(),bounds=grid.getBoundingClientRect();
+  const result={moved,header:Math.abs(a.top-aa.top)<1,tabs:Math.abs(b.top-bb.top)<1,content:Math.abs(before-after-moved)<1,bottom:last.bottom<=bounds.bottom+1,within:bounds.bottom<=innerHeight-bottom+1,page:window.scrollY===0,overflow:getComputedStyle(grid).overflowY};
+  grid.scrollTop=0;
+  for(const [i,key] of ['--tafl-top','--tafl-bottom'].entries())original[i]?root.style.setProperty(key,original[i]):root.style.removeProperty(key);body.style.padding=original[2];
+  return result;
+ },[top,bottom]);
+ assert(layout.moved>0&&layout.header&&layout.tabs&&layout.content&&layout.bottom&&layout.within&&layout.page&&layout.overflow==='auto',JSON.stringify({width,height,...layout}));
+}
+await page.setViewportSize({width:390,height:844});await page.locator('#variants').evaluate(el=>el.scrollTop=el.scrollHeight);await page.screenshot({path:'previews/gallery-fixed-header.png'});
+await page.locator('#galleryView').click();assert(!(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid'))));
+console.log('Grid scroll isolation, fixed header and filters, safe areas and carousel restoration verified');
+
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}
