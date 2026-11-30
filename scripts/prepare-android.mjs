@@ -15,7 +15,7 @@ main.inGame{min-height:calc(100dvh - var(--tafl-top) - var(--tafl-bottom))}
 if(!existsSync('android'))run('npx',['cap','add','android']);
 if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))throw new Error('Generated Android project has stale package ID; remove generated android/ and regenerate.');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 58').replace(/versionName\s+["'][^"']+["']/,'versionName "0.15.0"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 59').replace(/versionName\s+["'][^"']+["']/,'versionName "0.15.1"'));
 // Test variant installs beside the production app and never overwrites existing saves.
 edit('android/app/build.gradle',s=>s.includes('applicationIdSuffix')?s:s.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug { applicationIdSuffix ".test" }'));
 mkdirSync('android/app/src/debug',{recursive:true});
