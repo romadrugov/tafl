@@ -32,6 +32,23 @@ function customTests(Engine){
  check(custom.goal(7)&&custom.goal(23)&&!custom.goal(0)&&custom.isThrone(6)&&custom.isThrone(18)&&!custom.isThrone(12),'explicit special squares');
  check(custom.record(custom.start(),[12,7]).win===2,'interior escape');
  check(Engine(JSON.parse(JSON.stringify(custom.config))).isThrone(18),'special squares roundtrip');
+ // Starting on a restricted square is legal in explicit custom layouts, but returning is not.
+ for(const p of [1,2,4,5])for(const cell of [6,7])for(const restrictedCorners of [true,false]){
+  const b=Array(25).fill(0);b[16]=3;b[23]=1;b[cell]=p;
+  const e=Engine({schemaVersion:1,boardSize:5,initialBoard:b,escapeSquares:[6],throneSquares:[7],restrictedCorners,officers:p>=4,encirclement:false,firstTurn:p===1||p===4?1:2});
+  const to=cell+5;check(e.start().b[cell]===p&&e.dest(e.initial(),cell).includes(to),'occupied special square departure '+p+'/'+cell);
+  const r=e.record(e.start(),[cell,to]);check(r.b[to]===p&&r.b[cell]===0,'legal departure');
+  check(e.dest(r.b,to).includes(cell)===(cell===6&&!restrictedCorners),'return restriction');
+  check(Engine(JSON.parse(JSON.stringify(e.config))).start().b[cell]===p,'occupied special square JSON roundtrip');
+ }
+ const occupied=Engine(make(5,[[1,4,3],[2,2,2],[1,2,1],[3,0,1]],{escapeSquares:[0],throneSquares:[12],encirclement:false}));
+ check(occupied.record(occupied.start(),[3,13]).cap.includes(12),'capture soldier on occupied throne');
+ for(const occupant of [0,1,2]){
+  const b=Array(25).fill(0);b[12]=3;b[7]=occupant;b[11]=b[13]=b[22]=1;
+  const e=Engine({schemaVersion:1,boardSize:5,initialBoard:b,escapeSquares:[0],throneSquares:[7],encirclement:false});
+  const r=e.record(e.start(),[22,17]);check((r.win===1)===(occupant!==2),'occupied throne is not hostile when occupied by defender');
+ }
+ const kingOnExit=make(5,[[2,2,3],[1,0,1]],{escapeSquares:[12],throneSquares:[]});let rejectedKing=false;try{Engine(kingOnExit)}catch{rejectedKing=true}check(rejectedKing,'king on exit still rejected');
  // Special pieces work with arbitrary explicit exits, even with a weak or step-moving king.
  const officer=Engine(make(5,[[0,0,3],[1,1,4],[2,1,2],[1,3,5],[2,3,1]],{escapeSquares:[14],throneSquares:[],restrictedCorners:false,officers:true,kingMovement:'step',encirclement:false}));
  check(officer.dest(officer.initial(),6).includes(8)&&officer.apply(officer.initial(),[6,8]).b[7]===2,'commander jump without capture');
