@@ -27,6 +27,11 @@ function customTests(Engine){
  const check=(ok,msg)=>{if(!ok)throw Error('Custom config: '+msg)};
  const make=(n,coords,extra={})=>{const b=Array(n*n).fill(0);for(const [x,y,p] of coords)b[y*n+x]=p;return {schemaVersion:1,boardSize:n,initialBoard:b,...extra}};
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // Arbitrary interior escape and multiple thrones survive JSON and worker transport.
+ const custom=Engine(make(5,[[2,2,3],[0,0,1]],{escapeSquares:[7,23],throneSquares:[6,18],restrictedCorners:true,firstTurn:2,encirclement:false}));
+ check(custom.goal(7)&&custom.goal(23)&&!custom.goal(0)&&custom.isThrone(6)&&custom.isThrone(18)&&!custom.isThrone(12),'explicit special squares');
+ check(custom.record(custom.start(),[12,7]).win===2,'interior escape');
+ check(Engine(JSON.parse(JSON.stringify(custom.config))).isThrone(18),'special squares roundtrip');
  // Different setup and board size, edge escape, no throne, white starts.
  const x=make(5,[[2,2,3],[1,1,2],[3,1,1],[4,3,1]],{escape:'edge',throne:false,restrictedCorners:false,firstTurn:2});
  const e=Engine(x),start=e.start();check(e.n===5&&e.startA===2&&e.startW===1&&start.turn===2,'custom size, counts and first turn');
