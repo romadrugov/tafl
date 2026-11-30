@@ -191,3 +191,7 @@ Equal full-width result buttons in portrait and equal columns in landscape. On t
 ## 0.13.0
 
 Daily streak replaces the planned archive milestone (archive deferred). One completed AI or local match per local calendar date; wins, losses and draws count. Zero-move and one-move timeout games are excluded. Uses existing result ledger with local day frozen at completion (legacy results inferred once from stored timestamps). Current/best streak, month calendar, toolbar flame, offline persistence and rollback-aware updates. No accounts, notifications or match archive.
+
+## 0.13.1
+
+Streak shortcut is the third header action, alongside statistics and settings. Compact seven-day rolling window including today, actual in-game king pieces for completed days, empty markers for missed days and a separate today outline. No change to the result ledger or streak qualification.
