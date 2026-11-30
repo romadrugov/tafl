@@ -64,7 +64,7 @@ let constructorModalTrigger=null,constructorCancel=null;
 function closeConstructorModal(accepted=false){const cancel=constructorCancel,trigger=constructorModalTrigger;constructorCancel=null;constructorModalTrigger=null;$('constructorModal').hidden=true;trigger?.focus({preventScroll:true});if(!accepted)cancel?.()}
 function showConstructorModal(title,trigger){constructorCancel=null;constructorModalTrigger=trigger;$('constructorModalClose').setAttribute('aria-label',t('close'));$('constructorModalTitle').textContent=title;$('constructorModalBody').replaceChildren();$('constructorModal').hidden=false;return $('constructorModalBody')}
 function constructorFailure(){const body=showConstructorModal(ct('save'),document.activeElement);body.append(constructorEl('p','',ct('storageError')))}
-function constructorHelp(k,trigger){const body=showConstructorModal(ct(k),trigger);body.append(constructorEl('p','',ct(k+'Help')));$('constructorModalClose').focus()}
+function constructorHelp(k,trigger){openTutorialHelp(k,trigger)}
 function constructorEl(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}
 function constructorButton(label,fn,cls=''){const b=constructorEl('button',cls,label);b.type='button';b.onclick=fn;return b}
 function constructorHasBoard(c){return c.initialBoard.some(Boolean)||c.escapeSquares.length>0||c.throneSquares.length>0}
