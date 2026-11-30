@@ -1,7 +1,7 @@
 // The illustrated reference describes the implemented rules, not a claim of
 // historical authenticity. Every illustrated move is checked by Engine.
-function GuideRules(Engine,TutorialLessons,k){
- const e=Engine(k),n=e.n,m=n>>1,at=(x,y)=>y*n+x,items=[];
+function GuideRules(Engine,TutorialLessons,k,rulesVersion=2){
+ const e=Engine(k,rulesVersion),n=e.n,m=n>>1,at=(x,y)=>y*n+x,items=[];
  const add=(id,title,body,example=null)=>items.push({id,title,body,example});
  const ex=(id,ps,ms,captures=0,winner=0)=>{
   const b=Array(e.L).fill(0);for(const [x,y,p] of ps){if(b[at(x,y)])throw Error(k+' duplicate '+id);b[at(x,y)]=p}
@@ -48,7 +48,7 @@ function GuideRules(Engine,TutorialLessons,k){
  add('commanders',['Two commanders capture the king','Два командира захватывают короля','Dos comandantes capturan al rey'],['When the king is neither on nor adjacent to the throne, two commanders on opposite sides can capture him. Two ordinary attackers cannot. On or beside the throne the normal four/three-side rule applies.','Если король не на троне и не рядом с ним, два командира с противоположных сторон могут его захватить. Два обычных нападающих — нет. На троне и рядом с ним действуют правила четырёх и трёх сторон.','Si el rey no está en el trono ni junto a él, dos comandantes en lados opuestos pueden capturarlo. Dos atacantes comunes no pueden. En el trono o junto a él rige la regla de cuatro o tres lados.'],lesson('commanders'));
  add('commCorner',['Commander and corner','Командир и угол','Comandante y esquina'],['A single commander can capture the king by trapping him against an empty restricted corner. Encircling all defenders alone is not a win in Berserk.','Один командир может захватить короля, зажав его у пустого особого угла. Само по себе окружение всех защитников в Berserk не приносит победу.','Un solo comandante puede capturar al rey contra una esquina restringida vacía. El cerco de todos los defensores por sí solo no da la victoria en Berserk.'],ex('commCorner',[[1,0,3],[2,2,4]],[[2,2],[2,0]],1,1));
  }
- const loss=['historical','ardri','tawlbwrdd','berserk'].includes(k);
+ const loss=e.repeatLoss;
  add('end',['Other endings','Другие условия окончания','Otros finales'],loss?['A side that has no legal move loses. In this app, the third occurrence of an identical position with the same side to move is a loss for white. In timed games, running out of time loses.','Сторона без разрешённых ходов проигрывает. В этой реализации третье повторение одинаковой позиции с той же очередью хода означает поражение белых. В партии с таймером поражение наступает и при истечении времени.','El bando sin jugadas legales pierde. En esta implementación, la tercera aparición de la misma posición con el mismo turno supone la derrota de las blancas. Con reloj, perder por tiempo también termina la partida.']:['A side that has no legal move loses. In this app, the third occurrence of an identical position with the same side to move is a draw. In timed games, running out of time loses.','Сторона без разрешённых ходов проигрывает. В этой реализации третье повторение одинаковой позиции с той же очередью хода — ничья. В партии с таймером поражение наступает и при истечении времени.','El bando sin jugadas legales pierde. En esta implementación, la tercera aparición de la misma posición con el mismo turno es un empate. Con reloj, perder por tiempo también termina la partida.']);
  return items;
 }

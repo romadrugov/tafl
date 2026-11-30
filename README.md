@@ -199,3 +199,7 @@ Streak shortcut is the third header action, alongside statistics and settings. C
 ## 0.13.2
 
 Move streak to the left of statistics and settings. Grid gallery scrolls independently while the header and filters remain in place, including under Android safe-area insets. Remove redundant completion footer from streak dialog. Streak calculations and stored results are unchanged.
+
+## 0.14.0
+
+Rules audit: revisioned repetition policy for Brandubh, Tablut and Copenhagen, matching AI and guide, backward-compatible saves and worker. Deterministic movement/capture/replay tests for all nine variants and rotated shieldwalls. See RULES-AUDIT.md for sources, results and limitations. No general AI strength changes.
