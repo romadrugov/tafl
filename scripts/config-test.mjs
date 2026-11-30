@@ -170,3 +170,9 @@ const golden={
 };
 for(const [id,expected] of Object.entries(golden)){const [mode,revision]=id.split(':');assert.deepEqual(compatibilitySignature(ctx.Engine,mode,Number(revision)),expected,id)}
 console.log('All 18 legacy preset fingerprints match 0.14.1');console.log(customTests(ctx.Engine));
+
+// Constructor visual help uses the real rules engine and remains independent of tutorial progress.
+vm.runInContext(readFileSync('www/tutorial-data.js','utf8')+'\n'+readFileSync('www/constructor-help-data.js','utf8')+'\nthis.help=ConstructorHelpLessons(Engine,TutorialLessons);',ctx);
+assert.equal(Object.keys(ctx.help).length,7);assert.equal(Object.values(ctx.help).flat().length,22);
+for(const scenes of Object.values(ctx.help))for(const scene of scenes){assert.equal(scene.b.length,scene.engine.L);assert.equal(scene.title.length,3);assert.equal(scene.body.length,3);assert(scene.marks.every(i=>i>=0&&i<scene.engine.L));}
+console.log('All 22 constructor visual help scenes validated by engine');
