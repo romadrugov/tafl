@@ -32,6 +32,11 @@ function customTests(Engine){
  check(custom.goal(7)&&custom.goal(23)&&!custom.goal(0)&&custom.isThrone(6)&&custom.isThrone(18)&&!custom.isThrone(12),'explicit special squares');
  check(custom.record(custom.start(),[12,7]).win===2,'interior escape');
  check(Engine(JSON.parse(JSON.stringify(custom.config))).isThrone(18),'special squares roundtrip');
+ // Special pieces work with arbitrary explicit exits, even with a weak or step-moving king.
+ const officer=Engine(make(5,[[0,0,3],[1,1,4],[2,1,2],[1,3,5],[2,3,1]],{escapeSquares:[14],throneSquares:[],restrictedCorners:false,officers:true,kingMovement:'step',encirclement:false}));
+ check(officer.dest(officer.initial(),6).includes(8)&&officer.apply(officer.initial(),[6,8]).b[7]===2,'commander jump without capture');
+ check(officer.dest(officer.initial(),16).includes(18)&&officer.apply(officer.initial(),[16,18]).cap.includes(17),'knight jump with capture');
+ check(Engine(JSON.parse(JSON.stringify(officer.config))).officers,'officer config roundtrip');
  // Different setup and board size, edge escape, no throne, white starts.
  const x=make(5,[[2,2,3],[1,1,2],[3,1,1],[4,3,1]],{escape:'edge',throne:false,restrictedCorners:false,firstTurn:2});
  const e=Engine(x),start=e.start();check(e.n===5&&e.startA===2&&e.startW===1&&start.turn===2,'custom size, counts and first turn');
