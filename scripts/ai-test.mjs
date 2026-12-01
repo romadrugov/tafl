@@ -89,3 +89,15 @@ for(const mode of ['brandubh','tablut','hnefatafl','copenhagen','historical','ar
  }
 }
 console.log('Strong-level containment evaluation and search ordering validated on all 18 opening positions');
+
+// Exercise all adaptive profiles with the production engine on both sides.
+const adaptiveStrengths=[400,500,600,700,800,900,1000,1100,1200,1250,1325,1400,1450];
+for(const mode of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){
+ const e=ctx.Engine(mode),g=e.start(),q=e.record(g,e.moves(g.b,g.turn)[0]);
+ for(const pos of [g,q])for(const strength of adaptiveStrengths){
+  const level=strength<=800?0:strength<=1250?1:strength<=1400?2:3;
+  const r=e.choose(pos,level,{strength,random:seed(strength+pos.turn),workLimit:0});
+  assert(r&&e.moves(pos.b,pos.turn).some(m=>m.join()===r.m.join()),mode+' adaptive '+strength);
+ }
+}
+console.log('234 adaptive profile legality checks passed');
