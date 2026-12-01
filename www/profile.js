@@ -1,19 +1,21 @@
 // Local profile identity. Existing match results remain the single source of statistics.
-const PROFILE_KEY='tafl.profile.v1',PROFILE_BASE_RATING=1000;
+const PROFILE_KEY='tafl.profile.v1',PROFILE_BASE_RATING=800,PROFILE_LEGACY_RATING=1000;
 const profileWords={
  en:{profile:'Profile',overview:'Overview',player:'Player',edit:'Edit profile',name:'Player name',rating:'Game rating',games:'Games played',winRate:'Win rate vs AI',variants:'Games by variant',played:'Played',noGames:'No games yet',saveError:'Could not save the profile. Check available storage.'},
  ru:{profile:'Профиль',overview:'Обзор',player:'Игрок',edit:'Редактировать профиль',name:'Имя игрока',rating:'Игровой рейтинг',games:'Сыграно партий',winRate:'Победы против ИИ',variants:'Партии по разновидностям',played:'Сыграно',noGames:'Партий пока нет',saveError:'Не удалось сохранить профиль. Проверь свободное место.'},
  es:{profile:'Perfil',overview:'Resumen',player:'Jugador',edit:'Editar perfil',name:'Nombre del jugador',rating:'Puntuación de juego',games:'Partidas jugadas',winRate:'Victorias contra IA',variants:'Partidas por variante',played:'Jugadas',noGames:'Todavía no hay partidas',saveError:'No se pudo guardar el perfil. Revisá el espacio disponible.'}
 };
 const pt=k=>(profileWords[lang]||profileWords.en)[k];
-function profileNormalize(raw,makeId,now=Date.now()){
- if(!raw||raw.v!==1||typeof raw.id!=='string'||!raw.id.trim()||!Number.isFinite(raw.createdAt)||raw.createdAt<0)return {v:1,id:makeId(),name:'',createdAt:now,avatar:'default'};
- return {v:1,id:raw.id,name:typeof raw.name==='string'?raw.name.trim().slice(0,32):'',createdAt:raw.createdAt,avatar:'default'};
+function profileNormalize(raw,makeId,now=Date.now(),legacyHistory=false){
+ if(!raw||raw.v!==1||typeof raw.id!=='string'||!raw.id.trim()||!Number.isFinite(raw.createdAt)||raw.createdAt<0)return {v:1,id:makeId(),name:'',createdAt:now,avatar:'default',ratingBase:legacyHistory?PROFILE_LEGACY_RATING:PROFILE_BASE_RATING};
+ return {v:1,id:raw.id,name:typeof raw.name==='string'?raw.name.trim().slice(0,32):'',createdAt:raw.createdAt,avatar:'default',ratingBase:raw.ratingBase===PROFILE_BASE_RATING?PROFILE_BASE_RATING:PROFILE_LEGACY_RATING};
 }
 let localProfile=null,profileTab='overview',profileChartRange='20',profileHistoryVariant='all',profileHistoryLimit=12;
 function loadProfile(){
  let raw=null;try{raw=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{}
- const p=profileNormalize(raw,newGameId);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}catch{}
+ // An old ledger without its profile must not be revalued. A valid stored profile owns its base.
+ let legacyHistory=false;try{legacyHistory=typeof readResults==='function'&&readResults().some(row=>validRatingMeta(row.rating,row));}catch{}
+ const p=profileNormalize(raw,newGameId,Date.now(),legacyHistory);try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}catch{}
  return p;
 }
 function profileSummary(rows){
