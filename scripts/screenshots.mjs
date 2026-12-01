@@ -1,8 +1,8 @@
 import { chromium } from 'playwright';
 import {createServer} from 'node:http';import {readFile,mkdir} from 'node:fs/promises';import {resolve,extname} from 'node:path';import assert from 'node:assert/strict';
 const root=resolve('www');const server=createServer(async(req,res)=>{try{const p=resolve(root,'.'+(req.url==='/'?'/index.html':req.url.split('?')[0]));if(!p.startsWith(root+'/'))throw Error('path');res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'})[extname(p)]||'application/octet-stream');res.end(await readFile(p))}catch{res.writeHead(404);res.end()}});await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
-try{browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:390,height:790},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const chooseSetting=async(id,value)=>{await page.locator('#'+id+'Picker').click();await page.locator('#pickerOptions button[data-value="'+value+'"]').click()};let errs=[];page.on('pageerror',e=>errs.push(String(e)));await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.slide').first().waitFor();assert.equal(await page.locator('#brandHeader .brandMark img').getAttribute('src'),'icon.svg');await page.waitForFunction(()=>{const i=document.querySelector('#brandHeader .brandMark img');return i.complete&&i.naturalWidth>0});await mkdir('www/shots',{recursive:true});await mkdir('previews',{recursive:true});await page.screenshot({path:'www/shots/gallery.png'});await page.locator('.slide[data-variant="brandubh"]').locator('.newChoice').click();await page.locator('#setupStage').waitFor();await page.locator('#opponents [data-value="ai"]').click();await page.screenshot({path:'www/shots/setup.png'});await page.locator('#howToPlay').click();await page.locator('#guidePage').waitFor();assert.equal(await page.locator('.guideCard').count(),14);await page.locator('#guideBack').click();await page.locator('#sides [data-value="1"]').click();await page.locator('#play').click();await page.locator('#board .sq').first().waitFor();await page.screenshot({path:'www/shots/game.png'});// Exercise exact replay, multiple undo/redo, persistence, and branch invalidation.
-await page.evaluate(()=>{level=0;start()});
+try{browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:390,height:790},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});const chooseSetting=async(id,value)=>{await page.locator('#'+id+'Picker').click();await page.locator('#pickerOptions button[data-value="'+value+'"]').click()};let errs=[];page.on('pageerror',e=>errs.push(String(e)));await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('.slide').first().waitFor();assert.equal(await page.locator('#brandHeader .brandMark img').getAttribute('src'),'icon.svg');await page.waitForFunction(()=>{const i=document.querySelector('#brandHeader .brandMark img');return i.complete&&i.naturalWidth>0});await mkdir('www/shots',{recursive:true});await mkdir('previews',{recursive:true});await page.screenshot({path:'www/shots/gallery.png'});await page.locator('.slide[data-variant="brandubh"]').locator('.newChoice').click();await page.locator('#setupStage').waitFor();await page.locator('#opponents [data-value="ai"]').click();await page.screenshot({path:'www/shots/setup.png'});await page.locator('#howToPlay').click();await page.locator('#guidePage').waitFor();assert.equal(await page.locator('.guideCard').count(),14);await page.locator('#guideBack').click();await page.locator('#sides [data-value="1"]').click();await page.locator('#ratedChoice').uncheck();await page.locator('#play').click();await page.locator('#board .sq').first().waitFor();await page.screenshot({path:'www/shots/game.png'});// Exercise exact replay, multiple undo/redo, persistence, and branch invalidation.
+await page.evaluate(()=>{level=0;(ratedChoice=false,start())});
 const snap=()=>page.evaluate(()=>JSON.stringify(hist[hist.length-1]));
 const play=async()=>{const m=await page.evaluate(()=>e.moves(hist.at(-1).b,human)[0]);await page.locator('#board .sq').nth(m[0]).click();await page.locator('#board .sq').nth(m[1]).click();await page.waitForFunction(()=>!busy);};
 const initial=await snap();await play();const one=await snap();await play();const two=await snap();
@@ -46,11 +46,11 @@ await page.locator('#undo').click();assert.equal(await snap(),localOne);assert.e
 await page.locator('#menuBtn').click();assert.equal(await page.locator('#actionModal').isVisible(),true);assert.equal(await page.locator('#actionButtons button').filter({hasText:/Undo|Redo/}).count(),0);await page.locator('#actionButtons button').filter({hasText:/^Save and exit$/}).click();
 assert.equal(await page.locator('.slide[data-variant="brandubh"]').locator('.continueChoice').isVisible(),true);assert.equal(await page.locator('.slide[data-variant="brandubh"]').locator('.continueLocalChoice').isVisible(),true);
 await page.reload();await page.locator('.slide[data-variant="brandubh"]').locator('.continueLocalChoice').click();assert.equal(await snap(),localTwo);assert.equal(await page.evaluate(()=>opponent), 'local');assert.equal(await page.locator('#blackPlayerName').textContent(),'Alice');assert.equal(await page.locator('#whitePlayerName').textContent(),'Bob');assert.deepEqual(await page.evaluate(()=>players.map(p=>p.side)),[1,2]);
-for(const k of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){await page.evaluate(k=>{mode=k;opponent='local';start()},k);await localPlay();await localPlay();assert.equal(await page.evaluate(()=>hist.at(-1).log.length),2);const rect=await page.locator('#board').boundingBox();assert(Math.abs(rect.width-rect.height)<2);assert(rect.y>=0&&rect.y+rect.height<=790);}
+for(const k of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){await page.evaluate(k=>{mode=k;opponent='local';(ratedChoice=false,start())},k);await localPlay();await localPlay();assert.equal(await page.evaluate(()=>hist.at(-1).log.length),2);const rect=await page.locator('#board').boundingBox();assert(Math.abs(rect.width-rect.height)<2);assert(rect.y>=0&&rect.y+rect.height<=790);}
 await page.setViewportSize({width:360,height:640});const fit=await page.evaluate(()=>{const a=$('localBlack').getBoundingClientRect(),b=$('board').getBoundingClientRect(),c=$('localWhite').getBoundingClientRect();return a.top>=-1&&a.bottom<=b.top&&b.bottom<=c.top&&c.bottom<=innerHeight+1});assert(fit);
 console.log('Local two-player mode, nine variants, separate autosaves, single-turn history and compact layout OK');
 for(const k of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){
- await page.evaluate(k=>{mode=k;opponent='local';start()},k);
+ await page.evaluate(k=>{mode=k;opponent='local';(ratedChoice=false,start())},k);
  const actual=await page.evaluate(()=>({goals:document.querySelectorAll('#board .goal .squareIcon').length,expected:Array.from({length:e.L},(_,i)=>i).filter(e.goal).length,throne:document.querySelectorAll('#board .throneMark').length,hasThrone:e.restricted(e.T),king:document.querySelectorAll('#board .king .pieceIcon').length,officers:document.querySelectorAll('#board .commander .pieceIcon,#board .knight .pieceIcon').length,plainSpecials:[...document.querySelectorAll('#board .goal,#board .restricted')].every(s=>getComputedStyle(s).backgroundColor===(s.classList.contains('alt')?'rgb(236, 212, 174)':'rgb(214, 181, 133)')),ink:getComputedStyle(document.querySelector('#board .goal .squareIcon')).color}));
  assert.equal(actual.goals,actual.expected);assert.equal(actual.throne,Number(actual.hasThrone));assert.equal(actual.king,1);assert.equal(actual.officers,k==='berserk'?5:0);assert.equal(actual.plainSpecials,true);assert.equal(actual.ink,'rgb(116, 87, 56)');
  await page.screenshot({path:'previews/royal-'+k+'.png'});
@@ -58,7 +58,7 @@ for(const k of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri
 console.log('Royal board SVG symbols on ordinary checkerboard squares verified in all nine variants');
 
 await page.setViewportSize({width:390,height:790});
-await page.evaluate(()=>{clockChoice=0;mode='berserk';opponent='local';start();const b=Array(e.L).fill(0);b[23]=5;b[24]=1;b[26]=1;b[60]=3;b[108]=1;hist=[{...e.start(),b,turn:2,keys:[b.join('')+'2']}];future=[];render()});
+await page.evaluate(()=>{clockChoice=0;mode='berserk';opponent='local';(ratedChoice=false,start());const b=Array(e.L).fill(0);b[23]=5;b[24]=1;b[26]=1;b[60]=3;b[108]=1;hist=[{...e.start(),b,turn:2,keys:[b.join('')+'2']}];future=[];render()});
 await page.locator('#board .sq').nth(23).click();await page.locator('#board .sq').nth(25).click();
 assert(await page.locator('#finishChain').isVisible());assert.equal(await page.evaluate(()=>draft.join()),'23,25');assert.equal(await page.evaluate(()=>hist.at(-1).log.length),0);
 await page.evaluate(()=>window.taflBack());assert.equal(await page.evaluate(()=>draft.join()),'23,25');await page.evaluate(()=>window.taflBack());
@@ -79,30 +79,30 @@ await page.locator('#statsBtn').click();assert(await page.locator('#profileOverv
 assert.deepEqual(await page.locator('#profileMetrics strong').allTextContents(),['3','50%','0','1000']);
 const profileId=await page.evaluate(()=>localProfile.id);const resultSnapshot=await page.evaluate(()=>localStorage.getItem(RESULTS));await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('  Test Player  ');await page.locator('#profileEditSave').click();assert.equal(await page.locator('#profileName').textContent(),'Test Player');
 await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('Discarded');await page.evaluate(()=>window.taflBack());assert(await page.locator('#profileEditModal').isHidden());assert(await page.locator('#statsPage').isVisible());assert.equal(await page.locator('#profileName').textContent(),'Test Player');assert.equal(await page.evaluate(()=>localStorage.getItem(RESULTS)),resultSnapshot);
-await page.screenshot({path:'previews/profile.png'});await page.locator('#profileStatsTab').click();assert(await page.locator('#profileStatistics').isVisible());assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.deepEqual(await page.locator('#statsLocal strong').allTextContents(),['1','0','1','0']);
-await page.locator('#statsVariant').selectOption('tablut');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','1','0','0','100%']);
-await page.locator('#statsVariant').selectOption('all');await page.locator('#statsSide').selectOption('1');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','0','1','0','0%']);await page.locator('#statsSide').selectOption('all');
-await page.locator('#statsLevel').selectOption('1');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','1','0','0','100%']);await page.locator('#statsLevel').selectOption('all');
+await page.screenshot({path:'previews/profile.png'});await page.locator('#profileStatsTab').click();assert(await page.locator('#profileStatistics').isVisible());for(const id of ['statsVariant','statsSide','statsLevel']){assert(await page.locator('#'+id).isHidden());assert(await page.locator('#'+id+'Picker').isVisible());assert.equal(await page.locator('#'+id+'Picker').getAttribute('aria-haspopup'),'dialog')}assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.deepEqual(await page.locator('#statsLocal strong').allTextContents(),['1','0','1','0']);
+await chooseSetting('statsVariant','tablut');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','1','0','0','100%']);
+await chooseSetting('statsVariant','all');await chooseSetting('statsSide','1');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','0','1','0','0%']);await chooseSetting('statsSide','all');
+await chooseSetting('statsLevel','1');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','1','0','0','100%']);await chooseSetting('statsLevel','all');
 await page.screenshot({path:'previews/statistics.png'});await page.locator('#statsBack').click();await page.reload();await page.locator('#statsBtn').click();assert.equal(await page.locator('#profileName').textContent(),'Test Player');assert.equal(await page.evaluate(()=>localProfile.id),profileId);await page.locator('#profileStatsTab').click();assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.equal(await page.locator('.recentGame').count(),3);await page.locator('#statsBack').click();
 console.log('Statistics filters, separate local record, undo/redo idempotency and reload OK');
-// Rated match lifecycle: score exactly once, undo permanently disables rating, old results untouched.
+// Rated match lifecycle: score exactly once; undo and redo are unavailable.
 await page.evaluate(()=>{stop();mode='brandubh';opponent='ai';human=2;level=1;gameId=newGameId();ratedChoice=true;beginRatedMatch();e=Engine(mode);const b=Array(e.L).fill(0);b[1]=3;b[24]=1;const before={...e.start(),b,turn:2,keys:[b.join('')+'2']};hist=[before,e.record(before,[1,0])];future=[];persist();showGame();persist()});
 assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),1);assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1049);assert(await page.locator('#resultRating').isVisible());assert.equal(await page.locator('#resultRatingDelta').textContent(),'+49');assert.equal(await page.locator('#resultVariantRatingAfter').textContent(),'1049');assert.equal(await page.locator('#resultVariantRatingDelta').textContent(),'+49');
-await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1000);assert.equal(await page.evaluate(()=>readSave(mode,'ai').rating),undefined);await page.locator('#redo').click();assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),0);assert(await page.locator('#resultRating').isHidden());
+assert(await page.locator('#resultUndo').isHidden());assert(await page.locator('#moveControls').isHidden());await page.evaluate(()=>{undoMove();redoMove()});assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1049);assert.equal(await page.locator('#profileRatingNumber').textContent(),'1049');
 await page.evaluate(()=>{const rows=readResults().filter(r=>r.id!==gameId);localStorage.setItem(RESULTS,JSON.stringify(rows));menu()});
 // Rated choice is available only for built-in AI games, and persists across app reloads.
 await page.evaluate(()=>{setup('brandubh');opponent='ai';human=1;level=1;updateMenu()});assert(await page.locator('#ratedPanel').isVisible());assert(await page.locator('#ratedChoice').isChecked());
-await page.locator('#ratedChoice').uncheck();assert.equal(await page.locator('#levels .botRating').count(),0);
-await page.locator('#ratedChoice').check();assert.equal(await page.locator('#levels .botRating').count(),4);
+assert(await page.locator('#levelPanel').isHidden());assert.equal(await page.locator('#matchedOpponentValue').textContent(),'Medium · 1200');await page.locator('#ratedChoice').uncheck();assert(await page.locator('#levelPanel').isVisible());
+await page.locator('#ratedChoice').check();assert(await page.locator('#levelPanel').isHidden());
 await page.locator('#opponents [data-value="local"]').click();assert(await page.locator('#ratedPanel').isHidden());
 await page.locator('#opponents [data-value="ai"]').click();await page.evaluate(()=>{human=1;start()});
 const savedRating=await page.evaluate(()=>readSave('brandubh','ai').rating);assert.equal(savedRating.bot,1200);
-await page.evaluate(()=>menu());await page.reload();await page.evaluate(()=>resume('brandubh','ai'));assert.deepEqual(await page.evaluate(()=>matchRating),savedRating);
+await page.evaluate(()=>menu());await page.reload();await page.evaluate(()=>resume('brandubh','ai'));assert.deepEqual(await page.evaluate(()=>matchRating),savedRating);assert(await page.locator('#moveControls').isHidden());assert.equal(await page.evaluate(()=>historyAllowed()),false);
 await page.evaluate(()=>{clearSave();menu()});
-console.log('Rated game, result display, duplicate prevention, undo, redo, setup choice and resume passed');
+console.log('Rated game, result display, duplicate prevention, locked undo/redo, matchmaking and resume passed');
 const progressBackup=await page.evaluate(()=>localStorage.getItem(RESULTS));
 await page.evaluate(()=>{const rows=readResults();for(let i=0;i<26;i++){const mode=i%2?'brandubh':'tablut',id='progress-fixture-'+i;rows.push({id,mode,opponent:'ai',human:2,level:1,win:i%3?2:1,moves:10,why:'Король спасся',at:Date.now()+i,rating:makeMatchRating(id,mode,'ai',2,1,true)})}localStorage.setItem(RESULTS,JSON.stringify(rows));$('statsBtn').click()});
-assert(await page.locator('#profileChart').isVisible());assert.equal(await page.locator('#profileRatingGraph .profileGraphLine').count(),1);assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),12);
+assert(await page.locator('#profileChart').isVisible());assert.equal(await page.locator('#profileRatingGraph .profileGraphLine').count(),1);assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),12);assert.equal(await page.locator('#profileVariants [data-rating-variant="brandubh"] small').textContent(),'13 games');
 await page.locator('#profileChartRanges [data-range="all"]').click();assert.equal(await page.locator('#profileChartStart').textContent(),'Game 0');
 await page.locator('#profileHistoryMore').click();assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),24);
 await page.locator('#profileVariants [data-rating-variant="brandubh"]').click();assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),12);assert.equal(await page.locator('#profileHistoryFilterValue').textContent(),'Brandubh');
@@ -117,7 +117,7 @@ await page.locator('.slide[data-variant="brandubh"]').locator('.newChoice').clic
 assert.equal(await page.locator('#clockPanel').isHidden(),true);assert.equal(await page.locator('#clockChoices [data-value="0"]').getAttribute('aria-pressed'),'true');
 await page.locator('#opponents [data-value="local"]').click();
 assert.equal(await page.locator('#clockPanel').isVisible(),true);await page.locator('#clockChoices [data-value="5"]').click();await page.screenshot({path:'previews/clock-setup.png'});
-await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';start()});
+await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';(ratedChoice=false,start())});
 assert.equal(await page.locator('#blackLocalClock').isVisible(),true);assert.equal(await page.locator('#undo').isVisible(),true);assert.equal(await page.locator('#undo').isDisabled(),true);assert.equal(await page.evaluate(()=>clockSide),1);
 const beforeClocks=await page.evaluate(()=>clockSnapshot().remaining);
 assert(beforeClocks[1]<=300000&&beforeClocks[1]>298000);assert.equal(beforeClocks[2],300000);
@@ -135,20 +135,20 @@ await page.evaluate(()=>{clockStarted-=400000;clockCheck()});
 assert.equal(await page.evaluate(()=>hist.at(-1).win),2);assert.equal(await page.evaluate(()=>hist.at(-1).why),'Время вышло');assert.equal(await page.locator('#blackLocalClock').textContent(),'0:00');assert.equal(await page.evaluate(()=>clockSide),0);
 assert.equal(await page.evaluate(()=>readResults().filter(r=>r.id===gameId&&r.win===2&&r.clockMinutes===5).length),1);
 assert.equal(await page.evaluate(()=>readSave('brandubh','local')),null);
-await page.evaluate(()=>{clockChoice=10;mode='brandubh';opponent='ai';human=1;level=0;start()});
+await page.evaluate(()=>{clockChoice=10;mode='brandubh';opponent='ai';human=1;level=0;(ratedChoice=false,start())});
 assert.equal(await page.locator('#blackAiClock').isVisible(),true);assert.equal(await page.evaluate(()=>clockSide),1);
 await page.evaluate(()=>{clockStarted-=610000;clockCheck()});assert.equal(await page.evaluate(()=>hist.at(-1).win),2);assert.equal(await page.evaluate(()=>hist.at(-1).why),'Время вышло');
-await page.evaluate(()=>{clockChoice=20;mode='brandubh';opponent='ai';human=2;level=0;start()});
+await page.evaluate(()=>{clockChoice=20;mode='brandubh';opponent='ai';human=2;level=0;(ratedChoice=false,start())});
 await page.waitForFunction(()=>!busy&&clockSide===2);const aiClocks=await page.evaluate(()=>clockSnapshot().remaining);assert(aiClocks[1]<1200000&&aiClocks[1]>1190000);assert(aiClocks[2]>1198000);
 await page.screenshot({path:'previews/ai-clock.png'});
 await page.evaluate(()=>{clockSuspend()});assert.equal(await page.evaluate(()=>clockStarted),null);
 await page.evaluate(()=>{clockStart(2)});assert.equal(await page.evaluate(()=>clockSide),2);
-await page.evaluate(()=>{clockChoice=0;mode='brandubh';opponent='local';start()});assert.equal(await page.locator('#blackLocalClock').isHidden(),true);assert.equal(await page.locator('#undo').isVisible(),true);
+await page.evaluate(()=>{clockChoice=0;mode='brandubh';opponent='local';(ratedChoice=false,start())});assert.equal(await page.locator('#blackLocalClock').isHidden(),true);assert.equal(await page.locator('#undo').isVisible(),true);
 console.log('Independent chess clocks, alternating turns, persistence, timeout, AI and local play OK');
 
 // Native Back delegates to this same handler. Pause survives rules/history
 // and background visibility changes; no stale worker can commit while paused.
-await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';start();clockStarted-=12000;window.taflBack()});
+await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';(ratedChoice=false,start());clockStarted-=12000;window.taflBack()});
 assert.equal(await page.locator('#actionModal').isVisible(),true);assert.equal(await page.locator('#menuBtn').getAttribute('aria-label'),'Pause');
 const pausedTime=await page.evaluate(()=>clockSnapshot().remaining);
 assert.equal(await page.evaluate(()=>matchPaused&&clockSide===0&&clockStarted===null),true);
@@ -165,19 +165,19 @@ await page.evaluate(()=>window.taflBack());assert.equal(await page.locator('#act
 await page.waitForTimeout(200);assert((await page.evaluate(()=>clockLeft(1)))<pausedTime[1]);assert.equal(await page.evaluate(()=>clockLeft(2)),pausedTime[2]);
 await page.locator('#menuBtn').click();assert.equal(await page.evaluate(()=>matchPaused),true);
 await page.locator('#actionButtons button').filter({hasText:/^Resume$/}).click();assert.equal(await page.evaluate(()=>!matchPaused),true);
-await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='ai';human=2;level=0;start();window.taflBack()});
+await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='ai';human=2;level=0;(ratedChoice=false,start());window.taflBack()});
 assert.equal(await page.evaluate(()=>matchPaused&&worker===null&&hist.at(-1).log.length===0),true);
 const botPaused=await page.evaluate(()=>clockSnapshot().remaining);await page.waitForTimeout(500);
 assert.equal(await page.evaluate(()=>hist.at(-1).log.length),0);assert.deepEqual(await page.evaluate(()=>clockSnapshot().remaining),botPaused);
 await page.evaluate(()=>window.taflBack());await page.waitForFunction(()=>!busy&&clockSide===2);
 assert.equal(await page.evaluate(()=>hist.at(-1).log.length),1);
-await page.evaluate(()=>{clockChoice=0;mode='brandubh';opponent='local';start();window.taflBack()});assert.equal(await page.evaluate(()=>matchPaused),true);await page.evaluate(()=>window.taflBack());assert.equal(await page.evaluate(()=>!matchPaused),true);
+await page.evaluate(()=>{clockChoice=0;mode='brandubh';opponent='local';(ratedChoice=false,start());window.taflBack()});assert.equal(await page.evaluate(()=>matchPaused),true);await page.evaluate(()=>window.taflBack());assert.equal(await page.evaluate(()=>!matchPaused),true);
 await page.evaluate(()=>menu());await page.evaluate(()=>window.taflBack());assert.equal(await page.locator('#settingsModal').isVisible(),true);await page.evaluate(()=>window.taflBack());assert.equal(await page.locator('#settingsModal').isHidden(),true);
 await page.evaluate(()=>setup('brandubh'));await page.evaluate(()=>window.taflBack());assert.equal(await page.locator('#galleryStage').isVisible(),true);
 
 // Both modes use exactly the same ordered pause actions.
 for(const kind of ['local','ai']){
- await page.evaluate(kind=>{clockChoice=5;mode='brandubh';opponent=kind;human=1;start();window.taflBack()},kind);
+ await page.evaluate(kind=>{clockChoice=5;mode='brandubh';opponent=kind;human=1;(ratedChoice=false,start());window.taflBack()},kind);
  assert.deepEqual(await page.locator('#actionButtons button').allTextContents(),['Resume','Restart','Game log','Rules','Save and exit','Exit without saving']);
  assert.equal(await page.locator('#actionButtons button').first().getAttribute('class'),'primary');
  const remaining=await page.evaluate(()=>clockSnapshot().remaining);
@@ -209,7 +209,7 @@ const titleBox=await page.locator('.setupHead').boundingBox(),rulesBox=await pag
 await page.locator('#opponents [data-value="ai"]').click();assert.equal(await page.locator('#clockPanel').isVisible(),true);
 await page.screenshot({path:'previews/setup-polished.png'});
 await page.locator('#setupBack').click();assert.equal(await page.locator('#brandHeader').isVisible(),true);
-await page.evaluate(()=>{clockChoice=0;mode='brandubh';opponent='ai';human=1;start()});
+await page.evaluate(()=>{clockChoice=0;mode='brandubh';opponent='ai';human=1;(ratedChoice=false,start())});
 assert.equal(await page.locator('#historyBtn').count(),0);assert.equal(await page.locator('#gameActions').isHidden(),true);assert.equal(await page.locator('#aiBottom #undo').isVisible(),true);assert.equal(await page.locator('#resultLog').isHidden(),true);
 await page.locator('#menuBtn').click();assert.equal(await page.locator('#closeAction').isHidden(),true);assert.equal(await page.locator('#actionText').isHidden(),true);
 await page.screenshot({path:'previews/pause-polished.png'});await page.locator('#actionButtons button').filter({hasText:/^Restart$/}).click();
@@ -219,7 +219,7 @@ console.log('Custom pickers, aligned fields, conditional time control, compact s
 // Bottom controls for live and completed games, including all result kinds.
 for(const kind of ['ai','local']){
  await page.setViewportSize({width:360,height:640});
- await page.evaluate(kind=>{clockChoice=0;mode='brandubh';opponent=kind;human=2;start();stop();e=Engine(mode);const b=Array(e.L).fill(0);b[1]=3;b[24]=1;b[16]=2;const before={...e.start(),b,turn:2,keys:[b.join('')+'2']};hist=[before];future=[];persist();render()},kind);
+ await page.evaluate(kind=>{clockChoice=0;mode='brandubh';opponent=kind;human=2;(ratedChoice=false,start());stop();e=Engine(mode);const b=Array(e.L).fill(0);b[1]=3;b[24]=1;b[16]=2;const before={...e.start(),b,turn:2,keys:[b.join('')+'2']};hist=[before];future=[];persist();render()},kind);
  assert.equal(await page.locator('.gameTop #undo').count(),0);
  assert.equal(await page.locator('#moveControls #undo').isVisible(),true);
  assert.equal(await page.locator('#resultLog').isHidden(),true);
@@ -239,7 +239,7 @@ for(const kind of ['ai','local']){
  await page.locator('#redo').click();assert.equal(await page.locator('#resultLog').isVisible(),true);assert.equal(await page.locator('#redo').isVisible(),true);assert.equal(await page.locator('#redo').isDisabled(),true);
  if(kind==='local'){const rect=await page.locator('#gameActions').boundingBox();assert(rect.y+rect.height<=640+1)}
 }
-await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';start()});
+await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';(ratedChoice=false,start())});
 assert.equal(await page.locator('#gameActions').isVisible(),true);
 await page.evaluate(()=>{clockStarted-=400000;clockCheck()});
 assert.equal(await page.locator('#undo').isVisible(),true);assert.equal(await page.locator('#undo').isEnabled(),true);assert.equal(await page.locator('#resultLog').isVisible(),true);
@@ -247,7 +247,7 @@ console.log('Bottom undo/redo, result-only log, result undo/redo and timed-game 
 
 for(const locale of ['en','es','ru']){
  for(const humanSide of [1,2]){
-  await page.evaluate(({locale,humanSide})=>{lang=locale;applyLanguage();clockChoice=0;mode='brandubh';opponent='ai';human=humanSide;start();stop();render()},{locale,humanSide});
+  await page.evaluate(({locale,humanSide})=>{lang=locale;applyLanguage();clockChoice=0;mode='brandubh';opponent='ai';human=humanSide;(ratedChoice=false,start());stop();render()},{locale,humanSide});
   assert.equal(await page.locator('#title').textContent(),'Brandubh');
   const a=await page.locator('#undo').boundingBox(),b=await page.locator('#redo').boundingBox(),s=await page.locator('#aiBottom').boundingBox();
   assert(a&&b&&s&&Math.abs(a.y-b.y)<1&&a.y>=s.y-1&&a.y+a.height<=s.y+s.height+1);assert(await page.locator('#status').isHidden());
@@ -262,17 +262,17 @@ for(const locale of ['en','es','ru']){
   const after=await page.locator('#undo').boundingBox();assert.equal(after.x,a.x);assert.equal(after.y,a.y);
  }
 }
-await page.evaluate(()=>{lang='en';applyLanguage();clockChoice=0;mode='brandubh';opponent='ai';human=2;start();stop();render()});
+await page.evaluate(()=>{lang='en';applyLanguage();clockChoice=0;mode='brandubh';opponent='ai';human=2;(ratedChoice=false,start());stop();render()});
 await page.screenshot({path:'previews/aligned-game.png'});
 console.log('Stable undo/redo positions, left title, bottom status and compact localized player rows on correct sides of board OK');
 
 await page.evaluate(()=>{menu();setup('brandubh')});
 await page.locator('#opponents [data-value="ai"]').click();
-assert.equal(await page.locator('#levels button').count(),4);
+await page.locator('#ratedChoice').uncheck();assert.equal(await page.locator('#levels button').count(),4);
 await page.locator('#levels [data-value="3"]').click();
 assert.equal(await page.evaluate(()=>level),3);
 assert.match(await page.locator('#levels [data-value="3"]').textContent(),/^Impossible(?:2200)?$/);
-await page.evaluate(()=>{clockChoice=0;human=1;start();stop();persist();render()});
+await page.evaluate(()=>{clockChoice=0;human=1;(ratedChoice=false,start());stop();persist();render()});
 assert.equal(await page.evaluate(()=>readSave('brandubh','ai').level),3);
 assert.equal(await page.locator('#whiteMeta').textContent(),'Impossible');
 await page.evaluate(()=>menu());await page.evaluate(()=>resume('brandubh','ai'));assert.equal(await page.evaluate(()=>level),3);
@@ -285,14 +285,14 @@ for(const theme of ['light','dark']){
  for(const [modeName,width,height] of [['brandubh',320,600],['tablut',390,844],['berserk',360,640]]){
   for(const humanSide of [1,2]){
    await page.setViewportSize({width,height});
-   await page.evaluate(({modeName,humanSide,theme})=>{document.documentElement.dataset.theme=theme;clockChoice=5;mode=modeName;opponent='ai';human=humanSide;level=3;start();stop();render()},{modeName,humanSide,theme});
+   await page.evaluate(({modeName,humanSide,theme})=>{document.documentElement.dataset.theme=theme;clockChoice=5;mode=modeName;opponent='ai';human=humanSide;level=3;(ratedChoice=false,start());stop();render()},{modeName,humanSide,theme});
    const fit=await page.evaluate(()=>{const top=$('aiTop').getBoundingClientRect(),bottom=$('aiBottom').getBoundingClientRect(),board=$('boardWrap').getBoundingClientRect(),controls=$('gameActions').getBoundingClientRect();return {top:top.bottom<=board.top+1,bottom:bottom.top>=board.bottom-1,controls:document.getElementById('moveControls').parentElement.id==='aiBottom',wide:document.documentElement.scrollWidth<=innerWidth+1,visible:bottom.bottom<=innerHeight+1,clock:[...document.querySelectorAll('.aiSeat .aiClock')].every(x=>!x.hidden&&x.getBoundingClientRect().width<80&&Math.abs(x.getBoundingClientRect().top-x.parentElement.getBoundingClientRect().top)<3),side:$('aiBottom').firstElementChild.id}});
    assert(fit.top&&fit.bottom&&fit.controls&&fit.wide&&fit.visible&&fit.clock,JSON.stringify(fit));assert.equal(fit.side,humanSide===1?'blackCard':'whiteCard');
    await page.screenshot({path:'previews/compact-'+theme+'-'+modeName+'-'+humanSide+'.png'});
   }
  }
 }
-await page.evaluate(()=>{clockChoice=5;mode='tablut';opponent='local';start();stop();render()});
+await page.evaluate(()=>{clockChoice=5;mode='tablut';opponent='local';(ratedChoice=false,start());stop();render()});
 assert.equal(await page.locator('#blackLocalCount').textContent(),'16/16');assert.equal(await page.locator('#whiteLocalCount').textContent(),'8/8');assert(await page.locator('#aiTop').isHidden());
 console.log('Compact match rows: light/dark, 320/360/390px, all board sizes, both colors, timer pills, local counts OK');
 // Balanced board layout, safe areas, stable position during selection.
@@ -300,7 +300,7 @@ for(const [width,height,topInset,bottomInset] of [[393,877,44,24],[390,844,24,24
  await page.setViewportSize({width,height});
  for(const variant of ['brandubh','tablut','berserk']){
   for(const theme of ['light','dark']){
-   await page.evaluate(({variant,theme,topInset,bottomInset})=>{document.documentElement.dataset.theme=theme;document.documentElement.style.setProperty('--tafl-top',topInset+'px');document.documentElement.style.setProperty('--tafl-bottom',bottomInset+'px');document.body.style.paddingTop=topInset+'px';document.body.style.paddingBottom=bottomInset+'px';mode=variant;opponent='ai';human=1;clockChoice=5;level=0;start();stop();render()},{variant,theme,topInset,bottomInset});
+   await page.evaluate(({variant,theme,topInset,bottomInset})=>{document.documentElement.dataset.theme=theme;document.documentElement.style.setProperty('--tafl-top',topInset+'px');document.documentElement.style.setProperty('--tafl-bottom',bottomInset+'px');document.body.style.paddingTop=topInset+'px';document.body.style.paddingBottom=bottomInset+'px';mode=variant;opponent='ai';human=1;clockChoice=5;level=0;(ratedChoice=false,start());stop();render()},{variant,theme,topInset,bottomInset});
    const rect=await page.evaluate(()=>{const b=$('board').getBoundingClientRect(),t=$('aiTop').getBoundingClientRect(),p=$('aiBottom').getBoundingClientRect(),a=$('gameActions').getBoundingClientRect();return {center:(b.top+b.bottom)/2,top:b.top,width:b.width,fit:t.bottom<=b.top&&p.top>=b.bottom&&p.bottom<=innerHeight+1,horizontal:document.documentElement.scrollWidth<=innerWidth+1}});
    assert(rect.fit&&rect.horizontal,JSON.stringify(rect));assert(Math.abs(rect.center-(height+topInset-bottomInset)/2)<22,JSON.stringify(rect));
    await page.evaluate(()=>{sel=e.moves(hist.at(-1).b,human)[0][0];render()});
@@ -314,7 +314,7 @@ console.log('Centered board, safe-area insets, compact screens, landscape and st
 for(const [width,height] of [[320,600],[320,568],[844,390],[640,360]]){
  await page.setViewportSize({width,height});
  for(const locale of ['en','es','ru']){
-  await page.evaluate(locale=>{lang=locale;applyLanguage();mode='berserk';opponent='ai';human=1;clockChoice=20;level=3;start();stop();render()},locale);
+  await page.evaluate(locale=>{lang=locale;applyLanguage();mode='berserk';opponent='ai';human=1;clockChoice=20;level=3;(ratedChoice=false,start());stop();render()},locale);
   const clocks=await page.evaluate(()=>[...document.querySelectorAll('.aiSeat .aiClock')].map(x=>{const r=x.getBoundingClientRect(),line=x.parentElement.getBoundingClientRect(),meta=x.parentElement.querySelector('.playerMeta');return {name:x.parentElement.textContent,inline:!x.hidden&&Math.abs(r.top-line.top)<3,inside:r.right<=line.right+1,full:meta.hidden||meta.scrollWidth<=meta.clientWidth+1}}));
   assert(clocks.every(x=>x.inline&&x.inside&&x.full),JSON.stringify({width,height,locale,clocks}));
  }
@@ -326,7 +326,7 @@ console.log('Longest difficulty label and 20-minute timer remain inline in all t
 for(const theme of ['light','dark']){
  for(const side of [1,2]){
   await page.setViewportSize({width:390,height:844});
-  await page.evaluate(({theme,side})=>{document.documentElement.dataset.theme=theme;opponent='ai';human=side;mode='brandubh';clockChoice=0;level=0;start();stop();render()},{theme,side});
+  await page.evaluate(({theme,side})=>{document.documentElement.dataset.theme=theme;opponent='ai';human=side;mode='brandubh';clockChoice=0;level=0;(ratedChoice=false,start());stop();render()},{theme,side});
   for(const turn of [1,2]){
    await page.evaluate(turn=>{hist[hist.length-1]={...hist.at(-1),turn};render()},turn);
    const x=await page.evaluate(()=>{const p=$('aiBottom').getBoundingClientRect(),c=$('aiBottom').firstElementChild.getBoundingClientRect(),u=$('undo').getBoundingClientRect(),r=$('redo').getBoundingClientRect();return {active:[...document.querySelectorAll('.aiSeat .activePlayer')].map(e=>e.id),inline:u.left>=c.right-1&&Math.abs(u.top+u.height/2-(p.top+p.height/2))<2&&r.right<=p.right+1,live:$('gameActions').hidden,accessible:$('turnAnnouncement').textContent.length>0}});
@@ -335,17 +335,17 @@ for(const theme of ['light','dark']){
   await page.screenshot({path:'previews/inline-turn-'+theme+'-'+side+'.png'});
  }
 }
-await page.evaluate(()=>{clockChoice=5;opponent='ai';human=1;start();stop();render()});assert(await page.locator('#undo').isDisabled());assert(await page.locator('#redo').isDisabled());
-await page.evaluate(()=>{clockChoice=0;opponent='local';start();stop();render()});assert(await page.locator('#gameActions #moveControls').isVisible());
+await page.evaluate(()=>{clockChoice=5;opponent='ai';human=1;(ratedChoice=false,start());stop();render()});assert(await page.locator('#undo').isDisabled());assert(await page.locator('#redo').isDisabled());
+await page.evaluate(()=>{clockChoice=0;opponent='local';(ratedChoice=false,start());stop();render()});assert(await page.locator('#gameActions #moveControls').isVisible());
 console.log('Active turn indicator, compact inline history, timed restrictions and local toolbar verified');
 // Timed results are reversible, including timeout before the first move,
 // exact clock checkpoints, redo of terminal state, and statistics.
 await page.setViewportSize({width:390,height:844});
-await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';start();clockStarted-=310000;clockCheck()});
+await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';(ratedChoice=false,start());clockStarted-=310000;clockCheck()});
 assert(await page.locator('#undo').isEnabled());assert.equal(await page.evaluate(()=>hist.at(-1).timeoutEnd),true);
 await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),0);assert(await page.locator('#redo').isEnabled());assert((await page.evaluate(()=>clockLeft(1)))>298000);
 await page.locator('#redo').click();assert.equal(await page.evaluate(()=>hist.at(-1).win),2);assert.equal(await page.evaluate(()=>clockLeft(1)),0);
-await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='ai';human=2;start();stop();const b=Array(e.L).fill(0);b[1]=3;b[24]=1;b[16]=2;const before={...e.start(),b,turn:2,keys:[b.join('')+'2'],clockAt:[0,280000,250000]};hist=[before];future=[];clockReset(5,[0,280000,240000]);hist.push(stampClock(e.record(before,[1,0])));persist();render()});
+await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='ai';human=2;(ratedChoice=false,start());stop();const b=Array(e.L).fill(0);b[1]=3;b[24]=1;b[16]=2;const before={...e.start(),b,turn:2,keys:[b.join('')+'2'],clockAt:[0,280000,250000]};hist=[before];future=[];clockReset(5,[0,280000,240000]);hist.push(stampClock(e.record(before,[1,0])));persist();render()});
 assert(await page.locator('#undo').isEnabled());assert(await page.locator('#matchResult').isVisible());
 const result=await page.locator('#matchResult').boundingBox(),board=await page.locator('#board').boundingBox();assert(result.y+result.height<=board.y);
 assert(await page.locator('#resultLog').isVisible());await page.screenshot({path:'previews/timed-result-above-board.png'});
@@ -514,7 +514,7 @@ await page.emulateMedia({reducedMotion:'reduce'});
 console.log('Gallery geometry: 30 viewport/theme/locale combinations and filter motion verified');
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage();galleryChange(()=>{})});await page.screenshot({path:'previews/gallery-grid.png'});
 await page.locator('#galleryView').click();assert(!(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid'))));
-await page.evaluate(()=>{mode='brandubh';opponent='local';clockChoice=5;start();stop();render()});
+await page.evaluate(()=>{mode='brandubh';opponent='local';clockChoice=5;(ratedChoice=false,start());stop();render()});
 await page.waitForFunction(()=>document.querySelector('main').style.getPropertyValue('--local-seat-width'));
 const align=await page.evaluate(()=>{const board=$('board').getBoundingClientRect(),white=$('localWhite').querySelector('.seatInner').getBoundingClientRect(),black=$('localBlack').querySelector('.seatInner').getBoundingClientRect();return {white:Math.abs(white.left-board.left),black:Math.abs(black.right-board.right),rotation:getComputedStyle($('localBlack')).transform}});
 assert(align.white<=24&&align.black<=24&&align.rotation==='matrix(-1, 0, 0, -1, 0, 0)',JSON.stringify(align));
@@ -629,7 +629,7 @@ assert.equal(await page.evaluate(id=>customGames[id].config.boardSize,id),7);
 await page.reload();assert.equal(await page.evaluate(id=>customGames[id].title,id),'Edited custom');
 await page.locator('[data-variant="'+id+'"] .continueLocalChoice').click();assert.equal(await page.locator('#board .sq').count(),25);assert.equal(await page.evaluate(()=>hist.at(-1).log.length),1);
 await page.locator('#board .sq').nth(6).click();await page.locator('#board .sq').nth(5).click();await page.waitForFunction(()=>!busy);await page.locator('#board .sq').nth(7).click();await page.locator('#board .sq').nth(2).click();await page.waitForFunction(()=>hist.at(-1).win===2&&!busy);assert.equal(await page.evaluate(id=>readResults().filter(r=>r.mode===id).length,id),1);
-await page.evaluate(()=>{start(true);stop();persist();menu();galleryChange(()=>{galleryPrefs.view='grid';galleryPrefs.filter='all'})});await page.locator('[data-variant="'+id+'"] .galleryTileOpen').click();
+await page.evaluate(()=>{(ratedChoice=false,start(true));stop();persist();menu();galleryChange(()=>{galleryPrefs.view='grid';galleryPrefs.filter='all'})});await page.locator('[data-variant="'+id+'"] .galleryTileOpen').click();
 await page.locator('#galleryGameBody .galleryGameActions button').last().click();assert(await page.locator('#constructorPage').isVisible());
 await page.locator('#constructorActions .danger').click();assert(await page.locator('#constructorModal').isVisible());await page.locator('#constructorConfirmAccept').click();assert.equal(await page.evaluate(id=>!!customGames[id],id),false);assert.equal(await page.evaluate(id=>readSave(id,'local'),id),null);
 assert.equal(await page.locator('[data-variant="'+id+'"]').count(),0);assert.equal(await page.evaluate(id=>readResults().filter(r=>r.mode===id).length,id),1);console.log('Custom constructor special squares, worker, save, rules, snapshot, reload, results, grid edit and delete passed');
