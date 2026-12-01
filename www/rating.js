@@ -1,6 +1,7 @@
 // Rating is replayed from the completed result ledger, not a mutable counter.
 // Preserve opponent strength and algorithm version at match start.
-const BOT_RATINGS=Object.freeze([800,1200,1600,2200]),RATING_VERSION=1;
+// Provisional relative anchors after the 216-game pilot; old result metadata keeps its recorded bot rating.
+const BOT_RATINGS=Object.freeze([600,1200,1300,1500]),RATING_VERSION=1;
 let ratedChoice=true,matchRating=null;
 const ratingWords={
  en:{matched:'Matched opponent',rated:'Rated game',ratedGames:'Rated games',peak:'Highest rating',rating:'Game rating',undo:'Undo makes this game unrated.'},

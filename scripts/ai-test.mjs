@@ -66,3 +66,13 @@ console.log('Magpie corner-trap regression',JSON.stringify(new Function(ctx.Engi
  assert(!legal.some(m=>e.record(g,m).win===1));assert(legal.some(force2));
  for(const level of [1,2,3]){const r=check(e,g,level);assert(force2(r.m),'Magpie forced capture missed at level '+level);console.log('Magpie exact two-turn capture',level,r.m.map(e.name).join('-'),r.forcedCapture===true)}
 }
+
+// Search caches must not change the fully completed two-ply baseline, including repeated positions.
+for(const mode of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){
+ const e=ctx.Engine(mode);let g=e.start();for(const pos of [g,e.record(g,e.moves(g.b,g.turn)[0])]){
+  const a=e.choose(pos,1,{random:()=>.5,workLimit:0,cache:false}),b=e.choose(pos,1,{random:()=>.5,workLimit:0});
+  assert.deepEqual(b.m,a.m,mode+' cached baseline move');assert.equal(b.depth,a.depth,mode+' cached baseline depth');
+  if(b.childHits!==undefined){assert(b.childHits>0,mode+' expected reusable children');assert(b.nodes<=a.nodes,mode+' cache should reduce applications');}
+ }
+}
+console.log('Cached and uncached baseline equivalence for all variants and both sides passed');
