@@ -211,7 +211,23 @@ function evaluate(b,s){
 function choose(g,level,options={}){
  const s=g.turn,profile=AI_PROFILES[level]||AI_PROFILES[1],sign=s===1?1:-1;
  const rng=typeof options.random==='function'?options.random:Math.random;
- const counts=new Map(),pv=new Map(),begin=Date.now();let nodes=0,work=0,aborted=false,depthDone=0;
+ const counts=new Map(),pv=new Map();let nodes=0,work=0,aborted=false,depthDone=0;
+ // Cache only position-local computations, never search scores or repetition-dependent outcomes.
+ // Each choose() owns its bounded caches, so no cross-match or rule-version state leaks.
+ const cacheEnabled=options.cache!==false,childCache=new Map(),evalCache=new Map();
+ let cachedChildren=0,childHits=0,evalHits=0;
+ function staticValue(b,side){
+  if(!cacheEnabled)return evaluate(b,side);
+  const k=key(b,side);if(evalCache.has(k)){evalHits++;return evalCache.get(k)}
+  const value=evaluate(b,side);if(evalCache.size<24000)evalCache.set(k,value);return value;
+ }
+ function children(b,side){
+  const k=cacheEnabled?key(b,side):null;
+  if(cacheEnabled&&childCache.has(k)){childHits++;return childCache.get(k)}
+  const list=moves(b,side).map(m=>{work++;return {m,r:apply(b,m)}});
+  if(cacheEnabled&&cachedChildren+list.length<=12000){childCache.set(k,list);cachedChildren+=list.length}
+  return list;
+ }
  const budget=Number.isFinite(options.workLimit)?Math.max(0,Math.min(profile.work[aiSize],options.workLimit)):profile.work[aiSize],limit=profile.ms;
  for(let k of g.keys)counts.set(k,(counts.get(k)||0)+1);
  function visit(k,d){let v=(counts.get(k)||0)+d;if(v)counts.set(k,v);else counts.delete(k)}
@@ -223,8 +239,7 @@ function choose(g,level,options={}){
  }
  function ordered(b,side){
   let k=b.indexOf(3),preferred=pv.get(key(b,side));
-  return moves(b,side).map(m=>{
-   let r=apply(b,m);work++;
+  return children(b,side).map(({m,r})=>{
    let v=r.win?(r.win===side?1e7:-1e7):r.cap.length*220;
    if(side===2&&b[m[0]]===3)v+=16*(aiGoalDist[m[0]]-aiGoalDist[m.at(-1)])+20*exits(r.b,m.at(-1));
    else if(side===1)v+=2*(dist(m[0],k)-dist(m.at(-1),k));
@@ -278,11 +293,10 @@ function choose(g,level,options={}){
  for(const o of root){
   o.loss=o.term!==null&&o.term*sign< -winScore+100;
   o.replyCap=0;
-  o.static=o.term!==null?o.term*sign:evaluate(o.r.b,3-s)*sign;
+  o.static=o.term!==null?o.term*sign:staticValue(o.r.b,3-s)*sign;
   if(o.term===null){
    const nk=key(o.r.b,3-s);visit(nk,1);
-   for(const m of moves(o.r.b,3-s)){
-    const r=apply(o.r.b,m);work++;
+   for(const {r} of children(o.r.b,3-s)){
     const t=terminal(r,s,2);
     if(t!==null&&t*sign<=-winScore+100){o.loss=true;break}
     o.replyCap=Math.max(o.replyCap,r.cap.length);
@@ -435,14 +449,14 @@ function choose(g,level,options={}){
   if(guarded.length)candidates=guarded;
  }
  const rootPenalty=o=>Math.min(300,Math.max(0,o.replyCap-o.r.cap.length)*(magpie&&!g.b.includes(2)?135:35)+(counts.get(key(o.r.b,3-s))||0)*(repeatLoss&&s===1?0:28));
- const stats=()=>({nodes:work,depth:depthDone,safety:true,safeMoves:safeCount,legalMoves:root.length,forkRejected,forkUnknown});
+ const stats=()=>({nodes:work,depth:depthDone,safety:true,safeMoves:safeCount,legalMoves:root.length,forkRejected,forkUnknown,childHits,evalHits,cachedChildren});
  // Medium/hard share a guaranteed two-ply baseline, even when the optional budget is exhausted.
- // Principal variations are ordering hints only; no incorrect transposition scores across repetition histories.
+ // Principal variations are ordering hints only; no transposition scores across repetition histories. Cached child results are immutable; terminal checks always use current repetition counts.
  let optional=false,extraStart=0,extraWork=0;
  function exceeded(){return optional&&(work-extraWork>=budget||Date.now()-extraStart>=limit)}
  function search(b,side,depth,alpha,beta,ply){
   nodes++;if(exceeded()){aborted=true;return 0}
-  if(depth===0)return evaluate(b,side);
+  if(depth===0)return staticValue(b,side);
   let best=side===1?-Infinity:Infinity,bm=null;
   const list=ordered(b,side);
   if(!list.length)return side===1?-winScore+ply:winScore-ply;
