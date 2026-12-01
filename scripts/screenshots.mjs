@@ -75,11 +75,15 @@ assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).leng
 await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),0);
 await page.locator('#redo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),1);
 await page.evaluate(()=>{stop();gameId=newGameId();mode='tablut';opponent='ai';human=2;level=1;recordResult({win:2,why:'Король спасся',log:[1,2]});gameId=newGameId();mode='brandubh';human=1;level=0;recordResult({win:2,why:'Король спасся',log:[1]});menu()});
-await page.locator('#statsBtn').click();assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.deepEqual(await page.locator('#statsLocal strong').allTextContents(),['1','0','1','0']);
+await page.locator('#statsBtn').click();assert(await page.locator('#profileOverview').isVisible());assert(await page.locator('#profileStatistics').isHidden());assert.equal(await page.locator('#profileRatingValue').textContent(),'1000');assert.equal(await page.locator('#profileVariants .profileVariantRow').count(),9);
+assert.deepEqual(await page.locator('#profileMetrics strong').allTextContents(),['3','50%',...await page.evaluate(()=>{const x=streakSummary(readResults());return [String(x.current),String(x.best)]})]);
+const profileId=await page.evaluate(()=>localProfile.id);const resultSnapshot=await page.evaluate(()=>localStorage.getItem(RESULTS));await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('  Test Player  ');await page.locator('#profileEditSave').click();assert.equal(await page.locator('#profileName').textContent(),'Test Player');
+await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('Discarded');await page.evaluate(()=>window.taflBack());assert(await page.locator('#profileEditModal').isHidden());assert(await page.locator('#statsPage').isVisible());assert.equal(await page.locator('#profileName').textContent(),'Test Player');assert.equal(await page.evaluate(()=>localStorage.getItem(RESULTS)),resultSnapshot);
+await page.screenshot({path:'previews/profile.png'});await page.locator('#profileStatsTab').click();assert(await page.locator('#profileStatistics').isVisible());assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.deepEqual(await page.locator('#statsLocal strong').allTextContents(),['1','0','1','0']);
 await page.locator('#statsVariant').selectOption('tablut');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','1','0','0','100%']);
 await page.locator('#statsVariant').selectOption('all');await page.locator('#statsSide').selectOption('1');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','0','1','0','0%']);await page.locator('#statsSide').selectOption('all');
 await page.locator('#statsLevel').selectOption('1');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','1','0','0','100%']);await page.locator('#statsLevel').selectOption('all');
-await page.screenshot({path:'previews/statistics.png'});await page.locator('#statsBack').click();await page.reload();await page.locator('#statsBtn').click();assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.equal(await page.locator('.recentGame').count(),3);await page.locator('#statsBack').click();
+await page.screenshot({path:'previews/statistics.png'});await page.locator('#statsBack').click();await page.reload();await page.locator('#statsBtn').click();assert.equal(await page.locator('#profileName').textContent(),'Test Player');assert.equal(await page.evaluate(()=>localProfile.id),profileId);await page.locator('#profileStatsTab').click();assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.equal(await page.locator('.recentGame').count(),3);await page.locator('#statsBack').click();
 console.log('Statistics filters, separate local record, undo/redo idempotency and reload OK');
 
 // Chess clocks: default off, equal independent budgets, switching, no
@@ -248,7 +252,7 @@ await page.evaluate(()=>{clockChoice=0;human=1;start();stop();persist();render()
 assert.equal(await page.evaluate(()=>readSave('brandubh','ai').level),3);
 assert.equal(await page.locator('#whiteMeta').textContent(),'Impossible');
 await page.evaluate(()=>menu());await page.evaluate(()=>resume('brandubh','ai'));assert.equal(await page.evaluate(()=>level),3);
-await page.evaluate(()=>{menu();$('statsBtn').click()});assert.equal(await page.locator('#statsLevel option[value="3"]').textContent(),'Impossible');
+await page.evaluate(()=>{menu();$('statsBtn').click()});await page.locator('#profileStatsTab').click();assert.equal(await page.locator('#statsLevel option[value="3"]').textContent(),'Impossible');
 await page.locator('#statsBack').click();
 console.log('Impossible selection, saved match, player card and statistics filter OK');
 // Board-first layout at phone widths, in both themes, all three board sizes,
