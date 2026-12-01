@@ -90,7 +90,16 @@ await page.evaluate(()=>{stop();mode='brandubh';opponent='ai';human=2;level=1;ga
 assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),1);assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1049);assert(await page.locator('#resultRating').isVisible());assert.equal(await page.locator('#resultRatingDelta').textContent(),'+49');
 await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1000);assert.equal(await page.evaluate(()=>readSave(mode,'ai').rating),undefined);await page.locator('#redo').click();assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),0);assert(await page.locator('#resultRating').isHidden());
 await page.evaluate(()=>{const rows=readResults().filter(r=>r.id!==gameId);localStorage.setItem(RESULTS,JSON.stringify(rows));menu()});
-console.log('Rated game, result display, duplicate prevention, undo and redo passed');
+// Rated choice is available only for built-in AI games, and persists across app reloads.
+await page.evaluate(()=>{setup('brandubh');opponent='ai';human=1;level=1;updateMenu()});assert(await page.locator('#ratedPanel').isVisible());assert(await page.locator('#ratedChoice').isChecked());
+await page.locator('#ratedChoice').uncheck();assert.equal(await page.locator('#levels .botRating').count(),0);
+await page.locator('#ratedChoice').check();assert.equal(await page.locator('#levels .botRating').count(),4);
+await page.locator('#opponents [data-value="local"]').click();assert(await page.locator('#ratedPanel').isHidden());
+await page.locator('#opponents [data-value="ai"]').click();await page.evaluate(()=>{human=1;start()});
+const savedRating=await page.evaluate(()=>readSave('brandubh','ai').rating);assert.equal(savedRating.bot,1200);
+await page.evaluate(()=>menu());await page.reload();await page.evaluate(()=>resume('brandubh','ai'));assert.deepEqual(await page.evaluate(()=>matchRating),savedRating);
+await page.evaluate(()=>{clearSave();menu()});
+console.log('Rated game, result display, duplicate prevention, undo, redo, setup choice and resume passed');
 
 // Chess clocks: default off, equal independent budgets, switching, no
 // reset by selection, no animation charge, timeout, saved remaining time.
@@ -253,7 +262,7 @@ await page.locator('#opponents [data-value="ai"]').click();
 assert.equal(await page.locator('#levels button').count(),4);
 await page.locator('#levels [data-value="3"]').click();
 assert.equal(await page.evaluate(()=>level),3);
-assert.equal(await page.locator('#levels [data-value="3"]').textContent(),'Impossible');
+assert.match(await page.locator('#levels [data-value="3"]').textContent(),/^Impossible(?:2200)?$/);
 await page.evaluate(()=>{clockChoice=0;human=1;start();stop();persist();render()});
 assert.equal(await page.evaluate(()=>readSave('brandubh','ai').level),3);
 assert.equal(await page.locator('#whiteMeta').textContent(),'Impossible');
