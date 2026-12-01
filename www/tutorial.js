@@ -40,7 +40,7 @@ function tutorialClick(i){
 }
 function rememberTutorialStep(s){const next=tutorialLessons()[s.index+1];tutorialProgress.next=next?.id||null;tutorialProgress.started=!!next;if(!next)tutorialProgress.done=true;saveTutorial()}
 function navigateTutorial(i){if(tutorialHelpSession){navigateTutorialHelp(i);return}if(!tutorialSession)return;clearTutorialAdvance();tutorialSession=null;cancelBoardMotion();loadTutorialLesson(Math.max(0,Math.min(tutorialLessons().length-1,i)))}
-function tutorialFirstGame(){closeTutorial();setup('brandubh');opponent='ai';human=2;level=0;clockChoice=0;updateMenu();askNew()}
+function tutorialFirstGame(){closeTutorial();setup('brandubh');opponent='ai';human=2;level=0;clockChoice=0;ratedChoice=false;updateMenu();askNew()}
 function advanceTutorial(s){if(tutorialSession!==s)return;clearTutorialAdvance();if(s.index+1<tutorialLessons().length)loadTutorialLesson(s.index+1);else{s.complete=true;s.locked=false;renderTutorial()}}
 function tutorialAfterMove(s,previous,next){
  const animation=animateBoardMove(previous,next,$('tutorialBoard'));
