@@ -198,3 +198,16 @@ vm.runInContext(readFileSync('www/tutorial-data.js','utf8')+'\n'+readFileSync('w
 assert.equal(Object.keys(ctx.help).length,7);assert.equal(Object.values(ctx.help).flat().length,22);
 for(const scenes of Object.values(ctx.help))for(const scene of scenes){assert.equal(scene.b.length,scene.engine.L);assert.equal(scene.title.length,3);assert.equal(scene.body.length,3);assert(scene.marks.every(i=>i>=0&&i<scene.engine.L));}
 console.log('All 22 constructor visual help scenes validated by engine');
+
+// Profile identity and summary must be stable without changing the result ledger.
+const profileStore=new Map();
+const profileApi=new Function('localStorage','newGameId','builtinModes',readFileSync('www/profile.js','utf8')+'\nreturn {loadProfile,profileNormalize,profileSummary,PROFILE_KEY};')({getItem:k=>profileStore.get(k)??null,setItem:(k,v)=>profileStore.set(k,v)},()=> 'local-test-id',['brandubh','tablut']);
+const localIdentity=profileApi.loadProfile();
+assert.equal(profileApi.loadProfile().id,localIdentity.id);
+assert.equal(profileApi.profileNormalize({...localIdentity,name:'  Test Player  '},()=> 'different-id').name,'Test Player');
+const profileRows=[{mode:'brandubh',opponent:'ai',win:2,human:2},{mode:'tablut',opponent:'ai',win:1,human:2},{mode:'brandubh',opponent:'local',win:2}];
+const originalRows=JSON.stringify(profileRows);
+assert.deepEqual(profileApi.profileSummary(profileRows),{games:3,ai:2,winRate:50,byVariant:{brandubh:2,tablut:1}});
+assert.equal(profileApi.profileSummary([]).winRate,null);
+assert.equal(JSON.stringify(profileRows),originalRows);
+console.log('Local profile identity, normalization, and result summary passed');
