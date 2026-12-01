@@ -445,7 +445,7 @@ assert(await page.locator('.tutorialLearned').isVisible());
 assert(await page.locator('.tutorialStart').isVisible());
 // Finish screen starts an actual game, using the standard save warning.
 await page.locator('.tutorialStart').click();await page.evaluate(()=>{const s=tutorialSession;s.index=tutorialLessons().length-1;s.done=true;rememberTutorialStep(s);advanceTutorial(s)});const existing=await page.evaluate(()=>readSave('brandubh','ai'));await page.locator('#tutorialPlay').click();if(existing){assert(await page.locator('#actionModal').isVisible());assert.deepEqual(await page.evaluate(()=>readSave('brandubh','ai')),existing);await page.locator('#actionButtons button.primary').click()}
-await page.waitForFunction(()=>!$('game').hidden&&!busy);assert.deepEqual(await page.evaluate(()=>[mode,opponent,human,level,clockLimit,e.n]),['brandubh','ai',2,0,0,7]);
+await page.waitForFunction(()=>!$('game').hidden&&!busy);assert.deepEqual(await page.evaluate(()=>[mode,opponent,human,level,clockLimit,e.n]),['brandubh','ai',2,0,0,7]);assert.equal(await page.evaluate(()=>matchRating),null);assert(await page.locator('#moveControls').isVisible());assert.equal(await page.evaluate(()=>readSave('brandubh','ai')?.rating),undefined);
 console.log('Structured tutorial: 3 reading pages, 25 auto-advancing exercises, animation, progress, hide/restore and save isolation OK');
 // Every variant and locale uses correct rendered examples and actual piece icons.
 await page.evaluate(()=>menu());
