@@ -215,3 +215,8 @@ Configuration-driven rules engine with explicit nine built-in presets, validated
 ## 0.15.0
 
 Custom game constructor: editable 5–13 boards, preset templates, pieces and eraser, configurable rule options, validation, persistent local gallery entries, edit/duplicate/delete, JSON import/export, custom rules reference, AI/local matches and immutable configuration snapshots in saved matches. Existing results survive deletion. Local only; no online sharing or cloud sync.
+
+## UI conventions (mandatory for every new or modified screen)
+
+- Never expose native HTML `<select>` controls or system WebView selection dialogs. Keep a select only as hidden state (`hidden aria-hidden="true" tabindex="-1"`) when needed. Use the existing `.settingsLine` + `.settingPicker` button with a selected-value span and standard chevron, and `openChoicePicker()` / `openSettingPicker()` for the shared themed modal. Do not implement another picker or use browser prompt/confirm for app UI. Every dropdown must share Settings sizing, alignment, colors, focus restoration and selected checkmark. Test in light/dark themes, at narrow phone widths, in EN/RU/ES, including Android Back.
+- Rated AI matches use automatic difficulty matching and lock undo/redo, including the result dialog. Unrated AI and local matches retain existing controls. Existing rated saves keep their original opponent; new rated matches select the closest bot from the current calibrated rating table.
