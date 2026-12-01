@@ -61,7 +61,8 @@ function ratingGraphData(entries,range='20'){
  const selected=range==='all'?entries:entries.slice(-Number(range));
  if(!selected.length)return null;
  const points=[selected[0].before,...selected.map(e=>e.after)];
- let low=Math.floor((Math.min(...points)-10)/50)*50,high=Math.ceil((Math.max(...points)+10)/50)*50;
+ let min=points[0],max=points[0];for(const value of points){min=Math.min(min,value);max=Math.max(max,value)}
+ let low=Math.floor((min-10)/50)*50,high=Math.ceil((max+10)/50)*50;
  if(high-low<100){low-=25;high+=25}
  return {points,low,high,start:entries.length-selected.length,end:entries.length};
 }
@@ -83,7 +84,7 @@ function renderProfileRatings(rows,rating){
  renderProfileChart(rating);const summaries=ratingByVariant(rows),list=$('profileVariants');$('profileVariantsTitle').textContent=pp('variants');list.replaceChildren();
  for(const k of builtinModes){
   const s=summaries[k],row=document.createElement('button'),info=document.createElement('span'),name=document.createElement('strong'),games=document.createElement('small'),value=document.createElement('strong');
-  row.type='button';row.className='profileVariantRow';row.dataset.variant=k;name.textContent=variants[k].title;games.textContent=s.count+' '+pp('played');info.append(name,games);value.textContent=s.count?s.value:'—';row.append(info,value);row.onclick=()=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(rows,rating,summaries);$('profileHistoryTitle').scrollIntoView({block:'start',behavior:'auto'})};list.append(row);
+  row.type='button';row.className='profileVariantRow';row.dataset.ratingVariant=k;name.textContent=variants[k].title;games.textContent=s.count+' '+pp('played');info.append(name,games);value.textContent=s.count?s.value:'—';row.append(info,value);row.onclick=()=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(rows,rating,summaries);$('profileHistoryTitle').scrollIntoView({block:'start',behavior:'auto'})};list.append(row);
  }
  renderProfileHistory(rows,rating,summaries);
 }
