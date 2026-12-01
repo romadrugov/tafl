@@ -225,3 +225,17 @@ assert.equal(ratingApi.ratingSummary([ratedRow('draw',3)]).value,1017);
 assert.equal(ratingApi.ratingSummary([ratedRow('loss',1)]).value,985);
 assert.equal(ratingApi.ratingSummary([JSON.parse(JSON.stringify(aRated))]).value,1049);
 console.log('Rating ledger, Elo, exclusion, duplicate prevention and JSON persistence passed');
+
+const variantRows=[aRated,ratedRow('tablut-1',1,1,{mode:'tablut'}),ratedRow('brandubh-2',2)];
+assert.equal(ratingApi.ratingSummary(variantRows,'brandubh').count,2);
+assert.equal(ratingApi.ratingSummary(variantRows,'tablut').value,985);
+assert.equal(ratingApi.ratingSummary(variantRows,'brandubh').value,ratingApi.ratingSummary([variantRows[0],variantRows[2]]).value);
+assert.equal(ratingApi.ratingSummary(variantRows,'berserk').value,1000);
+assert.equal(ratingApi.ratingSummary(variantRows.filter(x=>x.id!=='a'),'brandubh').value,1049);
+const graphApi=new Function(readFileSync('www/profile.js','utf8')+'\nreturn ratingGraphData;')();
+assert.equal(graphApi([]),null);
+const graphEntries=Array.from({length:35},(_,i)=>({before:1000+i,after:1001+i}));
+assert.deepEqual(graphApi(graphEntries,'20').points,Array.from({length:21},(_,i)=>1015+i));
+assert.equal(graphApi(graphEntries,'all').start,0);
+assert.equal(graphApi(graphEntries,'all').end,35);
+console.log('Independent variant ratings and graph ranges passed');
