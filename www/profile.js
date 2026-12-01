@@ -21,7 +21,7 @@ function profileSummary(rows){
  return {games:rows.length,ai:ai.length,winRate:ai.length?Math.round(wins/ai.length*100):null,byVariant:Object.fromEntries(builtinModes.map(k=>[k,rows.filter(r=>r.mode===k).length]))};
 }
 function syncProfileLabels(){
- $('statsBtn').setAttribute('aria-label',pt('profile'));$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
+ renderRatingBadge();$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
  if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
 function setProfileTab(tab){
@@ -52,9 +52,9 @@ function initProfile(){
 
 // Profile graphs and history derive from the same ledger as the rating.
 const progressWords={
- en:{variants:'Rating by game',progress:'Rating progress',history:'Rating history',more:'Show more',none:'No rated games',overall:'Overall',played:'rated',match:'Game',all:'All'},
- ru:{variants:'Рейтинг по играм',progress:'Динамика рейтинга',history:'История рейтинга',more:'Показать ещё',none:'Нет рейтинговых партий',overall:'Общий',played:'рейтинговых',match:'Партия',all:'Все'},
- es:{variants:'Puntuación por juego',progress:'Evolución de puntuación',history:'Historial de puntuación',more:'Ver más',none:'Sin partidas clasificatorias',overall:'General',played:'clasificatorias',match:'Partida',all:'Todas'}
+ en:{variants:'Rating by game',progress:'Rating progress',history:'Rating history',more:'Show more',none:'No rated games',overall:'Overall',played:'games',match:'Game',all:'All'},
+ ru:{variants:'Рейтинг по играм',progress:'Динамика рейтинга',history:'История рейтинга',more:'Показать ещё',none:'Нет рейтинговых партий',overall:'Общий',played:'партий',match:'Партия',all:'Все'},
+ es:{variants:'Puntuación por juego',progress:'Evolución de puntuación',history:'Historial de puntuación',more:'Ver más',none:'Sin partidas clasificatorias',overall:'General',played:'partidas',match:'Partida',all:'Todas'}
 };
 const pp=k=>(progressWords[lang]||progressWords.en)[k];
 function ratingGraphData(entries,range='20'){
@@ -84,7 +84,7 @@ function renderProfileRatings(rows,rating){
  renderProfileChart(rating);const summaries=ratingByVariant(rows),list=$('profileVariants');$('profileVariantsTitle').textContent=pp('variants');list.replaceChildren();
  for(const k of builtinModes){
   const s=summaries[k],row=document.createElement('button'),info=document.createElement('span'),name=document.createElement('strong'),games=document.createElement('small'),value=document.createElement('strong');
-  row.type='button';row.className='profileVariantRow';row.dataset.ratingVariant=k;name.textContent=variants[k].title;games.textContent=s.count+' '+pp('played');info.append(name,games);value.textContent=s.count?s.value:'—';row.append(info,value);row.onclick=()=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(rows,rating,summaries);$('profileHistoryTitle').scrollIntoView({block:'start',behavior:'auto'})};list.append(row);
+  row.type='button';row.className='profileVariantRow';row.dataset.ratingVariant=k;name.textContent=variants[k].title;games.textContent=new Intl.NumberFormat(lang).format(s.count)+' '+(lang==='ru'?(s.count%10===1&&s.count%100!==11?'партия':s.count%10>=2&&s.count%10<=4&&!(s.count%100>=12&&s.count%100<=14)?'партии':'партий'):s.count===1?(lang==='es'?'partida':'game'):pp('played'));info.append(name,games);value.textContent=s.count?s.value:'—';row.append(info,value);row.onclick=()=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(rows,rating,summaries);$('profileHistoryTitle').scrollIntoView({block:'start',behavior:'auto'})};list.append(row);
  }
  renderProfileHistory(rows,rating,summaries);
 }
