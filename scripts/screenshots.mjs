@@ -105,7 +105,7 @@ await page.evaluate(()=>{const rows=readResults();for(let i=0;i<26;i++){const mo
 assert(await page.locator('#profileChart').isVisible());assert.equal(await page.locator('#profileRatingGraph .profileGraphLine').count(),1);assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),12);
 await page.locator('#profileChartRanges [data-range="all"]').click();assert.equal(await page.locator('#profileChartStart').textContent(),'Game 0');
 await page.locator('#profileHistoryMore').click();assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),24);
-await page.locator('#profileVariants [data-variant="brandubh"]').click();assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),12);assert.equal(await page.locator('#profileHistoryFilterValue').textContent(),'Brandubh');
+await page.locator('#profileVariants [data-rating-variant="brandubh"]').click();assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),12);assert.equal(await page.locator('#profileHistoryFilterValue').textContent(),'Brandubh');
 await page.locator('#profileHistoryFilter').click();await page.locator('#pickerOptions [data-value="all"]').click();
 await page.locator('#profileOverviewTab').click();await page.screenshot({path:'previews/rating-progress.png'});await page.locator('#statsBack').click();
 await page.evaluate(raw=>{localStorage.setItem(RESULTS,raw);renderStreak()},progressBackup);
