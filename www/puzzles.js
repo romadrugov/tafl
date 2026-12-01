@@ -92,15 +92,21 @@ function markPuzzle(s,shown=false){
  try{localStorage.setItem(PUZZLE_KEY,JSON.stringify(progress))}catch{s.message='saveError'}
  s.stageCompleted=!before&&journeyState().stages[puzzleLevel].complete;renderPuzzle();
 }
-function puzzleSubmit(m,shown=false){
+async function puzzleSubmit(m,shown=false){
  const s=puzzleSession;if(!s||s.finished||s.locked)return;
  const {p,e,g}=s;const ok=s.solutions.some(a=>a.join()===m.join());
  if(!ok){s.selected=-1;s.path=[];s.hint=false;s.message='wrong';renderPuzzle();return}
- const q=e.record(g,m);s.g=q;s.selected=-1;s.path=[];s.hint=false;s.last=q.last;s.cap=q.cap;s.message='';
- if(puzzleGoal(p,e,g,q)){markPuzzle(s,shown);return}
- s.remaining--;s.locked=true;s.message='reply';renderPuzzle();
+ const partial=s.path.slice(),previous=partial.length?{...g,b:e.apply(g.b,partial).b}:g;
+ const q=e.record(g,m);s.g=q;s.selected=-1;s.path=[];s.hint=false;s.last=q.last;s.cap=q.cap;s.message='';s.locked=true;
+ const finished=puzzleGoal(p,e,g,q);if(!finished)s.message='reply';renderPuzzle();tone(finished?'end':q.cap.length?'capture':'move');
+ // Use the same animation and sound as an ordinary game, with a session
+ // guard so leaving/replaying cannot advance an obsolete puzzle.
+ const motion=partial.length&&m.length>partial.length?{...q,last:[m.at(-2),m.at(-1)]}:partial.length?{...q,last:[]}:q;
+ await animateBoardMove(previous,motion,$('puzzleBoard'));if(puzzleSession!==s)return;
+ if(finished){markPuzzle(s,shown);return}
+ s.remaining--;
  const reply=puzzleReply(p,e,q,s.remaining);if(!reply)throw Error('Missing puzzle reply');
- puzzleTimer=setTimeout(()=>{puzzleTimer=null;if(puzzleSession!==s)return;s.g=reply.q;s.last=reply.q.last;s.cap=reply.q.cap;s.solutions=reply.solutions;s.locked=false;s.message='';if(s.g.win===p.turn){markPuzzle(s,shown);return}renderPuzzle();if(shown)puzzleReveal()},shown?300:450);
+ puzzleTimer=setTimeout(async()=>{puzzleTimer=null;if(puzzleSession!==s)return;s.g=reply.q;s.last=reply.q.last;s.cap=reply.q.cap;s.solutions=reply.solutions;s.message='';renderPuzzle();tone(reply.q.cap.length?'capture':'move');await animateBoardMove(q,reply.q,$('puzzleBoard'));if(puzzleSession!==s)return;s.locked=false;if(s.g.win===p.turn){markPuzzle(s,shown);return}renderPuzzle();if(shown)puzzleReveal()},shown?300:450);
 }
 function puzzleClick(i){
  const s=puzzleSession;if(!s||s.finished||s.locked)return;
