@@ -22,8 +22,8 @@ function makeMatchRating(id,mode,opponent,human,level,rated,strength){
 function validRatingMeta(meta,row){
  return !!meta&&meta.v===1&&meta.id===row.id&&meta.mode===row.mode&&meta.human===row.human&&meta.level===row.level&&ratingEligible(row.mode,row.opponent)&&[1,2].includes(row.human)&&Number.isInteger(row.level)&&row.level>=0&&row.level<=3&&Number.isFinite(meta.bot)&&meta.bot>=100&&meta.bot<=4000&&(meta.strength===undefined||RATED_STRENGTHS.includes(meta.strength)&&meta.strength===meta.bot&&strengthLevel(meta.strength)===row.level);
 }
-function ratingSummary(rows,variant=null){
- let value=PROFILE_BASE_RATING,peak=value,count=0;const entries=[],seen=new Set();
+function ratingSummary(rows,variant=null,base=typeof localProfile!=='undefined'&&localProfile?localProfile.ratingBase:PROFILE_BASE_RATING){
+ let value=base,peak=value,count=0;const entries=[],seen=new Set();
  for(const row of rows){
   if(!row||(variant&&row.mode!==variant)||seen.has(row.id)||![1,2,3].includes(row.win)||!validRatingMeta(row.rating,row))continue;seen.add(row.id);
   const before=value,score=row.win===3?.5:row.win===row.human?1:0,expected=1/(1+Math.pow(10,(row.rating.bot-before)/400)),k=count<20?64:32;
