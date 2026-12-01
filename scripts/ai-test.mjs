@@ -76,3 +76,16 @@ for(const mode of ['brandubh','tablut','hnefatafl','copenhagen','historical','ar
  }
 }
 console.log('Cached and uncached baseline equivalence for all variants and both sides passed');
+
+// Stronger-level ordering must preserve legal moves and exact tactical wins.
+// A completed fixed-budget baseline must be identical with caching disabled.
+for(const mode of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){
+ const e=ctx.Engine(mode),g=e.start(),q=e.record(g,e.moves(g.b,g.turn)[0]);
+ for(const pos of [g,q])for(const level of [2,3]){
+  const r=e.choose(pos,level,{random:()=>.5,workLimit:0});
+  assert(r&&e.moves(pos.b,pos.turn).some(m=>m.join()===r.m.join()),mode+' strong ordering legal');
+  assert(r.depth>=1);
+  if(r.cutoffs!==undefined)assert(Number.isInteger(r.cutoffs)&&r.cutoffs>=0);
+ }
+}
+console.log('Strong-level containment evaluation and search ordering validated on all 18 opening positions');

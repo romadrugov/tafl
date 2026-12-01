@@ -103,7 +103,7 @@ function dest(b,f){let a=[],p=b[f];if(!p)return a;for(const ray of R[f])for(cons
  return a}
 function continuations(b,f){if(!berserk)return [];return dest(b,f).filter(t=>{const r=applyStep(b,[f,t]);return r.cap.length>0||b[f]===3&&r.win===2})}
 function moves(b,s){let a=[];function add(board,path,r){a.push(path);if(berserk&&!r.win&&r.cap.length)for(const t of continuations(r.b,path.at(-1))){const q=applyStep(r.b,[path.at(-1),t]);add(r.b,[...path,t],q)}}for(let i=0;i<L;i++)if(S[b[i]]===s)for(let j of dest(b,i)){const m=[i,j];if(berserk)add(b,m,applyStep(b,m));else a.push(m)}return a}
-function region(b,starts){let q=starts.slice(),seen=new Set(q),outs=0;for(let i=0;i<q.length;i++){if(edge(q[i]))outs++;for(let j of N[q[i]])if(j>=0&&S[b[j]]!==1&&!seen.has(j)){seen.add(j);q.push(j)}}return [q.length,outs]}
+function region(b,starts,measureGoals=false){let q=starts.slice(),seen=new Set(q),outs=0,goals=0;for(let i=0;i<q.length;i++){if(edge(q[i]))outs++;if(measureGoals&&goal(q[i]))goals++;for(let j of N[q[i]])if(j>=0&&S[b[j]]!==1&&!seen.has(j)){seen.add(j);q.push(j)}}return measureGoals?[q.length,outs,goals]:[q.length,outs]}
 const borders=[{a:Array.from({length:n},(_,i)=>i),d:n},{a:Array.from({length:n},(_,i)=>L-n+i),d:-n},{a:Array.from({length:n},(_,i)=>i*n),d:1},{a:Array.from({length:n},(_,i)=>i*n+n-1),d:-1}];
 // Conservative proof of an exit fort: the king's empty connected interior must
 // be sealed by soldiers that cannot be removed even if black occupied every
@@ -155,7 +155,7 @@ const aiSize=n<=7?0:n<=9?1:2,winScore=100000;
 const aiGoals=Array.from({length:L},(_,i)=>i).filter(goal);
 const aiGoalDist=Array.from({length:L},(_,i)=>Math.min(...aiGoals.map(j=>dist(i,j))));
 function hasMove(b,s){for(let i=0;i<L;i++)if(S[b[i]]===s&&dest(b,i).length)return true;return false}
-function evaluate(b,s){
+function evaluate(b,s,level=1){
  const k=b.indexOf(3);if(k<0)return winScore;if(goal(k))return -winScore;
  let a=0,w=0,links=0,pressure=0,mobA=0,mobW=0,guard=0;
  const reach=new Uint8Array(L),km=dest(b,k);
@@ -173,7 +173,7 @@ function evaluate(b,s){
    if(u>=0&&v>=0&&(S[b[u]]===3-p||restricted(u)&&!b[u])&&!b[v]&&(reach[v]&(3-p))){if(p===1)threatsA++;else threatsW++;break}
   }
  }
- const [space,outs]=region(b,[k]);let kd=N[k].filter(i=>S[b[i]]===1).length;
+ const [space,outs,reachableGoals]=region(b,[k],true);let kd=N[k].filter(i=>S[b[i]]===1).length;
  let routes=0,routeSquares=0;
  for(let j of km){let count=exits(b,j,k);if(count){routes+=Math.min(2,count);routeSquares++}}
  if(magpie){routes=0;routeSquares=0;for(const j of km){const c=b.slice();c[k]=0;c[j]=3;const d=dest(c,j).filter(goal).length;routes+=d;if(d)routeSquares++}}
@@ -181,7 +181,19 @@ function evaluate(b,s){
  let v=(a-startA)*100-(w-startW)*190;
  v+=links*7+pressure*2+aiGoalDist[k]*13+kd*(strong?12:23)-guard*5;
  v+=(mobA/Math.max(1,a)-mobW/Math.max(1,w+1))*3-km.length*4;
- v-=routes*12+routeSquares*9+outs*5+space*1.5;if(officers)v+=b.filter(p=>p===4).length*80-b.filter(p=>p===5).length*220;
+ v-=routes*12+routeSquares*9+outs*5+space*1.5;
+ // Containment: close actual escape squares (not merely board edges), keep
+ // mobile attackers covering the king's routes, and avoid chasing one flank.
+ // Reachable area ignores defenders as barriers; only attackers form a cordon.
+ if(!magpie){
+  const closed=(aiGoals.length-reachableGoals)/Math.max(1,aiGoals.length);
+  let covered=0,open=0;for(const j of km){if(reach[j]&1)covered++;else open++}
+  let flanks=0;for(const ray of R[k])if(ray.some(i=>S[b[i]]===1))flanks++;
+  const scale=level>=2?1:.65;
+  v+=scale*(closed*95+flanks*9+covered*2-open*3);
+  if(config.encirclement)v+=scale*(1-space/L)*55;
+ }
+ if(officers)v+=b.filter(p=>p===4).length*80-b.filter(p=>p===5).length*220;
  v+=threatsW*(s===1?75:25)-threatsA*(s===2?58:20);
  // Magpie's king walks, so rook-line distance is not a useful endgame metric.
  if(magpie){
@@ -211,15 +223,15 @@ function evaluate(b,s){
 function choose(g,level,options={}){
  const s=g.turn,profile=AI_PROFILES[level]||AI_PROFILES[1],sign=s===1?1:-1;
  const rng=typeof options.random==='function'?options.random:Math.random;
- const counts=new Map(),pv=new Map();let nodes=0,work=0,aborted=false,depthDone=0;
+ const counts=new Map(),pv=new Map(),historyOrder=new Map(),killers=new Map();let nodes=0,work=0,aborted=false,depthDone=0,cutoffs=0;
  // Cache only position-local computations, never search scores or repetition-dependent outcomes.
  // Each choose() owns its bounded caches, so no cross-match or rule-version state leaks.
  const cacheEnabled=options.cache!==false,childCache=new Map(),evalCache=new Map();
  let cachedChildren=0,childHits=0,evalHits=0;
  function staticValue(b,side){
-  if(!cacheEnabled)return evaluate(b,side);
+  if(!cacheEnabled)return evaluate(b,side,level);
   const k=key(b,side);if(evalCache.has(k)){evalHits++;return evalCache.get(k)}
-  const value=evaluate(b,side);if(evalCache.size<24000)evalCache.set(k,value);return value;
+  const value=evaluate(b,side,level);if(evalCache.size<24000)evalCache.set(k,value);return value;
  }
  function children(b,side){
   const k=cacheEnabled?key(b,side):null;
@@ -237,12 +249,13 @@ function choose(g,level,options={}){
   if(!hasMove(r.b,next))return next===1?-winScore+ply:winScore-ply;
   return null;
  }
- function ordered(b,side){
+ function ordered(b,side,ply=0){
   let k=b.indexOf(3),preferred=pv.get(key(b,side));
   return children(b,side).map(({m,r})=>{
    let v=r.win?(r.win===side?1e7:-1e7):r.cap.length*220;
    if(side===2&&b[m[0]]===3)v+=16*(aiGoalDist[m[0]]-aiGoalDist[m.at(-1)])+20*exits(r.b,m.at(-1));
    else if(side===1)v+=2*(dist(m[0],k)-dist(m.at(-1),k));
+   if(level>=2&&ply>0){const mk=side+':'+m.join(',');v+=Math.min(1800,historyOrder.get(mk)||0);if(killers.get(ply)?.includes(mk))v+=2600}
    if(preferred&&m.join()===preferred.join())v+=1e6;
    return {m,r,order:v};
   }).sort((a,b)=>b.order-a.order||a.m[0]-b.m[0]||a.m[1]-b.m[1]);
@@ -449,7 +462,7 @@ function choose(g,level,options={}){
   if(guarded.length)candidates=guarded;
  }
  const rootPenalty=o=>Math.min(300,Math.max(0,o.replyCap-o.r.cap.length)*(magpie&&!g.b.includes(2)?135:35)+(counts.get(key(o.r.b,3-s))||0)*(repeatLoss&&s===1?0:28));
- const stats=()=>({nodes:work,depth:depthDone,safety:true,safeMoves:safeCount,legalMoves:root.length,forkRejected,forkUnknown,childHits,evalHits,cachedChildren});
+ const stats=()=>({nodes:work,depth:depthDone,safety:true,safeMoves:safeCount,legalMoves:root.length,forkRejected,forkUnknown,childHits,evalHits,cachedChildren,cutoffs});
  // Medium/hard share a guaranteed two-ply baseline, even when the optional budget is exhausted.
  // Principal variations are ordering hints only; no transposition scores across repetition histories. Cached child results are immutable; terminal checks always use current repetition counts.
  let optional=false,extraStart=0,extraWork=0;
@@ -458,7 +471,7 @@ function choose(g,level,options={}){
   nodes++;if(exceeded()){aborted=true;return 0}
   if(depth===0)return staticValue(b,side);
   let best=side===1?-Infinity:Infinity,bm=null;
-  const list=ordered(b,side);
+  const list=ordered(b,side,ply);
   if(!list.length)return side===1?-winScore+ply:winScore-ply;
   for(const o of list){
    let v=terminal(o.r,3-side,ply+1);
@@ -466,7 +479,11 @@ function choose(g,level,options={}){
    if(aborted)return 0;
    if(side===1){if(v>best){best=v;bm=o.m}alpha=Math.max(alpha,best)}
    else{if(v<best){best=v;bm=o.m}beta=Math.min(beta,best)}
-   if(alpha>=beta)break;
+   if(alpha>=beta){
+    cutoffs++;
+    if(level>=2&&!o.r.cap.length&&!o.r.win){const mk=side+':'+o.m.join(',');historyOrder.set(mk,Math.min(1800,(historyOrder.get(mk)||0)+depth*depth*12));const prior=killers.get(ply)||[];killers.set(ply,[mk,...prior.filter(x=>x!==mk)].slice(0,2))}
+    break;
+   }
   }
   if(bm&&pv.size<30000)pv.set(key(b,side),bm);
   return best;
