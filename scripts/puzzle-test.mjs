@@ -10,7 +10,7 @@ const ids=new Set(),positions=new Set(),coverage=new Set();let solutions=0,repli
 assert.equal(PUZZLE_DATA.length,39);
 for(const p of PUZZLE_DATA){
  assert(!ids.has(p.id));ids.add(p.id);
- const e=Engine(p.mode),g=puzzleState(p,e),position=p.mode+':'+g.b.join('')+':'+g.turn;
+ const e=Engine(p.mode,2),g=puzzleState(p,e),position=p.mode+':'+g.b.join('')+':'+g.turn;
  assert(!positions.has(position));positions.add(position);
  assert(g.log.length>0);assert.equal(p.depth,p.kind==='force'?2:1);
  assert.equal(g.b.filter(v=>v===3).length,1);
