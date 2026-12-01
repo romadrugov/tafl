@@ -212,7 +212,7 @@ assert.equal(profileApi.profileSummary([]).winRate,null);
 assert.equal(JSON.stringify(profileRows),originalRows);
 console.log('Local profile identity, normalization, and result summary passed');
 
-const ratingApi=new Function('builtinModes','PROFILE_BASE_RATING',readFileSync('www/rating.js','utf8')+'\nreturn {ratingSummary,makeMatchRating,validRatingMeta,matchmakingLevel,matchmakingRating,matchedLevel};')(['brandubh','tablut'],1000);
+const ratingApi=new Function('builtinModes','PROFILE_BASE_RATING',readFileSync('www/rating.js','utf8')+'\nreturn {ratingSummary,makeMatchRating,validRatingMeta,matchmakingLevel,matchmakingRating,matchedLevel,adaptiveOpponent,RATED_STRENGTHS,strengthLevel};')(['brandubh','tablut'],1000);
 const ratedRow=(id,win,level=1,extra={})=>{const row={id,mode:'brandubh',opponent:'ai',human:2,level,win,...extra};return {...row,rating:ratingApi.makeMatchRating(id,row.mode,row.opponent,row.human,row.level,true)}};
 const aRated=ratedRow('a',2),bRated=ratedRow('b',1);
 assert.equal(ratingApi.ratingSummary([]).value,1000);
@@ -241,9 +241,9 @@ assert.equal(graphApi(graphEntries,'all').end,35);
 console.log('Independent variant ratings and graph ranges passed');
 
 assert.deepEqual([700,899,900,1262,1263,1387,1388,2500].map(v=>ratingApi.matchmakingLevel(v)),[0,0,1,1,2,2,3,3]);
-assert.equal(ratingApi.matchedLevel([],'brandubh'),1);
-assert.equal(ratingApi.matchedLevel([ratedRow('loss-to-medium',1)],'brandubh'),1);
-assert.equal(ratingApi.matchedLevel([aRated],'brandubh'),1);
+assert.equal(ratingApi.matchedLevel([],'brandubh'),0);
+assert(ratingApi.adaptiveOpponent([ratedRow('loss-to-medium',1)],'brandubh').strength<1200);
+assert(ratingApi.adaptiveOpponent([aRated],'brandubh').strength>=1200);
 const strongRun=Array.from({length:30},(_,i)=>ratedRow('strong-'+i,2,2));
 assert(ratingApi.matchmakingRating(strongRun,'brandubh')>=1263);
 assert(ratingApi.matchedLevel(strongRun,'brandubh')>=2);
@@ -269,3 +269,23 @@ for(const [i,row] of historicalRows.entries()){
 }
 assert.equal(historicalSummary.value,expectedRating);assert.equal(historicalSummary.count,36);
 console.log('Mixed historical rating generations and exact replay passed');
+
+// Adaptive placement, persistence, and exact historical rating compatibility.
+assert.equal(ratingApi.RATED_STRENGTHS.length,13);
+const adaptiveRows=[];
+function playAdaptive(win,variant='brandubh'){
+ const bot=ratingApi.adaptiveOpponent(adaptiveRows,variant),id='adaptive-'+adaptiveRows.length;
+ const row={id,mode:variant,opponent:'ai',human:2,level:bot.level,win};
+ row.rating=ratingApi.makeMatchRating(id,variant,'ai',2,bot.level,true,bot.strength);
+ assert(ratingApi.validRatingMeta(row.rating,row));assert.equal(row.rating.bot,bot.strength);
+ adaptiveRows.push(row);return bot.strength;
+}
+const outcomes=[1,1,2,2,2,3,2,2,2,1,2,1];
+assert.deepEqual(outcomes.map(x=>playAdaptive(x)),[600,400,400,600,800,1000,1000,1200,1325,1450,1400,1450]);
+assert.equal(ratingApi.adaptiveOpponent(adaptiveRows,'brandubh').strength,1400);
+assert.equal(ratingApi.adaptiveOpponent(adaptiveRows,'tablut').strength,1400);
+const saved=JSON.parse(JSON.stringify(adaptiveRows[0]));assert(ratingApi.validRatingMeta(saved.rating,saved));assert.equal(saved.rating.strength,600);
+assert.equal(ratingApi.validRatingMeta({...saved.rating,strength:999},saved),false);assert.equal(ratingApi.validRatingMeta({...saved.rating,bot:700},saved),false);
+assert.equal(ratingApi.makeMatchRating('bad','brandubh','ai',2,3,true,400),null);
+assert.equal(ratingApi.ratingSummary(adaptiveRows).count,adaptiveRows.length);
+console.log('Adaptive placement, floor, progression, draw, transfer, metadata and historical compatibility passed');
