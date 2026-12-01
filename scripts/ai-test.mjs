@@ -89,3 +89,30 @@ for(const mode of ['brandubh','tablut','hnefatafl','copenhagen','historical','ar
  }
 }
 console.log('Strong-level containment evaluation and search ordering validated on all 18 opening positions');
+
+// Exercise all adaptive profiles with the production engine on both sides.
+const adaptiveStrengths=[400,500,600,700,800,900,1000,1100,1200,1250,1325,1400,1450];
+for(const mode of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){
+ const e=ctx.Engine(mode),g=e.start(),q=e.record(g,e.moves(g.b,g.turn)[0]);
+ for(const pos of [g,q])for(const strength of adaptiveStrengths){
+  const level=strength<=800?0:strength<=1250?1:strength<=1400?2:3;
+  const r=e.choose(pos,level,{strength,random:seed(strength+pos.turn),workLimit:0});
+  assert(r&&e.moves(pos.b,pos.turn).some(m=>m.join()===r.m.join()),mode+' adaptive '+strength);
+ }
+}
+console.log('234 adaptive profile legality checks passed');
+
+// Named anchors preserve the old policy, including RNG consumption for Easy.
+for(const [level,strength] of [[0,600],[1,1200],[2,1325],[3,1450]]){
+ const e=ctx.Engine('brandubh'),g=e.start();
+ const a=e.choose(g,level,{random:seed(42),workLimit:0}),b=e.choose(g,level,{strength,random:seed(42),workLimit:0});
+ assert.deepEqual(a.m,b.m);assert.equal(a.depth,b.depth);
+}
+{
+ const e=ctx.Engine('brandubh'),g=e.start();
+ const weak=e.choose(g,0,{strength:1000,random:()=>.99,workLimit:0}),strong=e.choose(g,1,{strength:1000,random:()=>0,workLimit:0});
+ assert.equal(weak.depth,1);assert(strong.depth>=2);
+ const WorkerEngine=new Function(ctx.Engine.toString()+';return Engine')(),w=WorkerEngine(e.config),r=w.choose(w.start(),1,{strength:1000,random:()=>0,workLimit:0});
+ assert.deepEqual(r.m,strong.m);
+}
+console.log('Casual anchor equivalence and adaptive worker transport passed');
