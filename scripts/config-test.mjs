@@ -240,19 +240,32 @@ assert.equal(graphApi(graphEntries,'all').start,0);
 assert.equal(graphApi(graphEntries,'all').end,35);
 console.log('Independent variant ratings and graph ranges passed');
 
-assert.deepEqual([700,899,900,1249,1250,1399,1400,2500].map(v=>ratingApi.matchmakingLevel(v)),[0,0,1,1,2,2,3,3]);
+assert.deepEqual([700,899,900,1262,1263,1387,1388,2500].map(v=>ratingApi.matchmakingLevel(v)),[0,0,1,1,2,2,3,3]);
 assert.equal(ratingApi.matchedLevel([],'brandubh'),1);
 assert.equal(ratingApi.matchedLevel([ratedRow('loss-to-medium',1)],'brandubh'),1);
 assert.equal(ratingApi.matchedLevel([aRated],'brandubh'),1);
 const strongRun=Array.from({length:30},(_,i)=>ratedRow('strong-'+i,2,2));
-assert(ratingApi.matchmakingRating(strongRun,'brandubh')>1250);
+assert(ratingApi.matchmakingRating(strongRun,'brandubh')>=1263);
 assert(ratingApi.matchedLevel(strongRun,'brandubh')>=2);
 console.log('Adaptive matchmaking thresholds, rating progression and variant weighting passed');
 
 // Existing 0.16.3 matches keep the exact opponent Elo, including saved in-progress matches.
-for(const [level,oldBot,newBot] of [[0,800,600],[1,1200,1200],[2,1600,1300],[3,2200,1500]]){
- const row=ratedRow('legacy-'+level,2,level),legacy={...row,rating:{...row.rating,bot:oldBot}};
+for(const [level,oldBot,newBot] of [[0,800,600],[1,1200,1200],[2,1600,1325],[3,2200,1450],[0,600,600],[2,1300,1325],[3,1500,1450]]){
+ const row=ratedRow('legacy-'+level+'-'+oldBot,2,level),legacy={...row,rating:{...row.rating,bot:oldBot}};
  assert.equal(row.rating.bot,newBot);assert(ratingApi.validRatingMeta(legacy.rating,legacy));
  assert.equal(ratingApi.ratingSummary([legacy]).value,1000+Math.round(64*(1-1/(1+Math.pow(10,(oldBot-1000)/400)))));
 }
 console.log('Recalibrated matchmaking and historical Elo preservation passed');
+
+// Mixed historical ledgers must keep exact scores across every calibration generation.
+const historicalBots=[[800,1200,1600,2200],[600,1200,1300,1500],[600,1200,1325,1450]];
+const historicalRows=Array.from({length:36},(_,i)=>{const level=i%4,row=ratedRow('history-'+i,i%5===0?3:i%3===0?1:2,level,{mode:i%2?'tablut':'brandubh'});return {...row,rating:{...row.rating,bot:historicalBots[Math.floor(i/12)][level]}}});
+let expectedRating=1000;const historicalSummary=ratingApi.ratingSummary(JSON.parse(JSON.stringify(historicalRows)));
+for(const [i,row] of historicalRows.entries()){
+ const entry=historicalSummary.entries[i],score=row.win===3?.5:row.win===row.human?1:0;
+ assert.equal(entry.before,expectedRating);assert.equal(entry.bot,row.rating.bot);
+ expectedRating=Math.max(100,expectedRating+Math.round((i<20?64:32)*(score-1/(1+Math.pow(10,(row.rating.bot-expectedRating)/400)))));
+ assert.equal(entry.after,expectedRating);
+}
+assert.equal(historicalSummary.value,expectedRating);assert.equal(historicalSummary.count,36);
+console.log('Mixed historical rating generations and exact replay passed');
