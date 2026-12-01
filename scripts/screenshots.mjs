@@ -75,8 +75,8 @@ assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).leng
 await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),0);
 await page.locator('#redo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),1);
 await page.evaluate(()=>{stop();gameId=newGameId();mode='tablut';opponent='ai';human=2;level=1;recordResult({win:2,why:'Король спасся',log:[1,2]});gameId=newGameId();mode='brandubh';human=1;level=0;recordResult({win:2,why:'Король спасся',log:[1]});menu()});
-await page.locator('#statsBtn').click();assert(await page.locator('#profileOverview').isVisible());assert(await page.locator('#profileStatistics').isHidden());assert.equal(await page.locator('#profileRatingValue').textContent(),'1000');assert.equal(await page.locator('#profileVariants .profileVariantRow').count(),9);
-assert.deepEqual(await page.locator('#profileMetrics strong').allTextContents(),['3','50%',...await page.evaluate(()=>{const x=streakSummary(readResults());return [String(x.current),String(x.best)]})]);
+await page.locator('#statsBtn').click();assert(await page.locator('#profileOverview').isVisible());assert(await page.locator('#profileStatistics').isHidden());assert.equal(await page.locator('#profileRatingValue').textContent(),'1000');assert.equal(await page.locator('#profileLocalLabel,#profileRatingStatus,#profileRatingNote').count(),0);assert.equal(await page.locator('#profileVariants .profileVariantRow').count(),9);
+assert.deepEqual(await page.locator('#profileMetrics strong').allTextContents(),['3','50%','0','1000']);
 const profileId=await page.evaluate(()=>localProfile.id);const resultSnapshot=await page.evaluate(()=>localStorage.getItem(RESULTS));await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('  Test Player  ');await page.locator('#profileEditSave').click();assert.equal(await page.locator('#profileName').textContent(),'Test Player');
 await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('Discarded');await page.evaluate(()=>window.taflBack());assert(await page.locator('#profileEditModal').isHidden());assert(await page.locator('#statsPage').isVisible());assert.equal(await page.locator('#profileName').textContent(),'Test Player');assert.equal(await page.evaluate(()=>localStorage.getItem(RESULTS)),resultSnapshot);
 await page.screenshot({path:'previews/profile.png'});await page.locator('#profileStatsTab').click();assert(await page.locator('#profileStatistics').isVisible());assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.deepEqual(await page.locator('#statsLocal strong').allTextContents(),['1','0','1','0']);
@@ -85,6 +85,21 @@ await page.locator('#statsVariant').selectOption('all');await page.locator('#sta
 await page.locator('#statsLevel').selectOption('1');assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['1','1','0','0','100%']);await page.locator('#statsLevel').selectOption('all');
 await page.screenshot({path:'previews/statistics.png'});await page.locator('#statsBack').click();await page.reload();await page.locator('#statsBtn').click();assert.equal(await page.locator('#profileName').textContent(),'Test Player');assert.equal(await page.evaluate(()=>localProfile.id),profileId);await page.locator('#profileStatsTab').click();assert.deepEqual(await page.locator('#statsAi strong').allTextContents(),['2','1','1','0','50%']);assert.equal(await page.locator('.recentGame').count(),3);await page.locator('#statsBack').click();
 console.log('Statistics filters, separate local record, undo/redo idempotency and reload OK');
+// Rated match lifecycle: score exactly once, undo permanently disables rating, old results untouched.
+await page.evaluate(()=>{stop();mode='brandubh';opponent='ai';human=2;level=1;gameId=newGameId();ratedChoice=true;beginRatedMatch();e=Engine(mode);const b=Array(e.L).fill(0);b[1]=3;b[24]=1;const before={...e.start(),b,turn:2,keys:[b.join('')+'2']};hist=[before,e.record(before,[1,0])];future=[];persist();showGame();persist()});
+assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),1);assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1049);assert(await page.locator('#resultRating').isVisible());assert.equal(await page.locator('#resultRatingDelta').textContent(),'+49');
+await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1000);assert.equal(await page.evaluate(()=>readSave(mode,'ai').rating),undefined);await page.locator('#redo').click();assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),0);assert(await page.locator('#resultRating').isHidden());
+await page.evaluate(()=>{const rows=readResults().filter(r=>r.id!==gameId);localStorage.setItem(RESULTS,JSON.stringify(rows));menu()});
+// Rated choice is available only for built-in AI games, and persists across app reloads.
+await page.evaluate(()=>{setup('brandubh');opponent='ai';human=1;level=1;updateMenu()});assert(await page.locator('#ratedPanel').isVisible());assert(await page.locator('#ratedChoice').isChecked());
+await page.locator('#ratedChoice').uncheck();assert.equal(await page.locator('#levels .botRating').count(),0);
+await page.locator('#ratedChoice').check();assert.equal(await page.locator('#levels .botRating').count(),4);
+await page.locator('#opponents [data-value="local"]').click();assert(await page.locator('#ratedPanel').isHidden());
+await page.locator('#opponents [data-value="ai"]').click();await page.evaluate(()=>{human=1;start()});
+const savedRating=await page.evaluate(()=>readSave('brandubh','ai').rating);assert.equal(savedRating.bot,1200);
+await page.evaluate(()=>menu());await page.reload();await page.evaluate(()=>resume('brandubh','ai'));assert.deepEqual(await page.evaluate(()=>matchRating),savedRating);
+await page.evaluate(()=>{clearSave();menu()});
+console.log('Rated game, result display, duplicate prevention, undo, redo, setup choice and resume passed');
 
 // Chess clocks: default off, equal independent budgets, switching, no
 // reset by selection, no animation charge, timeout, saved remaining time.
@@ -247,7 +262,7 @@ await page.locator('#opponents [data-value="ai"]').click();
 assert.equal(await page.locator('#levels button').count(),4);
 await page.locator('#levels [data-value="3"]').click();
 assert.equal(await page.evaluate(()=>level),3);
-assert.equal(await page.locator('#levels [data-value="3"]').textContent(),'Impossible');
+assert.match(await page.locator('#levels [data-value="3"]').textContent(),/^Impossible(?:2200)?$/);
 await page.evaluate(()=>{clockChoice=0;human=1;start();stop();persist();render()});
 assert.equal(await page.evaluate(()=>readSave('brandubh','ai').level),3);
 assert.equal(await page.locator('#whiteMeta').textContent(),'Impossible');

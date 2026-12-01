@@ -1,9 +1,9 @@
 // Local profile identity. Existing match results remain the single source of statistics.
 const PROFILE_KEY='tafl.profile.v1',PROFILE_BASE_RATING=1000;
 const profileWords={
- en:{profile:'Profile',overview:'Overview',local:'Local profile',player:'Player',edit:'Edit profile',name:'Player name',rating:'Game rating',initial:'Not rated yet',ratingNote:'Starting rating. Rated games will be available in a future update.',games:'Games played',winRate:'Win rate vs AI',variants:'Games by variant',played:'Played',noGames:'No games yet',saveError:'Could not save the profile. Check available storage.'},
- ru:{profile:'Профиль',overview:'Обзор',local:'Локальный профиль',player:'Игрок',edit:'Редактировать профиль',name:'Имя игрока',rating:'Игровой рейтинг',initial:'Пока без рейтинга',ratingNote:'Стартовый рейтинг. Рейтинговые партии появятся в следующем обновлении.',games:'Сыграно партий',winRate:'Победы против ИИ',variants:'Партии по разновидностям',played:'Сыграно',noGames:'Партий пока нет',saveError:'Не удалось сохранить профиль. Проверь свободное место.'},
- es:{profile:'Perfil',overview:'Resumen',local:'Perfil local',player:'Jugador',edit:'Editar perfil',name:'Nombre del jugador',rating:'Puntuación de juego',initial:'Sin clasificación',ratingNote:'Puntuación inicial. Las partidas clasificatorias estarán disponibles en una próxima actualización.',games:'Partidas jugadas',winRate:'Victorias contra IA',variants:'Partidas por variante',played:'Jugadas',noGames:'Todavía no hay partidas',saveError:'No se pudo guardar el perfil. Revisá el espacio disponible.'}
+ en:{profile:'Profile',overview:'Overview',player:'Player',edit:'Edit profile',name:'Player name',rating:'Game rating',games:'Games played',winRate:'Win rate vs AI',variants:'Games by variant',played:'Played',noGames:'No games yet',saveError:'Could not save the profile. Check available storage.'},
+ ru:{profile:'Профиль',overview:'Обзор',player:'Игрок',edit:'Редактировать профиль',name:'Имя игрока',rating:'Игровой рейтинг',games:'Сыграно партий',winRate:'Победы против ИИ',variants:'Партии по разновидностям',played:'Сыграно',noGames:'Партий пока нет',saveError:'Не удалось сохранить профиль. Проверь свободное место.'},
+ es:{profile:'Perfil',overview:'Resumen',player:'Jugador',edit:'Editar perfil',name:'Nombre del jugador',rating:'Puntuación de juego',games:'Partidas jugadas',winRate:'Victorias contra IA',variants:'Partidas por variante',played:'Jugadas',noGames:'Todavía no hay partidas',saveError:'No se pudo guardar el perfil. Revisá el espacio disponible.'}
 };
 const pt=k=>(profileWords[lang]||profileWords.en)[k];
 function profileNormalize(raw,makeId,now=Date.now()){
@@ -21,7 +21,7 @@ function profileSummary(rows){
  return {games:rows.length,ai:ai.length,winRate:ai.length?Math.round(wins/ai.length*100):null,byVariant:Object.fromEntries(builtinModes.map(k=>[k,rows.filter(r=>r.mode===k).length]))};
 }
 function syncProfileLabels(){
- $('statsBtn').setAttribute('aria-label',pt('profile'));$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileLocalLabel').textContent=pt('local');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
+ $('statsBtn').setAttribute('aria-label',pt('profile'));$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
  if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
 function setProfileTab(tab){
@@ -33,9 +33,9 @@ function setProfileTab(tab){
  $('statsPage').querySelector('.statsScroll').scrollTop=0;
 }
 function renderProfile(){
- if(!localProfile)return;const rows=readResults(),summary=profileSummary(rows),streak=streakSummary(rows);
- $('profileName').textContent=localProfile.name||pt('player');$('profileRatingLabel').textContent=pt('rating');$('profileRatingValue').textContent=String(PROFILE_BASE_RATING);$('profileRatingStatus').textContent=pt('initial');$('profileRatingNote').textContent=pt('ratingNote');
- const metrics=$('profileMetrics');metrics.replaceChildren();for(const [label,value] of [[pt('games'),summary.games],[pt('winRate'),summary.winRate===null?'—':summary.winRate+'%'],[streakText('current'),streak.current],[streakText('best'),streak.best]]){const box=document.createElement('div'),number=document.createElement('strong'),small=document.createElement('small');number.textContent=value;small.textContent=label;box.append(number,small);metrics.append(box)}
+ if(!localProfile)return;const rows=readResults(),summary=profileSummary(rows),rating=ratingSummary(rows);
+ $('profileName').textContent=localProfile.name||pt('player');$('profileRatingLabel').textContent=pt('rating');$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';
+ const metrics=$('profileMetrics');metrics.replaceChildren();for(const [label,value] of [[pt('games'),summary.games],[pt('winRate'),summary.winRate===null?'—':summary.winRate+'%'],[rat('ratedGames'),rating.count],[rat('peak'),rating.peak]]){const box=document.createElement('div'),number=document.createElement('strong'),small=document.createElement('small');number.textContent=value;small.textContent=label;box.append(number,small);metrics.append(box)}
  $('profileVariantsTitle').textContent=pt('variants');const list=$('profileVariants');list.replaceChildren();
  for(const k of builtinModes){const row=document.createElement('div'),name=document.createElement('strong'),count=document.createElement('span');row.className='profileVariantRow';name.textContent=variants[k].title;count.textContent=summary.byVariant[k]||'—';count.setAttribute('aria-label',pt('played')+': '+summary.byVariant[k]);row.append(name,count);list.append(row)}
 }
