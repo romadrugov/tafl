@@ -21,3 +21,18 @@ function puzzleReply(p,e,g,remaining){
  }
  return best;
 }
+
+// Campaign is derived from immutable puzzle IDs and the existing local progress ledger.
+const PUZZLE_STAGES=Object.freeze(['capture','escape','king','double','force']);
+const puzzleStageFor=p=>PUZZLE_STAGES.indexOf(p.kind);
+function puzzleJourney(data,progress){
+ const stages=PUZZLE_STAGES.map((kind,index)=>{
+  const tasks=data.filter(p=>p.kind===kind).sort((a,b)=>Math.sqrt(a.board.length)-Math.sqrt(b.board.length));
+  const solved=tasks.filter(p=>progress[p.id]?.status==='solved').length;
+  return {index,kind,tasks,solved,total:tasks.length,complete:tasks.length>0&&solved===tasks.length};
+ });
+ let unlocked=true;
+ for(const stage of stages){stage.unlocked=unlocked;unlocked=unlocked&&stage.complete}
+ const current=stages.find(s=>s.unlocked&&!s.complete)||stages.at(-1);
+ return {stages,current:current.index,complete:stages.every(s=>s.complete),solved:stages.reduce((sum,s)=>sum+s.solved,0),total:data.length,medals:stages.filter(s=>s.complete&&s.unlocked).length};
+}
