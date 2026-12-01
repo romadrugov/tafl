@@ -87,16 +87,16 @@ await page.screenshot({path:'previews/statistics.png'});await page.locator('#sta
 console.log('Statistics filters, separate local record, undo/redo idempotency and reload OK');
 // Rated match lifecycle: score exactly once; undo and redo are unavailable.
 await page.evaluate(()=>{stop();mode='brandubh';opponent='ai';human=2;level=1;gameId=newGameId();ratedChoice=true;beginRatedMatch();e=Engine(mode);const b=Array(e.L).fill(0);b[1]=3;b[24]=1;const before={...e.start(),b,turn:2,keys:[b.join('')+'2']};hist=[before,e.record(before,[1,0])];future=[];persist();showGame();persist()});
-assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),1);assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1049);assert(await page.locator('#resultRating').isVisible());assert.equal(await page.locator('#resultRatingDelta').textContent(),'+49');assert.equal(await page.locator('#resultVariantRatingAfter').textContent(),'1049');assert.equal(await page.locator('#resultVariantRatingDelta').textContent(),'+49');
-assert(await page.locator('#resultUndo').isHidden());assert(await page.locator('#moveControls').isHidden());await page.evaluate(()=>{undoMove();redoMove()});assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1049);assert.equal(await page.locator('#profileRatingNumber').textContent(),'1049');
+assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),1);assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1006);assert(await page.locator('#resultRating').isVisible());assert.equal(await page.locator('#resultRatingDelta').textContent(),'+6');assert.equal(await page.locator('#resultVariantRatingAfter').textContent(),'1006');assert.equal(await page.locator('#resultVariantRatingDelta').textContent(),'+6');
+assert(await page.locator('#resultUndo').isHidden());assert(await page.locator('#moveControls').isHidden());await page.evaluate(()=>{undoMove();redoMove()});assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),1006);assert.equal(await page.locator('#profileRatingNumber').textContent(),'1006');
 await page.evaluate(()=>{const rows=readResults().filter(r=>r.id!==gameId);localStorage.setItem(RESULTS,JSON.stringify(rows));menu()});
 // Rated choice is available only for built-in AI games, and persists across app reloads.
 await page.evaluate(()=>{setup('brandubh');opponent='ai';human=1;level=1;updateMenu()});assert(await page.locator('#ratedPanel').isVisible());assert(await page.locator('#ratedChoice').isChecked());
-assert(await page.locator('#levelPanel').isHidden());assert.equal(await page.locator('#matchedOpponentValue').textContent(),'Medium · 1200');await page.locator('#ratedChoice').uncheck();assert(await page.locator('#levelPanel').isVisible());
+assert(await page.locator('#levelPanel').isHidden());assert.equal(await page.locator('#matchedOpponentValue').textContent(),'600');await page.locator('#ratedChoice').uncheck();assert(await page.locator('#levelPanel').isVisible());
 await page.locator('#ratedChoice').check();assert(await page.locator('#levelPanel').isHidden());
 await page.locator('#opponents [data-value="local"]').click();assert(await page.locator('#ratedPanel').isHidden());
 await page.locator('#opponents [data-value="ai"]').click();await page.evaluate(()=>{human=1;start()});
-const savedRating=await page.evaluate(()=>readSave('brandubh','ai').rating);assert.equal(savedRating.bot,1200);
+const savedRating=await page.evaluate(()=>readSave('brandubh','ai').rating);assert.equal(savedRating.bot,600);assert.equal(savedRating.strength,600);
 await page.evaluate(()=>menu());await page.reload();await page.evaluate(()=>resume('brandubh','ai'));assert.deepEqual(await page.evaluate(()=>matchRating),savedRating);assert(await page.locator('#moveControls').isHidden());assert.equal(await page.evaluate(()=>historyAllowed()),false);
 await page.evaluate(()=>{clearSave();menu()});
 console.log('Rated game, result display, duplicate prevention, locked undo/redo, matchmaking and resume passed');
