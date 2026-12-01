@@ -3,9 +3,9 @@
 const BOT_RATINGS=Object.freeze([800,1200,1600,2200]),RATING_VERSION=1;
 let ratedChoice=true,matchRating=null;
 const ratingWords={
- en:{rated:'Rated game',ratedGames:'Rated games',peak:'Highest rating',rating:'Game rating',undo:'Undo makes this game unrated.'},
- ru:{rated:'Рейтинговая партия',ratedGames:'Рейтинговых партий',peak:'Максимальный рейтинг',rating:'Игровой рейтинг',undo:'После отмены хода партия не влияет на рейтинг.'},
- es:{rated:'Partida clasificatoria',ratedGames:'Partidas clasificatorias',peak:'Puntuación máxima',rating:'Puntuación de juego',undo:'Deshacer una jugada anula la clasificación de esta partida.'}
+ en:{matched:'Matched opponent',rated:'Rated game',ratedGames:'Rated games',peak:'Highest rating',rating:'Game rating',undo:'Undo makes this game unrated.'},
+ ru:{matched:'Подобранный соперник',rated:'Рейтинговая партия',ratedGames:'Рейтинговых партий',peak:'Максимальный рейтинг',rating:'Игровой рейтинг',undo:'После отмены хода партия не влияет на рейтинг.'},
+ es:{matched:'Rival asignado',rated:'Partida clasificatoria',ratedGames:'Partidas clasificatorias',peak:'Puntuación máxima',rating:'Puntuación de juego',undo:'Deshacer una jugada anula la clasificación de esta partida.'}
 };
 const rat=k=>(ratingWords[lang]||ratingWords.en)[k];
 function ratingEligible(mode,opponent){return opponent==='ai'&&builtinModes.includes(mode)}
@@ -28,12 +28,18 @@ function ratingSummary(rows,variant=null){
 function ratingByVariant(rows){return Object.fromEntries(builtinModes.map(k=>[k,ratingSummary(rows,k)]))}
 function ratingForResult(id,rows=readResults()){return ratingSummary(rows).entries.find(x=>x.id===id)||null}
 const ratingDelta=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+// Choose the closest available AI strength; prefer the stronger bot at a tie.
+function matchmakingLevel(value,ratings=BOT_RATINGS){return ratings.reduce((best,r,i)=>Math.abs(r-value)<=Math.abs(ratings[best]-value)?i:best,0)}
+function matchmakingRating(rows,variant){const overall=ratingSummary(rows),specific=ratingSummary(rows,variant);const weight=specific.count/(specific.count+5);return Math.round(overall.value*(1-weight)+specific.value*weight)}
+function matchedLevel(rows,variant){return matchmakingLevel(matchmakingRating(rows,variant))}
+function renderRatingBadge(){const value=ratingSummary(readResults()).value;$('profileRatingNumber').textContent=String(value);$('statsBtn').setAttribute('aria-label',pt('profile')+': '+value)}
 function renderRatedSetup(){
  const available=ratingEligible(mode,opponent);$('ratedPanel').hidden=!available;$('ratedChoice').checked=ratedChoice;
- $('ratedChoiceLabel').textContent=rat('rated');
- for(const b of $('levels').children){const level=Number(b.dataset.value);b.textContent=difficulty(level);if(available&&ratedChoice){const sub=document.createElement('small');sub.className='botRating';sub.textContent=String(BOT_RATINGS[level]);b.append(sub)}}
+ $('ratedChoiceLabel').textContent=rat('rated');const automatic=available&&ratedChoice;$('levelPanel').hidden=opponent!=='ai'||automatic;$('matchedOpponent').hidden=!automatic;
+ if(automatic){const selected=matchedLevel(readResults(),mode);$('matchedOpponentValue').textContent=difficulty(selected)+' · '+BOT_RATINGS[selected];$('matchedOpponentLabel').textContent=rat('matched')}
+ for(const b of $('levels').children)b.textContent=difficulty(Number(b.dataset.value));
 }
-function beginRatedMatch(){matchRating=makeMatchRating(gameId,mode,opponent,human,level,ratedChoice)}
+function beginRatedMatch(){if(ratedChoice&&ratingEligible(mode,opponent))level=matchedLevel(readResults(),mode);matchRating=makeMatchRating(gameId,mode,opponent,human,level,ratedChoice)}
 function resumeRatedMatch(d){const row={id:gameId,mode,opponent,human,level};matchRating=validRatingMeta(d.rating,row)?{...d.rating}:null;ratedChoice=!!matchRating}
 function invalidateMatchRating(){matchRating=null}
 function ratingResultMeta(){const row={id:gameId,mode,opponent,human,level};return validRatingMeta(matchRating,row)?{...matchRating}:undefined}
