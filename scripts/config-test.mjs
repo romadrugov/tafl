@@ -211,3 +211,17 @@ assert.deepEqual(profileApi.profileSummary(profileRows),{games:3,ai:2,winRate:50
 assert.equal(profileApi.profileSummary([]).winRate,null);
 assert.equal(JSON.stringify(profileRows),originalRows);
 console.log('Local profile identity, normalization, and result summary passed');
+
+const ratingApi=new Function('builtinModes','PROFILE_BASE_RATING',readFileSync('www/rating.js','utf8')+'\nreturn {ratingSummary,makeMatchRating,validRatingMeta};')(['brandubh','tablut'],1000);
+const ratedRow=(id,win,level=1,extra={})=>{const row={id,mode:'brandubh',opponent:'ai',human:2,level,win,...extra};return {...row,rating:ratingApi.makeMatchRating(id,row.mode,row.opponent,row.human,row.level,true)}};
+const aRated=ratedRow('a',2),bRated=ratedRow('b',1);
+assert.equal(ratingApi.ratingSummary([]).value,1000);
+assert.equal(ratingApi.ratingSummary([aRated]).value,1049);
+assert.equal(ratingApi.ratingSummary([aRated,aRated]).count,1);
+assert.equal(ratingApi.ratingSummary([aRated,bRated]).count,2);
+assert.equal(ratingApi.ratingSummary([{...aRated,rating:undefined}]).value,1000);
+assert.equal(ratingApi.ratingSummary([ratedRow('local',2,1,{opponent:'local'}),ratedRow('custom',2,1,{mode:'custom-1'})]).count,0);
+assert.equal(ratingApi.ratingSummary([ratedRow('draw',3)]).value,1017);
+assert.equal(ratingApi.ratingSummary([ratedRow('loss',1)]).value,985);
+assert.equal(ratingApi.ratingSummary([JSON.parse(JSON.stringify(aRated))]).value,1049);
+console.log('Rating ledger, Elo, exclusion, duplicate prevention and JSON persistence passed');
