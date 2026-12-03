@@ -53,19 +53,40 @@ function puzzleJourney(data,progress){
  return {stages,current:current.index,complete:stages.every(s=>s.complete),solved:stages.reduce((sum,s)=>sum+s.solved,0),total:data.length,medals:stages.filter(s=>s.complete&&s.unlocked).length};
 }
 
-// Nominal progression only: no claim of empirically measured player difficulty.
-// All immediate king escapes come before harder motifs; an adjacent exit is
-// always a warm-up. Distance, occupied squares and board size break ties.
+// One adjacent-square exit is enough. Retire redundant warm-ups without
+// renumbering the remaining puzzle IDs or deleting historical progress.
+function adjacentEscape(p){
+ if(p.depth!==1||p.theme!=='escape')return false;
+ const n=Math.sqrt(p.board.length),m=p.solutions[0];
+ return m.length===2&&Math.abs(m[0]%n-m[1]%n)+Math.abs(Math.floor(m[0]/n)-Math.floor(m[1]/n))===1;
+}
 function tacticDifficulty(p){
  const n=Math.sqrt(p.board.length),m=p.solutions[0],distance=Math.abs(m[0]%n-m.at(-1)%n)+Math.abs(Math.floor(m[0]/n)-Math.floor(m.at(-1)/n));
- const pieces=[...p.board].filter(c=>c!=='0').length;
- const band=p.kind==='defense'?2:p.depth===3?4:p.depth===2?3:p.theme==='escape'&&distance===1?0:1;
- // Within one-turn tactics, mix king captures and escapes using density,
- // path length and board size rather than separate long blocks of motifs.
- const complexity=n*20+pieces*3+(p.theme==='escape'?distance*9:40)+Math.max(0,m.length-2)*40;
- return band*10000+complexity;
+ return n*20+[...p.board].filter(c=>c!=='0').length*3+(p.theme==='escape'?distance*9:40)+Math.max(0,m.length-2)*40;
 }
-function orderedTactics(data){return data.slice().sort((a,b)=>tacticDifficulty(a)-tacticDifficulty(b)||(a.id<b.id?-1:a.id>b.id?1:0))}
+function tacticGroup(p){return p.kind==='defense'?'defense':p.depth===3?'deep':p.depth===2?'combination':p.theme==='escape'?'escape':p.theme==='kingHunt'?'capture':'terminal'}
+function orderedTactics(data){
+ const cmp=(a,b)=>tacticDifficulty(a)-tacticDifficulty(b)||(a.id<b.id?-1:a.id>b.id?1:0);
+ const warmups=data.filter(adjacentEscape).sort(cmp),result=warmups.slice(0,1);
+ // Introduce diverse motifs immediately. Then stagger the harder patterns
+ // across the collection instead of sorting into long homogeneous blocks.
+ const ranges={capture:[0,.91],escape:[0,.91],terminal:[.02,.90],defense:[.06,.95],combination:[.10,.98],deep:[.83,1]};
+ const queues=Object.entries(ranges).map(([kind,[start,end]])=>{
+  const tasks=data.filter(p=>!adjacentEscape(p)&&tacticGroup(p)===kind).sort(cmp);
+  return tasks.map((p,i)=>({p,kind,rank:start+(i+.5)/tasks.length*(end-start)}));
+ });
+ for(const kind of ['capture','escape','terminal','combination','capture','defense']){
+  const q=queues[Object.keys(ranges).indexOf(kind)];if(q.length)result.push(q.shift().p);
+ }
+ while(queues.some(q=>q.length)){
+  const candidates=queues.map((q,i)=>q.length?{...q[0],i}:null).filter(Boolean).sort((a,b)=>a.rank-b.rank||a.i-b.i);
+  const last=result.at(-1),other=candidates.filter(c=>c.kind!==tacticGroup(last||{}));
+  const pool=other.length?other:candidates,near=pool.filter(c=>c.rank<=pool[0].rank+.065);
+  const chosen=near.find(c=>c.p.mode!==last?.mode)||near[0];
+  result.push(chosen.p);queues[chosen.i].shift();
+ }
+ return result;
+}
 function puzzleObjectiveKind(p){
  if(p.kind==='defense')return 'defense';
  if(p.kind==='capture'||p.kind==='double'||p.kind==='king'||p.kind==='escape')return p.kind;
