@@ -57,7 +57,7 @@ function syncBottomNav(){
  for(const [id,on] of [['navGames',!active],['puzzleOpen',active]]){const b=$(id);b.classList.toggle('navActive',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 }
 function syncPuzzleLabels(){
- $('navGamesLabel').textContent=jw('games');$('navPuzzlesLabel').textContent=pz('title');$('bottomNav').setAttribute('aria-label',jw('games')+' / '+pz('title'));
+ updateProceduralUI();$('navGamesLabel').textContent=jw('games');$('navPuzzlesLabel').textContent=pz('title');$('bottomNav').setAttribute('aria-label',jw('games')+' / '+pz('title'));
  if(!$('puzzlePage').hidden){if(puzzleSession)renderPuzzle();else if(puzzleArea==='hub')renderPuzzleHub();else if(puzzleLevel!==null)renderPuzzleList();else renderJourney()}
 }
 function openPuzzles(){
@@ -67,11 +67,11 @@ function openPuzzles(){
 }
 function clearPuzzleTimer(){hidePuzzleWrong();if(puzzleTimer!==null){clearTimeout(puzzleTimer);puzzleTimer=null}cancelBoardMotion()}
 function closePuzzles(){
- clearPuzzleTimer();puzzleSession=null;puzzleLevel=null;puzzleArea='hub';$('puzzlePage').hidden=true;document.querySelector('main').append($('bottomNav'));document.querySelector('main').inert=false;syncBottomNav();$('navGames').focus({preventScroll:true})
+ stopProcedural();clearPuzzleTimer();puzzleSession=null;puzzleLevel=null;puzzleArea='hub';$('puzzlePage').hidden=true;document.querySelector('main').append($('bottomNav'));document.querySelector('main').inert=false;syncBottomNav();$('navGames').focus({preventScroll:true})
 }
 function puzzleBack(){
  if(!$('puzzleWrongDialog').hidden){hidePuzzleWrong();return}
- if(puzzleSession){clearPuzzleTimer();const tactical=puzzleSession.tactical;puzzleSession=null;if(tactical){puzzleArea='hub';renderPuzzleHub()}else renderPuzzleList()}
+ if(puzzleSession){stopProcedural();clearPuzzleTimer();const tactical=puzzleSession.tactical;puzzleSession=null;if(tactical){puzzleArea='hub';renderPuzzleHub()}else renderPuzzleList()}
  else if(puzzleLevel!==null){puzzleLevel=null;renderJourney()}
  else if(puzzleArea==='training'){puzzleArea='hub';renderPuzzleHub()}
  else closePuzzles()
@@ -101,7 +101,13 @@ function renderPuzzleHub(){
  $('tacticsEyebrow').textContent=tz('eyebrow');$('tacticsTitle').textContent=tz('title');$('tacticsDescription').textContent=tz('desc');$('tacticsTotal').textContent=String(TACTICS_DATA.length);$('tacticsTotalLabel').textContent=tz('total');$('tacticsSolved').textContent=String(solved);$('tacticsSolvedLabel').textContent=tz('solved');$('tacticsStart').textContent=solved===TACTICS_DATA.length?tz('review'):solved?tz('resume'):tz('start');$('trainingTitle').textContent=tz('training');$('trainingDescription').textContent=tz('trainingDesc');$('trainingProgress').textContent=j.medals+' / '+j.stages.length+' · '+j.solved+' / '+j.total;
 }
 function startTactic(id){
- const p=TACTICS_DATA.find(x=>x.id===id);if(!p||$('puzzlePage').hidden)return false;clearPuzzleTimer();puzzleArea='tactics';puzzleLevel=null;const e=Engine(p.mode,2),g=puzzleState(p,e);puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree||null,tactical:true,selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};renderPuzzle();return true;
+ const p=TACTICS_DATA.find(x=>x.id===id);if(!p||$('puzzlePage').hidden)return false;stopProcedural();clearPuzzleTimer();puzzleArea='tactics';puzzleLevel=null;const e=Engine(p.mode,2),g=puzzleState(p,e);puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree||null,tactical:true,selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};renderPuzzle();return true;
+}
+function startProceduralPuzzle(p){
+ if(!p||$('puzzlePage').hidden)return false;clearPuzzleTimer();puzzleArea='tactics';puzzleLevel=null;
+ const e=Engine(p.mode,2),g=puzzleState(p,e);
+ puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree,tactical:true,procedural:true,selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};
+ renderPuzzle();return true;
 }
 function nextTactic(after=null){const queue=tacticsQueue(),progress=tacticsProgress(),i=queue.findIndex(p=>p.id===after);const ordered=[...queue.slice(i+1),...queue.slice(0,i+1)];const next=ordered.find(p=>progress[p.id]?.status!=='solved'&&p.id!==after)||ordered.find(p=>p.id!==after);if(next)startTactic(next.id)}
 function openPuzzleLevel(index){
@@ -124,6 +130,7 @@ function startPuzzle(id){
 }
 function markPuzzle(s,shown=false){
  s.finished=true;s.locked=false;s.selected=-1;s.path=[];s.hint=false;s.message=shown?'shown':s.assisted?'assisted':'correct';
+ if(s.procedural){if(proceduralStore.progress[s.p.id]!=='solved')proceduralStore.progress[s.p.id]=shown||s.assisted?'assisted':'solved';saveProcedural();renderPuzzle();return}
  const before=s.tactical?false:journeyState().stages[puzzleLevel].complete,progress=s.tactical?tacticsProgress():puzzleProgress();if(progress[s.p.id]?.status!=='solved')progress[s.p.id]={status:shown||s.assisted?'assisted':'solved',at:Date.now()};
  try{localStorage.setItem(s.tactical?TACTICS_KEY:PUZZLE_KEY,JSON.stringify(progress))}catch{s.message='saveError'}
  s.stageCompleted=!s.tactical&&!before&&journeyState().stages[puzzleLevel].complete;renderPuzzle();
@@ -166,7 +173,7 @@ function puzzleClick(i){
 }
 function puzzleReveal(){const s=puzzleSession;if(!s||s.finished||s.locked)return;s.assisted=true;s.path=[];s.selected=-1;const m=s.solutions[0];if(m)puzzleSubmit(m,true)}
 function puzzleNext(){
- const s=puzzleSession;if(!s?.finished)return;if(s.tactical){nextTactic(s.p.id);return}
+ const s=puzzleSession;if(!s?.finished)return;if(s.procedural){puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural();return}if(s.tactical){nextTactic(s.p.id);return}
  const j=journeyState(),level=j.stages[puzzleLevel],progress=puzzleProgress();
  if(level.complete){if(!j.complete&&puzzleLevel<j.stages.length-1&&j.stages[puzzleLevel+1].unlocked){openPuzzleLevel(puzzleLevel+1);return}clearPuzzleTimer();puzzleSession=null;puzzleLevel=null;renderJourney();return}
  const index=level.tasks.findIndex(p=>p.id===s.p.id),next=[...level.tasks.slice(index+1),...level.tasks.slice(0,index+1)].find(p=>progress[p.id]?.status!=='solved');
@@ -176,7 +183,7 @@ function renderPuzzle(){
  const s=puzzleSession;if(!s)return;const {p,e,g}=s;showPuzzleView('play');const journey=journeyState(),level=s.tactical?null:journey.stages[puzzleLevel],progress=s.tactical?tacticsProgress():puzzleProgress();
  const steps=$('puzzleTaskSteps');steps.replaceChildren();steps.hidden=s.tactical;
  $('puzzleStageLabel').parentElement.hidden=s.tactical;
- if(s.tactical){$('puzzleHeaderCount').textContent=TACTICS_DATA.filter(p=>progress[p.id]?.status==='solved').length+'/'+TACTICS_DATA.length;}
+ if(s.procedural){$('puzzleHeaderCount').textContent=String(Object.values(proceduralStore.progress).filter(v=>v==='solved').length)}else if(s.tactical){$('puzzleHeaderCount').textContent=TACTICS_DATA.filter(p=>progress[p.id]?.status==='solved').length+'/'+TACTICS_DATA.length;}
  else{$('puzzleHeaderCount').textContent=(level.tasks.findIndex(x=>x.id===p.id)+1)+'/'+level.total;$('puzzleStageLabel').textContent=jw('level')+' '+(level.index+1)+' · '+jw('stages')[level.index];$('puzzleTaskCounter').textContent='';for(const task of level.tasks){const step=document.createElement('i');step.className=progress[task.id]?.status==='solved'?'solved':task.id===p.id?'current':'';steps.append(step)}}
  $('puzzleVariant').textContent=variants[p.mode].title+' · '+t(p.turn===1?'attack':'defend');$('puzzleTask').textContent=puzzleObjectiveText(p,s.finished?p.depth:s.remaining);$('puzzleInstruction').hidden=true;$('puzzleInstruction').textContent='';
  const b=s.path.length?e.apply(g.b,s.path).b:g.b,board=$('puzzleBoard'),from=s.path.at(-1)??s.selected;
@@ -191,7 +198,7 @@ function renderPuzzle(){
  for(const [id,key] of [['puzzleHint','hint'],['puzzleSolution','solution'],['puzzleRetry','retry'],['puzzleNext','next'],['puzzleFinish','finish']])$(id).textContent=pz(key);
  $('puzzleHint').hidden=s.finished;$('puzzleSolution').hidden=s.finished;$('puzzleHint').disabled=s.locked;$('puzzleSolution').disabled=s.locked;
  $('puzzleStageReward').hidden=!s.stageCompleted;$('puzzleRewardTitle').textContent=journey.complete?jw('finished'):jw('complete');$('puzzleRewardText').textContent=journey.complete?jw('all'):jw('reward');if(s.finished&&level?.complete)$('puzzleNext').textContent=journey.complete||puzzleLevel===PUZZLE_STAGES.length-1?jw('path'):jw('nextLevel');
- $('puzzleRetry').hidden=!s.finished;$('puzzleNext').hidden=!s.finished;$('puzzleFinish').hidden=!s.path.length||s.locked||s.finished;$('puzzleFinish').disabled=!legal.some(m=>m.length===s.path.length);
+ if(s.procedural)$('puzzleNext').textContent=pw('next');$('puzzleRetry').hidden=!s.finished;$('puzzleNext').hidden=!s.finished;$('puzzleFinish').hidden=!s.path.length||s.locked||s.finished;$('puzzleFinish').disabled=!legal.some(m=>m.length===s.path.length);
 }
 function showPuzzleWrong(){
  const s=puzzleSession;if(!s)return;
@@ -206,11 +213,11 @@ function initPuzzles(){
  $('puzzleWrongRetry').onclick=()=>{hidePuzzleWrong();if(puzzleSession)renderPuzzle()};
  $('puzzleWrongHint').onclick=()=>{hidePuzzleWrong();$('puzzleHint').click()};
  $('puzzleWrongSolution').onclick=()=>{hidePuzzleWrong();puzzleReveal()};
- $('puzzleWrongSkip').onclick=()=>{const s=puzzleSession;hidePuzzleWrong();if(s?.tactical)nextTactic(s.p.id)};
+ $('puzzleWrongSkip').onclick=()=>{const s=puzzleSession;hidePuzzleWrong();if(s?.procedural){puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural()}else if(s?.tactical)nextTactic(s.p.id)};
 
- $('tacticsStart').onclick=()=>nextTactic();$('trainingOpen').onclick=()=>renderJourney();$('puzzleOpen').onclick=openPuzzles;$('navGames').onclick=()=>{if(!$('puzzlePage').hidden)closePuzzles()};$('puzzleBack').onclick=puzzleBack;
+ $('tacticsStart').onclick=()=>nextTactic();$('trainingOpen').onclick=()=>{stopProcedural();renderJourney()};$('puzzleOpen').onclick=openPuzzles;$('navGames').onclick=()=>{if(!$('puzzlePage').hidden)closePuzzles()};$('puzzleBack').onclick=puzzleBack;
  $('puzzleHint').onclick=()=>{const s=puzzleSession;if(!s||s.locked||s.finished)return;s.assisted=true;s.hint=true;s.selected=-1;s.path=[];s.message='';renderPuzzle()};
- $('puzzleSolution').onclick=puzzleReveal;$('puzzleRetry').onclick=()=>{const s=puzzleSession;if(s?.tactical)startTactic(s.p.id);else if(s)startPuzzle(s.p.id)};$('puzzleNext').onclick=puzzleNext;
+ $('puzzleSolution').onclick=puzzleReveal;$('puzzleRetry').onclick=()=>{const s=puzzleSession;if(s?.procedural)startProceduralPuzzle(s.p);else if(s?.tactical)startTactic(s.p.id);else if(s)startPuzzle(s.p.id)};$('puzzleNext').onclick=puzzleNext;
  $('puzzleFinish').onclick=()=>{const s=puzzleSession;if(s?.path.length&&!s.locked)puzzleSubmit(s.path)};
- syncPuzzleLabels();syncBottomNav();
+ initProcedural();syncPuzzleLabels();syncBottomNav();
 }
