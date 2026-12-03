@@ -50,3 +50,8 @@ function generateTactics(Engine,puzzleProof,modes,existing,options={}){
  }
  return {data:result,stats}
 }
+
+// Precompute one fully verified defensive reply for every accepted player move.
+function buildPuzzleTree(p,e,g,left,solutions,puzzleGoal,puzzleReply){
+ const branches={};for(const m of solutions){const q=e.record(g,m);if(puzzleGoal(p,e,g,q)){branches[m.join()]={done:true};continue}const r=puzzleReply(p,e,q,left-1);if(!r)throw Error('Missing reply '+p.id);branches[m.join()]={reply:r.m,solutions:r.solutions,tree:r.q.win===p.turn?{}:buildPuzzleTree(p,e,r.q,left-1,r.solutions,puzzleGoal,puzzleReply)}}return branches;
+}
