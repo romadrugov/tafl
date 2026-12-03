@@ -7,11 +7,27 @@ function puzzleGoal(p,e,g,q){
  if(p.kind==='king')return q.win===1&&q.b.indexOf(3)<0;
  return q.win===p.turn;
 }
-function puzzleWinningMoves(p,e,g,remaining){
- return e.moves(g.b,g.turn).filter(m=>{const q=e.record(g,m);if(puzzleGoal(p,e,g,q))return true;if(p.kind!=='force'||remaining<=1||q.win)return false;
-  const replies=e.moves(q.b,q.turn);return replies.length>0&&replies.every(reply=>{const next=e.record(q,reply);return next.win===p.turn||!next.win&&puzzleWinningMoves(p,e,next,remaining-1).length>0});
- });
+// Exact bounded proof. A budget exhaustion is never interpreted as a loss.
+// Search uses record() (including repetition, immobilization and special rules).
+function puzzleProof(p,e,g,remaining,limit=Infinity){
+ let work=0;
+ const step=(state,m)=>{if(++work>limit)throw Error('Puzzle proof budget');return e.record(state,m)};
+ function wins(state,left,firstOnly=false){
+  const result=[];
+  for(const m of e.moves(state.b,state.turn)){
+   const q=step(state,m);
+   let good=puzzleGoal(p,e,state,q);
+   if(!good&&p.kind==='force'&&left>1&&!q.win){
+    const replies=e.moves(q.b,q.turn);
+    good=replies.length>0&&replies.every(reply=>{const z=step(q,reply);return z.win===p.turn||!z.win&&wins(z,left-1,true).length>0});
+   }
+   if(good){result.push(m);if(firstOnly)break}
+  }
+  return result;
+ }
+ return {solutions:wins(g,remaining),work};
 }
+function puzzleWinningMoves(p,e,g,remaining){return puzzleProof(p,e,g,remaining).solutions}
 function puzzleReply(p,e,g,remaining){
  let best=null;for(const m of e.moves(g.b,g.turn)){
   const q=e.record(g,m),solutions=q.win===p.turn?[]:q.win?null:puzzleWinningMoves(p,e,q,remaining);
@@ -21,7 +37,6 @@ function puzzleReply(p,e,g,remaining){
  }
  return best;
 }
-
 // Campaign is derived from immutable puzzle IDs and the existing local progress ledger.
 const PUZZLE_STAGES=Object.freeze(['capture','escape','king','double','force']);
 const puzzleStageFor=p=>PUZZLE_STAGES.indexOf(p.kind);
