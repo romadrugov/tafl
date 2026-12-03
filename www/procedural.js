@@ -24,13 +24,18 @@ function proceduralSearch(e,side,options={}){
   if(g.win)return g.win===side;if(left<1)return false;
   const key=left+'|'+g.keys.slice().sort().join('|');
   if(cache.has(key))return cache.get(key);
-  let answer=false;
-  for(const m of moves(g)){if(winning(g,m,left)){answer=true;break}}
+  let answer=false;const legal=moves(g),children=[];
+  // Test immediate wins before expanding any longer branch.
+  for(const m of legal){const q=record(g,m);if(q.win===side){answer=true;break}if(!q.win&&left>1)children.push(q)}
+  if(!answer&&left>1)for(const q of children){if(forcedAfter(q,left)){answer=true;break}}
   if(cache.size<12000)cache.set(key,answer);return answer;
  }
  function winning(g,m,left){
   const q=record(g,m);
   if(q.win)return q.win===side;if(left<=1)return false;
+  return forcedAfter(q,left);
+ }
+ function forcedAfter(q,left){
   const replies=moves(q);if(!replies.length)return false;
   for(const reply of replies){const z=record(q,reply);if(z.win!==side&&(z.win||!exists(z,left-1)))return false}
   return true;
@@ -70,7 +75,7 @@ function proceduralCandidate(Engine,mode,opening,depth,options={}){
   // Require a non-king setup at depth two or a genuine double threat.
   if(depth===2&&g.turn===2&&g.b[m[0]]===3){
    const k=q.b.indexOf(3),exits=e.dest(q.b,k).filter(e.goal);
-   if(exits.length<2)return null;
+   if(exits.length<2||options.strictSetup)return null;
   }
   const tree=solver.tree(g,depth,sols);
   const p={mode,kind:'force',turn:g.turn,depth,opening:g.log.map(l=>l.m),board:g.b.join(''),solutions:sols,tree,theme:'combination',generated:1};
@@ -90,8 +95,8 @@ function proceduralGenerate(Engine,anchors,request={}){
  while(attempts<(request.attempts??8)&&Date.now()-start<duration){
   attempts++;
   const a=candidates[Math.floor(rng()*candidates.length)],e=Engine(a.mode,2);
-  const rewind=2+Math.floor(rng()*Math.min(10,a.opening.length-8)),prefix=a.opening.slice(0,-rewind);let g=e.start();for(const m of prefix)g=e.record(g,m);
-  const steps=Math.floor(rng()*5);
+  const rewind=2+Math.floor(rng()*Math.min(8,a.opening.length-8)),prefix=a.opening.slice(0,-rewind);let g=e.start();for(const m of prefix)g=e.record(g,m);
+  const steps=attempts%3===1?0:1+Math.floor(rng()*4);
   for(let j=0;j<steps&&!g.win;j++){
    const children=e.moves(g.b,g.turn).map(m=>({m,q:e.record(g,m)})).filter(x=>!x.q.win);if(!children.length)break;
    const max=Math.max(...children.map(x=>x.q.cap.length)),pool=max&&rng()<.55?children.filter(x=>x.q.cap.length===max):children;
@@ -100,7 +105,7 @@ function proceduralGenerate(Engine,anchors,request={}){
   if(g.win||request.side&&g.turn!==request.side)continue;
   const key=proceduralKey({mode:a.mode,board:g.b.join(''),turn:g.turn});
   if(seen.has(key))continue;seen.add(key);
-  const p=proceduralCandidate(Engine,a.mode,g.log.map(l=>l.m),depth,{work:request.work??60000,ms:Math.max(1,duration-(Date.now()-start))});
+  const p=proceduralCandidate(Engine,a.mode,g.log.map(l=>l.m),depth,{work:request.work??60000,ms:Math.max(1,duration-(Date.now()-start)),strictSetup:request.strictSetup??true});
   if(p)return {puzzle:p,attempts,ms:Date.now()-start};
  }
  return {puzzle:null,attempts,ms:Date.now()-start};
