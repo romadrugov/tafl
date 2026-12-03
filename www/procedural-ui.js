@@ -40,6 +40,7 @@ function scheduleProcedural(){
  if(proceduralRounds>=4){proceduralWaiting=false;proceduralStatus='empty';updateProceduralUI();return}
  proceduralTimer=setTimeout(()=>{proceduralTimer=null;requestProcedural()},300);
 }
+function proceduralWorkerSource(){return 'const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+');self.onmessage=e=>{try{const r=proceduralGenerate(Engine,e.data.anchors,e.data.request);self.postMessage({ok:true,...r})}catch(error){self.postMessage({ok:false,error:String(error)})}};'}
 function requestProcedural(){
  if(!proceduralActive||document.hidden||proceduralRequest)return;
  if(typeof Worker==='undefined'){proceduralStatus='unavailable';proceduralWaiting=false;updateProceduralUI();return}
@@ -47,7 +48,7 @@ function requestProcedural(){
  proceduralStore.seed=(proceduralStore.seed+1)>>>0;saveProcedural();
  try{
   // Same production engine source; no duplicated implementation or main-thread solver.
-  const source='const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+');self.onmessage=e=>{try{const r=proceduralGenerate(Engine,e.data.anchors,e.data.request);self.postMessage({ok:true,...r})}catch(error){self.postMessage({ok:false,error:String(error)})}};';
+  const source=proceduralWorkerSource();
   const url=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));const w=new Worker(url);URL.revokeObjectURL(url);proceduralWorker=w;
   const finish=event=>{
    if(epoch!==proceduralEpoch||proceduralWorker!==w)return;
@@ -79,11 +80,11 @@ function takeProcedural(){
  startProceduralPuzzle(p);scheduleProcedural();
 }
 function changeProceduralDepth(depth){
- stopProcedural();proceduralStore.depth=depth;saveProcedural();updateProceduralUI();
+ if(![2,3,4,5].includes(depth))return;stopProcedural();proceduralStore.depth=depth;saveProcedural();updateProceduralUI();
 }
 function initProcedural(){
  $('proceduralStart').onclick=startProcedural;$('proceduralCancel').onclick=()=>{stopProcedural();updateProceduralUI()};
  $('proceduralDepth').onclick=()=>openChoicePicker(pw('depth'),$('proceduralDepth'),[2,3,4,5].map(n=>({value:String(n),label:pw('depthLabel')(n)})),String(proceduralStore.depth),v=>changeProceduralDepth(Number(v)));
- document.addEventListener('visibilitychange',()=>{if(document.hidden){const active=proceduralActive;stopProcedural();proceduralActive=active}else if(proceduralActive){proceduralRounds=0;scheduleProcedural()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){const active=proceduralActive,waiting=proceduralWaiting;stopProcedural();proceduralActive=active;proceduralWaiting=waiting}else if(proceduralActive){proceduralRounds=0;if(proceduralWaiting&&proceduralPool().length)takeProcedural();else scheduleProcedural();updateProceduralUI()}});
  updateProceduralUI();
 }
