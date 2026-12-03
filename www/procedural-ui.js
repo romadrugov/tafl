@@ -44,7 +44,7 @@ function stopProcedural(){
  if(proceduralWorker)proceduralWorker.terminate();proceduralWorker=null;proceduralRequest=false;proceduralWaiting=false;proceduralActive=false;proceduralStatus='idle';proceduralRounds=0;
 }
 function scheduleProcedural(){
- if(!proceduralActive||document.hidden||proceduralRequest||proceduralTimer!==null||proceduralPool().length>=3)return;
+ if(!proceduralActive||document.hidden||proceduralRequest||proceduralTimer!==null||proceduralStore.queue.filter(p=>p.depth===proceduralStore.depth&&!proceduralStore.seen.includes(p.key)).length>=3)return;
  // After repeated misses, keep trying at a low duty cycle while the player
  // solves; do not require another tap or burn CPU continuously.
  proceduralTimer=setTimeout(()=>{proceduralTimer=null;requestProcedural()},proceduralRounds>=4?12000:650);
