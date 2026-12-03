@@ -95,9 +95,9 @@ function proceduralGenerate(Engine,anchors,request={}){
  while(attempts<(request.attempts??8)&&Date.now()-start<duration){
   attempts++;
   const a=candidates[Math.floor(rng()*candidates.length)],e=Engine(a.mode,2);
-  const rewind=2+Math.floor(rng()*Math.min(8,a.opening.length-8)),prefix=a.opening.slice(0,-rewind);let g=e.start();for(const m of prefix)g=e.record(g,m);
-  const steps=attempts%3===1?0:1+Math.floor(rng()*4);
-  for(let j=0;j<steps&&!g.win;j++){
+  const fresh=attempts%5===0,rewind=2+Math.floor(rng()*Math.min(8,a.opening.length-8)),prefix=fresh?[]:a.opening.slice(0,-rewind);let g=e.start();for(const m of prefix)g=e.record(g,m);
+  const steps=fresh?18+Math.floor(rng()*32):attempts%3===1?0:1+Math.floor(rng()*4);
+  for(let j=0;j<steps&&!g.win&&Date.now()-start<duration;j++){
    const children=e.moves(g.b,g.turn).map(m=>({m,q:e.record(g,m)})).filter(x=>!x.q.win);if(!children.length)break;
    const max=Math.max(...children.map(x=>x.q.cap.length)),pool=max&&rng()<.55?children.filter(x=>x.q.cap.length===max):children;
    g=pool[Math.floor(rng()*pool.length)].q;
