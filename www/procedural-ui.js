@@ -37,7 +37,7 @@ function stopProcedural(){
 }
 function scheduleProcedural(){
  if(!proceduralActive||document.hidden||proceduralRequest||proceduralTimer!==null||proceduralPool().length>=3)return;
- if(proceduralRounds>=4){proceduralWaiting=false;proceduralStatus='empty';updateProceduralUI();return}
+ if(proceduralRounds>=4){proceduralWaiting=false;proceduralStatus=proceduralPool().length?'idle':'empty';updateProceduralUI();return}
  proceduralTimer=setTimeout(()=>{proceduralTimer=null;requestProcedural()},300);
 }
 function proceduralWorkerSource(){return 'const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+');self.onmessage=e=>{try{const r=proceduralGenerate(Engine,e.data.anchors,e.data.request);self.postMessage({ok:true,...r})}catch(error){self.postMessage({ok:false,error:String(error)})}};'}
