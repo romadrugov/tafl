@@ -121,3 +121,22 @@ function proceduralMotif(p){
  const forms=[];for(let t=0;t<8;t++){let str='';for(let y=0;y<5;y++)for(let x=0;x<5;x++){let u=x,v=y;if(t&1)u=4-u;if(t&2)v=4-v;if(t&4)[u,v]=[v,u];str+=local[v*5+u]}forms.push(str)}
  return p.mode+':'+p.turn+':'+p.depth+':'+first+':'+dist(k,to)+':'+forms.sort()[0];
 }
+
+// Availability is a separate concern from proving new positions. Prefer
+// unseen exact-depth tasks, then the nearest unseen multi-turn task. If all
+// verified tasks have been seen, review the least recently played one.
+function endlessPick(pool,seen,depth,last=null){
+ const byKey=new Map();for(const p of pool)if(p&&p.depth>=2&&!byKey.has(p.key))byKey.set(p.key,p);
+ const all=[...byKey.values()],recent=new Map(seen.map((key,i)=>[key,i]));
+ const distance=p=>Math.abs(p.depth-depth);
+ const compare=(a,b)=>distance(a)-distance(b)||b.depth-a.depth;
+ const fresh=all.filter(p=>!recent.has(p.key)).sort(compare);
+ if(fresh.length)return {puzzle:fresh[0],review:false,adjusted:fresh[0].depth!==depth};
+ const old=all.filter(p=>p.key!==last);const candidates=old.length?old:all;
+ candidates.sort((a,b)=>(recent.get(a.key)??-1)-(recent.get(b.key)??-1)||compare(a,b));
+ return candidates.length?{puzzle:candidates[0],review:true,adjusted:candidates[0].depth!==depth}:null;
+}
+function endlessSearchDepth(preferred,round){
+ const depths=preferred===5?[5,3,4,2]:preferred===4?[4,3,4,2]:preferred===3?[3,3,2,3]:[2,2,3,2];
+ return depths[round%depths.length];
+}
