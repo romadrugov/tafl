@@ -3,8 +3,8 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const src=readFileSync('www/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({console});
-vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+readFileSync('www/puzzle-data.js','utf8')+'\n'+readFileSync('www/puzzle-core.js','utf8')+'\n'+['small','large','extra'].map(k=>readFileSync('www/tactics-'+k+'.js','utf8')).join('\n')+'\nthis.api={Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney,puzzleProof,TACTICS_DATA:[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA]};',ctx);
-const {Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney,puzzleProof,TACTICS_DATA}=ctx.api;
+vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+readFileSync('www/puzzle-data.js','utf8')+'\n'+readFileSync('www/puzzle-core.js','utf8')+'\n'+['small','large','extra'].map(k=>readFileSync('www/tactics-'+k+'.js','utf8')).join('\n')+'\nthis.api={Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney,puzzleProof,provenPuzzleObjective,tacticDifficulty,orderedTactics,puzzleObjectiveKind,TACTICS_DATA:[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA]};',ctx);
+const {Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney,puzzleProof,provenPuzzleObjective,tacticDifficulty,orderedTactics,puzzleObjectiveKind,TACTICS_DATA}=ctx.api;
 const sets=x=>x.map(m=>m.join()).sort().join('|');
 const ids=new Set(),positions=new Set(),coverage=new Set();let solutions=0,replies=0,chains=0;
 assert.equal(PUZZLE_DATA.length,39);
@@ -79,3 +79,9 @@ for(const p of TACTICS_DATA){
 assert.equal(tacticModes.size,9);assert.equal(tacticalCounts[1],133);assert.equal(tacticalCounts[2],30);assert.equal(tacticalCounts[3],2);assert.equal(tacticalCounts.defense,7);
 assert.throws(()=>puzzleProof({kind:'force',turn:1},Engine('brandubh',2),Engine('brandubh',2).start(),2,1),/Puzzle proof budget/);
 console.log(JSON.stringify({tactics:TACTICS_DATA.length,tacticalCounts,variants:tacticModes.size,proofWork:nodes,replyTreeNodes:treeNodes}));
+
+const sorted=orderedTactics(TACTICS_DATA);assert.equal(sorted.length,172);assert.equal(new Set(sorted.map(p=>p.id)).size,172);
+for(let i=1;i<sorted.length;i++)assert(tacticDifficulty(sorted[i])>=tacticDifficulty(sorted[i-1]));
+assert.equal(sorted.filter(p=>tacticDifficulty(p)<10000).length,13);assert(sorted.slice(0,13).every(p=>p.theme==='escape'&&p.depth===1));assert(sorted.slice(-2).every(p=>p.depth===3));
+for(const p of TACTICS_DATA){const e=Engine(p.mode,2),g=puzzleState(p,e);if(p.depth>1){assert.equal(p.objective,provenPuzzleObjective(p,e,g,p.depth,p.solutions));assert.equal(puzzleObjectiveKind(p),'escape')}if(p.kind==='defense')assert.equal(puzzleObjectiveKind(p),'defense')}
+console.log('Monotone heuristic order, 13 adjacent-exit warmups, and all 32 specific multi-turn objectives proved');
