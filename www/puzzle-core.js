@@ -59,8 +59,11 @@ function puzzleJourney(data,progress){
 function tacticDifficulty(p){
  const n=Math.sqrt(p.board.length),m=p.solutions[0],distance=Math.abs(m[0]%n-m.at(-1)%n)+Math.abs(Math.floor(m[0]/n)-Math.floor(m.at(-1)/n));
  const pieces=[...p.board].filter(c=>c!=='0').length;
- const band=p.kind==='defense'?3:p.depth===3?5:p.depth===2?4:p.theme==='escape'?(distance===1?0:1):2;
- return band*10000+(band<=1?distance*100:0)+n*10+pieces;
+ const band=p.kind==='defense'?2:p.depth===3?4:p.depth===2?3:p.theme==='escape'&&distance===1?0:1;
+ // Within one-turn tactics, mix king captures and escapes using density,
+ // path length and board size rather than separate long blocks of motifs.
+ const complexity=n*20+pieces*3+(p.theme==='escape'?distance*9:40)+Math.max(0,m.length-2)*40;
+ return band*10000+complexity;
 }
 function orderedTactics(data){return data.slice().sort((a,b)=>tacticDifficulty(a)-tacticDifficulty(b)||(a.id<b.id?-1:a.id>b.id?1:0))}
 function puzzleObjectiveKind(p){
