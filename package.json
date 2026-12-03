@@ -1,6 +1,6 @@
 {
   "name": "tafl",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "private": true,
   "description": "TAFL Club — Games of the North",
   "scripts": {
@@ -10,7 +10,8 @@
     "test": "node scripts/smoke.mjs && node scripts/rules-audit.mjs && node scripts/config-test.mjs && node scripts/puzzle-test.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "test:ai": "node scripts/ai-test.mjs",
-    "benchmark:ai": "node scripts/ai-benchmark.mjs"
+    "benchmark:ai": "node scripts/ai-benchmark.mjs",
+    "generate:puzzles": "node scripts/generate-puzzles.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.0.0",
