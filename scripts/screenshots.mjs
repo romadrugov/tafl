@@ -722,6 +722,12 @@ await playPuzzle(offLine);
 assert(await pp.evaluate(()=>!puzzleSession.finished&&puzzleSession.remaining===2&&puzzleSession.offLine));
 assert(await pp.locator('#puzzleWrongDialog').isHidden());
 assert.equal(await pp.evaluate(()=>puzzleSession.g.log.length),beforePly+2);
+const currentId=await pp.evaluate(()=>puzzleSession.p.id);
+await pp.locator('#puzzleRestart').click();
+assert(await pp.evaluate(id=>puzzleSession.p.id===id&&puzzleSession.remaining===3&&!puzzleSession.finished&&puzzleSession.g.b.join('')===puzzleSession.p.board,currentId));
+await playPuzzle(offLine);
+assert(await pp.evaluate(()=>!puzzleSession.finished&&puzzleSession.remaining===2));
+
 // Play any two nonwinning legal moves if the opponent doesn't win first.
 for(let i=0;i<2;i++){
  if(await pp.evaluate(()=>puzzleSession.finished))break;
@@ -742,7 +748,14 @@ await pp.locator('#puzzleBack').click();assert(await pp.evaluate(()=>!procedural
 const workerResult=await pp.evaluate(async()=>{const url=URL.createObjectURL(new Blob([proceduralWorkerSource()],{type:'application/javascript'}));const w=new Worker(url);URL.revokeObjectURL(url);return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{w.terminate();reject(Error('worker timeout'))},15000);w.onerror=e=>{clearTimeout(timer);w.terminate();reject(Error(e.message))};w.onmessage=e=>{clearTimeout(timer);w.terminate();resolve(e.data)};w.postMessage({anchors:TACTICS_ARCHIVE,request:{mode:'brandubh',depth:2,seed:173021,seen:TACTICS_ARCHIVE.map(proceduralKey),ms:10000,attempts:10,work:150000}})})});
 assert(workerResult.ok&&workerResult.puzzle);assert.equal(workerResult.puzzle.depth,2);
 await pp.reload();await pp.locator('#puzzleOpen').click();assert((await pp.locator('#proceduralCount').textContent()).includes('Solved 1'));
-await pp.evaluate(()=>changeProceduralDepth(5));await pp.locator('#proceduralStart').click();assert(await pp.locator('#proceduralCancel').isVisible());await pp.locator('#proceduralCancel').click();assert(await pp.evaluate(()=>!proceduralActive&&!proceduralWorker&&!proceduralWaiting));
+await pp.evaluate(()=>{changeProceduralDepth(5);proceduralStore.queue=[]});await pp.locator('#proceduralStart').click();
+assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.p.depth>=2&&puzzleSession.proceduralAdjusted));
+assert(await pp.locator('#puzzleInstruction').isVisible());
+await pp.locator('#puzzleBack').click();assert(await pp.evaluate(()=>!proceduralActive&&!proceduralWorker&&!proceduralWaiting));
+assert(await pp.locator('#proceduralStart').isEnabled());assert.equal(await pp.locator('#proceduralStart').textContent(),'Play');
+await pp.evaluate(()=>{proceduralStore.seen=ENDLESS_RESERVE.map(p=>p.key);proceduralStore.queue=[]});
+await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.proceduralReview));assert((await pp.locator('#puzzleInstruction').textContent()).includes('Review'));
+await pp.locator('#puzzleBack').click();assert(await pp.locator('#proceduralStatus').isHidden());
 await pp.screenshot({path:'previews/procedural-lab.png'});
 
 assert.deepEqual(puzzleErrors,[]);await pp.close();
