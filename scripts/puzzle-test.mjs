@@ -3,8 +3,8 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const src=readFileSync('www/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({console});
-vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+readFileSync('www/puzzle-data.js','utf8')+'\n'+readFileSync('www/puzzle-core.js','utf8')+'\nthis.api={Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney};',ctx);
-const {Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney}=ctx.api;
+vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+readFileSync('www/puzzle-data.js','utf8')+'\n'+readFileSync('www/puzzle-core.js','utf8')+'\n'+['small','large','extra'].map(k=>readFileSync('www/tactics-'+k+'.js','utf8')).join('\n')+'\nthis.api={Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney,puzzleProof,TACTICS_DATA:[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA]};',ctx);
+const {Engine,PUZZLE_DATA,puzzleState,puzzleWinningMoves,puzzleReply,puzzleGoal,puzzleJourney,puzzleProof,TACTICS_DATA}=ctx.api;
 const sets=x=>x.map(m=>m.join()).sort().join('|');
 const ids=new Set(),positions=new Set(),coverage=new Set();let solutions=0,replies=0,chains=0;
 assert.equal(PUZZLE_DATA.length,39);
@@ -53,3 +53,29 @@ for(let index=0;index<5;index++){
 }
 journey=puzzleJourney(PUZZLE_DATA,JSON.parse(JSON.stringify(progress)));assert.equal(journey.complete,true);assert.equal(journey.solved,39);assert.equal(journey.medals,5);
 console.log('Five sequential levels, assisted gating, existing progress and full completion passed');
+
+// Challenge positions are independent of the 39 guided lessons. Prove every
+// allowed first move, shortest winning horizon, and stored response branch.
+const tacticalCounts={};let nodes=0,treeNodes=0;const tacticModes=new Set();
+function checkTree(p,e,g,left,solutions,tree){
+ assert.equal(Object.keys(tree).sort().join('|'),solutions.map(m=>m.join()).sort().join('|'),p.id+' tree coverage');
+ for(const m of solutions){const q=e.record(g,m),branch=tree[m.join()];treeNodes++;
+  if(puzzleGoal(p,e,g,q)){assert.equal(branch.done,true);continue}
+  assert(left>1&&!q.win);assert(e.moves(q.b,q.turn).some(r=>r.join()===branch.reply.join()));
+  const next=e.record(q,branch.reply);assert(!next.win||next.win===p.turn);
+  const exact=next.win?[]:puzzleProof(p,e,next,left-1).solutions;assert.equal(sets(exact),sets(branch.solutions));checkTree(p,e,next,left-1,exact,branch.tree);
+ }
+}
+assert.equal(TACTICS_DATA.length,172);
+for(const p of TACTICS_DATA){
+ assert(!ids.has(p.id));ids.add(p.id);tacticModes.add(p.mode);
+ const e=Engine(p.mode,2),g=puzzleState(p,e),key=p.mode+':'+g.b.join('')+':'+g.turn;
+ assert(!positions.has(key),p.id+' duplicated');positions.add(key);assert(g.log.length>0);assert.equal(p.solutions.length,1);assert(e.moves(g.b,g.turn).length>1);
+ const exact=puzzleProof(p,e,g,p.depth);nodes+=exact.work;assert.equal(sets(exact.solutions),sets(p.solutions),p.id);
+ if(p.kind==='defense')assert.equal(puzzleProof({kind:'force',turn:p.turn},e,g,1).solutions.length,0);
+ if(p.depth>1){assert.equal(puzzleProof(p,e,g,p.depth-1).solutions.length,0,p.id+' shorter win');checkTree(p,e,g,p.depth,p.solutions,p.tree)}
+ const k=p.kind==='defense'?'defense':String(p.depth);tacticalCounts[k]=(tacticalCounts[k]||0)+1;
+}
+assert.equal(tacticModes.size,9);assert.equal(tacticalCounts[1],133);assert.equal(tacticalCounts[2],30);assert.equal(tacticalCounts[3],2);assert.equal(tacticalCounts.defense,7);
+assert.throws(()=>puzzleProof({kind:'force',turn:1},Engine('brandubh',2),Engine('brandubh',2).start(),2,1),/Puzzle proof budget/);
+console.log(JSON.stringify({tactics:TACTICS_DATA.length,tacticalCounts,variants:tacticModes.size,proofWork:nodes,replyTreeNodes:treeNodes}));
