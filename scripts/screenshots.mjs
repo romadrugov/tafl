@@ -646,7 +646,7 @@ await pp.goto('http://127.0.0.1:'+server.address().port);
 assert(await pp.locator('#bottomNav').isVisible());assert.equal(await pp.locator('#navGames').getAttribute('aria-current'),'page');
 const navBounds=await pp.locator('#bottomNav').boundingBox();assert(navBounds.y+navBounds.height<=791);
 await pp.locator('#puzzleOpen').click();assert(await pp.locator('#puzzlePage').isVisible());assert(await pp.locator('#bottomNav').isVisible());assert.equal(await pp.locator('#puzzleOpen').getAttribute('aria-current'),'page');
-assert.equal(await pp.locator('#journeyPath .journeyStage').count(),5);assert.equal(await pp.locator('#journeyPath .journeyStage:disabled').count(),4);
+assert(await pp.locator('#puzzleHubView').isVisible());assert.equal(await pp.locator('#tacticsTotal').textContent(),'172');await pp.screenshot({path:'previews/puzzles-hub.png'});await pp.locator('#trainingOpen').click();assert.equal(await pp.locator('#journeyPath .journeyStage').count(),5);assert.equal(await pp.locator('#journeyPath .journeyStage:disabled').count(),4);
 assert.equal(await pp.evaluate(()=>openPuzzleLevel(1)),false);assert.equal(await pp.evaluate(()=>startPuzzle('brandubh-force')),false);
 const puzzleLedger=await pp.evaluate(()=>JSON.stringify(readResults()));const initialElo=await pp.evaluate(()=>ratingSummary(readResults()).value);
 await pp.screenshot({path:'previews/puzzles-journey.png'});
@@ -663,7 +663,7 @@ await playPuzzle(bad);assert.equal(await pp.evaluate(()=>puzzleSession.message),
 await pp.locator('#puzzleHint').click();assert.equal(await pp.locator('#puzzleBoard .tutorialTarget').count(),1);await playPuzzle([38,40]);assert.equal(await pp.evaluate(()=>puzzleProgress()['brandubh-capture'].status),'assisted');
 assert.equal(await pp.evaluate(()=>journeyState().stages[1].unlocked),false);
 await pp.locator('#puzzleRetry').click();await playPuzzle([38,40]);assert.equal(await pp.evaluate(()=>puzzleProgress()['brandubh-capture'].status),'solved');
-await pp.locator('#puzzleBack').click();await pp.locator('#puzzleBack').click();assert(await pp.locator('#bottomNav').isVisible());
+await pp.locator('#puzzleBack').click();await pp.locator('#puzzleBack').click();assert(await pp.locator('#puzzleJourneyView').isVisible());assert(await pp.locator('#bottomNav').isHidden());
 await pp.evaluate(()=>{const progress=puzzleProgress();for(const p of PUZZLE_DATA.filter(p=>p.kind==='capture'&&p.id!=='tablut-capture'))progress[p.id]={status:'solved',at:1};localStorage.setItem(PUZZLE_KEY,JSON.stringify(progress));renderJourney()});
 assert.equal(await pp.locator('.journeyStage[data-level="2"]').isDisabled(),true);
 await pp.locator('.journeyStage[data-level="1"]').click();await pp.locator('[data-puzzle="tablut-capture"]').click();await playPuzzle([3,39]);
@@ -675,12 +675,26 @@ await pp.locator('.journeyStage[data-level="5"]').click();await pp.locator('[dat
 await pp.locator('#puzzleBack').click();await pp.locator('#puzzleBack').click();await pp.locator('.journeyStage[data-level="4"]').click();await pp.locator('[data-puzzle="berserk-double"]').click();await playPuzzle([13,68,46]);assert.equal(await pp.evaluate(()=>puzzleSession.finished),true);
 await pp.locator('#puzzleBack').click();await pp.locator('#puzzleBack').click();await pp.locator('.journeyStage[data-level="3"]').click();await pp.locator('[data-puzzle="berserk-king"]').click();await pp.locator('#puzzleSolution').click();await pp.waitForFunction(()=>puzzleSession.finished);assert.equal(await pp.evaluate(()=>puzzleProgress()['berserk-king'].status),'solved');
 await pp.evaluate(()=>window.taflBack());await pp.evaluate(()=>window.taflBack());assert(await pp.locator('#puzzleJourneyView').isVisible());
-await pp.locator('#navGames').click();assert(await pp.locator('#puzzlePage').isHidden());assert(await pp.locator('#galleryStage').isVisible());assert(await pp.locator('#bottomNav').isVisible());
+await pp.locator('#puzzleBack').click();assert(await pp.locator('#puzzleHubView').isVisible());await pp.locator('#navGames').click();assert(await pp.locator('#puzzlePage').isHidden());assert(await pp.locator('#galleryStage').isVisible());assert(await pp.locator('#bottomNav').isVisible());
 assert.equal(await pp.evaluate(()=>JSON.stringify(readResults())),puzzleLedger);assert.equal(await pp.evaluate(()=>ratingSummary(readResults()).value),initialElo);
-await pp.reload();await pp.locator('#puzzleOpen').click();assert.equal(await pp.evaluate(()=>puzzleProgress()['brandubh-force'].status),'solved');assert.equal(await pp.locator('#journeyPath .journeyStage:disabled').count(),0);
+await pp.reload();await pp.locator('#puzzleOpen').click();await pp.locator('#trainingOpen').click();assert.equal(await pp.evaluate(()=>puzzleProgress()['brandubh-force'].status),'solved');assert.equal(await pp.locator('#journeyPath .journeyStage:disabled').count(),0);
 for(const locale of ['ru','es','en']){await pp.evaluate(l=>{lang=l;applyLanguage()},locale);assert(await pp.locator('#journeyTitle').textContent());assert(await pp.locator('#navPuzzlesLabel').textContent())}
 await pp.locator('.journeyStage[data-level="2"]').click();await pp.locator('[data-puzzle="brandubh-escape"]').click();await pp.screenshot({path:'previews/puzzles-board.png'});
 await pp.setViewportSize({width:320,height:600});assert(await pp.locator('#puzzleBoard').isVisible());await pp.setViewportSize({width:790,height:390});assert(await pp.locator('#puzzleBoard').isVisible());
+await pp.setViewportSize({width:390,height:790});
+await pp.locator('#puzzleBack').click();await pp.locator('#puzzleBack').click();await pp.locator('#puzzleBack').click();assert(await pp.locator('#puzzleHubView').isVisible());
+const trainingBefore=await pp.evaluate(()=>JSON.stringify(puzzleProgress()));
+await pp.locator('#tacticsStart').click();assert(await pp.evaluate(()=>puzzleSession.tactical));assert.equal(await pp.locator('#puzzleTask').textContent(),'Find the best move');assert.equal(await pp.locator('#puzzleTaskSteps').isHidden(),true);const firstTactic=await pp.evaluate(()=>puzzleSession.p.id);
+await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]));assert(await pp.evaluate(()=>puzzleSession.finished));assert.equal(await pp.evaluate(id=>tacticsProgress()[id].status,firstTactic),'solved');
+await pp.locator('#puzzleNext').click();assert.notEqual(await pp.evaluate(()=>puzzleSession.p.id),firstTactic);
+const deepId=await pp.evaluate(()=>TACTICS_DATA.find(p=>p.depth===3).id);await pp.evaluate(id=>startTactic(id),deepId);
+assert.equal(await pp.locator('#puzzleInstruction').textContent(),'Find the best move. Your opponent will respond automatically.');
+for(let i=0;i<3;i++){if(await pp.evaluate(()=>puzzleSession.finished))break;await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]))}
+assert(await pp.evaluate(()=>puzzleSession.finished));assert.equal(await pp.evaluate(id=>tacticsProgress()[id].status,deepId),'solved');assert((await pp.locator('#puzzleInstruction').textContent()).includes('Forced victory'));
+const defenseId=await pp.evaluate(()=>TACTICS_DATA.find(p=>p.kind==='defense').id);await pp.evaluate(id=>startTactic(id),defenseId);await pp.locator('#puzzleSolution').click();await pp.waitForFunction(()=>puzzleSession.finished);assert.equal(await pp.evaluate(id=>tacticsProgress()[id].status,defenseId),'assisted');
+assert.equal(await pp.evaluate(()=>JSON.stringify(puzzleProgress())),trainingBefore);assert.equal(await pp.evaluate(()=>JSON.stringify(readResults())),puzzleLedger);
+await pp.locator('#puzzleBack').click();assert(await pp.locator('#puzzleHubView').isVisible());assert.equal(await pp.locator('#tacticsSolved').textContent(),'2');
+await pp.reload();await pp.locator('#puzzleOpen').click();assert.equal(await pp.locator('#tacticsSolved').textContent(),'2');await pp.locator('#tacticsStart').click();assert.notEqual(await pp.evaluate(()=>puzzleSession.p.id),firstTactic);
 assert.deepEqual(puzzleErrors,[]);await pp.close();
 console.log('Puzzle campaign: tabs, gating, deselect/switch, assistance, unlock, chain, alternate solution, migration, reload, locales and isolated Elo passed');
 
