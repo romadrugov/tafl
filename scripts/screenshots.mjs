@@ -700,6 +700,22 @@ const defenseId=await pp.evaluate(()=>TACTICS_DATA.find(p=>p.kind==='defense').i
 assert.equal(await pp.evaluate(()=>JSON.stringify(puzzleProgress())),trainingBefore);assert.equal(await pp.evaluate(()=>JSON.stringify(readResults())),puzzleLedger);
 await pp.locator('#puzzleBack').click();assert(await pp.locator('#puzzleHubView').isVisible());assert.equal(await pp.locator('#tacticsSolved').textContent(),'2');
 await pp.reload();await pp.locator('#puzzleOpen').click();assert.equal(await pp.locator('#tacticsSolved').textContent(),'2');await pp.locator('#tacticsStart').click();assert.notEqual(await pp.evaluate(()=>puzzleSession.p.id),firstTactic);
+
+// Procedural lab is separate from the old practice and uses a real worker.
+await pp.locator('#puzzleBack').click();assert(await pp.locator('#puzzleHubView').isVisible());
+assert.equal(await pp.locator('#proceduralDepthValue').textContent(),'3 moves');
+const legacyProgress=await pp.evaluate(()=>JSON.stringify(tacticsProgress()));
+await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.p.depth===3));
+for(let i=0;i<3;i++){if(await pp.evaluate(()=>puzzleSession.finished))break;await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]))}
+assert(await pp.evaluate(()=>puzzleSession.finished));assert.equal(await pp.evaluate(()=>Object.values(proceduralStore.progress).filter(v=>v==='solved').length),1);
+assert.equal(await pp.evaluate(()=>JSON.stringify(tacticsProgress())),legacyProgress);
+await pp.locator('#puzzleBack').click();assert(await pp.evaluate(()=>!proceduralWorker&&!proceduralActive));
+const workerResult=await pp.evaluate(async()=>{const url=URL.createObjectURL(new Blob([proceduralWorkerSource()],{type:'application/javascript'}));const w=new Worker(url);URL.revokeObjectURL(url);return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{w.terminate();reject(Error('worker timeout'))},15000);w.onerror=e=>{clearTimeout(timer);w.terminate();reject(Error(e.message))};w.onmessage=e=>{clearTimeout(timer);w.terminate();resolve(e.data)};w.postMessage({anchors:TACTICS_ARCHIVE,request:{mode:'brandubh',depth:2,seed:173021,seen:TACTICS_ARCHIVE.map(proceduralKey),ms:10000,attempts:10,work:150000}})})});
+assert(workerResult.ok&&workerResult.puzzle);assert.equal(workerResult.puzzle.depth,2);
+await pp.reload();await pp.locator('#puzzleOpen').click();assert((await pp.locator('#proceduralCount').textContent()).includes('Solved 1'));
+await pp.evaluate(()=>changeProceduralDepth(5));await pp.locator('#proceduralStart').click();assert(await pp.locator('#proceduralCancel').isVisible());await pp.locator('#proceduralCancel').click();assert(await pp.evaluate(()=>!proceduralActive&&!proceduralWorker&&!proceduralWaiting));
+await pp.screenshot({path:'previews/procedural-lab.png'});
+
 assert.deepEqual(puzzleErrors,[]);await pp.close();
 console.log('Puzzle campaign: tabs, gating, deselect/switch, assistance, unlock, chain, alternate solution, migration, reload, locales and isolated Elo passed');
 
