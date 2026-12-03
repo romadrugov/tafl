@@ -52,3 +52,21 @@ function puzzleJourney(data,progress){
  const current=stages.find(s=>s.unlocked&&!s.complete)||stages.at(-1);
  return {stages,current:current.index,complete:stages.every(s=>s.complete),solved:stages.reduce((sum,s)=>sum+s.solved,0),total:data.length,medals:stages.filter(s=>s.complete&&s.unlocked).length};
 }
+
+// Nominal progression only: no claim of empirically measured player difficulty.
+// All immediate king escapes come before harder motifs; an adjacent exit is
+// always a warm-up. Distance, occupied squares and board size break ties.
+function tacticDifficulty(p){
+ const n=Math.sqrt(p.board.length),m=p.solutions[0],distance=Math.abs(m[0]%n-m.at(-1)%n)+Math.abs(Math.floor(m[0]/n)-Math.floor(m.at(-1)/n));
+ const pieces=[...p.board].filter(c=>c!=='0').length;
+ const band=p.kind==='defense'?3:p.depth===3?5:p.depth===2?4:p.theme==='escape'?(distance===1?0:1):2;
+ return band*10000+(band<=1?distance*100:0)+n*10+pieces;
+}
+function orderedTactics(data){return data.slice().sort((a,b)=>tacticDifficulty(a)-tacticDifficulty(b)||(a.id<b.id?-1:a.id>b.id?1:0))}
+function puzzleObjectiveKind(p){
+ if(p.kind==='defense')return 'defense';
+ if(p.kind==='capture'||p.kind==='double'||p.kind==='king'||p.kind==='escape')return p.kind;
+ if(p.depth===1&&p.theme==='kingHunt')return 'king';
+ if(p.depth===1&&p.theme==='escape')return 'escape';
+ return 'win';
+}
