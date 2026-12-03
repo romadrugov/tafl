@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 const read=p=>readFileSync(p,'utf8');
 const src=read('www/index.html').match(/<script>([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({console});
-vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+['procedural','puzzle-core','tactics-small','tactics-large','tactics-extra','procedural-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\nthis.api={Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,puzzleProof,puzzleState,anchors:[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA],reserve:PROCEDURAL_RESERVE};',ctx);
-const {Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,puzzleProof,puzzleState,anchors,reserve}=ctx.api;
+vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+['procedural','puzzle-core','tactics-small','tactics-large','tactics-extra','procedural-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\nthis.api={Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,endlessPick,endlessSearchDepth,puzzleProof,puzzleState,anchors:[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA],reserve:PROCEDURAL_RESERVE};',ctx);
+const {Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,endlessPick,endlessSearchDepth,puzzleProof,puzzleState,anchors,reserve}=ctx.api;
 const sets=x=>x.map(m=>m.join()).sort().join('|');
 const r=proceduralGenerate(Engine,anchors,{mode:'brandubh',depth:2,seed:173021,seen:anchors.map(proceduralKey),ms:10000,attempts:10,work:150000});
 assert(r.puzzle,'seeded generator must find a new position');
@@ -30,3 +30,17 @@ const e=Engine('brandubh',2),solver=proceduralSearch(e,e.start().turn,{work:1,ms
 assert.throws(()=>solver.solutions(e.start(),2),/Procedural budget/);
 const zero=proceduralGenerate(Engine,anchors,{depth:5,attempts:0,ms:100});assert.equal(zero.puzzle,null);
 console.log(JSON.stringify({verified:reserve.length+1,reserve:reserve.length,treeNodes,seededGeneration:true,shortestHorizon:true,budgetRejected:true}));
+
+// Exhaust every known position; a playable multi-turn review is guaranteed.
+const pool=[...reserve,...anchors.filter(p=>p.depth>=2&&p.tree)].map(p=>({...p,key:proceduralKey(p)}));
+const unique=new Set(pool.map(p=>p.key));assert.equal(unique.size,37);
+for(const depth of [2,3,4,5]){
+ let seen=[],last=null;
+ for(let i=0;i<100;i++){
+  const chosen=endlessPick(pool,seen,depth,last);assert(chosen?.puzzle);assert(chosen.puzzle.depth>=2);assert.notEqual(chosen.puzzle.key,last);
+  assert.equal(chosen.review,i>=unique.size);assert.equal(chosen.adjusted,chosen.puzzle.depth!==depth);
+  seen=seen.filter(k=>k!==chosen.puzzle.key);seen.push(chosen.puzzle.key);last=chosen.puzzle.key;
+ }
+}
+assert.equal(endlessPick(pool,[],3).puzzle.depth,3);assert.equal(endlessPick(pool,[],5).puzzle.depth,3);assert.equal([0,1,2,3].map(i=>endlessSearchDepth(5,i)).join(','),'5,3,4,2');
+console.log('400 requests across depth preferences, reserve exhaustion, no immediate repeats and search diversification passed');
