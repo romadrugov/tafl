@@ -706,6 +706,35 @@ await pp.locator('#puzzleBack').click();assert(await pp.locator('#puzzleHubView'
 assert.equal(await pp.locator('#proceduralDepthValue').textContent(),'3 moves');
 const legacyProgress=await pp.evaluate(()=>JSON.stringify(tacticsProgress()));
 await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.p.depth===3));
+
+// Deliberately leave the proven line. The first legal non-winning move
+// must remain on the board, receive a reply and consume just one own turn.
+const offLine=await pp.evaluate(()=>{
+ const s=puzzleSession;
+ return s.e.moves(s.g.b,s.g.turn).find(m=>{
+  if(s.solutions.some(a=>a.join()===m.join()))return false;
+  const q=s.e.record(s.g,m);return !q.win&&s.e.moves(q.b,q.turn).length>0&&s.e.moves(q.b,q.turn).every(r=>!s.e.record(q,r).win);
+ });
+});
+assert(offLine,'fixture needs a safe divergent first move');
+const beforePly=await pp.evaluate(()=>puzzleSession.g.log.length);
+await playPuzzle(offLine);
+assert(await pp.evaluate(()=>!puzzleSession.finished&&puzzleSession.remaining===2&&puzzleSession.offLine));
+assert(await pp.locator('#puzzleWrongDialog').isHidden());
+assert.equal(await pp.evaluate(()=>puzzleSession.g.log.length),beforePly+2);
+// Play any two nonwinning legal moves if the opponent doesn't win first.
+for(let i=0;i<2;i++){
+ if(await pp.evaluate(()=>puzzleSession.finished))break;
+ const m=await pp.evaluate(()=>{const s=puzzleSession;return s.e.moves(s.g.b,s.g.turn).find(m=>s.e.record(s.g,m).win!==s.p.turn)});
+ assert(m);await playPuzzle(m);
+}
+assert(await pp.evaluate(()=>puzzleSession.finished&&puzzleSession.failed));
+assert(await pp.locator('#puzzleWrongDialog').isHidden());
+assert(await pp.locator('#puzzleNext').isVisible());assert(await pp.locator('#puzzleSolution').isVisible());
+assert.equal(await pp.evaluate(()=>Object.keys(proceduralStore.progress).length),0);
+await pp.locator('#puzzleRetry').click();
+assert(await pp.evaluate(()=>!puzzleSession.finished&&puzzleSession.remaining===3&&puzzleSession.g.b.join('')===puzzleSession.p.board));
+
 for(let i=0;i<3;i++){if(await pp.evaluate(()=>puzzleSession.finished))break;await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]))}
 assert(await pp.evaluate(()=>puzzleSession.finished));assert.equal(await pp.evaluate(()=>Object.values(proceduralStore.progress).filter(v=>v==='solved').length),1);
 assert.equal(await pp.evaluate(()=>JSON.stringify(tacticsProgress())),legacyProgress);
