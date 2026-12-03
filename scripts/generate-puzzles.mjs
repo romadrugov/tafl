@@ -5,8 +5,8 @@ import vm from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
 const src=read('www/index.html').match(/<script>([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({console});
-vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+read('www/puzzle-core.js')+'\n'+read('www/puzzle-data.js')+'\n'+read('scripts/puzzle-generator.js')+'\nthis.api={Engine,puzzleProof,puzzleState,puzzleGoal,puzzleReply,generateTactics,buildPuzzleTree,PUZZLE_DATA};',ctx);
-const {Engine,puzzleProof,puzzleState,puzzleGoal,puzzleReply,generateTactics,buildPuzzleTree,PUZZLE_DATA}=ctx.api;
+vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+read('www/puzzle-core.js')+'\n'+read('www/puzzle-data.js')+'\n'+read('scripts/puzzle-generator.js')+'\nthis.api={Engine,puzzleProof,puzzleState,puzzleGoal,puzzleReply,generateTactics,buildPuzzleTree,provenPuzzleObjective,PUZZLE_DATA};',ctx);
+const {Engine,puzzleProof,puzzleState,puzzleGoal,puzzleReply,generateTactics,buildPuzzleTree,provenPuzzleObjective,PUZZLE_DATA}=ctx.api;
 const small=generateTactics(Engine,puzzleProof,['brandubh','ardri','magpie'],PUZZLE_DATA,{quota:8,deepQuota:4,games:65,deepAttempts:130,budget:22000});
 const large=generateTactics(Engine,puzzleProof,['tablut','hnefatafl','copenhagen','historical','tawlbwrdd','berserk'],PUZZLE_DATA,{quota:8,deepQuota:3,games:55,deepAttempts:100,budget:22000});
 const all=[...small.data,...large.data],extra=[],seen=new Set([...PUZZLE_DATA,...all].map(p=>p.mode+':'+p.turn+':'+p.board)),counts={};
@@ -29,7 +29,7 @@ for(const p of small.data.filter(p=>p.depth===2)){
 const sets=x=>x.map(m=>m.join()).sort().join('|');
 const outputs=[];
 for(const [name,data] of [['SMALL',small.data],['LARGE',large.data],['EXTRA',[...extra,...deeper]]]){
- for(const p of data){const e=Engine(p.mode,2),g=puzzleState(p,e);if(sets(puzzleProof(p,e,g,p.depth).solutions)!==sets(p.solutions))throw Error('Invalid puzzle '+p.id);if(p.depth>1)p.tree=buildPuzzleTree(p,e,g,p.depth,p.solutions,puzzleGoal,puzzleReply)}
+ for(const p of data){const e=Engine(p.mode,2),g=puzzleState(p,e);if(sets(puzzleProof(p,e,g,p.depth).solutions)!==sets(p.solutions))throw Error('Invalid puzzle '+p.id);if(p.depth>1){p.tree=buildPuzzleTree(p,e,g,p.depth,p.solutions,puzzleGoal,puzzleReply);p.objective=provenPuzzleObjective(p,e,g,p.depth,p.solutions)}}
  outputs.push(['www/tactics-'+name.toLowerCase()+'.js','// Generated offline; exact tactical proof and precomputed reply tree.\nconst TACTICS_'+name+'='+JSON.stringify(data)+';\n']);
 }
 if(outputs.reduce((n,[p,content])=>n+JSON.parse(content.slice(content.indexOf('=[')+1,-2)).length,0)!==172)throw Error('Collection changed; review IDs and update proof fixtures before publishing');
