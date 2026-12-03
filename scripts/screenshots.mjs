@@ -646,12 +646,18 @@ await pp.goto('http://127.0.0.1:'+server.address().port);
 assert(await pp.locator('#bottomNav').isVisible());assert.equal(await pp.locator('#navGames').getAttribute('aria-current'),'page');
 const navBounds=await pp.locator('#bottomNav').boundingBox();assert(navBounds.y+navBounds.height<=791);assert(await pp.locator('#navGames').evaluate(el=>el.classList.contains('navActive')));
 await pp.locator('#puzzleOpen').click();assert(await pp.locator('#puzzlePage').isVisible());assert(await pp.locator('#bottomNav').isVisible());assert.equal(await pp.locator('#puzzleOpen').getAttribute('aria-current'),'page');const puzzleNavBounds=await pp.locator('#bottomNav').boundingBox();assert(Math.abs(puzzleNavBounds.x-navBounds.x)<2);assert(Math.abs(puzzleNavBounds.width-navBounds.width)<2);assert(Math.abs(puzzleNavBounds.y-navBounds.y)<3);for(const theme of ['light','dark']){await pp.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);const active=await pp.locator('#puzzleOpen').evaluate(el=>getComputedStyle(el).backgroundColor),inactive=await pp.locator('#navGames').evaluate(el=>getComputedStyle(el).backgroundColor);assert.notEqual(active,inactive)}
-assert(await pp.locator('#puzzleHubView').isVisible());assert.equal(await pp.locator('#tacticsStart, #trainingOpen').count(),0);
+assert(await pp.locator('#puzzleHubView').isVisible());assert.equal(await pp.locator('#tacticsStart, #trainingOpen, #proceduralTitle, .endlessHero').count(),0);
+assert(await pp.locator('#puzzlePage #brandHeader').isVisible());assert(await pp.locator('#puzzleMatchHeader').isHidden());assert.deepEqual(await pp.locator('#brandHeader .headerTools button').evaluateAll(xs=>xs.map(x=>x.id)),['streakBtn','statsBtn','settingsBtn']);
+await pp.locator('#settingsBtn').click();assert(await pp.locator('#settingsModal').isVisible());await pp.evaluate(()=>window.taflBack());assert(await pp.locator('#settingsModal').isHidden());assert(await pp.locator('#puzzleHubView').isVisible());
+await pp.locator('#streakBtn').click();assert(await pp.locator('#streakModal').isVisible());await pp.locator('#streakClose').click();assert(await pp.locator('#puzzleHubView').isVisible());
+await pp.locator('#statsBtn').click();assert(await pp.locator('#statsPage').isVisible());await pp.locator('#statsBack').click();assert(await pp.locator('#puzzleHubView').isVisible());
+for(const [width,height] of [[320,600],[790,390],[390,790]]){await pp.setViewportSize({width,height});const fit=await pp.evaluate(()=>{const r=$('proceduralStart').getBoundingClientRect(),n=$('bottomNav').getBoundingClientRect(),h=$('brandHeader').getBoundingClientRect();return r.bottom<=n.top+1&&h.top>=0&&r.top>=h.bottom&&document.documentElement.scrollWidth<=innerWidth+1});assert(fit,'Puzzle home should fit '+width+'x'+height)}
+assert(await pp.locator('#puzzleRatingEmpty').isVisible());assert(await pp.locator('#puzzleRecentEmpty').isVisible());
 assert.equal(await pp.locator('#proceduralRatingValue').textContent(),'0');assert.equal(await pp.locator('#proceduralDepthValue').textContent(),'3 moves');
 const puzzleLedger=await pp.evaluate(()=>JSON.stringify(readResults()));const initialElo=await pp.evaluate(()=>ratingSummary(readResults()).value);
 const playPuzzle=async move=>{for(const i of move)await pp.locator('#puzzleBoard .sq').nth(i).click();if(await pp.locator('#puzzleFinish').isVisible()&&await pp.locator('#puzzleFinish').isEnabled())await pp.locator('#puzzleFinish').click();await pp.waitForFunction(()=>puzzleSession&&!puzzleSession.locked)};
 await pp.screenshot({path:'previews/puzzles-hub.png'});
-await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.p.depth===3));
+await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.p.depth===3));assert(await pp.locator('#brandHeader').isHidden());assert(await pp.locator('#puzzleMatchHeader').isVisible());assert(await pp.locator('#bottomNav').isHidden());assert.equal(await pp.locator('#puzzleTaskSteps i').count(),3);
 
 // Deliberately leave the proven line. The first legal non-winning move
 // must remain on the board, receive a reply and consume just one own turn.
@@ -693,12 +699,12 @@ assert.equal(await pp.evaluate(()=>proceduralRating()),0); // Retrying a failed 
 await pp.locator('#puzzleBack').click();assert(await pp.evaluate(()=>!proceduralWorker&&!proceduralActive));
 const workerResult=await pp.evaluate(async()=>{const url=URL.createObjectURL(new Blob([proceduralWorkerSource()],{type:'application/javascript'}));const w=new Worker(url);URL.revokeObjectURL(url);return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{w.terminate();reject(Error('worker timeout'))},15000);w.onerror=e=>{clearTimeout(timer);w.terminate();reject(Error(e.message))};w.onmessage=e=>{clearTimeout(timer);w.terminate();resolve(e.data)};w.postMessage({anchors:TACTICS_ARCHIVE,request:{mode:'brandubh',depth:2,seed:173021,seen:TACTICS_ARCHIVE.map(proceduralKey),ms:10000,attempts:10,work:150000}})})});
 assert(workerResult.ok&&workerResult.puzzle);assert.equal(workerResult.puzzle.depth,2);
-await pp.reload();await pp.locator('#puzzleOpen').click();assert((await pp.locator('#proceduralCount').textContent()).includes('Solved 1'));assert.equal(await pp.evaluate(()=>proceduralRating()),0);
+await pp.reload();await pp.locator('#puzzleOpen').click();assert.equal(await pp.locator('#proceduralCount').textContent(),'1');assert.equal(await pp.evaluate(()=>proceduralRating()),0);
 await pp.evaluate(()=>{proceduralStore.skill=1600;proceduralStore.depth=rankedDepth(1600);proceduralStore.queue=[]});await pp.locator('#proceduralStart').click();
 assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.p.depth>=2&&puzzleSession.proceduralAdjusted));
 assert(await pp.locator('#puzzleInstruction').isVisible());
 await pp.locator('#puzzleBack').click();assert(await pp.evaluate(()=>!proceduralActive&&!proceduralWorker&&!proceduralWaiting));
-assert(await pp.locator('#proceduralStart').isEnabled());assert.equal(await pp.locator('#proceduralStart').textContent(),'Play');
+assert(await pp.locator('#proceduralStart').isEnabled());assert.equal(await pp.locator('#proceduralStart').textContent(),'Solve puzzle');
 await pp.evaluate(()=>{proceduralStore.seen=ENDLESS_RESERVE.map(p=>p.key);proceduralStore.queue=[]});
 await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.proceduralReview));assert((await pp.locator('#puzzleInstruction').textContent()).includes('Review'));
 await pp.locator('#puzzleBack').click();assert(await pp.locator('#proceduralStatus').isHidden());
@@ -714,10 +720,10 @@ await pp.locator('#puzzleRetry').click();for(let i=0;i<5;i++){if(await pp.evalua
 assert.equal(await pp.evaluate(()=>proceduralRating()),earned);
 await pp.locator('#puzzleNext').click();await pp.locator('#puzzleHint').click();assert.equal(await pp.evaluate(()=>proceduralRating()),earned);
 await pp.locator('#puzzleNext').click();assert.equal(await pp.evaluate(()=>proceduralRating()),earned);
-await pp.locator('#puzzleBack').click();await pp.reload();await pp.locator('#puzzleOpen').click();assert.equal(await pp.locator('#proceduralRatingValue').textContent(),String(earned));
+await pp.locator('#puzzleBack').click();await pp.reload();await pp.locator('#puzzleOpen').click();assert.equal(await pp.locator('#proceduralRatingValue').textContent(),String(earned));assert(await pp.locator('#puzzleRatingGraph').isVisible());assert(await pp.locator('#puzzleRecentList .puzzleHistoryRow').count()>0);await pp.screenshot({path:'previews/puzzles-progress.png'});
 for(const locale of ['ru','es','en']){await pp.evaluate(l=>{lang=l;applyLanguage()},locale);assert(await pp.locator('#proceduralRatingLabel').textContent());assert(await pp.locator('#navPuzzlesLabel').textContent())}
 assert.equal(await pp.evaluate(()=>JSON.stringify(readResults())),puzzleLedger);assert.equal(await pp.evaluate(()=>ratingSummary(readResults()).value),initialElo);
-await pp.locator('#navGames').click();assert(await pp.locator('#puzzlePage').isHidden());
+await pp.locator('#navGames').click();assert(await pp.locator('#puzzlePage').isHidden());assert(await pp.locator('main > #brandHeader').isVisible());
 assert.deepEqual(puzzleErrors,[]);await pp.close();
 console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, persistence, assistance and isolated Elo passed');
 

@@ -285,3 +285,8 @@ Endless puzzles is the first card in Puzzles. Play immediately opens a verified 
 ## 0.17.7 — Ranked endless puzzles (build 82)
 
 Endless is the only accessible puzzle mode. The verified old positions remain as generation anchors/reserve; legacy saved progress is retained. The visible puzzle rating begins at zero and is separate from game Elo. A first independent solution earns 5/15/30/50 points for 2/3/4/5 actual moves. Failed, skipped, assisted, retried and review positions cannot farm points. The internal skill starts at 1000, adjusts using actual delivered depth, and automatically selects the preferred depth; reserve fallback remains available. The score ledger and skill persist locally. Previous progress is preserved without retroactive rating credit. Daily Puzzle, Puzzle Rush and Puzzle Survival are no longer planned. Unique deep generation remains limited; reviews remain playable without rating points.
+
+
+## 0.18.0 — Full Puzzles tab (build 83)
+
+The single ranked puzzle mode now has a dedicated dashboard rather than a mode-selection card. Games and Puzzles share the actual branded header, streak/profile/settings actions and bottom navigation. The hub has no duplicate Puzzles or Endless title. Cumulative rating, a recent-results chart, total solved, ranked success rate, adaptive target depth and the four latest ranked outcomes derive from saved data; old progress stays intact. The solve action stays above the navigation while dashboard content scrolls independently. The in-puzzle header uses the variant name, with turn budget segments and rating. The engine, scoring rules, reserve and persistence remain unchanged. Added UI regression coverage for toolbar actions, system Back, compact/landscape layouts and history.

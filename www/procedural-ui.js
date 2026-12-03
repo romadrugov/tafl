@@ -65,10 +65,46 @@ function proceduralPool(depth=proceduralStore.depth){
  const seen=new Set(proceduralStore.seen);
  return [...proceduralStore.queue,...ENDLESS_RESERVE].filter(p=>p.depth===depth&&!seen.has(p.key));
 }
+const puzzleHomeWords={
+ en:{solved:'Solved',accuracy:'Ranked success',difficulty:'Target depth',recent:'Recent results',empty:'Your first ranked result will appear here.',ratingEmpty:'Solve ranked puzzles to earn your first points.',adaptive:'Difficulty adjusts as you play.',solvedResult:'Solved',failed:'Not solved',assisted:'With help',skipped:'Skipped',chart:'Rating over recent ranked results'},
+ ru:{solved:'Решено',accuracy:'Успех в рейтинге',difficulty:'Цель по ходам',recent:'Последние результаты',empty:'Здесь появится твой первый рейтинговый результат.',ratingEmpty:'Решай рейтинговые задачи, чтобы заработать первые очки.',adaptive:'Сложность меняется по твоим результатам.',solvedResult:'Решено',failed:'Не решено',assisted:'С помощью',skipped:'Пропущено',chart:'Рейтинг за последние попытки'},
+ es:{solved:'Resueltos',accuracy:'Aciertos con puntuación',difficulty:'Turnos objetivo',recent:'Últimos resultados',empty:'Acá va a aparecer tu primer resultado.',ratingEmpty:'Resolvé problemas con puntuación para ganar tus primeros puntos.',adaptive:'La dificultad se adapta a tus resultados.',solvedResult:'Resuelto',failed:'Sin resolver',assisted:'Con ayuda',skipped:'Saltado',chart:'Puntuación de los últimos resultados'}
+};
+const phw=k=>(puzzleHomeWords[lang]||puzzleHomeWords.en)[k];
+function puzzleHistory(ledger){
+ let total=0;return Object.values(ledger).map(v=>{const points=v.outcome==='solved'?PUZZLE_POINTS[v.depth]:0;total+=points;return {...v,points,total}});
+}
+function renderPuzzleDashboard(){
+ const history=puzzleHistory(proceduralStore.ledger),score=proceduralRating(),latest=history.at(-1),solved=history.filter(v=>v.outcome==='solved').length;
+ const fmt=n=>new Intl.NumberFormat(lang).format(n);
+ $('proceduralRatingLabel').textContent=prw('rating');$('proceduralRatingValue').textContent=fmt(score);
+ $('puzzleLastGain').hidden=!latest?.points;$('puzzleLastGain').textContent=latest?.points?'+'+latest.points:'';
+ $('proceduralCount').textContent=fmt(Object.values(proceduralStore.progress).filter(v=>v==='solved').length);
+ $('puzzleSolvedLabel').textContent=phw('solved');$('puzzleAccuracyLabel').textContent=phw('accuracy');$('puzzleAccuracy').textContent=history.length?Math.round(100*solved/history.length)+'%':'—';
+ $('proceduralDepthLabel').textContent=phw('difficulty');$('proceduralDepthValue').textContent=pw('depthLabel')(proceduralStore.depth);
+ $('puzzleAdaptiveNote').textContent=phw('adaptive');$('puzzleRatingEmpty').textContent=phw('ratingEmpty');$('puzzleRatingEmpty').hidden=history.length>0;
+ const chart=$('puzzleRatingChart'),svg=$('puzzleRatingGraph');chart.hidden=!history.length;svg.replaceChildren();
+ if(history.length){
+  const recent=history.slice(-20),values=[recent[0].total-recent[0].points,...recent.map(v=>v.total)],low=values[0],high=Math.max(low+1,values.at(-1));
+  const pts=values.map((v,i)=>[3+i*314/(values.length-1),65-(v-low)*58/(high-low)]);
+  const node=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,val] of Object.entries(attrs))el.setAttribute(key,String(val));svg.append(el);return el};
+  for(const y of [7,36,65])node('line',{x1:3,y1:y,x2:317,y2:y,stroke:'var(--line)','stroke-opacity':'.45','stroke-dasharray':'3 5'});
+  const coords=pts.map(a=>a.join(',')).join(' ');node('polygon',{points:'3,68 '+coords+' 317,68',fill:'var(--gold)','fill-opacity':'.14'});
+  node('polyline',{points:coords,fill:'none',stroke:'var(--gold2)','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'});
+  const [x,y]=pts.at(-1);node('circle',{cx:x,cy:y,r:3,fill:'var(--gold2)'});
+  svg.setAttribute('aria-label',phw('chart')+': '+fmt(low)+' → '+fmt(score));$('puzzleChartFrom').textContent=fmt(low);$('puzzleChartTo').textContent=fmt(score);
+ }
+ $('puzzleRecentTitle').textContent=phw('recent');$('puzzleRecentEmpty').textContent=phw('empty');$('puzzleRecentEmpty').hidden=history.length>0;
+ const list=$('puzzleRecentList');list.replaceChildren();
+ for(const result of history.slice(-4).reverse()){
+  const row=document.createElement('div'),icon=document.createElement('span'),info=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small'),points=document.createElement('strong');
+  row.className='puzzleHistoryRow';row.dataset.outcome=result.outcome;icon.className='puzzleHistoryIcon';icon.setAttribute('aria-hidden','true');icon.textContent={solved:'✓',failed:'×',assisted:'?',skipped:'›'}[result.outcome];
+  title.textContent=phw(result.outcome==='solved'?'solvedResult':result.outcome);detail.textContent=pw('depthLabel')(result.depth);info.className='puzzleHistoryInfo';info.append(title,detail);
+  points.className='puzzleHistoryPoints';points.textContent=result.points?'+'+result.points:'0';row.append(icon,info,points);list.append(row);
+ }
+}
 function updateProceduralUI(){
- $('proceduralTitle').textContent=pw('title');$('proceduralDesc').textContent=prw('description');$('proceduralDepthLabel').textContent=prw('depth');$('proceduralDepthValue').textContent=pw('depthLabel')(proceduralStore.depth);
- $('proceduralRatingLabel').textContent=prw('rating');$('proceduralRatingValue').textContent=String(proceduralRating());$('proceduralCount').textContent=pw('solved')+' '+Object.values(proceduralStore.progress).filter(v=>v==='solved').length;
- $('proceduralStart').textContent=pw('start');$('proceduralStart').disabled=false;
+ renderPuzzleDashboard();$('proceduralStart').textContent=({en:'Solve puzzle',ru:'Решать задачи',es:'Resolver problema'})[lang]||'Solve puzzle';$('proceduralStart').disabled=false;
  $('proceduralCancel').hidden=!proceduralWaiting;$('proceduralCancel').textContent=pw('cancel');
  $('proceduralStatus').textContent=proceduralRequest?pw('working'):'';$('proceduralStatus').hidden=!proceduralRequest;
 }
