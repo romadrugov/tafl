@@ -15,19 +15,30 @@ const journeyWords={
 const jw=k=>(journeyWords[lang]||journeyWords.en)[k];
 const TACTICS_KEY='tafl.tactics.v1',TACTICS_DATA=[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA];
 const tacticsWords={
- en:{eyebrow:'TACTICAL CHALLENGES',title:'Find the best move',desc:'Real positions. Discover the winning tactic or the only way to stay in the game.',total:'Puzzles',solved:'Solved without help',start:'Start solving',resume:'Keep solving',review:'Review puzzles',training:'Training path',trainingDesc:'Five guided levels to learn the patterns',instruction:'Find the best move. Your opponent will respond automatically.',practice:'Tactical puzzles',escape:'King escape',kingHunt:'King capture',terminal:'Winning move',combination:'Forced victory',defense:'Only move avoiding immediate defeat',retry:'Try again',next:'Next puzzle',completed:'Collection completed!',turns:'player turns'},
- ru:{eyebrow:'ТАКТИЧЕСКИЕ ИСПЫТАНИЯ',title:'Найди лучший ход',desc:'Реальные позиции. Найди выигрышную комбинацию или единственный способ остаться в игре.',total:'Задач',solved:'Решено без помощи',start:'Решать задачи',resume:'Продолжить решение',review:'Повторить задачи',training:'Путь к мастерству',trainingDesc:'Пять обучающих уровней для освоения тактики',instruction:'Найди лучший ход. Соперник ответит автоматически.',practice:'Тактические задачи',escape:'Побег короля',kingHunt:'Захват короля',terminal:'Победный ход',combination:'Гарантированная победа',defense:'Единственный ход, спасающий от немедленного поражения',retry:'Попробовать снова',next:'Следующая задача',completed:'Коллекция пройдена!',turns:'своих ходов'},
- es:{eyebrow:'DESAFÍOS TÁCTICOS',title:'Encontrá la mejor jugada',desc:'Posiciones reales. Descubrí la combinación ganadora o la única forma de evitar la derrota inmediata.',total:'Problemas',solved:'Resueltos sin ayuda',start:'Resolver problemas',resume:'Seguir resolviendo',review:'Repasar problemas',training:'Camino a la maestría',trainingDesc:'Cinco niveles guiados para aprender táctica',instruction:'Encontrá la mejor jugada. El rival responde automáticamente.',practice:'Problemas tácticos',escape:'Escape del rey',kingHunt:'Captura del rey',terminal:'Jugada ganadora',combination:'Victoria forzada',defense:'Única jugada que evita la derrota inmediata',retry:'Intentar otra vez',next:'Siguiente problema',completed:'¡Colección completada!',turns:'turnos propios'}
+ en:{eyebrow:'TACTICAL CHALLENGES',title:'Puzzle practice',desc:'Solve independent positions from all nine variants, with a specific goal and increasing tactical complexity.',total:'Puzzles',solved:'Solved without help',start:'Start solving',resume:'Keep solving',review:'Review puzzles',training:'Learn tactics',trainingDesc:'Learn basic patterns step by step in five guided levels. Unlock each level by solving the previous one.',instruction:'Find the best move. Your opponent will respond automatically.',practice:'Tactical puzzles',escape:'King escape',kingHunt:'King capture',terminal:'Winning move',combination:'Forced victory',defense:'Only move avoiding immediate defeat',retry:'Try again',next:'Next puzzle',completed:'Collection completed!',turns:'player turns'},
+ ru:{eyebrow:'ТАКТИЧЕСКИЕ ИСПЫТАНИЯ',title:'Решение задач',desc:'Самостоятельные задачи по всем девяти разновидностям, с конкретной целью и постепенным усложнением.',total:'Задач',solved:'Решено без помощи',start:'Решать задачи',resume:'Продолжить решение',review:'Повторить задачи',training:'Обучение тактике',trainingDesc:'Освой базовые приёмы по шагам. Пять обучающих уровней открываются последовательно.',instruction:'Найди лучший ход. Соперник ответит автоматически.',practice:'Тактические задачи',escape:'Побег короля',kingHunt:'Захват короля',terminal:'Победный ход',combination:'Гарантированная победа',defense:'Единственный ход, спасающий от немедленного поражения',retry:'Попробовать снова',next:'Следующая задача',completed:'Коллекция пройдена!',turns:'своих ходов'},
+ es:{eyebrow:'DESAFÍOS TÁCTICOS',title:'Práctica de problemas',desc:'Resolvé posiciones independientes de las nueve variantes, con objetivos concretos y complejidad creciente.',total:'Problemas',solved:'Resueltos sin ayuda',start:'Resolver problemas',resume:'Seguir resolviendo',review:'Repasar problemas',training:'Aprendé táctica',trainingDesc:'Aprendé patrones básicos paso a paso. Completá cada uno de los cinco niveles para desbloquear el siguiente.',instruction:'Encontrá la mejor jugada. El rival responde automáticamente.',practice:'Problemas tácticos',escape:'Escape del rey',kingHunt:'Captura del rey',terminal:'Jugada ganadora',combination:'Victoria forzada',defense:'Única jugada que evita la derrota inmediata',retry:'Intentar otra vez',next:'Siguiente problema',completed:'¡Colección completada!',turns:'turnos propios'}
 };
 const tz=k=>(tacticsWords[lang]||tacticsWords.en)[k];
 function tacticsProgress(){try{const raw=JSON.parse(localStorage.getItem(TACTICS_KEY)||'{}');return Object.fromEntries(Object.entries(raw||{}).filter(([id,v])=>TACTICS_DATA.some(p=>p.id===id)&&v&&['solved','assisted'].includes(v.status)))}catch{return {}}}
-// A finite, reproducible mixed queue; no rating or difficulty claim yet.
-function tacticsQueue(){
- const one=TACTICS_DATA.filter(p=>p.depth===1&&p.kind!=='defense'),two=TACTICS_DATA.filter(p=>p.depth===2),defense=TACTICS_DATA.filter(p=>p.kind==='defense'),three=TACTICS_DATA.filter(p=>p.depth===3);
- const buckets=[one,two,defense,three],order=[0,0,1,0,2,0,1,0,0,3],result=[];
- while(buckets.some(a=>a.length))for(const n of order){if(buckets[n].length)result.push(buckets[n].shift())}
- return result;
+const TACTICS_ORDER=orderedTactics(TACTICS_DATA);
+function tacticsQueue(){return TACTICS_ORDER.slice()}
+function puzzleObjectiveText(p,remaining=p.depth,locale=lang){
+ const kind=puzzleObjectiveKind(p),n=Math.max(1,remaining);
+ const words={
+  en:{escape:'Escape with the king',king:'Capture the king',win:'Win',capture:'Capture a piece',double:'Capture at least two pieces',defense:'Prevent the opponent from winning on their next move',within:n===1?' in one move':' within '+n+' of your moves'},
+  ru:{escape:'Выведи короля',king:'Захвати короля',win:'Выиграй',capture:'Захвати фигуру',double:'Захвати минимум две фигуры',defense:'Не дай сопернику выиграть следующим ходом',within:n===1?' за 1 ход':' за '+n+' своих хода'},
+  es:{escape:'Escapá con el rey',king:'Capturá al rey',win:'Ganá',capture:'Capturá una ficha',double:'Capturá al menos dos fichas',defense:'Evitá que el rival gane en su próxima jugada',within:n===1?' en una jugada':' en hasta '+n+' turnos propios'}
+ }[locale]||null;
+ if(!words)return puzzleObjectiveText(p,remaining,'en');
+ return words[kind]+(kind==='defense'?'':words.within);
 }
+const wrongWords={
+ en:{title:'Not solved',text:'That move does not achieve the objective. The position has been restored.',skip:'Skip puzzle'},
+ ru:{title:'Задача не решена',text:'Этот ход не выполняет условие. Позиция восстановлена.',skip:'Пропустить задачу'},
+ es:{title:'Problema sin resolver',text:'Esa jugada no cumple el objetivo. Se restauró la posición.',skip:'Saltar problema'}
+};
+const ww=k=>(wrongWords[lang]||wrongWords.en)[k];
 let puzzleArea='hub',puzzleLevel=null,puzzleSession=null,puzzleTimer=null;
 const journeyState=()=>puzzleJourney(PUZZLE_DATA,puzzleProgress());
 const journeyIcon=(kind)=>({
@@ -43,7 +54,7 @@ const journeySvg=kind=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 function syncBottomNav(){
  const active=!$('puzzlePage').hidden,nav=$('bottomNav');
  nav.hidden=active?puzzleArea!=='hub'||!!puzzleSession:stage!=='gallery'||!$('game').hidden;
- for(const [id,on] of [['navGames',!active],['puzzleOpen',active]]){const b=$(id);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ for(const [id,on] of [['navGames',!active],['puzzleOpen',active]]){const b=$(id);b.classList.toggle('navActive',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 }
 function syncPuzzleLabels(){
  $('navGamesLabel').textContent=jw('games');$('navPuzzlesLabel').textContent=pz('title');$('bottomNav').setAttribute('aria-label',jw('games')+' / '+pz('title'));
@@ -54,11 +65,12 @@ function openPuzzles(){
  if(stage!=='gallery'||!$('game').hidden)return;
  puzzleSession=null;puzzleLevel=null;puzzleArea='hub';$('puzzlePage').hidden=false;$('puzzlePage').append($('bottomNav'));document.querySelector('main').inert=true;renderPuzzleHub();$('puzzleOpen').focus({preventScroll:true})
 }
-function clearPuzzleTimer(){if(puzzleTimer!==null){clearTimeout(puzzleTimer);puzzleTimer=null}cancelBoardMotion()}
+function clearPuzzleTimer(){hidePuzzleWrong();if(puzzleTimer!==null){clearTimeout(puzzleTimer);puzzleTimer=null}cancelBoardMotion()}
 function closePuzzles(){
  clearPuzzleTimer();puzzleSession=null;puzzleLevel=null;puzzleArea='hub';$('puzzlePage').hidden=true;document.querySelector('main').append($('bottomNav'));document.querySelector('main').inert=false;syncBottomNav();$('navGames').focus({preventScroll:true})
 }
 function puzzleBack(){
+ if(!$('puzzleWrongDialog').hidden){hidePuzzleWrong();return}
  if(puzzleSession){clearPuzzleTimer();const tactical=puzzleSession.tactical;puzzleSession=null;if(tactical){puzzleArea='hub';renderPuzzleHub()}else renderPuzzleList()}
  else if(puzzleLevel!==null){puzzleLevel=null;renderJourney()}
  else if(puzzleArea==='training'){puzzleArea='hub';renderPuzzleHub()}
@@ -66,7 +78,7 @@ function puzzleBack(){
 }
 function showPuzzleView(view){
  for(const [id,on] of [['puzzleHubView',view==='hub'],['puzzleJourneyView',view==='journey'],['puzzleListView',view==='list'],['puzzlePlayView',view==='play']])$(id).hidden=!on;
- $('puzzleTitle').textContent=pz('title');$('puzzleBack').hidden=view==='hub';$('puzzleBack').setAttribute('aria-label',pz('back'));syncBottomNav();
+ $('puzzleTitle').textContent=pz('title');$('puzzleHeaderCount').hidden=view!=='play';$('puzzleBack').hidden=view==='hub';$('puzzleBack').setAttribute('aria-label',pz('back'));syncBottomNav();
 }
 function renderJourney(){
  puzzleArea='training';const j=journeyState();showPuzzleView('journey');
@@ -117,9 +129,17 @@ function markPuzzle(s,shown=false){
  s.stageCompleted=!s.tactical&&!before&&journeyState().stages[puzzleLevel].complete;renderPuzzle();
 }
 async function puzzleSubmit(m,shown=false){
- const s=puzzleSession;if(!s||s.finished||s.locked)return;
+ const s=puzzleSession;if(!s||s.finished||s.locked||!$('puzzleWrongDialog').hidden)return;
  const {p,e,g}=s;const ok=s.solutions.some(a=>a.join()===m.join());
- if(!ok){s.selected=-1;s.path=[];s.hint=false;s.message='wrong';renderPuzzle();return}
+ if(!ok){
+  const q=e.record(g,m),previousLast=s.last,previousCap=s.cap,partial=s.path.slice(),before=partial.length?{...g,b:e.apply(g.b,partial).b}:g;
+  s.selected=-1;s.path=[];s.hint=false;s.message='';s.locked=true;s.g=q;s.last=q.last;s.cap=q.cap;renderPuzzle();
+  const motion=partial.length&&m.length>partial.length?{...q,last:[m.at(-2),m.at(-1)]}:partial.length?{...q,last:[]}:q;
+  await animateBoardMove(before,motion,$('puzzleBoard'));if(puzzleSession!==s)return;
+  s.g=g;s.last=previousLast;s.cap=previousCap;renderPuzzle();
+  if(!g.b[m.at(-1)]&&g.b[m[0]])await animateBoardMove(q,{...g,last:[m.at(-1),m[0]],cap:[]},$('puzzleBoard'));
+  if(puzzleSession!==s)return;s.locked=false;s.message='wrong';renderPuzzle();showPuzzleWrong();return
+ }
  const partial=s.path.slice(),previous=partial.length?{...g,b:e.apply(g.b,partial).b}:g;
  const q=e.record(g,m);s.g=q;s.selected=-1;s.path=[];s.hint=false;s.last=q.last;s.cap=q.cap;s.message='';s.locked=true;
  const finished=puzzleGoal(p,e,g,q);if(!finished)s.message='reply';renderPuzzle();tone(finished?'end':q.cap.length?'capture':'move');
@@ -134,7 +154,7 @@ async function puzzleSubmit(m,shown=false){
  puzzleTimer=setTimeout(async()=>{puzzleTimer=null;if(puzzleSession!==s)return;s.g=reply.q;s.last=reply.q.last;s.cap=reply.q.cap;s.solutions=reply.solutions;s.message='';renderPuzzle();tone(reply.q.cap.length?'capture':'move');await animateBoardMove(q,reply.q,$('puzzleBoard'));if(puzzleSession!==s)return;s.locked=false;if(s.g.win===p.turn){markPuzzle(s,shown);return}renderPuzzle();if(shown)puzzleReveal()},shown?300:450);
 }
 function puzzleClick(i){
- const s=puzzleSession;if(!s||s.finished||s.locked)return;
+ const s=puzzleSession;if(!s||s.finished||s.locked||!$('puzzleWrongDialog').hidden)return;
  const {e,g}=s,from=s.path.at(-1)??s.selected,b=s.path.length?e.apply(g.b,s.path).b:g.b;
  // Match normal game input: tap again to deselect, tap another friendly
  // piece to switch, ignore invalid destinations, lock a Berserk chain.
@@ -155,9 +175,10 @@ function puzzleNext(){
 function renderPuzzle(){
  const s=puzzleSession;if(!s)return;const {p,e,g}=s;showPuzzleView('play');const journey=journeyState(),level=s.tactical?null:journey.stages[puzzleLevel],progress=s.tactical?tacticsProgress():puzzleProgress();
  const steps=$('puzzleTaskSteps');steps.replaceChildren();steps.hidden=s.tactical;
- if(s.tactical){$('puzzleStageLabel').textContent=tz('practice');$('puzzleTaskCounter').textContent=Object.values(progress).filter(v=>v.status==='solved').length+' / '+TACTICS_DATA.length;}
- else{$('puzzleStageLabel').textContent=jw('level')+' '+(level.index+1)+' · '+jw('stages')[level.index];$('puzzleTaskCounter').textContent=(level.tasks.findIndex(x=>x.id===p.id)+1)+' / '+level.total;for(const task of level.tasks){const step=document.createElement('i');step.className=progress[task.id]?.status==='solved'?'solved':task.id===p.id?'current':'';steps.append(step)}}
- $('puzzleVariant').textContent=variants[p.mode].title+' · '+t(p.turn===1?'attack':'defend');$('puzzleTask').textContent=s.tactical?tz('title'):pz(p.kind);$('puzzleInstruction').textContent=s.tactical?(s.finished?tz(p.theme)+(p.depth>1?' · '+p.depth+' '+tz('turns'):''):tz('instruction')):pz(p.depth===2?'two':'one');
+ $('puzzleStageLabel').parentElement.hidden=s.tactical;
+ if(s.tactical){$('puzzleHeaderCount').textContent=Object.values(progress).filter(v=>v.status==='solved').length+'/'+TACTICS_DATA.length;}
+ else{$('puzzleHeaderCount').textContent=(level.tasks.findIndex(x=>x.id===p.id)+1)+'/'+level.total;$('puzzleStageLabel').textContent=jw('level')+' '+(level.index+1)+' · '+jw('stages')[level.index];$('puzzleTaskCounter').textContent='';for(const task of level.tasks){const step=document.createElement('i');step.className=progress[task.id]?.status==='solved'?'solved':task.id===p.id?'current':'';steps.append(step)}}
+ $('puzzleVariant').textContent=variants[p.mode].title+' · '+t(p.turn===1?'attack':'defend');$('puzzleTask').textContent=puzzleObjectiveText(p,s.finished?p.depth:s.remaining);$('puzzleInstruction').hidden=true;$('puzzleInstruction').textContent='';
  const b=s.path.length?e.apply(g.b,s.path).b:g.b,board=$('puzzleBoard'),from=s.path.at(-1)??s.selected;
  const legal=!s.finished&&!s.locked&&from>=0?e.moves(g.b,g.turn).filter(m=>s.path.length?s.path.every((x,j)=>m[j]===x):m[0]===from):[];
  const targets=!s.finished&&!s.locked&&from>=0?(s.path.length?e.continuations(b,from):e.dest(b,from)):[];
@@ -166,13 +187,27 @@ function renderPuzzle(){
  const hinted=s.hint?s.solutions.find(m=>s.path.length?s.path.every((x,j)=>m[j]===x):m[0]===from)||s.solutions[0]:null;
  const mark=hinted?(s.path.length?hinted[s.path.length]:from===hinted[0]?hinted[1]:hinted[0]):-1;
  b.forEach((v,i)=>{const c=board.children[i];c.className='sq '+((i%e.n+Math.floor(i/e.n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'')+(s.last.includes(i)?'last ':'')+(s.selected===i?'sel ':'')+(s.cap.includes(i)?'cap ':'')+(mark===i?'tutorialTarget':'');c.setAttribute('aria-label',e.name(i));c.disabled=s.finished||s.locked;c.innerHTML=squareIcon(e,i)+(v?'<span class="piece '+pieceClass(v)+'">'+pieceIcon(v)+'</span>':targets.includes(i)?'<span class="dot"></span>':'')});
- $('puzzleFeedback').textContent=pz(s.message||'turn');$('puzzleFeedback').className=s.finished?'puzzleCorrect':s.message==='wrong'?'puzzleWrong':'';
+ $('puzzleFeedback').hidden=!s.message||s.message==='wrong';$('puzzleFeedback').textContent=s.message&&s.message!=='wrong'?pz(s.message):'';$('puzzleFeedback').className=s.finished?'puzzleCorrect':s.message==='wrong'?'puzzleWrong':'';
  for(const [id,key] of [['puzzleHint','hint'],['puzzleSolution','solution'],['puzzleRetry','retry'],['puzzleNext','next'],['puzzleFinish','finish']])$(id).textContent=pz(key);
  $('puzzleHint').hidden=s.finished;$('puzzleSolution').hidden=s.finished;$('puzzleHint').disabled=s.locked;$('puzzleSolution').disabled=s.locked;
  $('puzzleStageReward').hidden=!s.stageCompleted;$('puzzleRewardTitle').textContent=journey.complete?jw('finished'):jw('complete');$('puzzleRewardText').textContent=journey.complete?jw('all'):jw('reward');if(s.finished&&level?.complete)$('puzzleNext').textContent=journey.complete||puzzleLevel===PUZZLE_STAGES.length-1?jw('path'):jw('nextLevel');
  $('puzzleRetry').hidden=!s.finished;$('puzzleNext').hidden=!s.finished;$('puzzleFinish').hidden=!s.path.length||s.locked||s.finished;$('puzzleFinish').disabled=!legal.some(m=>m.length===s.path.length);
 }
+function showPuzzleWrong(){
+ const s=puzzleSession;if(!s)return;
+ $('puzzleWrongTitle').textContent=ww('title');$('puzzleWrongText').textContent=ww('text');$('puzzleWrongRetry').textContent=pz('retry');$('puzzleWrongHint').textContent=pz('hint');$('puzzleWrongSolution').textContent=pz('solution');$('puzzleWrongSkip').textContent=ww('skip');$('puzzleWrongSkip').hidden=!s.tactical;
+ $('puzzlePlayView').inert=true;$('puzzleWrongDialog').hidden=false;$('puzzleWrongRetry').focus({preventScroll:true});
+}
+function hidePuzzleWrong(){
+ $('puzzleWrongDialog').hidden=true;$('puzzlePlayView').inert=false;
+ if(puzzleSession?.message==='wrong')puzzleSession.message='';
+}
 function initPuzzles(){
+ $('puzzleWrongRetry').onclick=()=>{hidePuzzleWrong();if(puzzleSession)renderPuzzle()};
+ $('puzzleWrongHint').onclick=()=>{hidePuzzleWrong();$('puzzleHint').click()};
+ $('puzzleWrongSolution').onclick=()=>{hidePuzzleWrong();puzzleReveal()};
+ $('puzzleWrongSkip').onclick=()=>{const s=puzzleSession;hidePuzzleWrong();if(s?.tactical)nextTactic(s.p.id)};
+
  $('tacticsStart').onclick=()=>nextTactic();$('trainingOpen').onclick=()=>renderJourney();$('puzzleOpen').onclick=openPuzzles;$('navGames').onclick=()=>{if(!$('puzzlePage').hidden)closePuzzles()};$('puzzleBack').onclick=puzzleBack;
  $('puzzleHint').onclick=()=>{const s=puzzleSession;if(!s||s.locked||s.finished)return;s.assisted=true;s.hint=true;s.selected=-1;s.path=[];s.message='';renderPuzzle()};
  $('puzzleSolution').onclick=puzzleReveal;$('puzzleRetry').onclick=()=>{const s=puzzleSession;if(s?.tactical)startTactic(s.p.id);else if(s)startPuzzle(s.p.id)};$('puzzleNext').onclick=puzzleNext;
