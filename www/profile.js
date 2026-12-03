@@ -37,7 +37,7 @@ function setProfileTab(tab){
 function renderProfile(){
  if(!localProfile)return;const rows=readResults(),summary=profileSummary(rows),rating=ratingSummary(rows);
  $('profileName').textContent=localProfile.name||pt('player');$('profileRatingLabel').textContent=pt('rating');$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';
- const metrics=$('profileMetrics');metrics.replaceChildren();for(const [label,value] of [[pt('games'),summary.games],[pt('winRate'),summary.winRate===null?'—':summary.winRate+'%'],[rat('ratedGames'),rating.count],[rat('peak'),rating.peak]]){const box=document.createElement('div'),number=document.createElement('strong'),small=document.createElement('small');number.textContent=value;small.textContent=label;box.append(number,small);metrics.append(box)}
+ const metrics=$('profileMetrics');metrics.replaceChildren();for(const [label,value] of [[pt('games'),summary.games],[pt('winRate'),summary.winRate===null?'—':summary.winRate+'%'],[rat('ratedGames'),rating.count],[rat('peak'),rating.peak],[prw('rating'),proceduralRating()]]){const box=document.createElement('div'),number=document.createElement('strong'),small=document.createElement('small');number.textContent=value;small.textContent=label;box.append(number,small);metrics.append(box)}
  renderProfileRatings(rows,rating);
 }
 function openProfileEdit(){

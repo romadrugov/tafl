@@ -44,3 +44,10 @@ for(const depth of [2,3,4,5]){
 }
 assert.equal(endlessPick(pool,[],3).puzzle.depth,3);assert.equal(endlessPick(pool,[],5).puzzle.depth,3);assert.equal([0,1,2,3].map(i=>endlessSearchDepth(5,i)).join(','),'5,3,4,2');
 console.log('400 requests across depth preferences, reserve exhaustion, no immediate repeats and search diversification passed');
+
+const rankSource=read('www/procedural-ui.js');const rankCtx=vm.createContext({});vm.runInContext(rankSource.slice(rankSource.indexOf('const PUZZLE_POINTS'),rankSource.indexOf('function readProcedural'))+'\nthis.rank={rankedLedger,rankedScore,rankedSkill,rankedDepth,rankedSettle};',rankCtx);const rank=rankCtx.rank;
+const ranked={ledger:rank.rankedLedger(null),skill:1000,depth:3};
+assert.equal(rank.rankedSettle(ranked,'procedural-a',3,'solved'),15);assert.equal(rank.rankedSettle(ranked,'procedural-a',3,'solved'),0);assert.equal(rank.rankedScore(ranked.ledger),15);
+const improved=ranked.skill;assert(improved>1000);assert.equal(rank.rankedSettle(ranked,'procedural-b',2,'failed'),0);assert(ranked.skill<improved);assert.equal(rank.rankedSettle(ranked,'procedural-c',5,'solved',false),0);assert.equal(rank.rankedSettle(ranked,'procedural-d',4,'assisted'),0);assert.equal(rank.rankedSettle(ranked,'procedural-e',3,'skipped'),0);assert.equal(rank.rankedScore(ranked.ledger),15);
+assert.equal(rank.rankedDepth(400),2);assert.equal(rank.rankedDepth(1000),3);assert.equal(rank.rankedDepth(1300),4);assert.equal(rank.rankedDepth(1600),5);assert.equal(rank.rankedScore(rank.rankedLedger(JSON.parse(JSON.stringify(ranked.ledger)))),15);
+console.log('Ranked puzzle ledger tests passed');

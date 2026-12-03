@@ -1,4 +1,4 @@
-// Endless mode: procedural generation plus verified multi-turn reserve. Rating follows in 0.17.7.
+// Ranked endless mode: verified generation, cumulative points and adaptive skill.
 // Only verified outputs from the dedicated worker enter the playable queue.
 const PROCEDURAL_KEY='tafl.procedural.v1',PROCEDURAL_MAX_CACHE=24;
 // Reuse independently proven multi-turn legacy positions, never one-move
@@ -9,11 +9,38 @@ const ENDLESS_RESERVE=(()=>{const out=new Map();for(const p of [...PROCEDURAL_RE
  out.set(key,p.generated?p:{...p,legacyId:p.id,generated:1,key,id:'procedural-'+proceduralHash(key),motif:proceduralMotif(p)});
 }return [...out.values()]})();
 
+// The ledger is append-only per canonical puzzle ID. Visible score never decreases.
+const PUZZLE_POINTS=Object.freeze({2:5,3:15,4:30,5:50});
+const PUZZLE_STRENGTH=Object.freeze({2:850,3:1100,4:1350,5:1600});
+function rankedDepth(skill){return skill<850?2:skill<1200?3:skill<1450?4:5}
+function rankedLedger(raw){
+ const out=Object.create(null);
+ for(const [id,v] of Object.entries(raw||{}))if(/^procedural-[\w-]+$/.test(id)&&v&&[2,3,4,5].includes(v.depth)&&['solved','failed','assisted','skipped'].includes(v.outcome))out[id]={depth:v.depth,outcome:v.outcome};
+ return out;
+}
+function rankedScore(ledger){return Object.values(ledger).reduce((n,v)=>n+(v.outcome==='solved'?PUZZLE_POINTS[v.depth]:0),0)}
+function rankedSkill(skill,depth,outcome){
+ const expected=1/(1+10**((PUZZLE_STRENGTH[depth]-skill)/400));
+ return Math.max(400,Math.min(1800,Math.round(skill+64*((outcome==='solved'?1:0)-expected))));
+}
+function rankedSettle(store,id,depth,outcome,eligible=true){
+ if(!eligible||Object.hasOwn(store.ledger,id)||![2,3,4,5].includes(depth)||!['solved','failed','assisted','skipped'].includes(outcome))return 0;
+ store.ledger[id]={depth,outcome};store.skill=rankedSkill(store.skill,depth,outcome);store.depth=rankedDepth(store.skill);
+ return outcome==='solved'?PUZZLE_POINTS[depth]:0;
+}
+function proceduralRating(){return rankedScore(proceduralStore.ledger)}
+function settleProcedural(s,outcome){
+ if(!s?.procedural||s.ratedSettled)return 0;
+ s.ratedSettled=true;const previous=proceduralStore.depth;
+ const points=rankedSettle(proceduralStore,s.p.id,s.p.depth,outcome,s.ratedEligible);
+ if(previous!==proceduralStore.depth)proceduralRounds=0;
+ s.points=points;saveProcedural();return points;
+}
 function readProcedural(){
  try{const raw=JSON.parse(localStorage.getItem(PROCEDURAL_KEY)||'{}');
  const queue=Array.isArray(raw.queue)?raw.queue.filter(p=>p&&p.generated===1&&typeof p.id==='string'&&p.id.startsWith('procedural-')&&typeof p.key==='string'&&p.key===proceduralKey(p)&&Array.isArray(p.opening)&&Array.isArray(p.solutions)&&p.tree&&[2,3,4,5].includes(p.depth)).slice(0,PROCEDURAL_MAX_CACHE):[];
- return {queue,seen:Array.isArray(raw.seen)?raw.seen.filter(x=>typeof x==='string').slice(-2000):[],motifs:Array.isArray(raw.motifs)?raw.motifs.filter(x=>typeof x==='string').slice(-500):[],progress:raw.progress&&typeof raw.progress==='object'?raw.progress:{},depth:[2,3,4,5].includes(raw.depth)?raw.depth:3,seed:Number.isInteger(raw.seed)?raw.seed>>>0:(Math.random()*4294967296)>>>0};
- }catch{return {queue:[],seen:[],motifs:[],progress:{},depth:3,seed:(Math.random()*4294967296)>>>0}}
+ return {queue,seen:Array.isArray(raw.seen)?raw.seen.filter(x=>typeof x==='string').slice(-2000):[],motifs:Array.isArray(raw.motifs)?raw.motifs.filter(x=>typeof x==='string').slice(-500):[],progress:raw.progress&&typeof raw.progress==='object'?raw.progress:{},ledger:rankedLedger(raw.ledger),skill:Number.isFinite(raw.skill)?Math.max(400,Math.min(1800,Math.round(raw.skill))):1000,depth:rankedDepth(Number.isFinite(raw.skill)?Math.max(400,Math.min(1800,Math.round(raw.skill))):1000),seed:Number.isInteger(raw.seed)?raw.seed>>>0:(Math.random()*4294967296)>>>0};
+ }catch{return {queue:[],seen:[],motifs:[],progress:{},ledger:rankedLedger(null),skill:1000,depth:3,seed:(Math.random()*4294967296)>>>0}}
 }
 let proceduralStore=readProcedural(),proceduralWorker=null,proceduralEpoch=0,proceduralRequest=false,proceduralTimer=null,proceduralWaiting=false,proceduralActive=false,proceduralStatus='idle',proceduralRounds=0,proceduralWatchdog=null;
 const proceduralWords={
@@ -22,6 +49,12 @@ const proceduralWords={
  es:{title:'Problemas infinitos',desc:'Resolvé combinaciones de varios turnos. Se generan nuevas posiciones mientras jugás.',depth:'Profundidad preferida',start:'Jugar',ready:'Jugar',working:'Preparando más problemas…',reserveStatus:'Se usa la reserva verificada cuando hace falta.',review:'Repaso · posición conocida',adjusted:n=>'Problema disponible: '+n+' turnos',cancel:'Cancelar',next:'Nuevo problema',solved:'Resueltos',reserve:'Listos',depthLabel:n=>n+' turnos'}
 };
 const pw=k=>(proceduralWords[lang]||proceduralWords.en)[k];
+const rankWords={
+ en:{rating:'Puzzle rating',depth:'Adaptive difficulty',description:'Solve endless ranked challenges. Difficulty adapts to your results.',skip:'Skip puzzle',review:'Review · no rating points',practice:'Practice · no rating points',points:n=>'+'+n+' rating',noPoints:'0 rating points'},
+ ru:{rating:'Рейтинг головоломок',depth:'Адаптивная сложность',description:'Решай бесконечные рейтинговые задачи. Сложность подстраивается под твои результаты.',skip:'Пропустить',review:'Повторение · без рейтинга',practice:'Тренировка · без рейтинга',points:n=>'+'+n+' к рейтингу',noPoints:'0 очков рейтинга'},
+ es:{rating:'Puntuación de problemas',depth:'Dificultad adaptativa',description:'Resolvé problemas infinitos con puntuación. La dificultad se adapta a tus resultados.',skip:'Saltar problema',review:'Repaso · sin puntos',practice:'Práctica · sin puntos',points:n=>'+'+n+' puntos',noPoints:'0 puntos'}
+};
+const prw=k=>(rankWords[lang]||rankWords.en)[k];
 function saveProcedural(){try{localStorage.setItem(PROCEDURAL_KEY,JSON.stringify(proceduralStore))}catch{}}
 function proceduralRemember(p){
  proceduralStore.seen=proceduralStore.seen.filter(key=>key!==p.key);proceduralStore.seen.push(p.key);
@@ -33,8 +66,8 @@ function proceduralPool(depth=proceduralStore.depth){
  return [...proceduralStore.queue,...ENDLESS_RESERVE].filter(p=>p.depth===depth&&!seen.has(p.key));
 }
 function updateProceduralUI(){
- $('proceduralTitle').textContent=pw('title');$('proceduralDesc').textContent=pw('desc');$('proceduralDepthLabel').textContent=pw('depth');$('proceduralDepthValue').textContent=pw('depthLabel')(proceduralStore.depth);
- $('proceduralCount').textContent=pw('solved')+' '+Object.values(proceduralStore.progress).filter(v=>v==='solved').length;
+ $('proceduralTitle').textContent=pw('title');$('proceduralDesc').textContent=prw('description');$('proceduralDepthLabel').textContent=prw('depth');$('proceduralDepthValue').textContent=pw('depthLabel')(proceduralStore.depth);
+ $('proceduralRatingLabel').textContent=prw('rating');$('proceduralRatingValue').textContent=String(proceduralRating());$('proceduralCount').textContent=pw('solved')+' '+Object.values(proceduralStore.progress).filter(v=>v==='solved').length;
  $('proceduralStart').textContent=pw('start');$('proceduralStart').disabled=false;
  $('proceduralCancel').hidden=!proceduralWaiting;$('proceduralCancel').textContent=pw('cancel');
  $('proceduralStatus').textContent=proceduralRequest?pw('working'):'';$('proceduralStatus').hidden=!proceduralRequest;
@@ -86,14 +119,14 @@ function takeProcedural(){
  const chosen=endlessPick([...proceduralStore.queue,...ENDLESS_RESERVE],[...prior,...seen],proceduralStore.depth,seen.at(-1));
  if(!chosen){updateProceduralUI();return} // Bundled reserve is nonempty, tested at build time.
  const p=chosen.puzzle;proceduralRemember(p);saveProcedural();
- startProceduralPuzzle(p,chosen);updateProceduralUI();scheduleProcedural();
+ startProceduralPuzzle(p,{...chosen,ratedEligible:!chosen.review&&!Object.hasOwn(proceduralStore.ledger,p.id)&&!Object.hasOwn(proceduralStore.progress,p.id)});updateProceduralUI();scheduleProcedural();
 }
 function changeProceduralDepth(depth){
  if(![2,3,4,5].includes(depth))return;stopProcedural();proceduralStore.depth=depth;saveProcedural();updateProceduralUI();
 }
 function initProcedural(){
  $('proceduralStart').onclick=startProcedural;$('proceduralCancel').onclick=()=>{stopProcedural();updateProceduralUI()};
- $('proceduralDepth').onclick=()=>openChoicePicker(pw('depth'),$('proceduralDepth'),[2,3,4,5].map(n=>({value:String(n),label:pw('depthLabel')(n)})),String(proceduralStore.depth),v=>changeProceduralDepth(Number(v)));
+ // Depth is derived from skill; there is no player-controlled difficulty.
  document.addEventListener('visibilitychange',()=>{if(document.hidden){const active=proceduralActive;stopProcedural();proceduralActive=active}else if(proceduralActive){scheduleProcedural();updateProceduralUI()}});
  updateProceduralUI();
 }
