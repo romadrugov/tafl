@@ -1,6 +1,7 @@
 // Puzzle state is isolated from normal matches and Elo. Exact production rules, not heuristic AI scores.
 function puzzleState(p,engine){let g=engine.start();for(const m of p.opening)g=engine.record(g,m);if(g.win||g.turn!==p.turn||g.b.join('')!==p.board)throw Error('Invalid puzzle '+p.id);return g}
 function puzzleGoal(p,e,g,q){
+ if(p.kind==='defense')return !q.win&&!e.moves(q.b,q.turn).some(m=>e.record(q,m).win===q.turn);
  if(p.kind==='capture')return !q.win&&q.cap.length>=1;
  if(p.kind==='double')return !q.win&&q.cap.length>=2;
  if(p.kind==='escape')return q.win===2&&e.goal(q.b.indexOf(3));
