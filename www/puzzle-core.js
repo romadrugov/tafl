@@ -71,5 +71,26 @@ function puzzleObjectiveKind(p){
  if(p.kind==='capture'||p.kind==='double'||p.kind==='king'||p.kind==='escape')return p.kind;
  if(p.depth===1&&p.theme==='kingHunt')return 'king';
  if(p.depth===1&&p.theme==='escape')return 'escape';
+ if(p.depth>1&&['king','escape'].includes(p.objective))return p.objective;
  return 'win';
+}
+
+// A stronger goal label is allowed only if EVERY accepted winning line and
+// EVERY legal opponent reply ends with that motif. Otherwise say "Win".
+function provenPuzzleObjective(p,e,g,remaining,solutions){
+ const motif=q=>q.b.indexOf(3)<0?'king':e.goal(q.b.indexOf(3))?'escape':'win';
+ let result=null;
+ const merge=k=>{if(result===null)result=k;else if(result!==k)result='win'};
+ for(const m of solutions){
+  const q=e.record(g,m);if(q.win===p.turn){merge(motif(q));if(result==='win')return result;continue}
+  if(q.win||remaining<=1)return 'win';
+  for(const reply of e.moves(q.b,q.turn)){
+   const z=e.record(q,reply);
+   if(z.win===p.turn)merge(motif(z));
+   else if(z.win)return 'win';
+   else{const next=puzzleWinningMoves(p,e,z,remaining-1);if(!next.length)return 'win';merge(provenPuzzleObjective(p,e,z,remaining-1,next))}
+   if(result==='win')return result;
+  }
+ }
+ return result||'win';
 }
