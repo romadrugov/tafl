@@ -105,8 +105,19 @@ function proceduralGenerate(Engine,anchors,request={}){
   if(g.win||request.side&&g.turn!==request.side)continue;
   const key=proceduralKey({mode:a.mode,board:g.b.join(''),turn:g.turn});
   if(seen.has(key))continue;seen.add(key);
-  const p=proceduralCandidate(Engine,a.mode,g.log.map(l=>l.m),depth,{work:request.work??60000,ms:Math.max(1,duration-(Date.now()-start)),strictSetup:request.strictSetup??true});
-  if(p)return {puzzle:p,attempts,ms:Date.now()-start};
+  const p=proceduralCandidate(Engine,a.mode,g.log.map(l=>l.m),depth,{work:request.work??60000,ms:Math.max(1,duration-(Date.now()-start)),strictSetup:request.strictSetup??false});
+  if(p){p.motif=proceduralMotif(p);if(!(request.motifs||[]).includes(p.motif))return {puzzle:p,attempts,ms:Date.now()-start}}
  }
  return {puzzle:null,attempts,ms:Date.now()-start};
+}
+
+function proceduralMotif(p){
+ const n=Math.sqrt(p.board.length),m=p.solutions[0],k=p.board.indexOf('3');
+ const first=p.board[m[0]],to=m.at(-1),dist=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n));
+ const local=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  const x=k%n+dx,y=Math.floor(k/n)+dy;local.push(x<0||y<0||x>=n||y>=n?'x':p.board[y*n+x]);
+ }
+ // Canonical local pattern of the king, not just the whole-board hash.
+ const forms=[];for(let t=0;t<8;t++){let str='';for(let y=0;y<5;y++)for(let x=0;x<5;x++){let u=x,v=y;if(t&1)u=4-u;if(t&2)v=4-v;if(t&4)[u,v]=[v,u];str+=local[v*5+u]}forms.push(str)}
+ return p.mode+':'+p.turn+':'+p.depth+':'+first+':'+dist(k,to)+':'+forms.sort()[0];
 }
