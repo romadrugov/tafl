@@ -1,17 +1,18 @@
 {
   "name": "tafl",
-  "version": "0.17.2.2",
+  "version": "0.17.5",
   "private": true,
   "description": "TAFL Club — Games of the North",
   "scripts": {
     "android:prepare": "node scripts/prepare-android.mjs",
     "android:debug": "npm run android:prepare && cd android && ./gradlew assembleDebug",
     "android:release": "npm run android:prepare && cd android && ./gradlew assembleRelease bundleRelease",
-    "test": "node scripts/smoke.mjs && node scripts/rules-audit.mjs && node scripts/config-test.mjs && node scripts/puzzle-test.mjs",
+    "test": "node scripts/smoke.mjs && node scripts/rules-audit.mjs && node scripts/config-test.mjs && node scripts/puzzle-test.mjs && node scripts/procedural-test.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "test:ai": "node scripts/ai-test.mjs",
     "benchmark:ai": "node scripts/ai-benchmark.mjs",
-    "generate:puzzles": "node scripts/generate-puzzles.mjs"
+    "generate:puzzles": "node scripts/generate-puzzles.mjs",
+    "benchmark:puzzles": "node scripts/procedural-benchmark.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.0.0",
