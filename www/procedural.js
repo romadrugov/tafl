@@ -22,7 +22,7 @@ function proceduralSearch(e,side,options={}){
  // Full history is included because repetitions affect the real rules.
  function exists(g,left){
   if(g.win)return g.win===side;if(left<1)return false;
-  const key=left+'|'+g.keys.slice().sort().join('|');
+  const key=left+'|'+g.keys.at(-1)+'|'+g.keys.slice().sort().join('|');
   if(cache.has(key))return cache.get(key);
   let answer=false;const legal=moves(g),children=[];
   // Test immediate wins before expanding any longer branch.
