@@ -300,3 +300,8 @@ New local puzzle Elo starts at 1000 (K=40, floor 100), with positive and negativ
 ## 0.18.2 — Puzzle interface polish (build 85)
 
 Remove the dashboard penalty footnote and in-puzzle difficulty rating text. Show a small board-colored side piece next to the objective, with an accessible side label. Retain an unrated notice only during an active unrated attempt. Use Next puzzle in all three languages. Successful independent solutions, including successful practice retries, now leave a single full-width next action. Retry remains available after failed or assisted attempts. Elo, puzzle selection, and saved data are unchanged. Browser regression tests cover these presentation changes.
+
+
+## 0.18.3 — Active puzzle resistance (build 86)
+
+The proof solver orders mathematically equivalent opponent replies by tactical resistance: immediate wins, escape denial, king mobility, proximity and capture pressure, or king safety and escape progress for defenders. Exact full-horizon resistance and continuation scarcity remain primary. Existing reserve and cached puzzles use a bounded live reply worker, which updates solutions for the actual reply. If proof exceeds its budget, the stored verified reply is retained when available; deviations use bounded normal AI or an active legal fallback. The Magpie edge approach and bundled two-turn defenses have dedicated regression coverage. Elo, saved puzzle IDs, and regular game AI are unchanged. Deep branches may still use their original verified response if time runs out.

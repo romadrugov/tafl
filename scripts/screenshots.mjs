@@ -658,6 +658,7 @@ assert.equal(await pp.evaluate(()=>proceduralRating()),1000);assert.equal(await 
 const puzzleLedger=await pp.evaluate(()=>JSON.stringify(readResults()));const initialElo=await pp.evaluate(()=>ratingSummary(readResults()).value);
 const playPuzzle=async move=>{for(const i of move)await pp.locator('#puzzleBoard .sq').nth(i).click();if(await pp.locator('#puzzleFinish').isVisible()&&await pp.locator('#puzzleFinish').isEnabled())await pp.locator('#puzzleFinish').click();await pp.waitForFunction(()=>puzzleSession&&!puzzleSession.locked)};
 await pp.screenshot({path:'previews/puzzles-hub.png'});
+assert(await pp.evaluate(async()=>{const p=ENDLESS_RESERVE.find(p=>p.mode==='magpie'&&p.depth===2),e=Engine(p.mode,2),g=puzzleState(p,e),m=p.solutions[0],q=e.record(g,m),baseline=p.tree[m.join()];const plan=await puzzleStrategicReply({p,e,remaining:1},q,baseline);return !!plan&&e.moves(q.b,q.turn).some(x=>x.join()===plan.m.join())&&plan.solutions.length>0}));
 await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.ratedEligible));assert(await pp.locator('#brandHeader').isHidden());assert(await pp.locator('#puzzleMatchHeader').isVisible());
 assert(await pp.locator('#puzzleInstruction').isHidden());assert(await pp.evaluate(()=>{const side=$('puzzleVariant');return side.classList.contains(puzzleSession.p.turn===1?'black':'white')&&side.textContent===''&&!!side.getAttribute('aria-label')}));
 const gain=await pp.evaluate(()=>rankedDelta(1000,puzzleSession.difficulty,'solved'));

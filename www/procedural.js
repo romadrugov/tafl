@@ -7,6 +7,34 @@ function proceduralKey(p){
  return p.mode+':'+p.turn+':'+forms.sort()[0];
 }
 function proceduralHash(s){let a=2166136261,b=0x9e3779b9;for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619);b=Math.imul(b^s.charCodeAt(i),2246822519)}return (a>>>0).toString(36)+'-'+(b>>>0).toString(36)}
+// Tie-breaker for equally sound defenses. Scores are from the moving side's
+// perspective; proof outranks this heuristic. Only legal engine moves are used.
+function proceduralResistance(e,g,m,z){
+ const side=g.turn;if(z.win===side)return 1e9;if(z.win)return z.win===3-side?-1e9:1e8;
+ const k=z.b.indexOf(3);if(k<0)return side===1?1e9:-1e9;
+ const dist=(a,b)=>Math.abs(a%e.n-b%e.n)+Math.abs(Math.floor(a/e.n)-Math.floor(b/e.n));
+ const oldK=g.b.indexOf(3),to=m.at(-1),from=m[0],targets=e.dest(z.b,k),exits=targets.filter(e.goal).length;
+ const goals=Array.from({length:e.L},(_,i)=>i).filter(e.goal);
+ const exitDistance=Math.min(...goals.map(i=>dist(k,i)));
+ let pressure=0,cover=0,nearBlack=0,nearWhite=0;
+ for(let i=0;i<z.b.length;i++){
+  const d=dist(i,k);if(!d)continue;
+  if(e.S[z.b[i]]===1){if(d===1)pressure++;nearBlack+=Math.max(0,5-d)}
+  else if(e.S[z.b[i]]===2){if(d===1)cover++;nearWhite+=Math.max(0,4-d)}
+ }
+ // Block immediate exits, restrict mobility, surround the king, then
+ // prefer useful captures and movement toward the threatened area.
+ const activity=oldK>=0?dist(from,oldK)-dist(to,k):0;
+ const capture=(z.cap||[]).length;
+ if(side===1)return -exits*16000-targets.length*150+pressure*900+exitDistance*100+capture*450+nearBlack*38-cover*70+activity*80+Math.max(0,5-dist(to,k))*55;
+ // As defenders, keep the king mobile, open escape routes, remove threats,
+ // escort the king or make tangible progress toward the exit.
+ const kingMoved=g.b[from]===3;
+ return exits*16000+targets.length*150-pressure*900-exitDistance*180+capture*450+nearWhite*35+cover*100-nearBlack*35+(kingMoved?120:activity*55)+Math.max(0,4-dist(to,k))*45;
+}
+function proceduralResistanceMoves(e,g,step=m=>e.record(g,m)){
+ return e.moves(g.b,g.turn).map((m,index)=>{const z=step(m);return {m,z,score:proceduralResistance(e,g,m,z),index}}).sort((a,b)=>b.score-a.score||a.index-b.index);
+}
 function proceduralSearch(e,side,options={}){
  const limit=options.work??80000,deadline=Date.now()+(options.ms??1800);let work=0;
  const cache=new Map();
@@ -41,24 +69,58 @@ function proceduralSearch(e,side,options={}){
   return true;
  }
  function solutions(g,left){return moves(g).filter(m=>winning(g,m,left))}
+ // Opponent moves are ranked by mathematical resistance first. By visiting
+ // strategically useful candidates first, equal proofs no longer pick a
+ // meaningless first array element. A budget failure never proves anything.
+ function bestReply(q,left,allowRefutation=false){
+  const replies=proceduralResistanceMoves(e,q,m=>record(q,m));let best=null;
+  for(const {m:r,z,score} of replies){
+   if(z.win===side)continue;
+   if(z.win&&z.win!==side){if(allowRefutation)return {reply:r,z,solutions:[],short:false,score,refuted:true};throw Error('Unproved branch')}
+   const short=left>1&&exists(z,left-1);
+   if(best&&!best.short&&short)continue;
+   const next=solutions(z,left);
+   if(!next.length){if(allowRefutation)return {reply:r,z,solutions:[],short:false,score,refuted:true};throw Error('Unproved branch')}
+   if(!best||best.short&&!short||best.short===short&&(next.length<best.solutions.length||next.length===best.solutions.length&&score>best.score))best={reply:r,z,solutions:next,short,score};
+   // Full horizon + one continuation is optimal. Later candidates have
+   // lower tactical scores, so they cannot improve this choice.
+   if(!short&&next.length===1)break;
+  }
+  if(best)return best;
+  const r=replies[0];if(!r||r.z.win!==side)throw Error('Missing reply');
+  return {reply:r.m,z:r.z,solutions:[],short:true,score:r.score};
+ }
  function tree(g,left,sols){
   const result={};
   for(const m of sols){
    const q=record(g,m);if(q.win===side){result[m.join()]={done:true};continue}
-   const replies=moves(q);let best=null;
-   // First prefer a reply which requires the full remaining horizon; then
-   // prefer the fewest correct continuations. Every reply was proved above.
-   for(const r of replies){const z=record(q,r);if(z.win===side)continue;
-    const short=left>2&&exists(z,left-2);if(best&&!best.short&&short)continue;
-    const next=solutions(z,left-1);if(!next.length)throw Error('Unproved branch');
-    if(!best||best.short&&!short||best.short===short&&next.length<best.solutions.length)best={reply:r,z,solutions:next,short};
-    if(!short&&next.length===1)break;
-   }
-   if(!best){const r=replies[0];if(!r)throw Error('Missing reply');const z=record(q,r);if(z.win!==side)throw Error('Unproved terminal');result[m.join()]={reply:r,solutions:[],tree:{}};continue}
-   result[m.join()]={reply:best.reply,solutions:best.solutions,tree:tree(best.z,left-1,best.solutions)};
+   const best=bestReply(q,left-1);
+   result[m.join()]={reply:best.reply,solutions:best.solutions,tree:best.solutions.length?tree(best.z,left-1,best.solutions):{}};
   }return result
  }
- return {solutions,exists,tree,record,work:()=>work};
+ return {solutions,exists,tree,bestReply,record,work:()=>work};
+
+}
+function proceduralReplyPlan(e,g,side,left,options={}){
+ const ranked=proceduralResistanceMoves(e,g);if(!ranked.length)return null;
+ const immediate=ranked.find(r=>r.z.win===g.turn);
+ if(immediate)return {m:immediate.m,solutions:[],tree:null,exact:true};
+ const solver=proceduralSearch(e,side,options);
+ try{
+  const best=solver.bestReply(g,left,true);
+  // Recompute continuations for the actual reply, never reuse another
+  // branch's solutions. A later live reply can extend the proof tree.
+  let tree=null;
+  if(best.solutions.length)try{tree=solver.tree(best.z,left,best.solutions)}catch(err){if(err.message!=='Procedural budget')throw err}
+  return {m:best.reply,solutions:best.solutions,tree,exact:true};
+ }catch(err){
+  if(err.message!=='Procedural budget')throw err;
+  if(options.baseline)return {m:options.baseline.reply,solutions:options.baseline.solutions,tree:options.baseline.tree,exact:false};
+  // With no certified branch, normal AI remains the primary fallback;
+  // the tactical ordering is the safe fallback if AI cannot return.
+  const move=e.choose(g,2,{workLimit:60000})?.m;
+  return {m:ranked.some(r=>r.m.join()===move?.join())?move:ranked[0].m,solutions:[],tree:null,exact:false};
+ }
 }
 function proceduralCandidate(Engine,mode,opening,depth,options={}){
  const e=Engine(mode,2);let g=e.start();for(const m of opening){g=e.record(g,m);if(g.win)return null}

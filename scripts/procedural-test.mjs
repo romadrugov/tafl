@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 const read=p=>readFileSync(p,'utf8');
 const src=read('www/index.html').match(/<script>([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({console});
-vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+['procedural','puzzle-core','tactics-small','tactics-large','tactics-extra','procedural-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\nthis.api={Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,endlessPick,endlessSearchDepth,puzzleProof,puzzleState,anchors:[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA],reserve:PROCEDURAL_RESERVE};',ctx);
-const {Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,endlessPick,endlessSearchDepth,puzzleProof,puzzleState,anchors,reserve}=ctx.api;
+vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+['procedural','puzzle-core','tactics-small','tactics-large','tactics-extra','procedural-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\nthis.api={Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,proceduralResistance,proceduralResistanceMoves,proceduralReplyPlan,endlessPick,endlessSearchDepth,puzzleProof,puzzleState,anchors:[...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA],reserve:PROCEDURAL_RESERVE};',ctx);
+const {Engine,proceduralGenerate,proceduralSearch,proceduralKey,proceduralMotif,proceduralResistance,proceduralResistanceMoves,proceduralReplyPlan,endlessPick,endlessSearchDepth,puzzleProof,puzzleState,anchors,reserve}=ctx.api;
 const sets=x=>x.map(m=>m.join()).sort().join('|');
 const r=proceduralGenerate(Engine,anchors,{mode:'brandubh',depth:2,seed:173021,seen:anchors.map(proceduralKey),ms:10000,attempts:10,work:150000});
 assert(r.puzzle,'seeded generator must find a new position');
@@ -45,6 +45,36 @@ for(const depth of [2,3,4,5]){
 assert.equal(endlessPick(pool,[],3).puzzle.depth,3);assert.equal(endlessPick(pool,[],5).puzzle.depth,3);assert.equal([0,1,2,3].map(i=>endlessSearchDepth(5,i)).join(','),'5,3,4,2');
 console.log('400 requests across depth preferences, reserve exhaustion, no immediate repeats and search diversification passed');
 
+// Magpie: model the screenshot after A3-A2, with no capture available.
+// Black should play near A2 rather than randomly shuffling the far flank.
+{
+ const e=Engine('magpie',2),g={...e.start(),b:Array(49).fill(0),turn:1};
+ for(const i of [13,19,22,33])g.b[i]=1;g.b[35]=3;g.b[44]=2;
+ const ranked=proceduralResistanceMoves(e,g);
+ assert(!ranked.some(r=>r.z.win===1),'no instant black win in this position');
+ const plan=proceduralReplyPlan(e,g,2,1,{work:200000,ms:5000});
+ assert(plan.exact);assert.equal(plan.solutions.length,1);
+ assert([28,36].includes(plan.m.at(-1)),'black should occupy A3 or B2: '+plan.m);
+ const q=e.record(g,plan.m);assert.equal(q.b[35],3);assert.equal(e.record(q,plan.solutions[0]).win,2);
+}
+// On every bundled two-turn combination, prove the selected reply has
+// minimal winning continuations and maximizes resistance among ties.
+let resistanceChecks=0;
+for(const p of pool.filter(p=>p.depth===2)){
+ const e=Engine(p.mode,2),g=puzzleState(p,e);
+ for(const m of p.solutions){
+  const q=e.record(g,m);if(q.win)continue;
+  const ranked=proceduralResistanceMoves(e,q),candidates=ranked.filter(r=>!r.z.win).map(r=>({...r,count:puzzleProof(p,e,r.z,1,5000000).solutions.length}));
+  assert(candidates.every(r=>r.count>0),p.id+' forced reply');
+  if(!candidates.length)continue;
+  const min=Math.min(...candidates.map(r=>r.count)),expected=candidates.find(r=>r.count===min);
+  const plan=proceduralReplyPlan(e,q,p.turn,1,{work:1000000,ms:10000});
+  assert(plan.exact,p.id);assert.equal(plan.m.join(),expected.m.join(),p.id+' tactical tiebreak');assert.equal(plan.solutions.length,min);resistanceChecks++;
+  const baseline=p.tree[m.join()];const limited=proceduralReplyPlan(e,q,p.turn,1,{work:0,ms:1000,baseline});
+  assert.equal(limited.m.join(),baseline.reply.join(),p.id+' verified timeout fallback');
+ }
+}
+assert(resistanceChecks>10);console.log('Strategic Magpie defense, '+resistanceChecks+' reserve branches and verified fallback passed');
 const rankSource=read('www/procedural-ui.js');const rankCtx=vm.createContext({});vm.runInContext(rankSource.slice(rankSource.indexOf('const PUZZLE_BASE'),rankSource.indexOf('function readProcedural'))+'\nthis.rank={rankedLedger,rankedScore,rankedDelta,rankedDepth,rankedSettle,rankedStats,rankedTarget};',rankCtx);const rank=rankCtx.rank;
 const ranked={ledger:rank.rankedLedger(null),depth:3};assert.equal(rank.rankedScore(ranked.ledger),1000);
 assert.equal(rank.rankedDelta(1000,1000,'solved'),20);assert.equal(rank.rankedDelta(1000,1000,'failed'),-20);

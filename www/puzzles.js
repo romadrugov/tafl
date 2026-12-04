@@ -166,6 +166,27 @@ function puzzleOpponentMove(s,g){
   }catch{fallback()}
  });
 }
+// Old reserve and cached puzzles use the same live resistance policy as
+// freshly generated puzzles. Keep the original proven reply on timeout.
+function puzzleStrategicReply(s,g,baseline=null){
+ const legal=s.e.moves(g.b,g.turn);if(!legal.length)return Promise.resolve(null);
+ const instant=legal.find(m=>s.e.record(g,m).win===g.turn);
+ if(instant)return Promise.resolve({m:instant,solutions:[],tree:null,exact:true});
+ const stored=baseline?.reply&&legal.some(m=>m.join()===baseline.reply.join())?baseline:null;
+ const fallback=()=>stored?{m:stored.reply,solutions:stored.solutions,tree:stored.tree,exact:false}:{m:proceduralResistanceMoves(s.e,g)[0].m,solutions:[],tree:null,exact:false};
+ return new Promise(resolve=>{
+  let timer=null,w=null,done=false;
+  const finish=result=>{if(done)return;done=true;if(timer!==null)clearTimeout(timer);if(w)w.terminate();if(puzzleReplyWorker===w)puzzleReplyWorker=null;if(puzzleReplyCancel===cancel)puzzleReplyCancel=null;resolve(result)};
+  const cancel=()=>finish(null);puzzleReplyCancel=cancel;
+  try{
+   const source='const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+');self.onmessage=e=>{const {mode,g,side,left,baseline}=e.data;try{self.postMessage(proceduralReplyPlan(Engine(mode,2),g,side,left,{work:180000,ms:1800,baseline}))}catch(error){self.postMessage({error:String(error)})}}';
+   const url=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));w=new Worker(url);URL.revokeObjectURL(url);puzzleReplyWorker=w;
+   w.onmessage=ev=>{const r=ev.data;finish(r&&Array.isArray(r.m)&&Array.isArray(r.solutions)&&legal.some(m=>m.join()===r.m.join())?r:fallback())};
+   w.onerror=()=>finish(fallback());timer=setTimeout(()=>finish(fallback()),4500);
+   w.postMessage({mode:s.p.mode,g,side:s.p.turn,left:s.remaining,baseline:stored});
+  }catch{finish(fallback())}
+ });
+}
 async function puzzleSubmit(m,shown=false){
  const s=puzzleSession;if(!s||s.finished||s.locked||!$('puzzleWrongDialog').hidden)return;
  const {p,e,g}=s;const ok=s.solutions.some(a=>a.join()===m.join());if(s.procedural)checkpointPuzzle(s,{m:m.slice(),shown});
@@ -190,7 +211,12 @@ async function puzzleSubmit(m,shown=false){
  if(playOut&&(q.win||s.remaining===0)){puzzleFail(s);return}
  if(!playOut)s.remaining--;
  let reply=null;
- if(ok&&s.tactical){
+ if(s.procedural&&playOut){
+  const branch=ok?s.tree?.[m.join()]:null;
+  const planned=await puzzleStrategicReply(s,q,branch);if(puzzleSession!==s)return;
+  if(!planned){s.locked=false;s.message='';renderPuzzle();return}
+  reply={m:planned.m,q:e.record(q,planned.m),solutions:planned.solutions};s.tree=planned.tree;s.offLine=!planned.solutions.length&&!reply.q.win;
+ }else if(ok&&s.tactical){
   const branch=s.tree?.[m.join()];
   if(branch?.reply){reply={m:branch.reply,q:e.record(q,branch.reply),solutions:branch.solutions};s.tree=branch.tree}
  }else if(ok&&!s.tactical)reply=puzzleReply(p,e,q,s.remaining);
