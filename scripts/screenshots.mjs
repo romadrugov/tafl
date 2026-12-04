@@ -653,12 +653,13 @@ await pp.locator('#settingsBtn').click();assert(await pp.locator('#settingsModal
 await pp.locator('#streakBtn').click();assert(await pp.locator('#streakModal').isVisible());await pp.locator('#streakClose').click();assert(await pp.locator('#puzzleHubView').isVisible());
 await pp.locator('#statsBtn').click();assert(await pp.locator('#statsPage').isVisible());await pp.locator('#statsBack').click();assert(await pp.locator('#puzzleHubView').isVisible());
 for(const [width,height] of [[320,600],[790,390],[390,790]]){await pp.setViewportSize({width,height});const fit=await pp.evaluate(()=>{const r=$('proceduralStart').getBoundingClientRect(),n=$('bottomNav').getBoundingClientRect(),h=$('brandHeader').getBoundingClientRect();return r.bottom<=n.top+1&&h.top>=0&&r.top>=h.bottom&&document.documentElement.scrollWidth<=innerWidth+1});assert(fit,'Puzzle home should fit '+width+'x'+height)}
-assert(await pp.locator('#puzzleRatingEmpty').isVisible());assert(await pp.locator('#puzzleRecentEmpty').isVisible());
+assert(await pp.locator('#puzzleRatingEmpty').isVisible());assert(await pp.locator('#puzzleRecentEmpty').isVisible());assert.equal(await pp.locator('#puzzleAdaptiveNote').count(),0);
 assert.equal(await pp.evaluate(()=>proceduralRating()),1000);assert.equal(await pp.locator('#proceduralDepthValue').textContent(),await pp.evaluate(()=>new Intl.NumberFormat(lang).format(1000)));
 const puzzleLedger=await pp.evaluate(()=>JSON.stringify(readResults()));const initialElo=await pp.evaluate(()=>ratingSummary(readResults()).value);
 const playPuzzle=async move=>{for(const i of move)await pp.locator('#puzzleBoard .sq').nth(i).click();if(await pp.locator('#puzzleFinish').isVisible()&&await pp.locator('#puzzleFinish').isEnabled())await pp.locator('#puzzleFinish').click();await pp.waitForFunction(()=>puzzleSession&&!puzzleSession.locked)};
 await pp.screenshot({path:'previews/puzzles-hub.png'});
 await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.ratedEligible));assert(await pp.locator('#brandHeader').isHidden());assert(await pp.locator('#puzzleMatchHeader').isVisible());
+assert(await pp.locator('#puzzleInstruction').isHidden());assert(await pp.evaluate(()=>{const side=$('puzzleVariant');return side.classList.contains(puzzleSession.p.turn===1?'black':'white')&&side.textContent===''&&!!side.getAttribute('aria-label')}));
 const gain=await pp.evaluate(()=>rankedDelta(1000,puzzleSession.difficulty,'solved'));
 const id=await pp.evaluate(()=>puzzleSession.p.id);
 await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]));
@@ -669,11 +670,11 @@ await pp.reload();await pp.locator('#puzzleOpen').click();await pp.locator('#pro
 assert(await pp.evaluate(({id,saved})=>puzzleSession.p.id===id&&puzzleSession.g.b.join('')===saved.board&&puzzleSession.remaining===saved.remaining&&puzzleSession.ratedEligible,{id,saved}));
 for(let i=0;i<5;i++){if(await pp.evaluate(()=>puzzleSession.finished))break;await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]))}
 assert(await pp.evaluate(()=>puzzleSession.finished));assert.equal(await pp.evaluate(()=>proceduralRating()),1000+gain);assert((await pp.locator('#puzzleFeedback').textContent()).includes('+'+gain));
-await pp.locator('#puzzleRetry').click();for(let i=0;i<5;i++){if(await pp.evaluate(()=>puzzleSession.finished))break;await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]))}
-assert.equal(await pp.evaluate(()=>proceduralRating()),1000+gain);
+assert(await pp.locator('#puzzleRetry').isHidden());assert(await pp.locator('#puzzleInstruction').isHidden());assert.equal(await pp.locator('#puzzleNext').textContent(),'Next puzzle');assert.equal(await pp.locator('.puzzleFooter button:visible').count(),1);await pp.screenshot({path:'previews/puzzles-solved.png'});
 await pp.locator('#puzzleNext').click();const beforeHint=await pp.evaluate(()=>proceduralRating());
 await pp.locator('#puzzleHint').click();const afterHint=await pp.evaluate(()=>proceduralRating());assert(afterHint<beforeHint);
-await pp.locator('#puzzleHint').click();assert.equal(await pp.evaluate(()=>proceduralRating()),afterHint);
+await pp.locator('#puzzleHint').click();assert.equal(await pp.evaluate(()=>proceduralRating()),afterHint);assert(await pp.locator('#puzzleInstruction').isVisible());
+await pp.evaluate(()=>puzzleFail(puzzleSession));assert(await pp.locator('#puzzleRetry').isVisible());await pp.locator('#puzzleRetry').click();for(let i=0;i<5;i++){if(await pp.evaluate(()=>puzzleSession.finished))break;await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]))}assert.equal(await pp.evaluate(()=>proceduralRating()),afterHint);assert(await pp.locator('#puzzleRetry').isHidden());
 await pp.locator('#puzzleNext').click();assert.equal(await pp.evaluate(()=>proceduralRating()),afterHint);
 const beforeSkip=await pp.evaluate(()=>proceduralRating());await pp.locator('#puzzleNext').click();assert(await pp.evaluate(()=>proceduralRating())<beforeSkip);
 const beforeRestart=await pp.evaluate(()=>proceduralRating());await pp.locator('#puzzleRestart').click();assert.equal(await pp.evaluate(()=>proceduralRating()),beforeRestart);

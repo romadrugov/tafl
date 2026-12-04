@@ -156,3 +156,11 @@ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])) #brandHeader{fle
 
 /* Elo: signed losses, peak and streak */
 .puzzleHomeMetrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.puzzleHomeMetrics>div:nth-child(3){border-left:0}.puzzleHomeMetrics>div:nth-child(n+3){padding-top:11px;border-top:1px solid var(--line)}#puzzleLastGain[data-negative=true],.puzzleHistoryPoints[data-negative=true]{color:var(--lose)}#puzzleHeaderCount{font-size:12px;white-space:normal;max-width:95px;text-align:right}
+
+/* 0.18.2: compact puzzle objective; reuse the board's side colors. */
+.puzzleObjective{display:flex;align-items:flex-start;gap:10px}
+#puzzlePage .puzzleObjective h3{margin:0;min-width:0;flex:1}
+#puzzlePage #puzzleVariant{width:23px;height:23px;flex:0 0 23px;margin-top:3px;border:1px solid;box-shadow:0 2px 3px #0003,inset 0 0 0 2px #8884}
+#puzzlePage #puzzleVariant.black{background:var(--royal-black,#292929);border-color:#151515}
+#puzzlePage #puzzleVariant.white{background:var(--royal-white,#f5f3ec);border-color:#b8b6ad}
+.puzzleFooter #puzzleNext:only-child{flex:1 1 100%}

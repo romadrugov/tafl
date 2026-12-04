@@ -88,9 +88,9 @@ function readProcedural(){
 }
 let proceduralStore=readProcedural(),proceduralWorker=null,proceduralEpoch=0,proceduralRequest=false,proceduralTimer=null,proceduralWaiting=false,proceduralActive=false,proceduralStatus='idle',proceduralRounds=0,proceduralWatchdog=null;
 const proceduralWords={
- en:{title:'Endless puzzles',desc:'Solve multi-move challenges. New positions are generated while you play.',depth:'Preferred depth',start:'Play',ready:'Play',working:'Preparing more puzzles…',reserveStatus:'Playing from the verified reserve when needed.',review:'Review · previously seen position',adjusted:n=>'Available challenge: '+n+' moves',cancel:'Cancel',next:'New puzzle',solved:'Solved',reserve:'Ready',depthLabel:n=>n+' moves'},
- ru:{title:'Бесконечные задачи',desc:'Решай многоходовые комбинации. Новые позиции создаются во время игры.',depth:'Желаемая глубина',start:'Играть',ready:'Играть',working:'Подготовка новых задач…',reserveStatus:'При необходимости используются проверенные запасные задачи.',review:'Повторение · знакомая позиция',adjusted:n=>'Доступная задача: '+n+' хода',cancel:'Отмена',next:'Новая задача',solved:'Решено',reserve:'Готово',depthLabel:n=>n+' хода'},
- es:{title:'Problemas infinitos',desc:'Resolvé combinaciones de varios turnos. Se generan nuevas posiciones mientras jugás.',depth:'Profundidad preferida',start:'Jugar',ready:'Jugar',working:'Preparando más problemas…',reserveStatus:'Se usa la reserva verificada cuando hace falta.',review:'Repaso · posición conocida',adjusted:n=>'Problema disponible: '+n+' turnos',cancel:'Cancelar',next:'Nuevo problema',solved:'Resueltos',reserve:'Listos',depthLabel:n=>n+' turnos'}
+ en:{title:'Endless puzzles',desc:'Solve multi-move challenges. New positions are generated while you play.',depth:'Preferred depth',start:'Play',ready:'Play',working:'Preparing more puzzles…',reserveStatus:'Playing from the verified reserve when needed.',review:'Review · previously seen position',adjusted:n=>'Available challenge: '+n+' moves',cancel:'Cancel',next:'Next puzzle',solved:'Solved',reserve:'Ready',depthLabel:n=>n+' moves'},
+ ru:{title:'Бесконечные задачи',desc:'Решай многоходовые комбинации. Новые позиции создаются во время игры.',depth:'Желаемая глубина',start:'Играть',ready:'Играть',working:'Подготовка новых задач…',reserveStatus:'При необходимости используются проверенные запасные задачи.',review:'Повторение · знакомая позиция',adjusted:n=>'Доступная задача: '+n+' хода',cancel:'Отмена',next:'Следующая задача',solved:'Решено',reserve:'Готово',depthLabel:n=>n+' хода'},
+ es:{title:'Problemas infinitos',desc:'Resolvé combinaciones de varios turnos. Se generan nuevas posiciones mientras jugás.',depth:'Profundidad preferida',start:'Jugar',ready:'Jugar',working:'Preparando más problemas…',reserveStatus:'Se usa la reserva verificada cuando hace falta.',review:'Repaso · posición conocida',adjusted:n=>'Problema disponible: '+n+' turnos',cancel:'Cancelar',next:'Siguiente problema',solved:'Resueltos',reserve:'Listos',depthLabel:n=>n+' turnos'}
 };
 const pw=k=>(proceduralWords[lang]||proceduralWords.en)[k];
 const rankWords={
@@ -124,7 +124,7 @@ function renderPuzzleDashboard(){
  $('proceduralCount').textContent=fmt(Object.values(proceduralStore.progress).filter(v=>v==='solved').length);
  $('puzzleSolvedLabel').textContent=phw('solved');$('puzzleAccuracyLabel').textContent=phw('accuracy');$('puzzleAccuracy').textContent=stats.accuracy===null?'—':stats.accuracy+'%';
  $('proceduralDepthLabel').textContent=eloWord('peak');$('proceduralDepthValue').textContent=fmt(stats.peak);$('puzzleBestStreak').textContent=fmt(stats.best);$('puzzleBestStreakLabel').textContent=eloWord('streak');
- $('puzzleAdaptiveNote').textContent=eloWord('penalty');$('puzzleRatingEmpty').textContent=eloWord('ratingEmpty');$('puzzleRatingEmpty').hidden=history.length>0;
+ $('puzzleRatingEmpty').textContent=eloWord('ratingEmpty');$('puzzleRatingEmpty').hidden=history.length>0;
  const chart=$('puzzleRatingChart'),svg=$('puzzleRatingGraph');chart.hidden=!history.length;svg.replaceChildren();
  if(history.length){
   const recent=history.slice(-50),values=[recent[0].before,...recent.map(v=>v.after)],low=Math.min(...values),high=Math.max(low+1,...values);
