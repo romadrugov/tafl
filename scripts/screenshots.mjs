@@ -640,6 +640,7 @@ await page.locator('#galleryGameBody .galleryGameActions button').last().click()
 await page.locator('#constructorActions .danger').click();assert(await page.locator('#constructorModal').isVisible());await page.locator('#constructorConfirmAccept').click();assert.equal(await page.evaluate(id=>!!customGames[id],id),false);assert.equal(await page.evaluate(id=>readSave(id,'local'),id),null);
 assert.equal(await page.locator('[data-variant="'+id+'"]').count(),0);assert.equal(await page.evaluate(id=>readResults().filter(r=>r.mode===id).length,id),1);console.log('Custom constructor special squares, worker, save, rules, snapshot, reload, results, grid edit and delete passed');
 // Puzzle campaign: real navigation and game-style board interactions.
+{
 const pp=await browser.newPage({viewport:{width:390,height:790},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
 const puzzleErrors=[];pp.on('pageerror',e=>puzzleErrors.push(String(e)));
 await pp.goto('http://127.0.0.1:'+server.address().port);
@@ -653,7 +654,7 @@ await pp.locator('#streakBtn').click();assert(await pp.locator('#streakModal').i
 await pp.locator('#statsBtn').click();assert(await pp.locator('#statsPage').isVisible());await pp.locator('#statsBack').click();assert(await pp.locator('#puzzleHubView').isVisible());
 for(const [width,height] of [[320,600],[790,390],[390,790]]){await pp.setViewportSize({width,height});const fit=await pp.evaluate(()=>{const r=$('proceduralStart').getBoundingClientRect(),n=$('bottomNav').getBoundingClientRect(),h=$('brandHeader').getBoundingClientRect();return r.bottom<=n.top+1&&h.top>=0&&r.top>=h.bottom&&document.documentElement.scrollWidth<=innerWidth+1});assert(fit,'Puzzle home should fit '+width+'x'+height)}
 assert(await pp.locator('#puzzleRatingEmpty').isVisible());assert(await pp.locator('#puzzleRecentEmpty').isVisible());
-assert.equal(await pp.evaluate(()=>proceduralRating()),1000);assert.equal(await pp.locator('#proceduralDepthValue').textContent(),'1,000');
+assert.equal(await pp.evaluate(()=>proceduralRating()),1000);assert.equal(await pp.locator('#proceduralDepthValue').textContent(),await pp.evaluate(()=>new Intl.NumberFormat(lang).format(1000)));
 const puzzleLedger=await pp.evaluate(()=>JSON.stringify(readResults()));const initialElo=await pp.evaluate(()=>ratingSummary(readResults()).value);
 const playPuzzle=async move=>{for(const i of move)await pp.locator('#puzzleBoard .sq').nth(i).click();if(await pp.locator('#puzzleFinish').isVisible()&&await pp.locator('#puzzleFinish').isEnabled())await pp.locator('#puzzleFinish').click();await pp.waitForFunction(()=>puzzleSession&&!puzzleSession.locked)};
 await pp.screenshot({path:'previews/puzzles-hub.png'});
@@ -688,5 +689,6 @@ assert.equal(await pp.evaluate(()=>JSON.stringify(readResults())),puzzleLedger);
 await pp.locator('#navGames').click();assert(await pp.locator('#puzzlePage').isHidden());assert(await pp.locator('main > #brandHeader').isVisible());
 assert.deepEqual(puzzleErrors,[]);await pp.close();
 console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, persistence, assistance and isolated Elo passed');
+}
 
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}
