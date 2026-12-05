@@ -173,3 +173,22 @@ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])) #brandHeader{fle
 @keyframes taflThink{to{transform:rotate(360deg)}}
 .puzzleTaskSteps i{transition:background-color 180ms ease}
 @media(prefers-reduced-motion:reduce){#puzzleFeedback.puzzleThinking::after{animation:none}.puzzleTaskSteps i{transition:none}}
+
+/* 0.18.5: identical header coordinates on both home tabs, including safe areas. */
+:root{--home-header-top:24px;--home-header-gap:10px}
+@media(max-height:900px){:root{--home-header-top:14px}}
+main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])){padding-top:var(--home-header-top);padding-inline:14px;gap:var(--home-header-gap)}
+#puzzlePage>#brandHeader{margin:var(--home-header-top) auto var(--home-header-gap);width:min(calc(100% - 28px),612px);flex:0 0 auto}
+#puzzleResultModal{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:calc(var(--tafl-top,0px) + 12px) 18px calc(var(--tafl-bottom,0px) + 12px);background:#0008}
+#puzzleResultModal .resultTools{justify-content:flex-end}
+#puzzleResultMedal{width:60px;height:60px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:var(--gold2);margin-bottom:6px}
+#puzzleResultMedal svg{width:35px;height:35px;stroke:currentColor;stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#puzzleResultTitle{font-size:clamp(25px,7vw,32px);line-height:1.15;letter-spacing:-.5px;margin:0}
+#puzzleResultModal[data-outcome=win] #puzzleResultTitle,#puzzleResultModal[data-outcome=win] #puzzleResultMedal{color:var(--win)}
+#puzzleResultModal[data-outcome=loss] #puzzleResultTitle,#puzzleResultModal[data-outcome=loss] #puzzleResultMedal{color:var(--lose)}
+#puzzleResultMeta,#puzzleResultUnrated{font-size:13px;color:var(--muted);margin:3px 0;text-align:center}
+#puzzleResultDelta.statWin{color:var(--win)}#puzzleResultDelta.statLoss{color:var(--lose)}
+#puzzleResultModal .resultButtons{grid-template-columns:1fr}
+#puzzleResultModal .resultButtons button{width:100%;min-height:46px}
+#puzzleResultReopen{width:100%}
+@media(max-height:550px) and (orientation:landscape){#puzzleResultMedal{display:none}#puzzleResultTitle{font-size:23px}#puzzleResultModal .resultButtons{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#puzzleResultModal .resultButtons button{min-height:38px}}

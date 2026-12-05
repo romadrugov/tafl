@@ -310,3 +310,8 @@ The proof solver orders mathematically equivalent opponent replies by tactical r
 ## 0.18.4 — Interface, profile and progress (build 87)
 
 Shared header without tagline. Animated sliding selection in root navigation, gallery, profile, chart range and side picker; respects reduced-motion and existing animation settings. Gallery gets saved-game markers, refreshed empty states and soft transitions. Native root Back exits rather than opening settings. Puzzle rating deltas are colored, recent history is expandable, chart uses a minimum vertical span, and ranked solved statistics are consistent with ranked accuracy. Profile shows both ratings side by side, with independent Games/Puzzles chart/history and statistics selectors. Game and puzzle ledgers remain separate. Daily streak now combines completed games and independently solved ranked puzzles using stored local calendar days; historical puzzles without dates are not retroactively counted. Puzzle engine and Elo formula unchanged. Generator calibration/prefetch remain a later stage.
+
+
+## 0.18.5 — Puzzle result sheets and stable header (build 88)
+
+Both home tabs share identical header geometry including safe areas. Terminal puzzle results open a game-style modal with rating transition, move count, budget, Next puzzle, Back to puzzles and Retry only on failure. Close to inspect the board and reopen without resettling Elo. Remove Review from start and hide solution when no verified continuation exists. Existing rating data and engine are unchanged. Browser checks cover header bounds, success/failure sheets, reopening, retry and unchanged rating.
