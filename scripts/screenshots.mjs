@@ -107,9 +107,9 @@ assert.equal(await page.evaluate(()=>ratingSummary(readResults()).count),1);asse
 assert(await page.locator('#resultUndo').isHidden());assert(await page.locator('#moveControls').isHidden());await page.evaluate(()=>{undoMove();redoMove()});assert.equal(await page.evaluate(()=>ratingSummary(readResults()).value),815);assert.equal(await page.locator('#profileRatingNumber').textContent(),'815');assert.equal(await page.evaluate(()=>adaptiveOpponent(readResults(),'brandubh').strength),800);
 await page.evaluate(()=>{const rows=readResults().filter(r=>r.id!==gameId);localStorage.setItem(RESULTS,JSON.stringify(rows));menu()});
 // Rated choice is available only for built-in AI games, and persists across app reloads.
-await page.evaluate(()=>{setup('brandubh');opponent='ai';human=1;level=1;updateMenu()});assert(await page.locator('#ratedPanel').isVisible());assert(await page.locator('#ratedChoice').isChecked());
+await page.evaluate(()=>{setup('brandubh');opponent='ai';human=1;level=1;updateMenu()});assert(await page.locator('#ratedPanel').isVisible());assert(await page.locator('#ratedChoice').isChecked());assert.equal(await page.locator('#ratedChoice').getAttribute('role'),'switch');assert.equal(await page.locator('#ratedChoice').getAttribute('aria-labelledby'),'ratedChoiceLabel');
 assert(await page.locator('#levelPanel').isHidden());assert.equal(await page.locator('#matchedOpponent').count(),0);assert.equal(await page.evaluate(()=>adaptiveOpponent(readResults(),'brandubh',7).strength),600);await page.locator('#ratedChoice').uncheck();assert(await page.locator('#levelPanel').isVisible());
-await page.locator('#ratedChoice').check();assert(await page.locator('#levelPanel').isHidden());
+await page.locator('#ratedChoiceLabel').click();assert(await page.locator('#ratedChoice').isChecked());assert(await page.locator('#levelPanel').isHidden());
 await page.locator('#opponents [data-value="local"]').click();assert(await page.locator('#ratedPanel').isHidden());
 await page.locator('#opponents [data-value="ai"]').click();await page.evaluate(()=>{human=1;start()});
 const savedRating=await page.evaluate(()=>readSave('brandubh','ai').rating);assert.equal(savedRating.bot,600);assert.equal(savedRating.strength,600);

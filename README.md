@@ -330,3 +330,8 @@ Core catalog: Brandubh, Tablut, Copenhagen, Berserk. Original preset IDs and rul
 ## 0.19.5 — Setup polish and rated board sizes (build 91)
 
 Remove board dimensions from country subtitles and redundant setup notes. Standardize all setup choice controls, place Rated game after opponent and Board size before side/difficulty/time control. Continue is a single visible action per family; if both local and AI saves exist, a picker selects the match. Enable offline rated AI games for all 15 supported family/size combinations; persist board size in new rating metadata and preserve legacy Elo results. Adaptive opponent selection prefers same family and board size when prior rated results exist. Alternative layouts remain provisionally calibrated; this is not a guarantee of balance or readiness for ranked online play.
+
+
+## 0.19.6 — Rated game switch (build 92)
+
+Replace the setup checkbox appearance with an accessible animated on/off switch. Native input, label, keyboard interaction and existing rated/casual behavior remain intact. No changes to game rules, rating calculations or saves.

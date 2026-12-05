@@ -841,3 +841,19 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #men
 
 /* Keep borders and fills consistent while respecting the animation preference. */
 @media(prefers-reduced-motion:reduce){#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip:not(.primary){transition:none!important}}
+
+/* Accessible two-state switch, preserving native checkbox semantics and label activation. */
+#setupCard #ratedChoice{
+ appearance:none;-webkit-appearance:none;position:relative;flex:0 0 44px;width:44px;height:26px;margin:0 2px;
+ border:1px solid var(--line);border-radius:999px;background:var(--panel2);cursor:pointer;
+ transition:background-color 180ms ease,border-color 180ms ease;
+}
+#setupCard #ratedChoice::before{
+ content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+ background:var(--muted);transition:transform 180ms ease,background-color 180ms ease;
+}
+#setupCard #ratedChoice:checked{background:var(--gold);border-color:var(--gold2)}
+#setupCard #ratedChoice:checked::before{transform:translateX(18px);background:#fff8e9}
+#setupCard #ratedChoice:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+#setupCard .ratedChoiceRow{cursor:pointer;min-height:44px}
+@media(prefers-reduced-motion:reduce){#setupCard #ratedChoice,#setupCard #ratedChoice::before{transition:none!important}}
