@@ -315,3 +315,8 @@ Shared header without tagline. Animated sliding selection in root navigation, ga
 ## 0.18.5 — Puzzle result sheets and stable header (build 88)
 
 Both home tabs share identical header geometry including safe areas. Terminal puzzle results open a game-style modal with rating transition, move count, budget, Next puzzle, Back to puzzles and Retry only on failure. Close to inspect the board and reopen without resettling Elo. Remove Review from start and hide solution when no verified continuation exists. Existing rating data and engine are unchanged. Browser checks cover header bounds, success/failure sheets, reopening, retry and unchanged rating.
+
+
+## 0.18.6 — Profile and puzzle dashboard polish (build 89)
+
+Fix light-theme global button backgrounds masking sliding indicators in profile tabs, mode selectors and chart ranges. Active selection remains visibly gold in both themes and retains motion settings. Remove dividers in statistics filters and use even row spacing. Remove duplicate Recent results from Puzzles home; full puzzle history remains in Profile Overview and Statistics. Ratings, saved games, and generation are unchanged. Browser checks validate rendered indicator visibility, filter borders and history relocation.

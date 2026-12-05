@@ -128,13 +128,13 @@ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])) #brandHeader{fle
 .puzzleScoreIcon svg{width:30px;height:30px}
 #puzzleRatingChart{margin-top:12px}#puzzleRatingGraph{display:block;width:100%;height:72px;overflow:visible}
 .puzzleChartAxis{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums}
-#puzzleRatingEmpty,#puzzleRecentEmpty{color:var(--muted);font-size:13px;line-height:1.45;margin:10px 0 0}
+#puzzleRatingEmpty{color:var(--muted);font-size:13px;line-height:1.45;margin:10px 0 0}
 .puzzleHomeMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);padding:14px 0;flex:0 0 auto}
 .puzzleHomeMetrics>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:0 8px;text-align:center;justify-content:center}
 .puzzleHomeMetrics>div+div{border-left:1px solid var(--line)}
 .puzzleHomeMetrics strong{font-size:clamp(16px,5.4vw,23px);line-height:1.12;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .puzzleHomeMetrics small{font-size:11px;line-height:1.25;color:var(--muted)}
-.puzzleRecentSection{padding:0 3px;flex:0 0 auto}.puzzleRecentSection h3{font-size:16px;line-height:1.2;margin:0 0 8px}
+
 .puzzleHistoryRow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .puzzleHistoryRow:last-child{border-bottom:0}
 .puzzleHistoryIcon{width:32px;height:32px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:19px;font-weight:700;color:var(--muted)}
@@ -168,7 +168,7 @@ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])) #brandHeader{fle
 :root #bottomNav.segMotion button.navActive:not(.primary),:root[data-theme=light] #bottomNav.segMotion button.navActive:not(.primary){background:transparent;border-color:transparent;color:#292217}
 #bottomNav.segMotion::before{border-radius:13px}
 #puzzleHeaderCount small{display:block;font-size:11px;font-weight:750}#puzzleHeaderCount .statWin{color:var(--win)}#puzzleHeaderCount .statLoss{color:var(--lose)}
-#puzzleHistoryMore{width:100%;min-height:40px;margin-top:8px}#puzzleHistoryMore[hidden]{display:none!important}
+
 #puzzleFeedback.puzzleThinking::after{content:'';display:inline-block;margin-left:8px;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--gold2);border-radius:50%;animation:taflThink .8s linear infinite;vertical-align:middle}
 @keyframes taflThink{to{transform:rotate(360deg)}}
 .puzzleTaskSteps i{transition:background-color 180ms ease}

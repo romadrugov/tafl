@@ -117,7 +117,6 @@ const puzzleHomeWords={
 };
 const phw=k=>(puzzleHomeWords[lang]||puzzleHomeWords.en)[k];
 function puzzleHistory(ledger){return Object.values(ledger).map(v=>({...v,points:v.delta,total:v.after}))}
-let puzzleHistoryLimit=4;
 function renderPuzzleDashboard(){
  const history=puzzleHistory(proceduralStore.ledger),score=proceduralRating(),latest=history.at(-1),stats=rankedStats(proceduralStore.ledger);
  const fmt=n=>new Intl.NumberFormat(lang).format(n);
@@ -138,8 +137,6 @@ function renderPuzzleDashboard(){
   const [x,y]=pts.at(-1);node('circle',{cx:x,cy:y,r:3,fill:'var(--gold2)'});
   svg.setAttribute('aria-label',phw('chart')+': '+fmt(values[0])+' → '+fmt(score));$('puzzleChartFrom').textContent=fmt(values[0]);$('puzzleChartTo').textContent=fmt(score);
  }
- $('puzzleRecentTitle').textContent=phw('recent');$('puzzleRecentEmpty').textContent=phw('empty');$('puzzleRecentEmpty').hidden=history.length>0;
- $('puzzleHistoryMore').hidden=history.length<=puzzleHistoryLimit;$('puzzleHistoryMore').textContent=pp('more');renderPuzzleHistoryList($('puzzleRecentList'),history,puzzleHistoryLimit);
 }
 function renderPuzzleHistoryList(list,history,limit){
  const fmt=n=>new Intl.NumberFormat(lang).format(n);list.replaceChildren();
@@ -212,7 +209,7 @@ function changeProceduralDepth(depth){
  if(![2,3,4,5].includes(depth))return;stopProcedural();proceduralStore.depth=depth;saveProcedural();updateProceduralUI();
 }
 function initProcedural(){
- $('puzzleHistoryMore').onclick=()=>{puzzleHistoryLimit+=12;renderPuzzleDashboard()};$('proceduralStart').onclick=startProcedural;$('proceduralCancel').onclick=()=>{stopProcedural();updateProceduralUI()};
+ $('proceduralStart').onclick=startProcedural;$('proceduralCancel').onclick=()=>{stopProcedural();updateProceduralUI()};
  // Depth is derived from skill; there is no player-controlled difficulty.
  document.addEventListener('visibilitychange',()=>{if(document.hidden){const active=proceduralActive;stopProcedural();proceduralActive=active}else if(proceduralActive){scheduleProcedural();updateProceduralUI()}});
  updateProceduralUI();
