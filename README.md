@@ -360,3 +360,6 @@ Introduce a semantic token layer and documented UI primitives for setup, gallery
 
 ## 0.19.11 — Navigation, About and learning (build 97)
 Shared pale segmented controls; live About with four families and fifteen layouts, no stale screenshots; retired visibility preference; conditional archived saves access; refreshed active tutorial with 27 pages while preserving legacy rule examples, progress and existing games.
+
+## 0.19.12 — Final offline polish (build 98)
+Default new games to AI. Rated AI results use Next game with fresh matchmaking; casual games retain Rematch. Hide puzzle generation status when a saved puzzle can be resumed, without interrupting the worker. Remove the historical reconstruction footer from About in every locale. No advertising SDK added.

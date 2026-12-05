@@ -159,7 +159,7 @@ function ratingSign(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0'}
 function updateProceduralUI(){
  renderPuzzleDashboard();$('proceduralStart').textContent=proceduralStore.active?eloWord('resume'):(({en:'Solve puzzle',ru:'Решать задачи',es:'Resolver problema'})[lang]||'Solve puzzle');$('proceduralStart').disabled=false;
  $('proceduralCancel').hidden=!proceduralWaiting;$('proceduralCancel').textContent=pw('cancel');
- $('proceduralStatus').textContent=proceduralRequest?pw('working'):'';$('proceduralStatus').hidden=!proceduralRequest;
+ const showPreparation=proceduralRequest&&!proceduralStore.active;$('proceduralStatus').textContent=showPreparation?pw('working'):'';$('proceduralStatus').hidden=!showPreparation;
 }
 function stopProcedural(){
  proceduralEpoch++;if(proceduralTimer!==null)clearTimeout(proceduralTimer);proceduralTimer=null;if(proceduralWatchdog!==null)clearTimeout(proceduralWatchdog);proceduralWatchdog=null;

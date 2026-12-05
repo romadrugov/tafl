@@ -10,7 +10,7 @@ function resultMetrics(log){
 function resultName(side){return opponent==='local'?sideName(side):side===human?t('you'):aiName()}
 function closeResult(){ const wasOpen=!$('resultModal').hidden;$('resultModal').hidden=true;resultHistoryReturn=false;if(wasOpen&&hist.at(-1)?.win&&!$('game').hidden)$('menuBtn').focus({preventScroll:true}) }
 function resetResult(){closeResult();resultSeen=null}
-function renderResultSheet(g){$('newGameAction').textContent=offlineWord('rematch');
+function renderResultSheet(g){$('newGameAction').textContent=offlineWord(matchRating&&opponent==='ai'?'nextGame':'rematch');
  const node=$('resultModal'),draw=g.win===3,local=opponent==='local',won=g.win===human;
  node.dataset.outcome=draw?'draw':local||won?'win':'loss';
  $('resultTitle').textContent=draw?rt('draw'):local?resultName(g.win)+rt('wins'):rt(won?'victory':'defeat');
