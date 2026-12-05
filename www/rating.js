@@ -64,9 +64,9 @@ function renderRatedSetup(){
  for(const b of $('levels').children)b.textContent=difficulty(Number(b.dataset.value));
 }
 function beginRatedMatch(){const standard=e.n===variants[mode].n;const selected=standard&&ratedChoice&&ratingEligible(mode,opponent)?adaptiveOpponent(readResults(),mode):null;if(selected)level=selected.level;matchRating=makeMatchRating(gameId,mode,opponent,human,level,standard&&ratedChoice,selected?.strength)}
-function resumeRatedMatch(d){const row={id:gameId,mode,opponent,human,level};matchRating=(d.boardSize??d.customConfig?.boardSize??variants[mode].n)===variants[mode].n&&validRatingMeta(d.rating,row)?{...d.rating}:null;ratedChoice=!!matchRating}
+function resumeRatedMatch(d){const row={id:gameId,mode,opponent,human,level,boardSize:d.customConfig?.boardSize??d.boardSize??variants[mode].n};matchRating=row.boardSize===variants[mode].n&&validRatingMeta(d.rating,row)?{...d.rating}:null;ratedChoice=!!matchRating}
 function invalidateMatchRating(){matchRating=null}
-function ratingResultMeta(){const row={id:gameId,mode,opponent,human,level};return validRatingMeta(matchRating,row)?{...matchRating}:undefined}
+function ratingResultMeta(){const row={id:gameId,mode,opponent,human,level,boardSize:e.n};return validRatingMeta(matchRating,row)?{...matchRating}:undefined}
 function renderResultRating(){
  const entry=ratingForResult(gameId),root=$('resultRating');root.hidden=!entry;if(!entry)return;
  $('resultRatingLabel').textContent=rat('rating');$('resultRatingBefore').textContent=entry.before;$('resultRatingAfter').textContent=entry.after;
