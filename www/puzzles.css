@@ -200,3 +200,5 @@ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])){padding-top:var(
 .puzzleFooter button:not(#puzzleFinish){min-width:0;min-height:52px}
 .puzzleFooter #puzzleRestart{flex:1 1 0}
 @media(orientation:landscape) and (max-height:550px){#puzzleFeedback{height:30px;min-height:30px}.puzzleFooter button:not(#puzzleFinish){min-height:40px}}
+
+#puzzleBoard .sq.puzzleHintFrom{box-shadow:inset 0 0 0 3px #43844b}#puzzleBoard .sq.puzzleHintTo{box-shadow:inset 0 0 0 3px #43844b;background:#b6c6a0!important}#puzzleBoard .sq.puzzleHintTo .dot{background:#43844b;opacity:1}

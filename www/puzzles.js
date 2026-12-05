@@ -24,6 +24,7 @@ function tacticsProgress(){try{const raw=JSON.parse(localStorage.getItem(TACTICS
 const TACTICS_ORDER=TACTICS_DATA;
 function tacticsQueue(){return TACTICS_ORDER.slice()}
 function puzzleObjectiveText(p,remaining=p.depth,locale=lang){
+ if(p.goal?.kind==='hold'||p.goal?.kind==='material'){const n=Math.max(1,remaining),target=p.goal.target;const words={en:{hold:'Prevent defeat for '+n+' of your moves',material:'Capture '+target+' enemy pieces within '+p.depth+' of your moves'},ru:{hold:'Не проиграй за '+n+' своих хода',material:'Захвати '+target+' фигур соперника за '+p.depth+' своих хода'},es:{hold:'Evitá la derrota durante '+n+' turnos propios',material:'Capturá '+target+' fichas rivales en hasta '+p.depth+' turnos propios'}};return (words[locale]||words.en)[p.goal.kind]}
  const kind=puzzleObjectiveKind(p),n=Math.max(1,remaining);
  const words={
   en:{escape:'Escape with the king',king:'Capture the king',win:'Win',capture:'Capture a piece',double:'Capture at least two pieces',defense:'Prevent the opponent from winning on their next move',within:n===1?' in one move':' within '+n+' of your moves'},
@@ -64,7 +65,7 @@ function syncPuzzleLabels(){
 function openPuzzles(){
  if(!$('puzzlePage').hidden){if(puzzleLevel===null&&!puzzleSession)return;return}
  if(stage!=='gallery'||!$('game').hidden)return;
- puzzleSession=null;puzzleLevel=null;puzzleArea='hub';$('puzzlePage').hidden=false;$('puzzlePage').prepend($('brandHeader'));$('puzzlePage').append($('bottomNav'));document.querySelector('main').inert=true;renderPuzzleHub();animatePanel($('puzzleHubView'));$('puzzleOpen').focus({preventScroll:true})
+ puzzleSession=null;puzzleLevel=null;puzzleArea='hub';$('puzzlePage').hidden=false;$('puzzlePage').prepend($('brandHeader'));$('puzzlePage').append($('bottomNav'));document.querySelector('main').inert=true;renderPuzzleHub();proceduralActive=true;scheduleProcedural();animatePanel($('puzzleHubView'));$('puzzleOpen').focus({preventScroll:true})
 }
 let puzzleReplyWorker=null,puzzleReplyCancel=null;
 function cancelPuzzleReply(){if(puzzleReplyCancel)puzzleReplyCancel();}
@@ -105,16 +106,16 @@ function renderPuzzleHub(){
 
 }
 function startTactic(id){
- const p=TACTICS_DATA.find(x=>x.id===id);if(!p||$('puzzlePage').hidden)return false;stopProcedural();clearPuzzleTimer();puzzleArea='tactics';puzzleLevel=null;const e=Engine(p.mode,2),g=puzzleState(p,e);puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree||null,tactical:true,selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};renderPuzzle();return true;
+ const p=TACTICS_DATA.find(x=>x.id===id);if(!p||$('puzzlePage').hidden)return false;stopProcedural();clearPuzzleTimer();puzzleArea='tactics';puzzleLevel=null;const e=puzzleEngine(Engine,p),g=puzzleState(p,e);puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree||null,tactical:true,selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};renderPuzzle();return true;
 }
 function startProceduralPuzzle(p,delivery={}){
  if(!p||$('puzzlePage').hidden)return false;clearPuzzleTimer();puzzleArea='tactics';puzzleLevel=null;
- const e=Engine(p.mode,2),g=puzzleState(p,e);
+ const e=puzzleEngine(Engine,p),g=puzzleState(p,e);
  puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree,tactical:true,procedural:true,proceduralReview:!!delivery.review,proceduralAdjusted:!!delivery.adjusted,difficulty:delivery.difficulty??puzzleDifficulty(p),ratingBefore:proceduralRating(),ratingAfter:proceduralRating(),ratedEligible:!!delivery.ratedEligible&&!Object.hasOwn(proceduralStore.ledger,p.id),ratedSettled:false,points:0,selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};
  checkpointPuzzle(puzzleSession);renderPuzzle();return true;
 }
 function resumeProceduralPuzzle(a){
- try{if(!validActive(a))return false;clearPuzzleTimer();const p=a.p,e=Engine(p.mode,2);let replay=puzzleState(p,e);for(const l of a.g.log.slice(replay.log.length)){if(!e.moves(replay.b,replay.turn).some(m=>m.join()===l.m.join()))throw Error('Invalid saved turn');replay=e.record(replay,l.m)}if(replay.b.join()!==a.g.b.join()||replay.turn!==a.g.turn||replay.win)throw Error('Invalid saved position');
+ try{if(!validActive(a))return false;clearPuzzleTimer();const p=a.p,e=puzzleEngine(Engine,p);let replay=puzzleState(p,e);for(const l of a.g.log.slice(replay.log.length)){if(!e.moves(replay.b,replay.turn).some(m=>m.join()===l.m.join()))throw Error('Invalid saved turn');replay=e.record(replay,l.m)}if(replay.b.join()!==a.g.b.join()||replay.turn!==a.g.turn||replay.win)throw Error('Invalid saved position');
  const prior=proceduralStore.ledger[p.id];puzzleArea='tactics';puzzleLevel=null;puzzleSession={...a,p,e,g:replay,tactical:true,procedural:true,ratedEligible:a.ratedEligible&&!prior,ratedSettled:!!a.ratedSettled||!!prior,points:prior?.delta??a.points??0,ratingAfter:prior?.after??proceduralRating(),selected:-1,path:[],locked:false,finished:false,message:'',last:a.last||[],cap:a.cap||[],stageCompleted:false};renderPuzzle();
  if(a.pending){const m=a.pending.m;if(!e.moves(replay.b,replay.turn).some(x=>x.join()===m.join()))throw Error('Invalid pending move');puzzleSubmit(m,!!a.pending.shown)}return true;
  }catch{puzzleSession=null;return false}
@@ -136,7 +137,7 @@ function renderPuzzleList(){
 }
 function startPuzzle(id){
  const p=PUZZLE_DATA.find(x=>x.id===id);if(!p)return false;const index=puzzleStageFor(p),s=journeyState().stages[index];if(!s?.unlocked||puzzleLevel!==index)return false;clearPuzzleTimer();
- const e=Engine(p.mode,2),g=puzzleState(p,e);puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};renderPuzzle();return true
+ const e=puzzleEngine(Engine,p),g=puzzleState(p,e);puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),selected:-1,path:[],hint:false,assisted:false,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};renderPuzzle();return true
 }
 function markPuzzle(s,shown=false){
  s.finished=true;s.locked=false;s.selected=-1;s.path=[];s.hint=false;s.message=shown?'shown':s.assisted?'assisted':'correct';
@@ -146,7 +147,7 @@ function markPuzzle(s,shown=false){
  s.stageCompleted=!s.tactical&&!before&&journeyState().stages[puzzleLevel].complete;renderPuzzle();
 }
 function puzzlePlayOut(s){return s.p.kind==='force'&&s.p.depth>1}
-function puzzleAttemptGoal(s,q){if(q.win!==s.p.turn)return false;const kind=puzzleObjectiveKind(s.p);return kind==='escape'?s.e.goal(q.b.indexOf(3)):kind==='king'?q.b.indexOf(3)<0:true}
+function puzzleAttemptGoal(s,q){if(s.p.goal)return expandedGoal(s.e,q,s.p.turn,s.p.goal);if(q.win!==s.p.turn)return false;const kind=puzzleObjectiveKind(s.p);return kind==='escape'?s.e.goal(q.b.indexOf(3)):kind==='king'?q.b.indexOf(3)<0:true}
 function puzzleRestart(s){if(s.procedural){const untouched=!s.finished&&!s.assisted&&s.remaining===s.p.depth; if(!untouched)settleProcedural(s,s.assisted?'assisted':'restarted');return startProceduralPuzzle(s.p,{review:s.proceduralReview,adjusted:s.proceduralAdjusted,difficulty:s.difficulty,ratedEligible:untouched&&s.ratedEligible&&!s.ratedSettled})}if(s.tactical)return startTactic(s.p.id);return startPuzzle(s.p.id)}
 function puzzleFail(s){
  settleProcedural(s,'failed');s.finished=true;s.failed=true;s.locked=false;s.selected=-1;s.path=[];s.hint=false;s.message='failed';checkpointPuzzle(s);renderPuzzle();
@@ -161,10 +162,10 @@ function puzzleOpponentMove(s,g){
   const cancel=()=>finish(null);puzzleReplyCancel=cancel;
   const fallback=()=>finish(legal[0]);
   try{
-   const source=Engine.toString()+'\nself.onmessage=e=>{const {mode,g}=e.data;try{self.postMessage(Engine(mode,2).choose(g,2,{workLimit:100000}))}catch(err){self.postMessage({error:String(err)})}}';
+   const source=Engine.toString()+'\nself.onmessage=e=>{const {mode,config,g}=e.data;try{self.postMessage(Engine(config||mode,2).choose(g,2,{workLimit:100000}))}catch(err){self.postMessage({error:String(err)})}}';
    const url=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));w=new Worker(url);URL.revokeObjectURL(url);puzzleReplyWorker=w;
    w.onmessage=ev=>{const m=ev.data?.m;finish(Array.isArray(m)&&legal.some(a=>a.join()===m.join())?m:legal[0])};w.onerror=fallback;
-   timer=setTimeout(fallback,5000);w.postMessage({mode:s.p.mode,g});
+   timer=setTimeout(fallback,5000);w.postMessage({mode:s.p.mode,config:s.p.config,g});
   }catch{fallback()}
  });
 }
@@ -181,11 +182,11 @@ function puzzleStrategicReply(s,g,baseline=null){
   const finish=result=>{if(done)return;done=true;if(timer!==null)clearTimeout(timer);if(w)w.terminate();if(puzzleReplyWorker===w)puzzleReplyWorker=null;if(puzzleReplyCancel===cancel)puzzleReplyCancel=null;resolve(result)};
   const cancel=()=>finish(null);puzzleReplyCancel=cancel;
   try{
-   const source='const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+');self.onmessage=e=>{const {mode,g,side,left,baseline}=e.data;try{self.postMessage(proceduralReplyPlan(Engine(mode,2),g,side,left,{work:180000,ms:1800,baseline}))}catch(error){self.postMessage({error:String(error)})}}';
+   const source='const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+','+JSON.stringify(new URL('puzzle-expansion.js',location.href).href)+');self.onmessage=e=>{const {mode,config,g,side,left,baseline,goal}=e.data;try{const engine=Engine(config||mode,2),opts={work:180000,ms:1800,baseline};self.postMessage(goal?expansionReplyPlan(engine,g,side,left,goal,opts):proceduralReplyPlan(engine,g,side,left,opts))}catch(error){self.postMessage({error:String(error)})}}';
    const url=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));w=new Worker(url);URL.revokeObjectURL(url);puzzleReplyWorker=w;
    w.onmessage=ev=>{const r=ev.data;finish(r&&Array.isArray(r.m)&&Array.isArray(r.solutions)&&legal.some(m=>m.join()===r.m.join())?r:fallback())};
    w.onerror=()=>finish(fallback());timer=setTimeout(()=>finish(fallback()),4500);
-   w.postMessage({mode:s.p.mode,g,side:s.p.turn,left:s.remaining,baseline:stored});
+   w.postMessage({mode:s.p.mode,config:s.p.config,g,side:s.p.turn,left:s.remaining,baseline:stored,goal:s.p.goal});
   }catch{finish(fallback())}
  });
 }
@@ -210,7 +211,7 @@ async function puzzleSubmit(m,shown=false){
  const motion=partial.length&&m.length>partial.length?{...q,last:[m.at(-2),m.at(-1)]}:partial.length?{...q,last:[]}:q;
  await animateBoardMove(previous,motion,$('puzzleBoard'));if(puzzleSession!==s)return;
  if(finished){markPuzzle(s,shown);return}
- if(playOut&&(q.win||s.remaining===0)){puzzleFail(s);return}
+ if(playOut&&(q.win||s.remaining===0&&p.goal?.kind!=='hold')){puzzleFail(s);return}
  if(!playOut)s.remaining--;
  let reply=null;
  if(s.procedural&&playOut){
@@ -229,7 +230,7 @@ async function puzzleSubmit(m,shown=false){
   reply={m:move,q:e.record(q,move),solutions:[]};
  }
  if(!reply)throw Error('Missing puzzle reply');
- puzzleTimer=setTimeout(async()=>{puzzleTimer=null;if(puzzleSession!==s)return;s.g=reply.q;s.last=reply.q.last;s.cap=reply.q.cap;s.solutions=reply.solutions;s.message='';renderPuzzle();tone(reply.q.win?'end':reply.q.cap.length?'capture':'move');haptic(reply.q.cap.length?'capture':'move');await animateBoardMove(q,reply.q,$('puzzleBoard'));if(puzzleSession!==s)return;s.locked=false;if(playOut?puzzleAttemptGoal(s,s.g):s.g.win===p.turn){markPuzzle(s,shown);return}if(s.g.win){puzzleFail(s);return}checkpointPuzzle(s);renderPuzzle();if(shown)puzzleReveal()},shown?300:450);
+ puzzleTimer=setTimeout(async()=>{puzzleTimer=null;if(puzzleSession!==s)return;s.g=reply.q;s.last=reply.q.last;s.cap=reply.q.cap;s.solutions=reply.solutions;s.message='';renderPuzzle();tone(reply.q.win?'end':reply.q.cap.length?'capture':'move');haptic(reply.q.cap.length?'capture':'move');await animateBoardMove(q,reply.q,$('puzzleBoard'));if(puzzleSession!==s)return;s.locked=false;if(playOut?puzzleAttemptGoal(s,s.g):s.g.win===p.turn){markPuzzle(s,shown);return}if(s.g.win||playOut&&s.remaining===0){puzzleFail(s);return}checkpointPuzzle(s);renderPuzzle();if(shown)s.hint=false},shown?300:450);
 
 }
 function puzzleClick(i){
@@ -237,13 +238,13 @@ function puzzleClick(i){
  const {e,g}=s,from=s.path.at(-1)??s.selected,b=s.path.length?e.apply(g.b,s.path).b:g.b;
  // Match normal game input: tap again to deselect, tap another friendly
  // piece to switch, ignore invalid destinations, lock a Berserk chain.
- if(!s.path.length&&e.S[b[i]]===s.p.turn){s.selected=s.selected===i?-1:i;s.message='';renderPuzzle();return}
+ if(!s.path.length&&e.S[b[i]]===s.p.turn){if(s.hint&&s.solutions[0]?.[0]!==i)s.hint=false;s.selected=s.selected===i?-1:i;s.message='';renderPuzzle();return}
  if(from<0||!(s.path.length?e.continuations(b,from):e.dest(b,from)).includes(i))return;
  const path=s.path.length?[...s.path,i]:[from,i],r=e.apply(g.b,path);
  if(e.berserk&&!r.win&&r.cap.length&&e.continuations(r.b,i).length){s.path=path;s.selected=i;s.message='';tone('capture');haptic('capture');renderPuzzle();return}
  puzzleSubmit(path)
 }
-function puzzleReveal(){const s=puzzleSession;if(!s||s.locked||s.finished||!s.solutions.length)return;settleProcedural(s,'assisted');s.assisted=true;s.path=[];s.selected=-1;const m=s.solutions[0];if(m)puzzleSubmit(m,true)}
+function puzzleReveal(){const s=puzzleSession;if(!s||s.locked||s.finished||!s.solutions.length)return;const m=s.solutions.find(m=>!s.path.length||s.path.every((v,i)=>m[i]===v));if(!m)return;settleProcedural(s,'assisted');s.assisted=true;s.hint=true;s.selected=s.path.at(-1)??m[0];checkpointPuzzle(s);renderPuzzle()}
 function puzzleNext(){
  const s=puzzleSession;if(!s||s.locked||(!s.finished&&!s.procedural))return;closePuzzleResult(false);if(s.procedural){if(!s.finished)settleProcedural(s,'skipped');proceduralStore.active=null;saveProcedural();puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural();return}if(s.tactical){nextTactic(s.p.id);return}
  const j=journeyState(),level=j.stages[puzzleLevel],progress=puzzleProgress();
@@ -257,17 +258,18 @@ function renderPuzzle(){
  $('puzzleStageLabel').parentElement.hidden=s.tactical;
  if(s.procedural){const header=$('puzzleHeaderCount'),value=String(proceduralRating()),changed=header.dataset.rating!==value;header.dataset.rating=value;header.replaceChildren(document.createTextNode(value));if(s.points){const delta=document.createElement('small');delta.className=s.points>0?'statWin':'statLoss';delta.textContent=ratingSign(s.points);header.append(delta)}if(changed&&s.points)animatePanel(header);$('puzzleHeaderCount').setAttribute('aria-label',prw('rating')+': '+proceduralRating())}else if(s.tactical){$('puzzleHeaderCount').textContent=TACTICS_DATA.filter(p=>progress[p.id]?.status==='solved').length+'/'+TACTICS_DATA.length;}
  else{$('puzzleHeaderCount').textContent=(level.tasks.findIndex(x=>x.id===p.id)+1)+'/'+level.total;$('puzzleStageLabel').textContent=jw('level')+' '+(level.index+1)+' · '+jw('stages')[level.index];$('puzzleTaskCounter').textContent='';for(const task of level.tasks){const step=document.createElement('i');step.className=progress[task.id]?.status==='solved'?'solved':task.id===p.id?'current':'';steps.append(step)}}
- const side=$('puzzleVariant');side.className='piece '+(p.turn===1?'black':'white');side.setAttribute('aria-label',t(p.turn===1?'attack':'defend'));$('puzzleTask').textContent=puzzleObjectiveText(p,s.finished?p.depth:s.remaining);
+ const side=$('puzzleVariant');side.className='piece '+(p.turn===1?'black':'white');side.setAttribute('aria-label',t(p.turn===1?'attack':'defend'));$('puzzleTask').textContent=puzzleObjectiveText(p,s.finished?p.depth:s.remaining);$('puzzleTitle').textContent=variants[p.mode].title+(e.n!==variants[p.mode].n?' · '+e.n+'×'+e.n:'');
  const b=s.path.length?e.apply(g.b,s.path).b:g.b,board=$('puzzleBoard'),from=s.path.at(-1)??s.selected;
  const legal=!s.finished&&!s.locked&&from>=0?e.moves(g.b,g.turn).filter(m=>s.path.length?s.path.every((x,j)=>m[j]===x):m[0]===from):[];
+ const hint=s.hint&&!s.finished&&!s.locked?s.solutions.find(m=>!s.path.length||s.path.every((v,j)=>m[j]===v)):null;
  const targets=!s.finished&&!s.locked&&from>=0?(s.path.length?e.continuations(b,from):e.dest(b,from)):[];
  board.style.gridTemplateColumns='repeat('+e.n+',minmax(0,1fr))';
  if(board.children.length!==e.L){board.replaceChildren();for(let i=0;i<e.L;i++){const cell=document.createElement('button');cell.type='button';cell.dataset.cell=String(i);cell.onclick=()=>puzzleClick(i);board.append(cell)}}
- b.forEach((v,i)=>{const c=board.children[i];c.className='sq '+((i%e.n+Math.floor(i/e.n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'')+(s.last.includes(i)?'last ':'')+(s.selected===i?'sel ':'')+(s.cap.includes(i)?'cap ':'');c.setAttribute('aria-label',e.name(i));c.disabled=s.finished||s.locked;c.innerHTML=squareIcon(e,i)+(v?'<span class="piece '+pieceClass(v)+'">'+pieceIcon(v)+'</span>':targets.includes(i)?'<span class="dot"></span>':'')});
+ b.forEach((v,i)=>{const c=board.children[i];c.className='sq '+((i%e.n+Math.floor(i/e.n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'')+(s.last.includes(i)?'last ':'')+(s.selected===i?'sel ':'')+(s.cap.includes(i)?'cap ':'')+(hint?.[0]===i?'puzzleHintFrom ':'')+(hint?.slice(1).includes(i)?'puzzleHintTo ':'');c.setAttribute('aria-label',e.name(i));c.disabled=s.finished||s.locked;c.innerHTML=squareIcon(e,i)+(v?'<span class="piece '+pieceClass(v)+'">'+pieceIcon(v)+'</span>':targets.includes(i)?'<span class="dot"></span>':'')});
  const feedbackVisible=!!s.message&&s.message!=='wrong'&&!(s.procedural&&s.finished);$('puzzleFeedback').hidden=false;$('puzzleFeedback').style.visibility=feedbackVisible?'visible':'hidden';$('puzzleFeedback').textContent=s.message==='failed'?failureWords[lang]?.failed||failureWords.en.failed:s.message&&s.message!=='wrong'?pz(s.message):'';if(s.procedural&&s.finished)$('puzzleFeedback').textContent+=' · '+(s.points?ratingSign(s.points)+' ('+s.ratingBefore+' → '+s.ratingAfter+')':eloWord('unrated'));$('puzzleFeedback').className=s.failed?'puzzleWrong':s.finished?'puzzleCorrect':s.message==='reply'?'puzzleThinking':s.message==='wrong'?'puzzleWrong':'';if(s.finished&&!s.failed&&!s.resultAnimated){s.resultAnimated=true;animatePanel($('puzzleFeedback'));animatePanel($('puzzleTaskSteps'))}
  for(const [id,key] of [['puzzleSolution','solution'],['puzzleRetry','retry'],['puzzleNext','next'],['puzzleFinish','finish']])$(id).textContent=pz(key);
  $('puzzleRestart').hidden=s.finished;$('puzzleRestart').disabled=s.locked;$('puzzleRestartLabel').textContent=({en:'Restart',ru:'Заново',es:'Reiniciar'})[lang]||'Restart';$('puzzleRestart').setAttribute('aria-label',$('puzzleRestartLabel').textContent);
- $('puzzleSolution').hidden=s.finished;$('puzzleSolution').disabled=s.locked||!s.solutions.length;
+ $('puzzleSolution').textContent=pz('hint');$('puzzleSolution').hidden=s.finished;$('puzzleSolution').disabled=s.locked||!s.solutions.some(m=>!s.path.length||s.path.every((v,i)=>m[i]===v));
  $('puzzleStageReward').hidden=!s.stageCompleted;$('puzzleRewardTitle').textContent=journey.complete?jw('finished'):jw('complete');$('puzzleRewardText').textContent=journey.complete?jw('all'):jw('reward');if(s.finished&&level?.complete)$('puzzleNext').textContent=journey.complete||puzzleLevel===PUZZLE_STAGES.length-1?jw('path'):jw('nextLevel');
  if(s.procedural)$('puzzleNext').textContent=s.finished?pw('next'):prw('skip');$('puzzleRetry').hidden=s.procedural||!s.finished;$('puzzleNext').hidden=s.procedural?s.finished:!s.finished;$('puzzleResultReopen').hidden=!s.procedural||!s.finished;$('puzzleResultReopen').textContent=rt('reopen');$('puzzleNext').disabled=s.locked;$('puzzleFinish').hidden=!s.path.length||s.locked||s.finished;$('puzzleFinish').disabled=!legal.some(m=>m.length===s.path.length);
  if(s.procedural&&s.finished&&!s.locked){if(!s.resultSeen){s.resultSeen=true;openPuzzleResult()}else if(!$('puzzleResultModal').hidden)renderPuzzleResult(s)}
@@ -301,7 +303,7 @@ function closePuzzleResult(focus=true){
 }
 function showPuzzleWrong(){
  const s=puzzleSession;if(!s)return;
- $('puzzleWrongTitle').textContent=ww('title');$('puzzleWrongText').textContent=ww('text');$('puzzleWrongRetry').textContent=pz('retry');$('puzzleWrongSolution').textContent=pz('solution');$('puzzleWrongSkip').textContent=ww('skip');$('puzzleWrongSkip').hidden=!s.tactical;
+ $('puzzleWrongTitle').textContent=ww('title');$('puzzleWrongText').textContent=ww('text');$('puzzleWrongRetry').textContent=pz('retry');$('puzzleWrongSolution').textContent=pz('hint');$('puzzleWrongSkip').textContent=ww('skip');$('puzzleWrongSkip').hidden=!s.tactical;
  $('puzzlePlayView').inert=true;$('puzzleWrongDialog').hidden=false;$('puzzleWrongRetry').focus({preventScroll:true});
 }
 function hidePuzzleWrong(){

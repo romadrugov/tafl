@@ -88,6 +88,7 @@ function orderedTactics(data){
  return result;
 }
 function puzzleObjectiveKind(p){
+ if(p.goal?.kind==='hold'||p.goal?.kind==='material')return p.goal.kind;
  if(p.kind==='defense')return 'defense';
  if(p.kind==='capture'||p.kind==='double'||p.kind==='king'||p.kind==='escape')return p.kind;
  if(p.depth===1&&p.theme==='kingHunt')return 'king';

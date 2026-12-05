@@ -3,7 +3,7 @@
 const PROCEDURAL_KEY='tafl.procedural.v1',PROCEDURAL_MAX_CACHE=24;
 // Reuse independently proven multi-turn legacy positions, never one-move
 // drills. Give each a stable canonical procedural ID.
-const ENDLESS_RESERVE=(()=>{const out=new Map();for(const p of [...PROCEDURAL_RESERVE,...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA]){
+const ENDLESS_RESERVE=(()=>{const out=new Map();for(const p of [...EXPANDED_RESERVE,...PROCEDURAL_RESERVE,...TACTICS_SMALL,...TACTICS_LARGE,...TACTICS_EXTRA]){
  if(p.kind!=='force'||p.depth<2||!p.tree)continue;
  const key=proceduralKey(p);if(out.has(key))continue;
  out.set(key,p.generated?p:{...p,legacyId:p.id,generated:1,key,id:'procedural-'+proceduralHash(key),motif:proceduralMotif(p)});
@@ -45,19 +45,25 @@ function rankedStats(ledger){
 const puzzleDifficultyCache=new WeakMap();
 function puzzleDifficulty(p){
  if(puzzleDifficultyCache.has(p))return puzzleDifficultyCache.get(p);
- const e=Engine(p.mode,2),g=puzzleState(p,e),m=p.solutions[0],after=e.record(g,m);
+ const e=puzzleEngine(Engine,p),g=puzzleState(p,e),m=p.solutions[0],after=e.record(g,m);
  const legal=e.moves(g.b,g.turn).length,replies=after.win?1:e.moves(after.b,after.turn).length,pieces=g.b.filter(Boolean).length;
  const choices=Math.max(1,p.solutions.length),setup=g.b[m[0]]!==3;
- const raw=PUZZLE_STRENGTH[p.depth]+55*Math.log2(Math.max(1,legal)/20)+40*Math.log2(Math.max(1,replies)/12)+3*(pieces-12)+18*(e.n-9)+(p.turn===1?55:0)+(setup?30:-25)-55*Math.log2(choices);
+ const raw=PUZZLE_STRENGTH[p.depth]+55*Math.log2(Math.max(1,legal)/20)+40*Math.log2(Math.max(1,replies)/12)+3*(pieces-12)+18*(e.n-9)+(p.turn===1?55:0)+(setup?30:-25)+(p.goal?.kind==='hold'?35:p.goal?.kind==='material'?25:0)-55*Math.log2(choices);
  const rating=Math.max(400,Math.min(2400,Math.round(raw/25)*25));puzzleDifficultyCache.set(p,rating);return rating;
 }
 function rankedTarget(rating,roll){return Math.max(400,Math.min(2400,rating+(roll<.25?-225:roll<.80?-35:roll<.95?150:325)))}
-function rankedChoose(pool,seen,blocked,rating,roll,last=null){
+function rankedChoose(pool,seen,blocked,rating,roll,last=null,categories=[]){
  const unique=new Map();for(const p of pool)if(p&&p.depth>=2&&!unique.has(p.key))unique.set(p.key,p);
  const all=[...unique.values()],recent=new Map(seen.map((key,i)=>[key,i])),target=rankedTarget(rating,roll);
  const fresh=all.filter(p=>!recent.has(p.key)&&!blocked.has(p.id));
- const compare=(a,b)=>Math.abs(puzzleDifficulty(a)-target)-Math.abs(puzzleDifficulty(b)-target);
- if(fresh.length){fresh.sort(compare);return {puzzle:fresh[0],review:false,difficulty:puzzleDifficulty(fresh[0])}}
+ const recentCategories=categories.slice(-12),desired={black:.5,king:.25,guard:.25};
+ const deficit=c=>desired[c]*(recentCategories.length+1)-recentCategories.filter(x=>x===c).length;
+ const distance=p=>Math.abs(puzzleDifficulty(p)-target),compare=(a,b)=>distance(a)-distance(b);
+ if(fresh.length){const nearest=Math.min(...fresh.map(distance)),preferred=rankedDepth(target),eligible=fresh.filter(p=>distance(p)<=nearest+225);
+  const matching=eligible.filter(p=>p.depth===preferred),candidates=matching.length?matching:eligible;
+  candidates.sort((a,b)=>deficit(puzzleCategory(b))-deficit(puzzleCategory(a))||distance(a)-distance(b));
+  return {puzzle:candidates[0],review:false,difficulty:puzzleDifficulty(candidates[0])}
+ }
  const old=all.filter(p=>p.key!==last),candidates=old.length?old:all;
  candidates.sort((a,b)=>(recent.get(a.key)??-1)-(recent.get(b.key)??-1)||compare(a,b));
  return candidates.length?{puzzle:candidates[0],review:true,difficulty:puzzleDifficulty(candidates[0])}:null;
@@ -84,8 +90,8 @@ function readProcedural(){
  try{const raw=JSON.parse(localStorage.getItem(PROCEDURAL_KEY)||'{}');
  const ledger=rankedLedger(raw.ratingVersion===PUZZLE_RATING_VERSION?raw.ledger:null),legacyIds=[...new Set([...(Array.isArray(raw.legacyIds)?raw.legacyIds:[]),...Object.keys(raw.ratingVersion===PUZZLE_RATING_VERSION?{}:raw.ledger||{})])];
  const queue=Array.isArray(raw.queue)?raw.queue.filter(p=>p&&p.generated===1&&typeof p.id==='string'&&p.id.startsWith('procedural-')&&typeof p.key==='string'&&p.key===proceduralKey(p)&&Array.isArray(p.opening)&&Array.isArray(p.solutions)&&p.tree&&[2,3,4,5].includes(p.depth)).slice(0,PROCEDURAL_MAX_CACHE):[];
- return {queue,seen:Array.isArray(raw.seen)?raw.seen.filter(x=>typeof x==='string').slice(-2000):[],motifs:Array.isArray(raw.motifs)?raw.motifs.filter(x=>typeof x==='string').slice(-500):[],progress:raw.progress&&typeof raw.progress==='object'?raw.progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger,legacyIds,active:raw.ratingVersion===PUZZLE_RATING_VERSION?validActive(raw.active):null,depth:rankedDepth(rankedScore(ledger)),seed:Number.isInteger(raw.seed)?raw.seed>>>0:(Math.random()*4294967296)>>>0};
- }catch{return {queue:[],seen:[],motifs:[],progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger:rankedLedger(null),legacyIds:[],active:null,depth:3,seed:(Math.random()*4294967296)>>>0}}
+ return {queue,seen:Array.isArray(raw.seen)?raw.seen.filter(x=>typeof x==='string').slice(-2000):[],categories:Array.isArray(raw.categories)?raw.categories.filter(c=>['black','king','guard'].includes(c)).slice(-12):[],motifs:Array.isArray(raw.motifs)?raw.motifs.filter(x=>typeof x==='string').slice(-500):[],progress:raw.progress&&typeof raw.progress==='object'?raw.progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger,legacyIds,active:raw.ratingVersion===PUZZLE_RATING_VERSION?validActive(raw.active):null,depth:rankedDepth(rankedScore(ledger)),seed:Number.isInteger(raw.seed)?raw.seed>>>0:(Math.random()*4294967296)>>>0};
+ }catch{return {queue:[],seen:[],categories:[],motifs:[],progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger:rankedLedger(null),legacyIds:[],active:null,depth:3,seed:(Math.random()*4294967296)>>>0}}
 }
 let proceduralStore=readProcedural(),proceduralWorker=null,proceduralEpoch=0,proceduralRequest=false,proceduralTimer=null,proceduralWaiting=false,proceduralActive=false,proceduralStatus='idle',proceduralRounds=0,proceduralWatchdog=null;
 const proceduralWords={
@@ -102,7 +108,7 @@ const rankWords={
 const prw=k=>(rankWords[lang]||rankWords.en)[k];
 function saveProcedural(){try{localStorage.setItem(PROCEDURAL_KEY,JSON.stringify(proceduralStore))}catch{}}
 function proceduralRemember(p){
- proceduralStore.seen=proceduralStore.seen.filter(key=>key!==p.key);proceduralStore.seen.push(p.key);
+ proceduralStore.seen=proceduralStore.seen.filter(key=>key!==p.key);proceduralStore.seen.push(p.key);proceduralStore.categories=[...(proceduralStore.categories||[]),puzzleCategory(p)].slice(-12);
  if(p.motif&&!proceduralStore.motifs.includes(p.motif))proceduralStore.motifs.push(p.motif);
  proceduralStore.seen=proceduralStore.seen.slice(-2000);proceduralStore.motifs=proceduralStore.motifs.slice(-500);
 }
@@ -160,12 +166,12 @@ function stopProcedural(){
  if(proceduralWorker)proceduralWorker.terminate();proceduralWorker=null;proceduralRequest=false;proceduralWaiting=false;proceduralActive=false;proceduralStatus='idle';proceduralRounds=0;
 }
 function scheduleProcedural(){
- if(!proceduralActive||document.hidden||proceduralRequest||proceduralTimer!==null||proceduralStore.queue.filter(p=>p.depth===proceduralStore.depth&&!proceduralStore.seen.includes(p.key)).length>=3)return;
+ if(!proceduralActive||document.hidden||proceduralRequest||proceduralTimer!==null||proceduralStore.queue.filter(p=>p.depth===proceduralStore.depth&&!proceduralStore.seen.includes(p.key)).length>=6)return;
  // After repeated misses, keep trying at a low duty cycle while the player
  // solves; do not require another tap or burn CPU continuously.
  proceduralTimer=setTimeout(()=>{proceduralTimer=null;requestProcedural()},proceduralRounds>=4?12000:650);
 }
-function proceduralWorkerSource(){return 'const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+');self.onmessage=e=>{try{const r=proceduralGenerate(Engine,e.data.anchors,e.data.request);self.postMessage({ok:true,...r})}catch(error){self.postMessage({ok:false,error:String(error)})}};'}
+function proceduralWorkerSource(){return 'const Engine='+Engine.toString()+';importScripts('+JSON.stringify(new URL('procedural.js',location.href).href)+','+JSON.stringify(new URL('puzzle-expansion.js',location.href).href)+');self.onmessage=e=>{try{const r=expansionGenerate(Engine,e.data.anchors,e.data.request);self.postMessage({ok:true,...r})}catch(error){self.postMessage({ok:false,error:String(error)})}};'}
 function requestProcedural(){
  if(!proceduralActive||document.hidden||proceduralRequest)return;
  if(typeof Worker==='undefined'){proceduralActive=false;updateProceduralUI();return}
@@ -188,8 +194,9 @@ function requestProcedural(){
    scheduleProcedural();
   };
   w.onmessage=e=>finish(e.data);w.onerror=()=>finish(null);proceduralWatchdog=setTimeout(()=>finish(null),5000);
-  const anchors=[...ENDLESS_RESERVE,...proceduralStore.queue].filter(p=>FAMILY_MODES.includes(p.mode));
-  w.postMessage({anchors,request:{depth,seed:proceduralStore.seed,ms:1600,attempts:24,work:120000,seen:[...proceduralStore.seen,...TACTICS_ARCHIVE.map(proceduralKey),...ENDLESS_RESERVE.map(proceduralKey),...proceduralStore.queue.map(p=>p.key)],motifs:[...proceduralStore.motifs,...ENDLESS_RESERVE.map(p=>p.motif),...proceduralStore.queue.map(p=>p.motif)]}});
+  const anchors=[...ENDLESS_RESERVE,...TACTICS_ARCHIVE,...proceduralStore.queue].filter(p=>FAMILY_MODES.includes(p.mode));
+ const categories=proceduralStore.categories||[],weights={black:.5,king:.25,guard:.25},category=['black','guard','king'].sort((a,b)=>(weights[b]*(categories.length+1)-categories.filter(x=>x===b).length)-(weights[a]*(categories.length+1)-categories.filter(x=>x===a).length))[0];
+  w.postMessage({anchors,request:{depth,category,layouts:expansionLayouts(FAMILY_MODES,familySizes,familyEngine),seed:proceduralStore.seed,ms:1600,attempts:24,work:120000,seen:[...proceduralStore.seen,...TACTICS_ARCHIVE.map(proceduralKey),...ENDLESS_RESERVE.map(proceduralKey),...proceduralStore.queue.map(p=>p.key)],motifs:[...proceduralStore.motifs,...ENDLESS_RESERVE.map(p=>p.motif),...proceduralStore.queue.map(p=>p.motif)]}});
  }catch{if(proceduralWorker)proceduralWorker.terminate();proceduralWorker=null;if(proceduralWatchdog!==null)clearTimeout(proceduralWatchdog);proceduralWatchdog=null;proceduralRequest=false;updateProceduralUI();scheduleProcedural()}
  updateProceduralUI();
 }
@@ -200,7 +207,7 @@ function takeProcedural(){
  const seen=proceduralStore.seen,known=tacticsProgress();
  const prior=ENDLESS_RESERVE.filter(p=>p.legacyId&&known[p.legacyId]).map(p=>p.key).filter(k=>!seen.includes(k));
  const blocked=new Set([...proceduralStore.legacyIds,...Object.keys(proceduralStore.ledger),...Object.keys(proceduralStore.progress)]);
- proceduralStore.seed=(proceduralStore.seed+1)>>>0;const chosen=rankedChoose([...proceduralStore.queue,...ENDLESS_RESERVE].filter(p=>FAMILY_MODES.includes(p.mode)),[...prior,...seen],blocked,proceduralRating(),proceduralSeed(proceduralStore.seed)(),seen.at(-1));
+ proceduralStore.seed=(proceduralStore.seed+1)>>>0;const chosen=rankedChoose([...proceduralStore.queue,...ENDLESS_RESERVE].filter(p=>FAMILY_MODES.includes(p.mode)),[...prior,...seen],blocked,proceduralRating(),proceduralSeed(proceduralStore.seed)(),seen.at(-1),proceduralStore.categories||[]);
  if(!chosen){updateProceduralUI();return} // Bundled reserve is nonempty, tested at build time.
  const p=chosen.puzzle;proceduralRemember(p);saveProcedural();
  startProceduralPuzzle(p,{...chosen,ratedEligible:!chosen.review&&!blocked.has(p.id)});updateProceduralUI();scheduleProcedural();

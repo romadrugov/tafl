@@ -345,3 +345,8 @@ Random side resolves once at game start; saved and rematched games retain the ac
 ## 0.19.8 — Gallery and puzzle polish (build 94)
 
 AI names display their fixed match Elo (casual levels use existing nominal strength anchors). Prevent root horizontal scrolling while keeping the gallery carousel scrollable. Continue opens saved games, including a single save, for selection and deletion; remove duplicate saved-game controls. Puzzle result sheets omit move counts, the response status reserves space, and practice labels and Hint controls are removed. Show solution remains a distinct assisted action. Rating settlement and previously saved data are unchanged. AI calibration remains the next milestone.
+
+
+## 0.19.9 — Puzzle diversity (build 95)
+
+Keep 2–5 own moves and existing Elo ledger. Expanded puzzles use legal game prefixes and exact adversarial search. Capture and defense (survive a specified number of turns including the final enemy reply) complement forced wins. Support fifteen family layouts. Selection considers recent black/king/guard mix. Hint highlights origin and destination(s), never plays moves or draws arrows; first use settles the existing assisted penalty. Offline builder targets 360 new verified tasks under a bounded time budget; actual count and coverage are printed, not guaranteed. Existing progress and canonical IDs remain unchanged.
