@@ -13,7 +13,14 @@ function expansionSearch(e,side,goal,options={}){
  const deadline=Date.now()+(options.ms??1500),limit=options.work??160000;let work=0;
  const cache=new Map(),met=g=>expandedGoal(e,g,side,goal);
  function step(g,m){if(++work>limit||((work&63)===0&&Date.now()>deadline))throw Error('Expansion budget');return e.record(g,m)}
- const moves=g=>e.moves(g.b,g.turn);
+ const moves=g=>e.moves(g.b,g.turn).sort((a,b)=>{
+  const k=g.b.indexOf(3),d=m=>Math.abs(m.at(-1)%e.n-k%e.n)+Math.abs(Math.floor(m.at(-1)/e.n)-Math.floor(k/e.n));
+  return g.turn===2?(g.b[b[0]]===3?1:0)-(g.b[a[0]]===3?1:0):d(a)-d(b)
+ });
+ // Most bad moves have an immediate tactical refutation. Check those
+ // before entering the expensive universal reply search.
+ const directLoss=q=>goal.kind==='hold'&&moves(q).some(m=>{const z=e.apply(q.b,m);return z.win===q.turn});
+
  function exists(g,left){
   if(met(g))return true;if(g.win||left<1)return false;
   const k=left+'|'+g.log.length+'|'+g.keys.slice().sort().join('|')+'|'+g.keys.at(-1);if(cache.has(k))return cache.get(k);
@@ -24,8 +31,10 @@ function expansionSearch(e,side,goal,options={}){
  }
  function after(q,left){
   if(met(q))return true;if(q.win||left<1||left===1&&goal.kind!=='hold')return false;
+  if(directLoss(q))return false;
   const replies=moves(q);if(!replies.length)return false;
-  for(const r of replies){const z=step(q,r);if(!met(z)&&(z.win||left<=1||!exists(z,left-1)))return false}return true;
+  const next=[];for(const r of replies){const z=step(q,r);if(met(z))continue;if(z.win||left<=1)return false;next.push(z)}
+  for(const z of next)if(!exists(z,left-1))return false;return true;
  }
  function solutions(g,left,max=Infinity){
   if(g.win||left<1)return [];const result=[];
@@ -38,7 +47,7 @@ function expansionSearch(e,side,goal,options={}){
    if(z.win||left<1||!exists(z,left)){if(refute)return {reply:m,z,solutions:[],score,refuted:true};throw Error('Unproved expansion branch')}
    const next=solutions(z,left);
    if(!best||next.length<best.solutions.length)best={reply:m,z,solutions:next,score};
-   if(next.length===1&&!refute)break;
+   if(!refute)break;
   }return best||terminal||null;
  }
  function tree(g,left,sols){
@@ -74,7 +83,7 @@ function expansionReplyPlan(e,g,side,left,goal,options={}){
  const solver=expansionSearch(e,side,goal,options);
  try{
   const b=solver.bestReply(g,left,true);if(!b)return null;
-  let tree=null;if(b.solutions.length)try{tree=solver.tree(b.z,left,b.solutions)}catch(err){if(err.message!=='Expansion budget')throw err}
+  let tree=null;if(b.solutions.length)try{tree=solver.tree(b.z,left,b.solutions)}catch(err){if(err.message!=='Expansion budget')throw err;if(options.baseline){const old=options.baseline;return {m:old.reply,solutions:old.solutions,tree:old.tree,exact:false}}}
   return {m:b.reply,solutions:b.solutions,tree,exact:true};
  }catch(err){
   if(err.message!=='Expansion budget')throw err;

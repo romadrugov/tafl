@@ -195,7 +195,7 @@ function requestProcedural(){
   };
   w.onmessage=e=>finish(e.data);w.onerror=()=>finish(null);proceduralWatchdog=setTimeout(()=>finish(null),5000);
   const anchors=[...ENDLESS_RESERVE,...TACTICS_ARCHIVE,...proceduralStore.queue].filter(p=>FAMILY_MODES.includes(p.mode));
- const categories=proceduralStore.categories||[],weights={black:.5,king:.25,guard:.25},category=['black','guard','king'].sort((a,b)=>(weights[b]*(categories.length+1)-categories.filter(x=>x===b).length)-(weights[a]*(categories.length+1)-categories.filter(x=>x===a).length))[0];
+ const categories=proceduralStore.categories||[],weights={black:.5,king:.25,guard:.25},category=['black','guard','king'].sort((a,b)=>(weights[b]*(categories.length+1)-categories.filter(x=>x===b).length)-(weights[a]*(categories.length+1)-categories.filter(x=>x===a).length))[Math.floor(proceduralRounds/3)%3];
   w.postMessage({anchors,request:{depth,category,layouts:expansionLayouts(FAMILY_MODES,familySizes,familyEngine),seed:proceduralStore.seed,ms:1600,attempts:24,work:120000,seen:[...proceduralStore.seen,...TACTICS_ARCHIVE.map(proceduralKey),...ENDLESS_RESERVE.map(proceduralKey),...proceduralStore.queue.map(p=>p.key)],motifs:[...proceduralStore.motifs,...ENDLESS_RESERVE.map(p=>p.motif),...proceduralStore.queue.map(p=>p.motif)]}});
  }catch{if(proceduralWorker)proceduralWorker.terminate();proceduralWorker=null;if(proceduralWatchdog!==null)clearTimeout(proceduralWatchdog);proceduralWatchdog=null;proceduralRequest=false;updateProceduralUI();scheduleProcedural()}
  updateProceduralUI();

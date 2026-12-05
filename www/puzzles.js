@@ -176,6 +176,7 @@ function puzzleStrategicReply(s,g,baseline=null){
  const instant=legal.find(m=>s.e.record(g,m).win===g.turn);
  if(instant)return Promise.resolve({m:instant,solutions:[],tree:null,exact:true});
  const stored=baseline?.reply&&legal.some(m=>m.join()===baseline.reply.join())?baseline:null;
+ if(s.p.goal&&stored)return Promise.resolve({m:stored.reply,solutions:stored.solutions,tree:stored.tree,exact:true});
  const fallback=()=>stored?{m:stored.reply,solutions:stored.solutions,tree:stored.tree,exact:false}:{m:proceduralResistanceMoves(s.e,g)[0].m,solutions:[],tree:null,exact:false};
  return new Promise(resolve=>{
   let timer=null,w=null,done=false;
