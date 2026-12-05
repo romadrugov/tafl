@@ -25,6 +25,7 @@ function expansionSearch(e,side,goal,options={}){
   if(met(g))return true;if(g.win||left<1)return false;
   const k=left+'|'+g.log.length+'|'+g.keys.slice().sort().join('|')+'|'+g.keys.at(-1);if(cache.has(k))return cache.get(k);
   let ok=false;const children=[];
+  if(goal.kind==='material'&&left===1){const need=goal.target-(goal.start-expandedMaterial(e,g.b,side));for(const m of moves(g)){if(e.apply(g.b,m).cap.length<need)continue;if(met(step(g,m))){ok=true;break}}if(cache.size<30000)cache.set(k,ok);return ok}
   for(const m of moves(g)){const q=step(g,m);if(met(q)){ok=true;break}if(!q.win&&(left>1||goal.kind==='hold'))children.push(q)}
   if(!ok)for(const q of children){if(after(q,left)){ok=true;break}}
   if(cache.size<30000)cache.set(k,ok);return ok;
@@ -67,8 +68,9 @@ function expansionCandidate(Engine,layout,g,depth,kind,options={}){
  const solver=expansionSearch(e,side,goal,options);
  try{
   if(kind!=='hold'&&solver.exists(g,depth-1))return null;
-  const sols=solver.solutions(g,depth,5);
-  if(!sols.length||sols.length>4||kind==='force'&&sols.length!==1||e.moves(g.b,side).length<sols.length+3)return null;
+  const sols=solver.solutions(g,depth,9);
+  if(!sols.length||sols.length>8||kind==='force'&&sols.length!==1||e.moves(g.b,side).length<sols.length+3||kind!=='force'&&sols.length>Math.max(2,Math.floor(e.moves(g.b,side).length*.3)))return null;
+  if(side===2&&options.category==='guard'&&sols.some(m=>g.b[m[0]]===3))return null;
   const category=side===1?'black':g.b[sols[0][0]]===3?'king':'guard';
   if(options.category&&category!==options.category)return null;
   if(kind==='force'&&side===2&&depth===2&&category==='king'){
@@ -99,7 +101,7 @@ function expansionGenerate(Engine,anchors,request={}){
  function examine(layout,g,kind){
   if(Date.now()-start>=ms||g.win||category==='black'&&g.turn!==1||category&&category!=='black'&&g.turn!==2)return null;
   const key=proceduralKey({mode:layout.mode,turn:g.turn,board:g.b.join('')});if(seen.has(key))return null;
-  const p=expansionCandidate(Engine,layout,g,depth,kind,{category,target:depth>=4?3:2,work:request.work??120000,ms:Math.min(request.candidateMs??180,Math.max(1,ms-(Date.now()-start)))});
+  const p=expansionCandidate(Engine,layout,g,depth,kind,{category,target:request.target??(depth>=4?2:1),work:request.work??120000,ms:Math.min(request.candidateMs??180,Math.max(1,ms-(Date.now()-start)))});
   return p&&!motifs.has(p.motif)?p:null;
  }
  const kinds=request.kind?[request.kind]:['hold','material','force'];
