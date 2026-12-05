@@ -7,7 +7,7 @@ function resultMetrics(log){
  for(const l of log){if(l.s!==1&&l.s!==2)continue;sides[l.s].moves++;sides[l.s].captures+=Number.isFinite(l.cap)?l.cap:0}
  return {sides,moves:sides[1].moves+sides[2].moves,captures:sides[1].captures+sides[2].captures};
 }
-function resultName(side){return opponent==='local'?sideName(side):side===human?t('you'):t('ai')}
+function resultName(side){return opponent==='local'?sideName(side):side===human?t('you'):aiName()}
 function closeResult(){ const wasOpen=!$('resultModal').hidden;$('resultModal').hidden=true;resultHistoryReturn=false;if(wasOpen&&hist.at(-1)?.win&&!$('game').hidden)$('menuBtn').focus({preventScroll:true}) }
 function resetResult(){closeResult();resultSeen=null}
 function renderResultSheet(g){$('newGameAction').textContent=offlineWord('rematch');

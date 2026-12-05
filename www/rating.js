@@ -7,6 +7,7 @@ const BOT_RATINGS=Object.freeze([600,1200,1325,1450]),RATING_VERSION=1;
 const RATED_STRENGTHS=Object.freeze([400,500,600,700,800,900,1000,1100,1200,1250,1325,1400,1450]);
 function strengthLevel(strength){return strength<=800?0:strength<=1250?1:strength<=1400?2:3}
 let ratedChoice=true,matchRating=null;
+function aiName(value=matchRating?.bot??BOT_RATINGS[level]){return 'AI '+(Number.isFinite(value)?value:'—')}
 const ratingWords={
  en:{matched:'Matched opponent',rated:'Rated game',ratedGames:'Rated games',peak:'Highest rating',rating:'Game rating',undo:'Undo makes this game unrated.'},
  ru:{matched:'Подобранный соперник',rated:'Рейтинговая партия',ratedGames:'Рейтинговых партий',peak:'Максимальный рейтинг',rating:'Игровой рейтинг',undo:'После отмены хода партия не влияет на рейтинг.'},

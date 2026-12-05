@@ -192,3 +192,11 @@ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])){padding-top:var(
 #puzzleResultModal .resultButtons button{width:100%;min-height:46px}
 #puzzleResultReopen{width:100%}
 @media(max-height:550px) and (orientation:landscape){#puzzleResultMedal{display:none}#puzzleResultTitle{font-size:23px}#puzzleResultModal .resultButtons{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#puzzleResultModal .resultButtons button{min-height:38px}}
+
+/* Stable board geometry while the response status appears and disappears. */
+#puzzleFeedback{box-sizing:border-box;flex:0 0 36px;min-height:36px;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;padding:0 2px;margin:0;overflow:hidden}
+#puzzleFeedback.puzzleThinking::after{flex:0 0 10px;margin-left:0}
+#puzzlePlayView .puzzleObjective h3{min-height:2.5em}
+.puzzleFooter button:not(#puzzleFinish){min-width:0;min-height:52px}
+.puzzleFooter #puzzleRestart{flex:1 1 0}
+@media(orientation:landscape) and (max-height:550px){#puzzleFeedback{height:30px;min-height:30px}.puzzleFooter button:not(#puzzleFinish){min-height:40px}}

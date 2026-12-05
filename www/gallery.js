@@ -96,7 +96,6 @@ function bindGridCard(card,k){
 let galleryGame=null;
 function closeGalleryGame(){ $('galleryGameModal').hidden=true;galleryGame=null;}
 let savedFamily=null;
-function savedManagerButton(k){const b=document.createElement('button');b.type='button';b.className='savedManage';b.hidden=!savedGames(k).length;b.title=offlineWord('saved');b.setAttribute('aria-label',b.title);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4zM8 9h8m-8 4h8"/></svg>';b.onclick=()=>openSavedGames(k);return b}
 function closeSavedGames(){$('savedGamesModal').hidden=true;savedFamily=null}
 function openSavedGames(k){savedFamily=k;$('savedGamesTitle').textContent=offlineWord('saved')+' · '+(variants[k]?.title||k);$('savedGamesClose').setAttribute('aria-label',t('close'));$('savedGamesModal').hidden=false;renderSavedGames()}
 function renderSavedGames(){
@@ -105,13 +104,13 @@ function renderSavedGames(){
  for(const d of rows){
   const row=document.createElement('div');row.className='savedGameRow';row.dataset.gameId=d.gameId;
   const play=document.createElement('button');play.type='button';play.className='savedGameOpen';const n=d.boardSize??d.customConfig?.boardSize??variants[k]?.n;
-  const title=document.createElement('strong'),info=document.createElement('small');title.textContent=(n?n+'×'+n+' · ':'')+t(d.opponent==='local'?'vsLocal':'vsBot');info.textContent=(d.opponent==='ai'?offlineWord(d.rating?'rated':'casual')+' · ':'')+d.moves.length+' '+t('moves')+(d.clock?.limit?' · '+d.clock.limit+' '+t('clockMinutes'):'')+(d.updatedAt?' · '+new Date(d.updatedAt).toLocaleDateString(lang):'');play.append(title,info);play.onclick=()=>{closeSavedGames();closeGalleryManage();$('settingsModal').hidden=true;resume(k,d.opponent,d.gameId)};
+  const title=document.createElement('strong'),info=document.createElement('small');title.textContent=(n?n+'×'+n+' · ':'')+(d.opponent==='local'?t('vsLocal'):aiName(d.rating?.bot??BOT_RATINGS[d.level]));info.textContent=(d.opponent==='ai'?offlineWord(d.rating?'rated':'casual')+' · ':'')+d.moves.length+' '+t('moves')+(d.clock?.limit?' · '+d.clock.limit+' '+t('clockMinutes'):'')+(d.updatedAt?' · '+new Date(d.updatedAt).toLocaleDateString(lang):'');play.append(title,info);play.onclick=()=>{closeSavedGames();closeGalleryManage();$('settingsModal').hidden=true;resume(k,d.opponent,d.gameId)};
   const del=document.createElement('button');del.type='button';del.className='savedGameDelete';del.setAttribute('aria-label',offlineWord('delete'));del.title=offlineWord('delete');del.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>';
   del.onclick=()=>{row.replaceChildren();const msg=document.createElement('p');msg.textContent=offlineWord('confirm');const yes=document.createElement('button'),no=document.createElement('button');yes.type=no.type='button';yes.className='danger';yes.textContent=offlineWord('delete');no.textContent=t('cancel');yes.onclick=()=>{if(deleteSaved(d.gameId)){refreshSave();renderSavedGames()}else msg.textContent=t('deleteError')};no.onclick=renderSavedGames;row.append(msg,yes,no)};
   row.append(play,del);root.append(row);
  }
 }
-function continueSaved(k){const rows=savedGames(k);if(rows.length===1)resume(k,rows[0].opponent,rows[0].gameId);else if(rows.length)openSavedGames(k)}
+function continueSaved(k){if(savedGames(k).length)openSavedGames(k)}
 function openGalleryGame(k){
  if(!galleryModes().includes(k))return;
  galleryGame=k;const source=$('variants').querySelector('[data-variant="'+k+'"]');
@@ -127,7 +126,7 @@ function openGalleryGame(k){
   action(tw('hide'),'gallerySecondary',()=>setTutorialVisible(false));
  }else{
   const ai=!!readSave(k,'ai'),local=!!readSave(k,'local');
-  if(ai||local){action(t('continue'),'primary',()=>continueSaved(k));action(offlineWord('saved'),'gallerySecondary',()=>openSavedGames(k))}
+  if(ai||local)action(t('continue'),'primary',()=>continueSaved(k));
   action(t('new'),ai||local?'gallerySecondary':'primary',()=>setup(k));
   if(isCustom(k))action(ct('edit'),'gallerySecondary',()=>openConstructor(k));
  }

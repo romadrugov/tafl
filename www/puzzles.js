@@ -257,20 +257,17 @@ function renderPuzzle(){
  $('puzzleStageLabel').parentElement.hidden=s.tactical;
  if(s.procedural){const header=$('puzzleHeaderCount'),value=String(proceduralRating()),changed=header.dataset.rating!==value;header.dataset.rating=value;header.replaceChildren(document.createTextNode(value));if(s.points){const delta=document.createElement('small');delta.className=s.points>0?'statWin':'statLoss';delta.textContent=ratingSign(s.points);header.append(delta)}if(changed&&s.points)animatePanel(header);$('puzzleHeaderCount').setAttribute('aria-label',prw('rating')+': '+proceduralRating())}else if(s.tactical){$('puzzleHeaderCount').textContent=TACTICS_DATA.filter(p=>progress[p.id]?.status==='solved').length+'/'+TACTICS_DATA.length;}
  else{$('puzzleHeaderCount').textContent=(level.tasks.findIndex(x=>x.id===p.id)+1)+'/'+level.total;$('puzzleStageLabel').textContent=jw('level')+' '+(level.index+1)+' · '+jw('stages')[level.index];$('puzzleTaskCounter').textContent='';for(const task of level.tasks){const step=document.createElement('i');step.className=progress[task.id]?.status==='solved'?'solved':task.id===p.id?'current':'';steps.append(step)}}
- const side=$('puzzleVariant');side.className='piece '+(p.turn===1?'black':'white');side.setAttribute('aria-label',t(p.turn===1?'attack':'defend'));$('puzzleTask').textContent=puzzleObjectiveText(p,s.finished?p.depth:s.remaining);const deliveryNote=s.procedural&&!s.finished&&(s.proceduralReview||!s.ratedEligible||s.ratedSettled)?eloWord('unrated'):'';$('puzzleInstruction').hidden=!deliveryNote;$('puzzleInstruction').textContent=deliveryNote;
+ const side=$('puzzleVariant');side.className='piece '+(p.turn===1?'black':'white');side.setAttribute('aria-label',t(p.turn===1?'attack':'defend'));$('puzzleTask').textContent=puzzleObjectiveText(p,s.finished?p.depth:s.remaining);
  const b=s.path.length?e.apply(g.b,s.path).b:g.b,board=$('puzzleBoard'),from=s.path.at(-1)??s.selected;
  const legal=!s.finished&&!s.locked&&from>=0?e.moves(g.b,g.turn).filter(m=>s.path.length?s.path.every((x,j)=>m[j]===x):m[0]===from):[];
  const targets=!s.finished&&!s.locked&&from>=0?(s.path.length?e.continuations(b,from):e.dest(b,from)):[];
  board.style.gridTemplateColumns='repeat('+e.n+',minmax(0,1fr))';
  if(board.children.length!==e.L){board.replaceChildren();for(let i=0;i<e.L;i++){const cell=document.createElement('button');cell.type='button';cell.dataset.cell=String(i);cell.onclick=()=>puzzleClick(i);board.append(cell)}}
- const hinted=s.hint?s.solutions.find(m=>s.path.length?s.path.every((x,j)=>m[j]===x):m[0]===from)||s.solutions[0]:null;
- const mark=hinted?(s.path.length?hinted[s.path.length]:from===hinted[0]?hinted[1]:hinted[0]):-1;
- b.forEach((v,i)=>{const c=board.children[i];c.className='sq '+((i%e.n+Math.floor(i/e.n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'')+(s.last.includes(i)?'last ':'')+(s.selected===i?'sel ':'')+(s.cap.includes(i)?'cap ':'')+(mark===i?'tutorialTarget':'');c.setAttribute('aria-label',e.name(i));c.disabled=s.finished||s.locked;c.innerHTML=squareIcon(e,i)+(v?'<span class="piece '+pieceClass(v)+'">'+pieceIcon(v)+'</span>':targets.includes(i)?'<span class="dot"></span>':'')});
- $('puzzleFeedback').hidden=!s.message||s.message==='wrong'||(s.procedural&&s.finished);$('puzzleFeedback').textContent=s.message==='failed'?failureWords[lang]?.failed||failureWords.en.failed:s.message&&s.message!=='wrong'?pz(s.message):'';if(s.procedural&&s.finished)$('puzzleFeedback').textContent+=' · '+(s.points?ratingSign(s.points)+' ('+s.ratingBefore+' → '+s.ratingAfter+')':eloWord('unrated'));$('puzzleFeedback').className=s.failed?'puzzleWrong':s.finished?'puzzleCorrect':s.message==='reply'?'puzzleThinking':s.message==='wrong'?'puzzleWrong':'';if(s.finished&&!s.failed&&!s.resultAnimated){s.resultAnimated=true;animatePanel($('puzzleFeedback'));animatePanel($('puzzleTaskSteps'))}
- for(const [id,key] of [['puzzleHint','hint'],['puzzleSolution','solution'],['puzzleRetry','retry'],['puzzleNext','next'],['puzzleFinish','finish']])$(id).textContent=pz(key);
- if(s.offLine&&!s.finished){$('puzzleHint').textContent=(failureWords[lang]||failureWords.en).hintRestart;}
+ b.forEach((v,i)=>{const c=board.children[i];c.className='sq '+((i%e.n+Math.floor(i/e.n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'')+(s.last.includes(i)?'last ':'')+(s.selected===i?'sel ':'')+(s.cap.includes(i)?'cap ':'');c.setAttribute('aria-label',e.name(i));c.disabled=s.finished||s.locked;c.innerHTML=squareIcon(e,i)+(v?'<span class="piece '+pieceClass(v)+'">'+pieceIcon(v)+'</span>':targets.includes(i)?'<span class="dot"></span>':'')});
+ const feedbackVisible=!!s.message&&s.message!=='wrong'&&!(s.procedural&&s.finished);$('puzzleFeedback').hidden=false;$('puzzleFeedback').style.visibility=feedbackVisible?'visible':'hidden';$('puzzleFeedback').textContent=s.message==='failed'?failureWords[lang]?.failed||failureWords.en.failed:s.message&&s.message!=='wrong'?pz(s.message):'';if(s.procedural&&s.finished)$('puzzleFeedback').textContent+=' · '+(s.points?ratingSign(s.points)+' ('+s.ratingBefore+' → '+s.ratingAfter+')':eloWord('unrated'));$('puzzleFeedback').className=s.failed?'puzzleWrong':s.finished?'puzzleCorrect':s.message==='reply'?'puzzleThinking':s.message==='wrong'?'puzzleWrong':'';if(s.finished&&!s.failed&&!s.resultAnimated){s.resultAnimated=true;animatePanel($('puzzleFeedback'));animatePanel($('puzzleTaskSteps'))}
+ for(const [id,key] of [['puzzleSolution','solution'],['puzzleRetry','retry'],['puzzleNext','next'],['puzzleFinish','finish']])$(id).textContent=pz(key);
  $('puzzleRestart').hidden=s.finished;$('puzzleRestart').disabled=s.locked;$('puzzleRestartLabel').textContent=({en:'Restart',ru:'Заново',es:'Reiniciar'})[lang]||'Restart';$('puzzleRestart').setAttribute('aria-label',$('puzzleRestartLabel').textContent);
- $('puzzleHint').hidden=s.finished;$('puzzleSolution').hidden=s.finished||!s.solutions.length;$('puzzleHint').disabled=s.locked;$('puzzleSolution').disabled=s.locked;
+ $('puzzleSolution').hidden=s.finished;$('puzzleSolution').disabled=s.locked||!s.solutions.length;
  $('puzzleStageReward').hidden=!s.stageCompleted;$('puzzleRewardTitle').textContent=journey.complete?jw('finished'):jw('complete');$('puzzleRewardText').textContent=journey.complete?jw('all'):jw('reward');if(s.finished&&level?.complete)$('puzzleNext').textContent=journey.complete||puzzleLevel===PUZZLE_STAGES.length-1?jw('path'):jw('nextLevel');
  if(s.procedural)$('puzzleNext').textContent=s.finished?pw('next'):prw('skip');$('puzzleRetry').hidden=s.procedural||!s.finished;$('puzzleNext').hidden=s.procedural?s.finished:!s.finished;$('puzzleResultReopen').hidden=!s.procedural||!s.finished;$('puzzleResultReopen').textContent=rt('reopen');$('puzzleNext').disabled=s.locked;$('puzzleFinish').hidden=!s.path.length||s.locked||s.finished;$('puzzleFinish').disabled=!legal.some(m=>m.length===s.path.length);
  if(s.procedural&&s.finished&&!s.locked){if(!s.resultSeen){s.resultSeen=true;openPuzzleResult()}else if(!$('puzzleResultModal').hidden)renderPuzzleResult(s)}
@@ -291,8 +288,6 @@ function renderPuzzleResult(s){
  $('puzzleResultRatingLabel').textContent=prw('rating');
  $('puzzleResultBefore').textContent=rated?entry.before:'';$('puzzleResultAfter').textContent=rated?entry.after:'';
  const delta=$('puzzleResultDelta');delta.textContent=rated?ratingSign(entry.delta):'';delta.className=rated?(entry.delta>0?'statWin':entry.delta<0?'statLoss':'statDraw'):'';
- $('puzzleResultMoves').textContent=Math.max(0,s.p.depth-s.remaining);$('puzzleResultBudget').textContent=s.p.depth;
- $('puzzleResultMovesLabel').textContent=puzzleResultWord('used');$('puzzleResultBudgetLabel').textContent=puzzleResultWord('budget');
  $('puzzleResultNext').textContent=pw('next');$('puzzleResultRetry').textContent=pz('retry');$('puzzleResultRetry').hidden=won;
  $('puzzleResultHome').textContent=puzzleResultWord('home');$('puzzleResultClose').setAttribute('aria-label',rt('inspect'));$('puzzleResultClose').title=rt('inspect');
 }
@@ -306,7 +301,7 @@ function closePuzzleResult(focus=true){
 }
 function showPuzzleWrong(){
  const s=puzzleSession;if(!s)return;
- $('puzzleWrongTitle').textContent=ww('title');$('puzzleWrongText').textContent=ww('text');$('puzzleWrongRetry').textContent=pz('retry');$('puzzleWrongHint').textContent=pz('hint');$('puzzleWrongSolution').textContent=pz('solution');$('puzzleWrongSkip').textContent=ww('skip');$('puzzleWrongSkip').hidden=!s.tactical;
+ $('puzzleWrongTitle').textContent=ww('title');$('puzzleWrongText').textContent=ww('text');$('puzzleWrongRetry').textContent=pz('retry');$('puzzleWrongSolution').textContent=pz('solution');$('puzzleWrongSkip').textContent=ww('skip');$('puzzleWrongSkip').hidden=!s.tactical;
  $('puzzlePlayView').inert=true;$('puzzleWrongDialog').hidden=false;$('puzzleWrongRetry').focus({preventScroll:true});
 }
 function hidePuzzleWrong(){
@@ -316,12 +311,10 @@ function hidePuzzleWrong(){
 function initPuzzles(){
  $('puzzleResultClose').onclick=()=>closePuzzleResult();$('puzzleResultModal').onclick=ev=>{if(ev.target===$('puzzleResultModal'))closePuzzleResult()};$('puzzleResultReopen').onclick=openPuzzleResult;$('puzzleResultNext').onclick=puzzleNext;$('puzzleResultRetry').onclick=()=>{const s=puzzleSession;if(s?.finished&&s.failed){closePuzzleResult(false);puzzleRestart(s)}};$('puzzleResultHome').onclick=()=>{closePuzzleResult(false);puzzleBack()};
  $('puzzleWrongRetry').onclick=()=>{hidePuzzleWrong();if(puzzleSession)renderPuzzle()};
- $('puzzleWrongHint').onclick=()=>{hidePuzzleWrong();$('puzzleHint').click()};
  $('puzzleWrongSolution').onclick=()=>{hidePuzzleWrong();puzzleReveal()};
  $('puzzleWrongSkip').onclick=()=>{const s=puzzleSession;hidePuzzleWrong();if(s?.procedural){puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural()}else if(s?.tactical)nextTactic(s.p.id)};
 
  $('puzzleOpen').onclick=openPuzzles;$('navGames').onclick=()=>{if(!$('puzzlePage').hidden)closePuzzles()};$('puzzleBack').onclick=puzzleBack;
- $('puzzleHint').onclick=()=>{let s=puzzleSession;if(!s||s.locked||s.finished)return;if(!s.solutions.length){puzzleRestart(s);s=puzzleSession}if(!s)return;settleProcedural(s,'assisted');s.assisted=true;s.hint=true;s.selected=-1;s.path=[];s.message='';checkpointPuzzle(s);renderPuzzle()};
  $('puzzleRestart').onclick=()=>{if(puzzleSession&&!puzzleSession.finished&&!puzzleSession.locked)puzzleRestart(puzzleSession)};$('puzzleSolution').onclick=puzzleReveal;$('puzzleRetry').onclick=()=>{if(puzzleSession)puzzleRestart(puzzleSession)};$('puzzleNext').onclick=puzzleNext;
  $('puzzleFinish').onclick=()=>{const s=puzzleSession;if(s?.path.length&&!s.locked)puzzleSubmit(s.path)};
  initProcedural();syncPuzzleLabels();syncBottomNav();

@@ -340,3 +340,8 @@ Replace the setup checkbox appearance with an accessible animated on/off switch.
 ## 0.19.7 — Random, rematch, independent saves and haptics (build 93)
 
 Random side resolves once at game start; saved and rematched games retain the actual side. Rematch uses exact previous rules and a small tie-breaking preference against the previous bot opening in the same position, without overriding forced wins or proven safety. Saves use unique game IDs, migrate old slots write-first, and can be individually resumed or deleted with confirmation. New games no longer overwrite previous saves. Haptics use Capacitor Haptics on native Android and a vibration fallback where available; preference is persisted. Completed game review and progress export/import (potential Google account synchronization) are deferred. Next milestone: AI strength, board balance and rules audit.
+
+
+## 0.19.8 — Gallery and puzzle polish (build 94)
+
+AI names display their fixed match Elo (casual levels use existing nominal strength anchors). Prevent root horizontal scrolling while keeping the gallery carousel scrollable. Continue opens saved games, including a single save, for selection and deletion; remove duplicate saved-game controls. Puzzle result sheets omit move counts, the response status reserves space, and practice labels and Hint controls are removed. Show solution remains a distinct assisted action. Rating settlement and previously saved data are unchanged. AI calibration remains the next milestone.

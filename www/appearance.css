@@ -865,3 +865,13 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #men
 
 /* Grid cards already expose save management in their detail sheet; avoid a third tiny utility button. */
 .galleryGrid .galleryTileTop .savedManage{display:none!important}
+
+/* Keep the root viewport stationary; only the game card strip may scroll horizontally. */
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
+main,#menu,#galleryStage{min-width:0;max-width:100%}
+#galleryStage:not(.gridView){overflow-x:clip}
+#galleryStage:not(.gridView) #variants{box-sizing:border-box;width:100%;max-width:100%;margin-inline:0;padding-inline:5%;scroll-padding-inline:5%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#galleryStage .galleryToolbar{flex-shrink:0;min-width:0;max-width:100%;box-sizing:border-box}
+#galleryStage .galleryFilters{min-width:0;flex-shrink:1}
+#galleryStage .galleryFilters button{min-width:0}
+#galleryStage .galleryTools{flex-shrink:0}
