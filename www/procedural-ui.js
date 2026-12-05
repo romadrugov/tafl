@@ -142,7 +142,7 @@ function renderPuzzleDashboard(){
  $('puzzleHistoryMore').hidden=history.length<=puzzleHistoryLimit;$('puzzleHistoryMore').textContent=pp('more');renderPuzzleHistoryList($('puzzleRecentList'),history,puzzleHistoryLimit);
 }
 function renderPuzzleHistoryList(list,history,limit){
- list.replaceChildren();
+ const fmt=n=>new Intl.NumberFormat(lang).format(n);list.replaceChildren();
  for(const result of history.slice(-limit).reverse()){
   const row=document.createElement('div'),icon=document.createElement('span'),info=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small'),points=document.createElement('strong');
   row.className='puzzleHistoryRow';row.dataset.outcome=result.outcome;icon.className='puzzleHistoryIcon';icon.setAttribute('aria-hidden','true');icon.textContent={solved:'✓',failed:'×',assisted:'?',skipped:'›',restarted:'↻'}[result.outcome];
