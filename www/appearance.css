@@ -868,7 +868,7 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #men
 
 /* Keep the root viewport stationary; only the game card strip may scroll horizontally. */
 html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
-main,#menu,#galleryStage{min-width:0;max-width:100%}
+main{min-width:0;max-width:min(640px,100%)}#menu,#galleryStage{min-width:0;max-width:100%}
 #galleryStage:not(.gridView){overflow-x:clip}
 #galleryStage:not(.gridView) #variants{box-sizing:border-box;width:100%;max-width:100%;margin-inline:0;padding-inline:5%;scroll-padding-inline:5%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 #galleryStage .galleryToolbar{flex-shrink:0;min-width:0;max-width:100%;box-sizing:border-box}

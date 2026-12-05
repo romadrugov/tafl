@@ -296,7 +296,7 @@ assert.equal(await page.evaluate(()=>level),3);
 assert.match(await page.locator('#levels [data-value="3"]').textContent(),/^Impossible(?:2200)?$/);
 await page.evaluate(()=>{clockChoice=0;human=1;(ratedChoice=false,clearSave(mode,opponent),start());stop();persist();render()});
 assert.equal(await page.evaluate(()=>readSave('brandubh','ai').level),3);
-assert.equal(await page.locator('#whiteMeta').textContent(),'Impossible');
+assert.equal(await page.locator('#whiteLabel').textContent(),'AI 1450');assert(await page.locator('#whiteMeta').isHidden());
 await page.evaluate(()=>menu());await page.evaluate(()=>resume('brandubh','ai'));assert.equal(await page.evaluate(()=>level),3);
 await page.evaluate(()=>{menu();$('statsBtn').click()});await page.locator('#profileStatsTab').click();assert.equal(await page.locator('#statsLevel option[value="3"]').textContent(),'Impossible');
 await page.locator('#statsBack').click();
