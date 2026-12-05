@@ -1,0 +1,131 @@
+/* TAFL Club UI primitives, v1. Loaded after the feature styles.
+ * Keep geometry of actual game boards, seats and timers in feature CSS.
+ * The existing theme palette supplies semantic color tokens.
+ */
+:root{
+ --ui-space-1:4px;--ui-space-2:8px;--ui-space-3:12px;--ui-space-4:16px;--ui-space-5:20px;--ui-space-6:24px;
+ --ui-gutter:16px;--ui-control:44px;--ui-action:49px;--ui-radius:12px;--ui-card-radius:16px;--ui-sheet-radius:20px;
+ --ui-label:13px;--ui-body:14px;--ui-heading:18px;--ui-title:20px;--ui-weight:650;
+ --ui-surface:var(--panel);--ui-control-fill:var(--panel2);--ui-stroke:var(--line);--ui-selected:var(--gold);--ui-selected-ink:#292217;
+ --ui-ease:cubic-bezier(.2,.75,.2,1);--ui-duration:200ms;
+}
+@media(max-width:350px){:root{--ui-gutter:12px;--ui-space-5:16px;--ui-label:12px}}
+/* Typography: section labels, content headings and screen titles. */
+#setupCard .sectionHead h2,#setupCard #ratedChoiceLabel,#statsFilters label,#settingsModal .settingsLine>label,#constructorPage .constructorField>label,#constructorPage .constructorField>span,#constructorPage .constructorToggle>label{
+ font-size:var(--ui-label);font-weight:var(--ui-weight);line-height:1.3;color:var(--muted)
+}
+#statsPage .statsScroll h3,#constructorRules h3,.guideSection h3{font-size:var(--ui-heading);font-weight:720;line-height:1.25}
+#statsPage .guideHead h2,#guidePage .guideHead h2,#constructorPage .constructorHead h2,#puzzlePage .puzzleHeader h2,#setupStage .setupHead h2{font-size:var(--ui-title);font-weight:720;line-height:1.2;letter-spacing:-.25px}
+/* Setup: sections separated by whitespace, not rules. Rated belongs visually to Game mode. */
+#setupCard{padding:var(--ui-space-4);gap:var(--ui-space-5);border-radius:var(--ui-card-radius)}
+#setupCard #opponentPanel,#setupCard .section.setupOption{padding:0;border:0;gap:var(--ui-space-2);margin:0}
+#setupCard #ratedPanel{margin-top:calc(-1 * var(--ui-space-3));padding:0;border:0}
+#setupCard #ratedPanel .ratedChoiceRow{min-height:var(--ui-control);padding:0 1px;font-weight:var(--ui-weight);gap:var(--ui-space-3)}
+#setupCard .sectionHead{margin:0}
+#setupCard .choices{gap:var(--ui-space-2)}
+#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip:not(.primary){border-radius:var(--ui-radius);min-height:var(--ui-control)}
+#setupCard #opponents .opponentChoice strong{font-size:var(--ui-label)}
+#setupCard #randomSideChoice{display:flex;align-items:center;justify-content:center;gap:3px}
+#randomSideChoice svg{width:15px;height:15px;flex-shrink:0}
+#setupActions{border:0;padding-top:var(--ui-space-2)}
+#setupActions #play{min-height:var(--ui-action);border-radius:var(--ui-radius)}
+#setupCard :is(#sidePanel,#levelPanel,#playersPanel,#clockPanel,#ratedPanel):not([hidden]){animation:uiReveal var(--ui-duration) var(--ui-ease) both}
+@keyframes uiReveal{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+/* Shared switches: boolean settings only; checkbox membership lists remain checkboxes. */
+:root :is(#setupCard,#settingsModal,#constructorPage) input[role=switch][type=checkbox]{
+ appearance:none;-webkit-appearance:none;position:relative;flex:0 0 44px;width:44px;height:26px;margin:0 2px;
+ border:1px solid var(--ui-stroke);border-radius:999px;background:var(--ui-control-fill);cursor:pointer;
+ transition:background-color var(--ui-duration) ease,border-color var(--ui-duration) ease
+}
+:root :is(#setupCard,#settingsModal,#constructorPage) input[role=switch][type=checkbox]::before{
+ content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);
+ transition:transform var(--ui-duration) var(--ui-ease),background-color var(--ui-duration) ease
+}
+:root :is(#setupCard,#settingsModal,#constructorPage) input[role=switch][type=checkbox]:checked{background:var(--ui-selected);border-color:var(--gold2)}
+:root :is(#setupCard,#settingsModal,#constructorPage) input[role=switch][type=checkbox]:checked::before{transform:translateX(18px);background:#fff8e9}
+/* Outlined controls: consistent radius, height, text and focus. */
+:root :is(#statsPage,#settingsModal,#constructorPage) .settingsLine .settingPicker{
+ flex:0 0 min(50%,184px);width:min(50%,184px);max-width:none;min-width:0;min-height:var(--ui-control);height:var(--ui-control);
+ padding:0 var(--ui-space-3);border-radius:var(--ui-radius);font-size:var(--ui-body);font-weight:500
+}
+:root[data-theme] :is(#statsPage,#settingsModal,#constructorPage) .settingsLine .settingPicker{background:var(--ui-control-fill);border-color:var(--ui-stroke)}
+#constructorPage .constructorField input:not([type=range]):not([type=checkbox]),#profileEditInput,#nameInput{min-height:var(--ui-control);border-radius:var(--ui-radius);font-size:var(--ui-body);border-color:var(--ui-stroke);background:var(--ui-control-fill)}
+#constructorPage .constructorField input:not([type=range]):not([type=checkbox]){width:min(50%,184px)}
+/* Form rows use the same rhythm, irrespective of screen. */
+#settingsModal .settingsLine,#statsPage #statsFilters .settingsLine,#constructorPage :is(.constructorField,.constructorToggle){
+ border:0;margin:0;padding:0;min-height:var(--ui-control);gap:var(--ui-space-3)
+}
+#settingsModal .settingsLine{margin-bottom:var(--ui-space-2)}
+#settingsModal .settingsLine label{cursor:pointer}
+#statsPage #statsFilters,#constructorFields,#constructorRules,.constructorBoardSection{padding:var(--ui-space-4);gap:var(--ui-space-3);border-radius:var(--ui-card-radius);background:var(--ui-surface);border-color:var(--ui-stroke)}
+#constructorPage #constructorScroll,#statsPage .statsScroll,.guideScroll{padding-inline:var(--ui-gutter)}
+/* Navigation segments: one gold indicator and transparent buttons over it. */
+:root :is(.galleryFilters,.profileTabs,.progressModes){border:1px solid var(--ui-stroke);border-radius:var(--ui-radius);padding:3px;gap:4px;background:var(--ui-control-fill)}
+:root :is(.galleryFilters,.profileTabs,.progressModes).segMotion::before{background:var(--ui-selected);border-radius:9px}
+:root[data-theme] :is(#galleryStage,#statsPage) :is(.galleryFilters,.profileTabs,.progressModes)>button:not(.primary){
+ min-height:38px;border:1px solid transparent;background:transparent;box-shadow:none;border-radius:9px;color:var(--muted);font-weight:var(--ui-weight)
+}
+:root[data-theme] :is(#galleryStage,#statsPage) :is(.galleryFilters,.profileTabs,.progressModes)>button:is([aria-pressed=true],[aria-selected=true]):not(.primary){background:var(--ui-selected);color:var(--ui-selected-ink)}
+:root[data-theme] :is(#galleryStage,#statsPage) :is(.galleryFilters,.profileTabs,.progressModes).segMotion>button:is([aria-pressed=true],[aria-selected=true]):not(.primary){background:transparent;color:var(--ui-selected-ink)}
+#statsPage .profileTabs{width:min(calc(100% - 2 * var(--ui-gutter)),608px);margin-top:var(--ui-space-3)}
+#statsPage :is(#profileOverview,#profileStatistics,#statsGamePanel,#statsPuzzlePanel){gap:var(--ui-space-4)}
+#statsPage :is(#statsGamePanel,#statsPuzzlePanel)>h3{margin:var(--ui-space-1) 0 0}
+/* Cards and metrics: same surface, border, radius, number hierarchy.
+ * Dashboard and profile statistics no longer mix table lines with cards. */
+:root :is(.profileRating,.statGrid>div,#profileVariants,#profileRatingHistory,#statsPuzzleHistory,.puzzleScoreSection,.puzzleHomeMetrics>div,.savedGameRow,.resultRating,.resultSummary,.guideCard,.guideVariant,.guideDetails,.constructorBoardSection){
+ border:1px solid var(--ui-stroke);border-radius:var(--ui-card-radius);background:var(--ui-surface);box-shadow:none
+}
+#statsPage .profileRating{padding:var(--ui-space-4)}
+#statsPage .profileRatingPair .profileRating{padding:var(--ui-space-3)}
+#statsPage .profileRatingPair,#statsPage .statGrid,#puzzlePage .puzzleHomeMetrics{gap:var(--ui-space-2)}
+#statsPage .statGrid>div,#puzzlePage .puzzleHomeMetrics>div{padding:var(--ui-space-3);min-height:76px;text-align:left;justify-content:center}
+#statsPage .statGrid strong,#puzzlePage .puzzleHomeMetrics strong{font-size:26px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}
+#statsPage .statGrid small,#puzzlePage .puzzleHomeMetrics small{font-size:12px;line-height:1.3;color:var(--muted)}
+#puzzlePage .puzzleScoreSection{padding:var(--ui-space-4)}
+#puzzlePage .puzzleHomeMetrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;border:0}
+#puzzlePage .puzzleHomeMetrics>div{border:1px solid var(--ui-stroke);border-radius:var(--ui-card-radius);background:var(--ui-surface)}
+#puzzlePage .puzzleHomeScroll{gap:var(--ui-space-3)}
+#statsPage #statsRecent{border:1px solid var(--ui-stroke);background:var(--ui-surface);border-radius:var(--ui-card-radius);padding-inline:var(--ui-space-3)}
+#statsPage #statsRecent:empty{display:none}
+#statsPage #statsRecent .recentGame:last-child,#statsPage #statsPuzzleHistory .puzzleHistoryRow:last-child{border-bottom:0}
+#statsPage #statsPuzzleHistory{padding-inline:var(--ui-space-3)}
+/* Sheet chrome is shared, while position and maximum height stay screen-specific. */
+:root[data-theme] .modal .sheet,:root[data-theme] #ruleModal .sheet{
+ background:var(--ui-surface);border-color:var(--ui-stroke);border-radius:var(--ui-sheet-radius);padding:var(--ui-space-4)
+}
+.modal .sheetHead{align-items:center;gap:var(--ui-space-3);margin-bottom:var(--ui-space-3)}
+.modal .sheetHead h3,.modal .sheetHead h2{font-size:var(--ui-title);line-height:1.25;font-weight:720;margin:0;overflow-wrap:anywhere}
+:root[data-theme] :is(.modal .closeBtn,.modal .resultTools button,#statsPage #statsBack,#guidePage #guideBack,#constructorPage #constructorBack,#puzzlePage #puzzleBack,#setupStage #setupBack){
+ width:var(--ui-control);height:var(--ui-control);min-width:var(--ui-control);min-height:var(--ui-control);flex-shrink:0;
+ display:grid;place-items:center;padding:0;background:var(--ui-control-fill);border:1px solid var(--ui-stroke);border-radius:var(--ui-radius);box-shadow:none
+}
+#puzzlePage #puzzleBack svg{width:22px;height:22px}
+#statsPage .guideHead,#guidePage .guideHead,#constructorPage .constructorHead{
+ background:var(--bg);border:0;padding:var(--ui-space-3) var(--ui-gutter);gap:var(--ui-space-2)
+}
+#constructorPage .constructorHead h2{text-align:center}
+#constructorPage #constructorSave,#setupStage #howToPlay{min-height:var(--ui-control);border-radius:var(--ui-radius)}
+:root[data-theme] .modal .sheet :is(.sheetActions,.resultButtons,.galleryGameActions,.constructorConfirmActions) button:not(.primary):not(.danger),
+:root[data-theme] .modal .sheet .savedGameDelete{background:var(--ui-control-fill);border-color:var(--ui-stroke);border-radius:var(--ui-radius);box-shadow:none}
+.modal .sheet :is(.sheetActions,.resultButtons,.galleryGameActions,.constructorConfirmActions) button{min-height:var(--ui-control);border-radius:var(--ui-radius)}
+.modal .sheet .savedGameRow{padding:var(--ui-space-2);gap:var(--ui-space-2)}
+:root[data-theme] .modal .sheet .savedGameOpen{background:transparent;border:0;box-shadow:none;padding:var(--ui-space-2)}
+#savedGamesList,#pickerOptions{gap:var(--ui-space-2)}
+:root[data-theme] .modal .pickerOption{min-height:var(--ui-control);border-radius:var(--ui-radius);font-size:var(--ui-body);background:var(--ui-control-fill);border-color:var(--ui-stroke)}
+:root[data-theme] .modal .pickerOption[aria-pressed=true]{border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2)}
+/* Primary calls to action; keep specialized in-game geometry intact. */
+#setupStage #play,#puzzlePage .puzzleHomeAction button.primary,.galleryGameActions button.primary,.slideActions button.primary{border-radius:var(--ui-radius);min-height:var(--ui-action)}
+#puzzlePage .puzzleFooter{border-top:0;gap:var(--ui-space-2)}
+#puzzlePage .puzzleFooter button{border-radius:var(--ui-radius)}
+#puzzlePage .puzzleHeader{padding-inline:var(--ui-gutter)}
+#guidePage .guideCard,#guidePage .guideVariant,#guidePage .guideDetails{border-radius:var(--ui-card-radius);border-color:var(--ui-stroke)}
+:root :is(button,input,select,textarea):not(.sq):focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media(orientation:landscape) and (max-height:550px){
+ #setupCard{gap:var(--ui-space-3);padding:var(--ui-space-3)}
+ #statsPage .guideHead,#guidePage .guideHead,#constructorPage .constructorHead{padding-block:4px}
+ #puzzlePage .puzzleHomeAction button.primary{min-height:38px}
+ .modal .resultSheet{padding:var(--ui-space-3);gap:var(--ui-space-2)}
+ .modal .resultTools button{width:36px;height:36px;min-width:36px;min-height:36px}
+ #puzzlePage .puzzleFooter button{min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){#setupCard .section{animation:none!important}}

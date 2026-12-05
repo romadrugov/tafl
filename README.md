@@ -352,3 +352,8 @@ AI names display their fixed match Elo (casual levels use existing nominal stren
 Keep 2–5 own moves and existing Elo ledger. Expanded puzzles use legal game prefixes and exact adversarial search. Capture and defense (survive a specified number of turns including the final enemy reply) complement forced wins. Support fifteen family layouts. Selection considers recent black/king/guard mix. Hint highlights origin and destination(s), never plays moves or draws arrows; first use settles the existing assisted penalty. Offline builder targets 360 new verified tasks under a bounded time budget; actual count and coverage are printed, not guaranteed. Existing progress and canonical IDs remain unchanged.
 
 The committed expanded reserve includes verified black defense and white non-king material tasks; the packaging worker adds additional verified positions and prints real coverage. The 360 target is a goal, not an asserted result.
+
+
+## 0.19.10 — Shared design system (build 96)
+
+Introduce a semantic token layer and documented UI primitives for setup, gallery navigation, profile/statistics, puzzle dashboard, settings, modal sheets, guide and editor. Game mode / vs AI replaces opponent wording in setup; actual AI match names retain their Elo. Rated is visually part of Game mode, section dividers are removed, Random has a shuffle icon, and boolean settings use the same switch. Metric cards share typography and spacing. Rules, rating, saves, puzzle proof and game-board geometry are unchanged. Added cross-screen computed-style checks and screenshots in both themes; native visual review remains necessary.

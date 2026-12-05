@@ -1,0 +1,30 @@
+# TAFL Club — UI system v1
+
+The visual layer lives in `www/design-system.css`, loaded after the existing feature styles. Extend the shared primitives instead of introducing another per-screen set of values.
+
+| Token | Value / role |
+| --- | --- |
+| Spacing | 4, 8, 12, 16, 20, 24 CSS px |
+| Screen gutter | 16 px; 12 px on narrow phones |
+| Control height | 44 px (compact navigation 38 px) |
+| Main action | 49 px |
+| Radius | 12 control / 16 card / 20 sheet |
+| Type | 13 label / 14 body / 18 section heading / 20 screen title |
+| Surface | existing panel and panel2 theme colors |
+| Selection | gold with dark ink; animated sliding indicator |
+| Outcomes | existing win, lose and draw semantic colors |
+| Motion | 200 ms shared easing; obey app and OS reduced motion |
+
+## Patterns
+
+- Setup: opponent mode, rated switch within the mode group, board size, side, optional difficulty or local players, time control. Use whitespace, no decorative rules. The AI rating is a match identity, not a mode label.
+- Forms: label + control, identical dropdowns and boolean switches, no separators between settings. A checkbox is still appropriate for list membership.
+- Navigation: shared selected state for gallery and profile tabs; bottom navigation retains its existing pinned geometry.
+- Metrics: consistent bordered cards across profile and puzzle hub. Keep positive/negative deltas semantic.
+- Sheets: consistent header, close control, surface, padding and action hierarchy. Destructive actions retain danger styling.
+- Guide and editor: use shared cards and controls; board tools and illustrations remain feature-specific.
+- In-game boards, timer positions, local rotated seats, move highlights and tutorial exercise layout are specialized and intentionally not globally restyled.
+
+## Verification
+
+Browser tests cover actual rendered selection, switch geometry, form borders, metric cards, both themes, and existing layout/engine regressions. Native device and visual review remain required before claiming full design parity.

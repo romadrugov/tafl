@@ -486,7 +486,7 @@ console.log('All 54 localized reference layouts and special piece diagrams verif
  const errors=[];fp.on('pageerror',err=>errors.push(String(err)));await fp.goto('http://127.0.0.1:'+server.address().port);
  assert.deepEqual(await fp.locator('#variants .slide:not(.tutorialCard)').evaluateAll(xs=>xs.map(x=>x.dataset.variant).filter(x=>x!=='tutorial')),['brandubh','tablut','copenhagen','berserk']);
  await fp.locator('[data-variant=brandubh] .newChoice').click();await fp.locator('#familySizeChoices [data-size="11"]').click();assert.equal(await fp.locator('#setupPreview .miniCell').count(),121);
- await fp.locator('#opponents [data-value=ai]').click();assert(await fp.locator('#ratedPanel').isVisible());assert(await fp.locator('#levelPanel').isHidden());assert.equal(await fp.locator('#familySizeNote,#matchedOpponent').count(),0);assert.equal(await fp.locator('#setupSub').textContent(),'Ireland');assert.deepEqual(await fp.locator('#setupCard > .section').evaluateAll(xs=>xs.map(x=>x.id)),['opponentPanel','ratedPanel','familySizePanel','sidePanel','levelPanel','playersPanel','clockPanel']);assert(await fp.evaluate(()=>{const old=e;e=setupEngine();beginRatedMatch();const result=matchRating?.boardSize===11;e=old;return result}));await fp.locator('#ratedChoice').uncheck();assert(await fp.locator('#levelPanel').isVisible());
+ await fp.locator('#opponents [data-value=ai]').click();assert(await fp.locator('#ratedPanel').isVisible());assert(await fp.locator('#levelPanel').isHidden());assert.equal(await fp.locator('#familySizeNote,#matchedOpponent').count(),0);assert.equal(await fp.locator('#setupSub').textContent(),'Ireland');assert.equal(await fp.locator('#setupModeLabel').textContent(),'Game mode');assert.equal(await fp.locator('#setupAiName').textContent(),'vs AI');assert.equal(await fp.locator('#randomSideChoice svg').count(),1);assert(await fp.locator('#setupCard .setupOption').evaluateAll(xs=>xs.every(x=>getComputedStyle(x).borderTopWidth==='0px')));assert.deepEqual(await fp.locator('#setupCard > .section').evaluateAll(xs=>xs.map(x=>x.id)),['opponentPanel','ratedPanel','familySizePanel','sidePanel','levelPanel','playersPanel','clockPanel']);assert(await fp.evaluate(()=>{const old=e;e=setupEngine();beginRatedMatch();const result=matchRating?.boardSize===11;e=old;return result}));await fp.locator('#ratedChoice').uncheck();assert(await fp.locator('#levelPanel').isVisible());
  for(const theme of ['light','dark']){
   await fp.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   for(const id of ['opponents','familySizeChoices','sides','levels','clockChoices']){
@@ -758,5 +758,26 @@ assert.deepEqual(puzzleErrors,[]);await pp.close();
 console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, persistence, assistance and isolated Elo passed');
 }
 
+// Design system contract: check computed primitives across actual screens.
+{
+ const ds=await browser.newPage({viewport:{width:390,height:790},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const errors=[];ds.on('pageerror',e=>errors.push(String(e)));await ds.goto('http://127.0.0.1:'+server.address().port);
+ for(const theme of ['light','dark']){
+  await ds.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+  await ds.evaluate(()=>{setup('brandubh');opponent='ai';updateMenu()});
+  const style=await ds.evaluate(()=>{const cs=id=>getComputedStyle($(id)),sw=cs('ratedChoice');return {radius:cs('setupCard').borderRadius,separator:cs('ratedPanel').borderTopWidth,footer:cs('setupActions').borderTopWidth,switchWidth:sw.width,switchHeight:sw.height,label:cs('ratedChoiceLabel').fontSize}});
+  assert.equal(style.radius,'16px');assert.equal(style.separator,'0px');assert.equal(style.footer,'0px');assert.equal(style.switchWidth,'44px');assert.equal(style.switchHeight,'26px');assert.equal(style.label,'13px');
+  await ds.screenshot({path:'previews/design-setup-'+theme+'.png'});
+  await ds.evaluate(()=>menu());await ds.locator('#settingsBtn').click();
+  for(const id of ['soundEnabled','hapticEnabled','animationEnabled','tutorialVisible']){const st=await ds.locator('#'+id).evaluate(x=>({role:x.getAttribute('role'),width:getComputedStyle(x).width,height:getComputedStyle(x).height}));assert.deepEqual(st,{role:'switch',width:'44px',height:'26px'})}
+  assert(await ds.locator('#settingsModal .settingsLine').evaluateAll(xs=>xs.every(x=>getComputedStyle(x).borderBottomWidth==='0px')));
+  await ds.screenshot({path:'previews/design-settings-'+theme+'.png'});await ds.locator('#closeSettings').click();
+  await ds.locator('#statsBtn').click();await ds.locator('#profileStatsTab').click();
+  const metrics=await ds.locator('#statsAi>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.equal(metrics.radius,'16px');assert.equal(metrics.padding,'12px');assert.equal(metrics.font,'26px');
+  await ds.screenshot({path:'previews/design-statistics-'+theme+'.png'});await ds.locator('#statsBack').click();
+  await ds.locator('#puzzleOpen').click();const p=await ds.locator('.puzzleHomeMetrics>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.deepEqual(p,metrics);await ds.screenshot({path:'previews/design-puzzles-'+theme+'.png'});await ds.locator('#navGames').click();
+ }
+ assert.deepEqual(errors,[]);await ds.close();
+}
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}
 
