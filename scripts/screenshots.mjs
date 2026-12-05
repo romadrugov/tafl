@@ -132,11 +132,11 @@ await page.locator('#profileHistoryFilter').click();await page.locator('#pickerO
 await page.locator('#profileOverviewTab').click();await page.screenshot({path:'previews/rating-progress.png'});await page.locator('#statsBack').click();
 await page.evaluate(raw=>{localStorage.setItem(RESULTS,raw);renderStreak()},progressBackup);
 
-// Chess clocks: default off, equal independent budgets, switching, no
+// Chess clocks: AI selected by default, clock off by default, equal independent budgets, switching, no
 // reset by selection, no animation charge, timeout, saved remaining time.
 await page.setViewportSize({width:390,height:790});
 await page.locator('.slide[data-variant="brandubh"]').locator('.newChoice').click();
-assert.equal(await page.locator('#clockPanel').isHidden(),true);assert.equal(await page.locator('#clockChoices [data-value="0"]').getAttribute('aria-pressed'),'true');
+assert.equal(await page.locator('#clockPanel').isVisible(),true);assert.equal(await page.locator('#clockChoices [data-value="0"]').getAttribute('aria-pressed'),'true');
 await page.locator('#opponents [data-value="local"]').click();
 assert.equal(await page.locator('#clockPanel').isVisible(),true);await page.locator('#clockChoices [data-value="5"]').click();await page.screenshot({path:'previews/clock-setup.png'});
 await page.evaluate(()=>{clockChoice=5;mode='brandubh';opponent='local';(ratedChoice=false,clearSave(mode,opponent),start())});
@@ -225,7 +225,7 @@ assert.equal(await page.locator('#pickerModal').isHidden(),true);assert.equal(aw
 await chooseSetting('themeSelect','dark');await page.locator('#themeSelectPicker').click();await page.screenshot({path:'previews/dark-picker.png'});await page.locator('#pickerClose').click();
 await chooseSetting('themeSelect','light');await page.locator('#closeSettings').click();
 await page.evaluate(()=>setup('brandubh'));
-assert.equal(await page.locator('#brandHeader').isHidden(),true);assert.equal(await page.locator('#clockPanel').isHidden(),true);
+assert.equal(await page.locator('#brandHeader').isHidden(),true);assert.equal(await page.locator('#clockPanel').isVisible(),true);
 assert.equal(await page.locator('#howToPlay').textContent(),'Rules');assert.equal(await page.locator('#setupActions button').count(),1);
 const titleBox=await page.locator('.setupHead').boundingBox(),rulesBox=await page.locator('#howToPlay').boundingBox();assert(rulesBox.x>titleBox.x+titleBox.width/2);assert(rulesBox.y<100);
 await page.locator('#opponents [data-value="ai"]').click();assert.equal(await page.locator('#clockPanel').isVisible(),true);
