@@ -129,3 +129,33 @@
  #puzzlePage .puzzleFooter button{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){#setupCard .section{animation:none!important}}
+
+/* Shared segmented controls: one track and one moving selection. */
+:root{--ui-segment-fill:#ead4a5;--ui-segment-ink:#382c20;--ui-segment-track:var(--panel2);--ui-switch-fill:#cda96e}
+:root[data-theme=dark]{--ui-segment-fill:#e3c68f;--ui-segment-ink:#382c20;--ui-switch-fill:#d9b779}
+#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices){background:var(--ui-segment-track);border:1px solid var(--ui-stroke);border-radius:var(--ui-radius);padding:3px;gap:3px;box-sizing:border-box}
+:root[data-theme] #setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip:not(.primary){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:9px;min-height:38px;color:var(--muted)}
+:root[data-theme] #setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip.active:not(.primary){background:var(--ui-segment-fill)!important;color:var(--ui-segment-ink);border:0!important}
+:root[data-theme] #setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices).segMotion>button.chip.active:not(.primary){background:transparent!important;color:var(--ui-segment-ink);border:0!important}
+:root #setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices).segMotion::before,:root #statsPage :is(.profileTabs,.progressModes,#profileChartRanges).segMotion::before,:root #galleryStage .galleryFilters.segMotion::before,:root #bottomNav.segMotion::before{background:var(--ui-segment-fill);border-radius:9px;box-shadow:0 1px 2px #382c2015}
+:root[data-theme] :is(#galleryStage,#statsPage) :is(.galleryFilters,.profileTabs,.progressModes)>button:is([aria-pressed=true],[aria-selected=true]):not(.primary){background:var(--ui-segment-fill);color:var(--ui-segment-ink)}
+:root[data-theme] :is(#galleryStage,#statsPage) :is(.galleryFilters,.profileTabs,.progressModes).segMotion>button:is([aria-pressed=true],[aria-selected=true]):not(.primary){background:transparent;color:var(--ui-segment-ink)}
+:root[data-theme] #bottomNav button.navActive:not(.primary){background:var(--ui-segment-fill);color:var(--ui-segment-ink)}
+:root[data-theme] #bottomNav.segMotion button.navActive:not(.primary){background:transparent;color:var(--ui-segment-ink)}
+:root[data-theme] #statsPage #profileChartRanges.segMotion>button[aria-pressed=true]:not(.primary){color:var(--ui-segment-ink)}
+:root[data-theme] #statsPage #profileChartRanges{background:var(--ui-segment-track);border:1px solid var(--ui-stroke);border-radius:9px;padding:2px}
+:root[data-theme] #statsPage #profileChartRanges>button:not(.primary){background:transparent;border:0;box-shadow:none}
+:root[data-theme] :is(#setupCard,#settingsModal,#constructorPage) input[role=switch][type=checkbox]:checked{background:var(--ui-switch-fill);border-color:var(--gold2)}
+#guidePage .aboutHero{background:var(--ui-surface);border:1px solid var(--ui-stroke);border-radius:var(--ui-card-radius);padding:var(--ui-space-5) var(--ui-space-4)}
+#guidePage .aboutHero h1{font-size:28px;letter-spacing:-.6px}
+#guidePage .aboutHero p{font-size:14px;line-height:1.5;color:var(--muted)}
+#guidePage .aboutHero img{width:64px;height:64px;border-radius:16px}
+#guidePage .aboutHero .guideMetrics{gap:8px}
+#guidePage .aboutHero .guideMetrics div{background:var(--ui-control-fill);border-radius:12px;padding:10px 3px}
+#guidePage .aboutFeatures{display:grid;grid-template-columns:1fr;gap:8px}
+#guidePage .aboutFeature{background:var(--ui-surface);border:1px solid var(--ui-stroke);border-radius:var(--ui-card-radius);padding:12px 14px}
+#guidePage .aboutFeature h4{font-size:15px;margin:0 0 4px}
+#guidePage .aboutFeature p{font-size:13px;line-height:1.45;margin:0}
+#guidePage .aboutVersion{font-variant-numeric:tabular-nums}
+#guidePage .aboutTutorial{width:100%;min-height:44px;margin-top:12px;border-radius:var(--ui-radius)}
+#galleryManageList .archiveGame{min-height:44px;border-radius:var(--ui-radius);margin:4px 0;width:100%;text-align:left}

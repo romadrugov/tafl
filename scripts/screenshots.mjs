@@ -11,7 +11,7 @@ await page.locator('#redo').click();assert.equal(await snap(),one);await page.lo
 await page.locator('#undo').click();await page.reload();await page.locator('.slide[data-variant="brandubh"]').locator('.continueChoice').click();await page.locator('#savedGamesList .savedGameOpen').first().click();await page.locator('#board .sq').first().waitFor();assert.equal(await snap(),one);await page.locator('#redo').click();assert.equal(await snap(),two);
 await page.locator('#undo').click();await play();assert.equal(await page.locator('#redo').isDisabled(),true);
 console.log('Multi-round redo, exact snapshots, reload and branch invalidation OK');
-await page.locator('#menuBtn').click();await page.locator('#actionButtons button').filter({hasText:/^Rules$/}).click();await page.locator('#guidePage').waitFor();await page.locator('#guideBack').click();await page.reload();await page.locator('#settingsBtn').click();assert.deepEqual(await page.locator('#settingsModal .settingsLine label').evaluateAll(xs=>xs.map(x=>x.htmlFor)),['languagePicker','themeSelectPicker','soundEnabled','hapticEnabled','animationEnabled','tutorialVisible']);await page.locator('#aboutBtn').click();assert.equal(await page.locator('#guideClose').count(),0);await page.locator('#guidePage').waitFor();assert.equal(await page.locator('.guideVariant').count(),9);await page.screenshot({path:'previews/about.png'});for(let i=0;i<9;i++){await page.locator('.guideVariant').nth(i).click();assert.equal(await page.locator('.guideCard').count(),[14,13,16,17,13,10,10,16,21][i]);assert(await page.locator('.guideCard .guidePosition').count()>0);if(i===0)await page.screenshot({path:'previews/rules.png'});if(i===8){for(const id of ['commander','knight','kingJump','chain','chainEscape','commanders','commCorner']){const card=page.locator('.guideCard[data-rule="'+id+'"]');assert.equal(await card.locator('.guidePosition').count(),2);await card.scrollIntoViewIfNeeded();await card.screenshot({path:'previews/berserk-'+id+'.png'})}}await page.locator('#guideBack').click()}await page.locator('#guideBack').click();for(const locale of ['es','ru','en']){await chooseSetting('language',locale);await page.locator('#aboutBtn').click();assert.ok((await page.locator('#guideTitle').textContent()).length);await page.locator('#guideBack').click()}
+await page.locator('#menuBtn').click();await page.locator('#actionButtons button').filter({hasText:/^Rules$/}).click();await page.locator('#guidePage').waitFor();await page.locator('#guideBack').click();await page.reload();await page.locator('#settingsBtn').click();assert.deepEqual(await page.locator('#settingsModal .settingsLine label').evaluateAll(xs=>xs.map(x=>x.htmlFor)),['languagePicker','themeSelectPicker','soundEnabled','hapticEnabled','animationEnabled','tutorialVisible']);await page.locator('#aboutBtn').click();assert.equal(await page.locator('#guideClose').count(),0);await page.locator('#guidePage').waitFor();assert.equal(await page.locator('.guideVariant').count(),4);await page.screenshot({path:'previews/about.png'});for(let i=0;i<4;i++){await page.locator('.guideVariant').nth(i).click();assert.equal(await page.locator('.guideCard').count(),[14,13,17,21][i]);assert(await page.locator('.guideCard .guidePosition').count()>0);if(i===0)await page.screenshot({path:'previews/rules.png'});if(i===3){for(const id of ['commander','knight','kingJump','chain','chainEscape','commanders','commCorner']){const card=page.locator('.guideCard[data-rule="'+id+'"]');assert.equal(await card.locator('.guidePosition').count(),2);await card.scrollIntoViewIfNeeded();await card.screenshot({path:'previews/berserk-'+id+'.png'})}}await page.locator('#guideBack').click()}await page.locator('#guideBack').click();for(const locale of ['es','ru','en']){await chooseSetting('language',locale);await page.locator('#aboutBtn').click();assert.ok((await page.locator('#guideTitle').textContent()).length);await page.locator('#guideBack').click()}
 // Appearance preferences: explicit, live system changes, reload persistence and guide colors.
 await chooseSetting('themeSelect','light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
 await page.screenshot({path:'previews/light-settings.png'});
@@ -396,10 +396,10 @@ await page.evaluate(()=>{menu();lang='ru';applyLanguage();setTutorialVisible(tru
 assert.equal(await page.locator('#variants .slide').first().getAttribute('data-variant'),'tutorial');
 const prior=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('tafl.saved.')||k==='tafl.results.v1')));
 await page.locator('.tutorialStart').click();
-assert(await page.locator('#tutorialPage').isVisible());assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 28');
+assert(await page.locator('#tutorialPage').isVisible());assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 27');
 assert.equal(await page.locator('#tutorialBoard .piece').count(),13);
 // Leaving even the very first page must produce a resumable course.
-await page.locator('#tutorialBack').click();assert.equal(await page.locator('.tutorialStart').textContent(),'Продолжить обучение');await page.locator('.tutorialStart').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 28');assert(await page.locator('#tutorialPrevious').isDisabled());
+await page.locator('#tutorialBack').click();assert.equal(await page.locator('.tutorialStart').textContent(),'Продолжить обучение');await page.locator('.tutorialStart').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 27');assert(await page.locator('#tutorialPrevious').isDisabled());
 // Verify that the actual lesson text is anchored near the progress bar,
  // rather than vertically centering the entire lesson. Exercise every page
  // in each language on representative phone sizes and in landscape.
@@ -408,7 +408,7 @@ for(const [width,height,top,bottom] of [[320,640,24,20],[390,870,62,24],[412,915
  await page.setViewportSize({width,height});
  await page.evaluate(([top,bottom])=>{document.documentElement.style.setProperty('--tafl-top',top+'px');document.documentElement.style.setProperty('--tafl-bottom',bottom+'px')},[top,bottom]);
  for(const locale of ['en','es','ru']){
-  for(let i=0;i<28;i++){
+  for(let i=0;i<27;i++){
    const m=await page.evaluate(([locale,i])=>{
     lang=locale;loadTutorialLesson(i);
     const rect=id=>$(id).getBoundingClientRect(),board=rect('tutorialBoard'),copy=rect('tutorialInstruction'),chapter=rect('tutorialChapter'),counter=rect('tutorialCounter'),footer=document.querySelector('.tutorialFooter').getBoundingClientRect();
@@ -421,11 +421,11 @@ for(const [width,height,top,bottom] of [[320,640,24,20],[390,870,62,24],[412,915
 await page.evaluate(insets=>{for(const [k,v] of Object.entries(insets))v?document.documentElement.style.setProperty(k,v):document.documentElement.style.removeProperty(k);lang='ru';loadTutorialLesson(0)},tutorialInsets);
 await page.setViewportSize({width:390,height:844});
 await page.screenshot({path:'previews/tutorial-intro.png'});
-console.log('Tutorial typography and geometry: 336 page/locale/viewport combinations verified');
+console.log('Tutorial typography and geometry: 324 page/locale/viewport combinations verified');
 for(const [width,height] of [[320,640],[390,844],[844,390]]){await page.setViewportSize({width,height});const fit=await page.evaluate(()=>{const a=$('tutorialBack').getBoundingClientRect(),b=$('tutorialPrevious').getBoundingClientRect(),r=$('tutorialRestart').getBoundingClientRect();return a.top>=0&&r.right<=innerWidth+1&&b.bottom<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1});assert(fit,'tutorial navigation fits '+width+'x'+height)}await page.setViewportSize({width:390,height:844});
-await page.locator('#tutorialNext').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'2 / 28');
+await page.locator('#tutorialNext').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'2 / 27');
 assert.equal(await page.locator('#tutorialBoard .tutorialTarget').count(),5);
-await page.locator('#tutorialPrevious').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 28');await page.locator('#tutorialNext').click();await page.locator('#tutorialRestart').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 28');await page.locator('#tutorialNext').click();
+await page.locator('#tutorialPrevious').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 27');await page.locator('#tutorialNext').click();await page.locator('#tutorialRestart').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 27');await page.locator('#tutorialNext').click();
 await page.locator('#tutorialNext').click();
 assert(await page.locator('#tutorialNext').isHidden());
 await page.evaluate(()=>{document.documentElement.dataset.motion='on';window.tutorialAnimated=0;const original=Element.prototype.animate;Element.prototype.animate=function(...args){if(this.closest('#tutorialBoard'))window.tutorialAnimated++;return original.apply(this,args)}});
@@ -436,8 +436,8 @@ assert(await page.locator('#tutorialNext').isHidden());
 await page.waitForFunction(()=>tutorialLessons()[tutorialSession.index].id==='block');
 await page.evaluate(()=>window.taflBack());assert(await page.locator('#tutorialPage').isHidden());
 await page.reload();await page.locator('.tutorialStart').click();
-assert.equal(await page.locator('#tutorialCounter').textContent(),'4 / 28');
-for(let j=3;j<28;j++){
+assert.equal(await page.locator('#tutorialCounter').textContent(),'4 / 27');
+for(let j=3;j<27;j++){
  const l=await page.evaluate(()=>{const s=tutorialSession,l=tutorialLessons()[s.index];return {path:l.path,quiz:l.quiz,index:s.index,id:l.id,read:!!l.read}});
  assert.equal(l.index,j);
  if(l.read){assert(await page.locator('#tutorialNext').isVisible());await page.locator('#tutorialNext').click();continue}
@@ -462,13 +462,13 @@ await page.locator('.tutorialHide').click();assert.equal(await page.locator('.tu
 await page.reload();assert.equal(await page.locator('.tutorialCard').count(),0);
 await page.locator('#settingsBtn').click();assert.equal(await page.locator('#tutorialVisible').isChecked(),false);
 await page.locator('#tutorialVisible').check();await page.locator('#closeSettings').click();assert(await page.locator('.tutorialLearned').isVisible());
-await page.locator('.tutorialStart').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 28');await page.evaluate(()=>window.taflBack());
+await page.locator('.tutorialStart').click();assert.equal(await page.locator('#tutorialCounter').textContent(),'1 / 27');await page.evaluate(()=>window.taflBack());
 assert(await page.locator('.tutorialLearned').isVisible());
 assert(await page.locator('.tutorialStart').isVisible());
 // Finish screen starts an actual game, using the standard save warning.
 await page.locator('.tutorialStart').click();await page.evaluate(()=>{const s=tutorialSession;s.index=tutorialLessons().length-1;s.done=true;rememberTutorialStep(s);advanceTutorial(s)});const existing=await page.evaluate(()=>readSave('brandubh','ai'));await page.locator('#tutorialPlay').click();if(existing){assert(await page.evaluate(id=>savedGames('brandubh','ai').some(d=>d.gameId===id),existing.gameId))}
 await page.waitForFunction(()=>!$('game').hidden&&!busy);assert.deepEqual(await page.evaluate(()=>[mode,opponent,human,level,clockLimit,e.n]),['brandubh','ai',2,0,0,7]);assert.equal(await page.evaluate(()=>matchRating),null);assert(await page.locator('#moveControls').isVisible());assert.equal(await page.evaluate(()=>readSave('brandubh','ai')?.rating),undefined);
-console.log('Structured tutorial: 3 reading pages, 25 auto-advancing exercises, animation, progress, hide/restore and save isolation OK');
+console.log('Structured tutorial: 5 reading pages, 22 auto-advancing exercises, animation, progress, hide/restore and save isolation OK');
 // Every variant and locale uses correct rendered examples and actual piece icons.
 await page.evaluate(()=>menu());
 for(const theme of ['light','dark'])for(const locale of ['en','es','ru']){
@@ -491,7 +491,7 @@ console.log('All 54 localized reference layouts and special piece diagrams verif
   await fp.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   for(const id of ['opponents','familySizeChoices','sides','levels','clockChoices']){
    const style=await fp.locator('#'+id).evaluate(group=>{const active=group.querySelector('.active'),inactive=group.querySelector('button:not(.active)'),a=getComputedStyle(active),i=getComputedStyle(inactive),pill=getComputedStyle(group,'::before');return {active:a.color,inactive:i.color,border:i.borderTopWidth,background:i.backgroundColor,pill:pill.backgroundColor,width:parseFloat(pill.width)}});
-   assert.equal(style.border,'1px',id);assert.notEqual(style.background,'rgba(0, 0, 0, 0)',id);assert.notEqual(style.pill,'rgba(0, 0, 0, 0)',id);assert(style.width>0,id);
+   assert.equal(style.border,'0px',id);assert.equal(style.background,'rgba(0, 0, 0, 0)',id);assert.notEqual(style.pill,'rgba(0, 0, 0, 0)',id);assert(style.width>0,id);
   }
  }
  await fp.locator('#opponents [data-value=local]').click();await fp.locator('#play').click();
@@ -541,12 +541,11 @@ assert.equal(await page.locator('#galleryAll').getAttribute('aria-pressed'),'fal
 await page.reload();assert(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid')));assert.equal(await page.locator('#variants .slide').count(),2);
 await page.locator('#galleryAll').click();assert.equal(await page.locator('#variants .slide').first().getAttribute('data-variant'),'tutorial');
 const saveBefore=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('tafl.saved.')||k==='tafl.results.v1')));
-await page.locator('#settingsBtn').click();await page.locator('#galleryManageBtn').click();await page.locator('#galleryManageList [data-variant="brandubh"]').uncheck();
-assert.equal(await page.locator('#variants .slide[data-variant="brandubh"]').count(),0);
-await page.locator('#galleryManageDone').click();await page.locator('#closeSettings').click();
-await page.reload();assert.equal(await page.locator('#variants .slide[data-variant="brandubh"]').count(),0);
+// Old visibility settings no longer hide any active family.
+await page.evaluate(()=>{const raw=JSON.parse(localStorage.getItem(galleryKey)||'{}');raw.hidden=['brandubh'];localStorage.setItem(galleryKey,JSON.stringify(raw))});
+await page.reload();assert.equal(await page.locator('#variants .slide[data-variant="brandubh"]').count(),1);
 assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('tafl.saved.')||k==='tafl.results.v1'))),saveBefore);
-await page.locator('#settingsBtn').click();await page.locator('#galleryManageBtn').click();await page.locator('#galleryManageReset').click();await page.locator('#galleryManageDone').click();await page.locator('#closeSettings').click();
+await page.locator('#settingsBtn').click();assert.equal(await page.locator('#galleryManageReset').count(),0);assert(!/Visible games/.test(await page.locator('#settingsModal').textContent()));await page.locator('#closeSettings').click();
 assert.equal(await page.locator('#variants .slide').count(),5);
 // The compact view has no match action buttons until a tile is selected.
 assert.equal(await page.locator('#variants .slideActions').count(),0);

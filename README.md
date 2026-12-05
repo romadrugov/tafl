@@ -357,3 +357,6 @@ The committed expanded reserve includes verified black defense and white non-kin
 ## 0.19.10 — Shared design system (build 96)
 
 Introduce a semantic token layer and documented UI primitives for setup, gallery navigation, profile/statistics, puzzle dashboard, settings, modal sheets, guide and editor. Game mode / vs AI replaces opponent wording in setup; actual AI match names retain their Elo. Rated is visually part of Game mode, section dividers are removed, Random has a shuffle icon, and boolean settings use the same switch. Metric cards share typography and spacing. Rules, rating, saves, puzzle proof and game-board geometry are unchanged. Added cross-screen computed-style checks and screenshots in both themes; native visual review remains necessary.
+
+## 0.19.11 — Navigation, About and learning (build 97)
+Shared pale segmented controls; live About with four families and fifteen layouts, no stale screenshots; retired visibility preference; conditional archived saves access; refreshed active tutorial with 27 pages while preserving legacy rule examples, progress and existing games.

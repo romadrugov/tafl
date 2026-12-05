@@ -1,4 +1,4 @@
-function TutorialLessons(Engine){
+function TutorialLessons(Engine,activeOnly=false){
 const lessons=[
  // id, variant, position, intended path, expected capture count, winner, localized title/instruction
  ['move','brandubh',{B5:1,D4:3,E3:2},['B5','E5'],0,0,
@@ -87,5 +87,18 @@ const course=[
  ...section('copenhagen',['shield','fort']),
  ...section('berserk',['commander','knight','kingJump','chain','commanders'])
 ];
-return course;
+if(!activeOnly)return course;
+ const active=course.filter(l=>!['noThrone','magpie','magpieEdge'].includes(l.id)).map(l=>{
+  if(!['strong','encircle'].includes(l.id))return l;
+  const engine=Engine('copenhagen'),r=engine.apply(l.b,l.path);
+  if(!engine.moves(l.b,l.side).some(m=>m.join()===l.path.join())||r.win!==l.winner||r.cap.length!==l.captures)throw Error('Invalid updated lesson '+l.id);
+  return {...l,variant:'copenhagen',engine};
+ });
+ const edge=active.find(l=>l.id==='edge'),strong=active.find(l=>l.id==='strong');
+ edge.copy=['Edge escape','In Tablut, the king wins by reaching any outer square. Parallel lines mark the exits.','Побег через край','В Tablut королю достаточно достичь любой клетки края. Выходы обозначены параллельными линиями.','Escape por el borde','En Tablut, el rey gana al llegar a cualquier casilla del borde. Las líneas paralelas marcan las salidas.'];
+ strong.copy=['A stronger king','In Copenhagen and Berserk, normally four attackers must surround the king away from the throne.','Сильный король','В Copenhagen и Berserk вдали от трона короля обычно нужно окружить с четырёх сторон.','Un rey más fuerte','En Copenhagen y Berserk, normalmente cuatro atacantes deben rodear al rey lejos del trono.'];
+ const intro=active.find(l=>l.id==='variantsIntro');intro.copy=['Four rule families','Brandubh uses corners, Tablut uses the edge, Copenhagen adds a strong king and special captures, and Berserk adds officers and chains.','Четыре семейства','В Brandubh выходы в углах, в Tablut — по краям, в Copenhagen — сильный король и особые захваты, в Berserk — офицеры и цепочки.','Cuatro familias','Brandubh usa esquinas, Tablut el borde, Copenhagen agrega un rey fuerte y capturas especiales, y Berserk oficiales y cadenas.'];
+ active.push(read('setupBasics','brandubh','practice',['Start a game','Choose a rule family and board size. Select vs AI or Two players. Against AI, pick your side or Random, then choose rated play or a difficulty.','Начало партии','Выбери семейство и размер доски, игру против ИИ или вдвоём. Против ИИ выбери сторону или случайный вариант, затем рейтинг или сложность.','Empezá una partida','Elegí familia y tamaño, Contra IA o Dos jugadores. Contra IA elegí bando o Al azar y partida clasificada o dificultad.'],'armies'));
+ active.push(read('training','brandubh','practice',['Keep practicing','Try an unrated Brandubh game as white. In Puzzles, solve 2–5 move challenges for either side; Hint marks the correct move but costs rating on a ranked attempt.','Продолжай тренироваться','Попробуй Brandubh за белых без рейтинга. В Puzzles решай задачи за обе стороны в 2–5 ходов; подсказка показывает ход, но снижает рейтинг в рейтинговой попытке.','Seguí practicando','Probá Brandubh casual con blancas. En Puzzles resolvé desafíos de 2–5 jugadas de ambos bandos; la pista marca la jugada y resta puntuación en un intento clasificado.'],'armies'));
+ return active;
 }

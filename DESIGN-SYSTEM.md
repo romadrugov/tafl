@@ -28,3 +28,6 @@ The visual layer lives in `www/design-system.css`, loaded after the existing fea
 ## Verification
 
 Browser tests cover actual rendered selection, switch geometry, form borders, metric cards, both themes, and existing layout/engine regressions. Native device and visual review remain required before claiming full design parity.
+
+## v2 segmented controls
+A single track with transparent segments and a moving pale gold selection (#ead4a5 light, #e3c68f dark). Selected ink #382c20. No individual segment borders. Boolean switches use a lighter gold fill. Legacy saved games are exposed only when present.
