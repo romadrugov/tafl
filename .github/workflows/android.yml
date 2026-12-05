@@ -44,14 +44,42 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          # Retry only transient repository throttling, never hide compile failures.
+          # Keep Central as the primary source; switch only on Central throttling.
+          # Google Cloud's Central mirror does not mirror Google Maven or the Plugin Portal.
+          cat > "$RUNNER_TEMP/tafl-central-mirror.init.gradle" <<'GRADLE'
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+          import org.gradle.api.artifacts.ArtifactRepositoryContainer
+          def configureCentral = { repositories ->
+              repositories.withType(MavenArtifactRepository).matching { repo ->
+                  repo.name == ArtifactRepositoryContainer.DEFAULT_MAVEN_CENTRAL_REPO_NAME
+              }.configureEach { repo ->
+                  repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
+              }
+          }
+          gradle.beforeSettings { settings ->
+              configureCentral(settings.buildscript.repositories)
+              configureCentral(settings.pluginManagement.repositories)
+          }
+          gradle.settingsEvaluated { settings ->
+              configureCentral(settings.dependencyResolutionManagement.repositories)
+          }
+          gradle.beforeProject { project ->
+              configureCentral(project.buildscript.repositories)
+              configureCentral(project.repositories)
+          }
+          GRADLE
           set -o pipefail
+          args=()
           for attempt in 1 2 3; do
-            if ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease 2>&1 | tee /tmp/tafl-gradle.log; then
+            if ./gradlew --no-daemon --max-workers=2 "${args[@]}" assembleDebug assembleRelease bundleRelease 2>&1 | tee /tmp/tafl-gradle.log; then
               break
             fi
             if [ "$attempt" -eq 3 ] || ! grep -Eq '429|Too Many Requests' /tmp/tafl-gradle.log; then
               exit 1
+            fi
+            if grep -Fq 'repo.maven.apache.org/maven2/' /tmp/tafl-gradle.log; then
+              echo "::warning::Maven Central rate limited the build; retrying via its Google Cloud mirror."
+              args=(--init-script "$RUNNER_TEMP/tafl-central-mirror.init.gradle")
             fi
             sleep "$((attempt * 30))"
           done
