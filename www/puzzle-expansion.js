@@ -105,6 +105,8 @@ function expansionGenerate(Engine,anchors,request={}){
   return p&&!motifs.has(p.motif)?p:null;
  }
  const kinds=request.kind?[request.kind]:['hold','material','force'];
+ const tactical=matching.filter(p=>p.turn===(category==='black'?1:2)&&(p.kind==='defense'||p.goal&&puzzleCategory(p)===category));
+ if(tactical.length){const a=tactical[Math.floor(rng()*tactical.length)],layout=layouts.find(l=>l.mode===a.mode&&l.n===Math.sqrt(a.board.length)),spec={mode:a.mode,...(Engine(a.mode,2).n!==layout.n?{config:layout.config}:{})},e=puzzleEngine(Engine,spec);let g=e.start();const rewind=1+2*Math.floor(rng()*3);try{for(const m of a.opening.slice(0,-rewind))g=e.record(g,m);const variants=e.moves(g.b,g.turn).map(m=>({m,roll:rng()})).sort((a,b)=>a.roll-b.roll);for(const {m} of variants){if(Date.now()-start>=ms*.6)break;const z=e.record(g,m);const p=examine(spec,z,request.kind||a.goal?.kind||'hold');if(p)return {puzzle:p,attempts:++attempts,ms:Date.now()-start}}}catch{}}
  while(attempts<(request.attempts??60)&&Date.now()-start<ms){
   const kind=kinds[attempts%kinds.length],a=matching.length&&rng()<.6?matching[Math.floor(rng()*matching.length)]:null;attempts++;
   const layout=a?layouts.find(l=>l.mode===a.mode&&l.n===Math.sqrt(a.board.length)):layouts[Math.floor(rng()*layouts.length)];if(!layout)break;

@@ -350,3 +350,5 @@ AI names display their fixed match Elo (casual levels use existing nominal stren
 ## 0.19.9 — Puzzle diversity (build 95)
 
 Keep 2–5 own moves and existing Elo ledger. Expanded puzzles use legal game prefixes and exact adversarial search. Capture and defense (survive a specified number of turns including the final enemy reply) complement forced wins. Support fifteen family layouts. Selection considers recent black/king/guard mix. Hint highlights origin and destination(s), never plays moves or draws arrows; first use settles the existing assisted penalty. Offline builder targets 360 new verified tasks under a bounded time budget; actual count and coverage are printed, not guaranteed. Existing progress and canonical IDs remain unchanged.
+
+The committed expanded reserve includes verified black defense and white non-king material tasks; the packaging worker adds additional verified positions and prints real coverage. The 360 target is a goal, not an asserted result.

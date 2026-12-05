@@ -8,7 +8,7 @@ function load(){
 }
 if(!isMainThread){
  const a=load(),layouts=a.expansionLayouts(a.FAMILY_MODES,a.familySizes,a.familyEngine),{index,seconds,target}=workerData;
- const keys=new Set(a.anchors.map(a.proceduralKey)),motifs=new Set(),out=[],deadline=Date.now()+seconds*1000;let rounds=0;
+ const keys=new Set(a.anchors.filter(p=>p.depth>=2).map(a.proceduralKey)),motifs=new Set(),out=[],deadline=Date.now()+seconds*1000;let rounds=0;
  while(Date.now()<deadline&&out.length<target){
   const slot=rounds++,category=['black','guard','black','king'][(slot+index)%4],depth=[2,2,3,2,3,4,2,3,5,2][(slot+index*3)%10],kind=['hold','material','force'][(slot+index)%3],layout=layouts[(slot+index*5)%layouts.length];
   const r=a.expansionGenerate(a.Engine,[...a.anchors,...out],{layouts:[layout],depth,category,kind,seed:(index*1000003+slot*7919+4381)>>>0,ms:Math.min(1200,Math.max(1,deadline-Date.now())),candidateMs:depth>3?500:220,work:depth>3?350000:180000,attempts:30,seen:[...keys],motifs:[...motifs]});

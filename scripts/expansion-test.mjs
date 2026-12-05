@@ -16,4 +16,4 @@ for(const p of a.reserve){
   assert(left>1&&!z.win);const next=solver.solutions(z,left-1);assert.equal(next.map(m=>m.join()).sort().join('|'),b.solutions.map(m=>m.join()).sort().join('|'));walk(z,left-1,b.solutions,b.tree)
  }}walk(g,p.depth,p.solutions,p.tree);const k=a.puzzleCategory(p)+'/'+p.depth+'/'+p.goal.kind;counts[k]=(counts[k]||0)+1;
 }
-console.log(JSON.stringify({expandedVerified:a.reserve.length,counts}));
+assert(a.reserve.some(p=>a.puzzleCategory(p)==='black'),'black reserve');assert(a.reserve.some(p=>a.puzzleCategory(p)==='guard'),'white defender reserve');assert(a.reserve.some(p=>p.goal.kind==='material'));assert(a.reserve.some(p=>p.goal.kind==='hold'));console.log(JSON.stringify({expandedVerified:a.reserve.length,counts}));

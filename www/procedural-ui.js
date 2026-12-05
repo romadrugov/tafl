@@ -60,8 +60,8 @@ function rankedChoose(pool,seen,blocked,rating,roll,last=null,categories=[]){
  const deficit=c=>desired[c]*(recentCategories.length+1)-recentCategories.filter(x=>x===c).length;
  const distance=p=>Math.abs(puzzleDifficulty(p)-target),compare=(a,b)=>distance(a)-distance(b);
  if(fresh.length){const nearest=Math.min(...fresh.map(distance)),preferred=rankedDepth(target),eligible=fresh.filter(p=>distance(p)<=nearest+225);
-  const matching=eligible.filter(p=>p.depth===preferred),candidates=matching.length?matching:eligible;
-  candidates.sort((a,b)=>deficit(puzzleCategory(b))-deficit(puzzleCategory(a))||distance(a)-distance(b));
+  const candidates=eligible;
+  candidates.sort((a,b)=>deficit(puzzleCategory(b))-deficit(puzzleCategory(a))||Number(b.depth===preferred)-Number(a.depth===preferred)||distance(a)-distance(b));
   return {puzzle:candidates[0],review:false,difficulty:puzzleDifficulty(candidates[0])}
  }
  const old=all.filter(p=>p.key!==last),candidates=old.length?old:all;
@@ -196,7 +196,7 @@ function requestProcedural(){
   w.onmessage=e=>finish(e.data);w.onerror=()=>finish(null);proceduralWatchdog=setTimeout(()=>finish(null),5000);
   const anchors=[...ENDLESS_RESERVE,...TACTICS_ARCHIVE,...proceduralStore.queue].filter(p=>FAMILY_MODES.includes(p.mode));
  const categories=proceduralStore.categories||[],weights={black:.5,king:.25,guard:.25},category=['black','guard','king'].sort((a,b)=>(weights[b]*(categories.length+1)-categories.filter(x=>x===b).length)-(weights[a]*(categories.length+1)-categories.filter(x=>x===a).length))[Math.floor(proceduralRounds/3)%3];
-  w.postMessage({anchors,request:{depth,category,layouts:expansionLayouts(FAMILY_MODES,familySizes,familyEngine),seed:proceduralStore.seed,ms:1600,attempts:24,work:120000,seen:[...proceduralStore.seen,...TACTICS_ARCHIVE.map(proceduralKey),...ENDLESS_RESERVE.map(proceduralKey),...proceduralStore.queue.map(p=>p.key)],motifs:[...proceduralStore.motifs,...ENDLESS_RESERVE.map(p=>p.motif),...proceduralStore.queue.map(p=>p.motif)]}});
+  w.postMessage({anchors,request:{depth,category,layouts:expansionLayouts(FAMILY_MODES,familySizes,familyEngine),seed:proceduralStore.seed,ms:1600,attempts:24,work:120000,seen:[...proceduralStore.seen,...TACTICS_ARCHIVE.filter(p=>p.depth>=2).map(proceduralKey),...ENDLESS_RESERVE.map(proceduralKey),...proceduralStore.queue.map(p=>p.key)],motifs:[...proceduralStore.motifs,...ENDLESS_RESERVE.map(p=>p.motif),...proceduralStore.queue.map(p=>p.motif)]}});
  }catch{if(proceduralWorker)proceduralWorker.terminate();proceduralWorker=null;if(proceduralWatchdog!==null)clearTimeout(proceduralWatchdog);proceduralWatchdog=null;proceduralRequest=false;updateProceduralUI();scheduleProcedural()}
  updateProceduralUI();
 }
