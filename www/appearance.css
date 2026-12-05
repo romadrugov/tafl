@@ -838,3 +838,6 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #men
 #setupCard #familySizeChoices>button{flex:1;min-width:0;padding-inline:3px}
 #setupCard #ratedPanel{padding-block:4px 0}
 #setupCard #ratedPanel .ratedChoiceRow{min-height:36px}
+
+/* Keep borders and fills consistent while respecting the animation preference. */
+@media(prefers-reduced-motion:reduce){#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip:not(.primary){transition:none!important}}
