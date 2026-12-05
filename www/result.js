@@ -16,7 +16,7 @@ function renderResultSheet(g){
  $('resultTitle').textContent=draw?rt('draw'):local?resultName(g.win)+rt('wins'):rt(won?'victory':'defeat');
  $('resultCause').textContent=reason(g.why);
  renderResultRating();
- $('resultMeta').textContent=variants[mode].title+' · '+(local?rt('local'):t(human===1?'attack':'defend')+' · '+difficulty(level));
+ $('resultMeta').textContent=variants[mode].title+' · '+e.n+'×'+e.n+' · '+(local?rt('local'):t(human===1?'attack':'defend')+' · '+difficulty(level));
  $('resultClose').setAttribute('aria-label',rt('inspect'));$('resultClose').title=rt('inspect');
  $('resultUndo').setAttribute('aria-label',t('undo'));$('resultUndo').title=t('undo');$('resultUndo').hidden=!!matchRating;$('resultUndo').disabled=!historyAllowed()||undoIndex()<0;
  const m=resultMetrics(g.log);$('resultTotalMoves').textContent=m.moves;$('resultTotalCaptures').textContent=m.captures;

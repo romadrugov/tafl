@@ -75,7 +75,7 @@ assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).leng
 await page.locator('#resultUndo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),0);
 await page.locator('#redo').click();assert.equal(await page.evaluate(()=>readResults().filter(x=>x.id===gameId).length),1);
 await page.evaluate(()=>{stop();gameId=newGameId();mode='tablut';opponent='ai';human=2;level=1;recordResult({win:2,why:'Король спасся',log:[1,2]});gameId=newGameId();mode='brandubh';human=1;level=0;recordResult({win:2,why:'Король спасся',log:[1]});menu()});
-await page.locator('#statsBtn').click();assert(await page.locator('#profileOverview').isVisible());assert(await page.locator('#profileStatistics').isHidden());assert.equal(await page.locator('#profileRatingValue').textContent(),'800');assert.equal(await page.locator('#profilePuzzleRatingValue').textContent(),'1000');assert.equal(await page.locator('#brandHeader .badge').count(),0);assert.equal(await page.locator('#profileLocalLabel,#profileRatingStatus,#profileRatingNote').count(),0);assert.equal(await page.locator('#profileVariants .profileVariantRow').count(),9);assert(await page.locator('#profileChart').isHidden());assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),0);
+await page.locator('#statsBtn').click();assert(await page.locator('#profileOverview').isVisible());assert(await page.locator('#profileStatistics').isHidden());assert.equal(await page.locator('#profileRatingValue').textContent(),'800');assert.equal(await page.locator('#profilePuzzleRatingValue').textContent(),'1000');assert.equal(await page.locator('#brandHeader .badge').count(),0);assert.equal(await page.locator('#profileLocalLabel,#profileRatingStatus,#profileRatingNote').count(),0);assert.equal(await page.locator('#profileVariants .profileVariantRow').count(),4);assert(await page.locator('#profileChart').isHidden());assert.equal(await page.locator('#profileRatingHistory .profileHistoryRow').count(),0);
 assert.deepEqual(await page.locator('#profileMetrics strong').allTextContents(),['3','50%','0','800']);
 const profileId=await page.evaluate(()=>localProfile.id);assert.equal(await page.evaluate(()=>localProfile.ratingBase),800);const resultSnapshot=await page.evaluate(()=>localStorage.getItem(RESULTS));await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('  Test Player  ');await page.locator('#profileEditSave').click();assert.equal(await page.locator('#profileName').textContent(),'Test Player');
 await page.locator('#profileEdit').click();await page.locator('#profileEditInput').fill('Discarded');await page.evaluate(()=>window.taflBack());assert(await page.locator('#profileEditModal').isHidden());assert(await page.locator('#statsPage').isVisible());assert.equal(await page.locator('#profileName').textContent(),'Test Player');assert.equal(await page.evaluate(()=>localStorage.getItem(RESULTS)),resultSnapshot);
@@ -481,10 +481,23 @@ for(const theme of ['light','dark'])for(const locale of ['en','es','ru']){
  }
 }
 console.log('All 54 localized reference layouts and special piece diagrams verified');
+{
+ const fp=await browser.newPage({viewport:{width:390,height:790},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const errors=[];fp.on('pageerror',err=>errors.push(String(err)));await fp.goto('http://127.0.0.1:'+server.address().port);
+ assert.deepEqual(await fp.locator('#variants .slide:not(.tutorialCard)').evaluateAll(xs=>xs.map(x=>x.dataset.variant).filter(x=>x!=='tutorial')),['brandubh','tablut','copenhagen','berserk']);
+ await fp.locator('[data-variant=brandubh] .newChoice').click();await fp.locator('#familySizeChoices [data-size="11"]').click();assert.equal(await fp.locator('#setupPreview .miniCell').count(),121);
+ await fp.locator('#opponents [data-value=ai]').click();assert(await fp.locator('#ratedPanel').isHidden());await fp.locator('#opponents [data-value=local]').click();await fp.locator('#play').click();
+ assert.equal(await fp.evaluate(()=>e.n),11);assert.equal(await fp.evaluate(()=>matchRating),null);
+ const move=await fp.evaluate(()=>e.moves(hist.at(-1).b,hist.at(-1).turn)[0]);for(const i of move)await fp.locator('#board .sq').nth(i).click();await fp.waitForFunction(()=>!busy);
+ const board=await fp.evaluate(()=>hist.at(-1).b.join(''));assert.equal(await fp.evaluate(()=>readSave('brandubh','local').boardSize),11);await fp.reload();await fp.locator('[data-variant=brandubh] .continueLocalChoice').click();assert.equal(await fp.evaluate(()=>e.n),11);assert.equal(await fp.evaluate(()=>hist.at(-1).b.join('')),board);
+ await fp.evaluate(()=>menu());await fp.locator('[data-variant=berserk] .newChoice').click();assert.deepEqual(await fp.locator('#familySizeChoices button').evaluateAll(xs=>xs.map(x=>x.dataset.size)),['9','11','13']);await fp.locator('#familySizeChoices [data-size="13"]').click();assert.equal(await fp.locator('#setupPreview .miniCell').count(),169);
+ assert.deepEqual(errors,[]);await fp.close();
+}
+
 // Gallery preferences, persistence, filters, hidden saves and local alignment.
 await page.evaluate(()=>{menu();lang='ru';applyLanguage();galleryChange(()=>{galleryPrefs.filter='all';galleryPrefs.hidden=[];galleryPrefs.favorites=[];galleryPrefs.view='cards'});setTutorialVisible(true)});
 await page.setViewportSize({width:390,height:844});
-assert.equal(await page.locator('#variants .slide').count(),10);
+assert.equal(await page.locator('#variants .slide').count(),5);
 await page.locator('#galleryView').click();assert(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid')));
 await page.locator('[data-variant="brandubh"] .galleryStar').click();await page.locator('[data-variant="berserk"] .galleryStar').click();
 await page.locator('#galleryFavorites').click();assert.deepEqual(await page.locator('#variants .slide').evaluateAll(xs=>xs.map(x=>x.dataset.variant)),['brandubh','berserk']);
@@ -500,10 +513,10 @@ await page.locator('#galleryManageDone').click();await page.locator('#closeSetti
 await page.reload();assert.equal(await page.locator('#variants .slide[data-variant="brandubh"]').count(),0);
 assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('tafl.saved.')||k==='tafl.results.v1'))),saveBefore);
 await page.locator('#settingsBtn').click();await page.locator('#galleryManageBtn').click();await page.locator('#galleryManageReset').click();await page.locator('#galleryManageDone').click();await page.locator('#closeSettings').click();
-assert.equal(await page.locator('#variants .slide').count(),10);
+assert.equal(await page.locator('#variants .slide').count(),5);
 // The compact view has no match action buttons until a tile is selected.
 assert.equal(await page.locator('#variants .slideActions').count(),0);
-assert.equal(await page.locator('#variants .galleryTileOpen').count(),10);
+assert.equal(await page.locator('#variants .galleryTileOpen').count(),5);
 assert.equal(await page.locator('#variants .galleryDescription').count(),0);assert.equal(await page.locator('#brandHeader h1').textContent(),'TAFL Club');assert.match(await page.title(),/^TAFL Club/);
 await page.locator('[data-variant="brandubh"] .galleryTileOpen').click();
 assert(await page.locator('#galleryGameModal').isVisible());
@@ -711,3 +724,4 @@ console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, pers
 }
 
 assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}
+

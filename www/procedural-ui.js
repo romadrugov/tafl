@@ -188,7 +188,7 @@ function requestProcedural(){
    scheduleProcedural();
   };
   w.onmessage=e=>finish(e.data);w.onerror=()=>finish(null);proceduralWatchdog=setTimeout(()=>finish(null),5000);
-  const anchors=[...ENDLESS_RESERVE,...proceduralStore.queue];
+  const anchors=[...ENDLESS_RESERVE,...proceduralStore.queue].filter(p=>FAMILY_MODES.includes(p.mode));
   w.postMessage({anchors,request:{depth,seed:proceduralStore.seed,ms:1600,attempts:24,work:120000,seen:[...proceduralStore.seen,...TACTICS_ARCHIVE.map(proceduralKey),...ENDLESS_RESERVE.map(proceduralKey),...proceduralStore.queue.map(p=>p.key)],motifs:[...proceduralStore.motifs,...ENDLESS_RESERVE.map(p=>p.motif),...proceduralStore.queue.map(p=>p.motif)]}});
  }catch{if(proceduralWorker)proceduralWorker.terminate();proceduralWorker=null;if(proceduralWatchdog!==null)clearTimeout(proceduralWatchdog);proceduralWatchdog=null;proceduralRequest=false;updateProceduralUI();scheduleProcedural()}
  updateProceduralUI();
@@ -200,7 +200,7 @@ function takeProcedural(){
  const seen=proceduralStore.seen,known=tacticsProgress();
  const prior=ENDLESS_RESERVE.filter(p=>p.legacyId&&known[p.legacyId]).map(p=>p.key).filter(k=>!seen.includes(k));
  const blocked=new Set([...proceduralStore.legacyIds,...Object.keys(proceduralStore.ledger),...Object.keys(proceduralStore.progress)]);
- proceduralStore.seed=(proceduralStore.seed+1)>>>0;const chosen=rankedChoose([...proceduralStore.queue,...ENDLESS_RESERVE],[...prior,...seen],blocked,proceduralRating(),proceduralSeed(proceduralStore.seed)(),seen.at(-1));
+ proceduralStore.seed=(proceduralStore.seed+1)>>>0;const chosen=rankedChoose([...proceduralStore.queue,...ENDLESS_RESERVE].filter(p=>FAMILY_MODES.includes(p.mode)),[...prior,...seen],blocked,proceduralRating(),proceduralSeed(proceduralStore.seed)(),seen.at(-1));
  if(!chosen){updateProceduralUI();return} // Bundled reserve is nonempty, tested at build time.
  const p=chosen.puzzle;proceduralRemember(p);saveProcedural();
  startProceduralPuzzle(p,{...chosen,ratedEligible:!chosen.review&&!blocked.has(p.id)});updateProceduralUI();scheduleProcedural();

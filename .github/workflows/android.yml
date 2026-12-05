@@ -30,6 +30,7 @@ jobs:
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - run: npm run test:families
       - run: npm run test:ai
       - name: Locate browser for UI tests
         run: |
@@ -83,7 +84,7 @@ jobs:
           "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias tafl --ks-pass env:TAFL_KEYSTORE_PASSWORD --key-pass env:TAFL_KEYSTORE_PASSWORD --out "$APK" "$RUNNER_TEMP/tafl-aligned.apk"
           "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee signed/signature.txt
           "$TOOLS/aapt" dump badging "$APK" | sed -n '1p' > signed/package.txt
-          grep -F "name='com.taflclub' versionCode='89' versionName='0.18.6'" signed/package.txt
+          grep -F "name='com.taflclub' versionCode='90' versionName='0.19.4'" signed/package.txt
           cat signed/package.txt
           jarsigner -keystore "$KEYSTORE" -storetype PKCS12 -storepass:env TAFL_KEYSTORE_PASSWORD -keypass:env TAFL_KEYSTORE_PASSWORD -signedjar "$AAB" android/app/build/outputs/bundle/release/app-release.aab tafl
           jarsigner -verify "$AAB"
@@ -100,7 +101,7 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: TAFL-0.18.6-android
+          name: TAFL-0.19.4-android
           path: |
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/apk/release/*.apk

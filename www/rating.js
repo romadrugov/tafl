@@ -20,7 +20,7 @@ function makeMatchRating(id,mode,opponent,human,level,rated,strength){
  return {v:RATING_VERSION,id,mode,human,level,bot:strength??BOT_RATINGS[level],...(strength===undefined?{}:{strength})};
 }
 function validRatingMeta(meta,row){
- return !!meta&&meta.v===1&&meta.id===row.id&&meta.mode===row.mode&&meta.human===row.human&&meta.level===row.level&&ratingEligible(row.mode,row.opponent)&&[1,2].includes(row.human)&&Number.isInteger(row.level)&&row.level>=0&&row.level<=3&&Number.isFinite(meta.bot)&&meta.bot>=100&&meta.bot<=4000&&(meta.strength===undefined||RATED_STRENGTHS.includes(meta.strength)&&meta.strength===meta.bot&&strengthLevel(meta.strength)===row.level);
+ return !!meta&&meta.v===1&&meta.id===row.id&&meta.mode===row.mode&&meta.human===row.human&&meta.level===row.level&&ratingEligible(row.mode,row.opponent)&&(!row.boardSize||row.boardSize===({brandubh:7,tablut:9,hnefatafl:11,copenhagen:11,historical:11,ardri:7,tawlbwrdd:11,magpie:7,berserk:11})[row.mode])&&[1,2].includes(row.human)&&Number.isInteger(row.level)&&row.level>=0&&row.level<=3&&Number.isFinite(meta.bot)&&meta.bot>=100&&meta.bot<=4000&&(meta.strength===undefined||RATED_STRENGTHS.includes(meta.strength)&&meta.strength===meta.bot&&strengthLevel(meta.strength)===row.level);
 }
 function ratingSummary(rows,variant=null,base=typeof localProfile!=='undefined'&&localProfile?localProfile.ratingBase:PROFILE_BASE_RATING){
  let value=base,peak=value,count=0;const entries=[],seen=new Set();
@@ -58,13 +58,13 @@ function adaptiveOpponent(rows,variant){
 function matchedLevel(rows,variant){return adaptiveOpponent(rows,variant).level}
 function renderRatingBadge(){const puzzles=!$('puzzlePage').hidden,value=puzzles?proceduralRating():ratingSummary(readResults()).value;$('profileRatingNumber').textContent=String(value);$('statsBtn').setAttribute('aria-label',pt('profile')+' · '+(puzzles?prw('rating'):pt('rating'))+': '+value)}
 function renderRatedSetup(){
- const available=ratingEligible(mode,opponent);$('ratedPanel').hidden=!available;$('ratedChoice').checked=ratedChoice;
+ const available=ratingEligible(mode,opponent)&&(!FAMILY_MODES.includes(mode)||selectedFamilySize()===FAMILY_DEFAULT[mode]);$('ratedPanel').hidden=!available;$('ratedChoice').checked=ratedChoice;
  $('ratedChoiceLabel').textContent=rat('rated');const automatic=available&&ratedChoice;$('levelPanel').hidden=opponent!=='ai'||automatic;$('matchedOpponent').hidden=!automatic;
  if(automatic){const selected=adaptiveOpponent(readResults(),mode);$('matchedOpponentValue').textContent=String(selected.strength);$('matchedOpponentLabel').textContent=rat('matched')}
  for(const b of $('levels').children)b.textContent=difficulty(Number(b.dataset.value));
 }
-function beginRatedMatch(){const selected=ratedChoice&&ratingEligible(mode,opponent)?adaptiveOpponent(readResults(),mode):null;if(selected)level=selected.level;matchRating=makeMatchRating(gameId,mode,opponent,human,level,ratedChoice,selected?.strength)}
-function resumeRatedMatch(d){const row={id:gameId,mode,opponent,human,level};matchRating=validRatingMeta(d.rating,row)?{...d.rating}:null;ratedChoice=!!matchRating}
+function beginRatedMatch(){const standard=e.n===variants[mode].n;const selected=standard&&ratedChoice&&ratingEligible(mode,opponent)?adaptiveOpponent(readResults(),mode):null;if(selected)level=selected.level;matchRating=makeMatchRating(gameId,mode,opponent,human,level,standard&&ratedChoice,selected?.strength)}
+function resumeRatedMatch(d){const row={id:gameId,mode,opponent,human,level};matchRating=(d.boardSize??d.customConfig?.boardSize??variants[mode].n)===variants[mode].n&&validRatingMeta(d.rating,row)?{...d.rating}:null;ratedChoice=!!matchRating}
 function invalidateMatchRating(){matchRating=null}
 function ratingResultMeta(){const row={id:gameId,mode,opponent,human,level};return validRatingMeta(matchRating,row)?{...matchRating}:undefined}
 function renderResultRating(){

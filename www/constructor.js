@@ -31,11 +31,11 @@ function loadCustomGames(){
 }
 function syncCustomCatalog(){
  for(const k of Object.keys(variants))if(isCustom(k))delete variants[k];
- modes.splice(0,modes.length,...builtinModes);
+ modes.splice(0,modes.length,...FAMILY_MODES);
  for(const q of Object.values(customGames)){variants[q.id]={title:q.title,n:q.config.boardSize,sub:'customVariant'};modes.push(q.id)}
 }
 function gameEngine(k,revision=2){return Engine(isCustom(k)?customGames[k]?.config:k,revision)}
-function statsGameOptions(){const map=new Map(modes.map(k=>[k,variants[k].title]));for(const row of readResults())if(!map.has(row.mode)&&row.variantTitle)map.set(row.mode,row.variantTitle);return [...map]}
+function statsGameOptions(){const map=new Map([...modes,...builtinModes.filter(k=>readResults().some(r=>r.mode===k))].map(k=>[k,variants[k].title]));for(const row of readResults())if(!map.has(row.mode)&&row.variantTitle)map.set(row.mode,row.variantTitle);return [...map]}
 function saveCustomRows(rows){localStorage.setItem(CUSTOM_KEY,JSON.stringify(rows))}
 function putCustomGame(title,config,id=null){
  const row=customNormalize({id:id||'custom-'+newGameId().toLowerCase(),title,config});

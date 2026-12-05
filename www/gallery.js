@@ -24,7 +24,7 @@ const gt=k=>(galleryCopy[lang]||galleryCopy.en)[k];
 const galleryStar='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2.7 2.9 6 6.6.9-4.8 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.8-4.6 6.6-.9Z"/></svg>';
 const galleryGridIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
 const galleryCardsIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M3 6v12M21 6v12"/></svg>';
-function visibleGames(){return modes.filter(k=>galleryPrefs.filter==='my'?isCustom(k):!galleryPrefs.hidden.includes(k)&&(galleryPrefs.filter!=='favorites'||galleryPrefs.favorites.includes(k)))}
+function visibleGames(){const catalog=galleryPrefs.filter==='favorites'?[...modes,...builtinModes.filter(k=>!FAMILY_MODES.includes(k)&&galleryPrefs.favorites.includes(k))]:modes;return catalog.filter(k=>galleryPrefs.filter==='my'?isCustom(k):!galleryPrefs.hidden.includes(k)&&(galleryPrefs.filter!=='favorites'||galleryPrefs.favorites.includes(k)))}
 function saveGalleryPrefs(){try{localStorage.setItem(galleryKey,JSON.stringify(galleryPrefs))}catch{}}
 function rememberPlayed(k){galleryPrefs.recent[k]=Date.now();saveGalleryPrefs()}
 function galleryChange(change,anchor=galleryModes()[slideIndex]){
@@ -58,6 +58,7 @@ function galleryEmpty(){
 function renderGalleryManage(){
  const box=$('galleryManageList');box.replaceChildren();
  for(const k of modes){const row=document.createElement('label');row.className='galleryManageRow';const name=document.createElement('span'),check=document.createElement('input');name.textContent=variants[k].title;check.type='checkbox';check.dataset.variant=k;check.checked=!galleryPrefs.hidden.includes(k);check.onchange=()=>{galleryChange(()=>{galleryPrefs.hidden=galleryPrefs.hidden.filter(x=>x!==k);if(!check.checked)galleryPrefs.hidden.push(k)});renderGalleryManage()};row.append(name,check);box.append(row)}
+ const archived=builtinModes.filter(k=>!FAMILY_MODES.includes(k)&&['ai','local'].some(kind=>readSave(k,kind)));if(archived.length){const title=document.createElement('h3');title.textContent=familyWord('archive');box.append(title);for(const k of archived)for(const kind of ['ai','local']){if(!readSave(k,kind))continue;const button=document.createElement('button');button.type='button';button.textContent=variants[k].title+' · '+t(kind==='ai'?'continueBot':'continueLocal');button.onclick=()=>{closeGalleryManage();$('settingsModal').hidden=true;resume(k,kind)};box.append(button)}}
 }
 function openGalleryManage(){renderGalleryManage();$('galleryManageModal').hidden=false}
 function closeGalleryManage(){$('galleryManageModal').hidden=true}
