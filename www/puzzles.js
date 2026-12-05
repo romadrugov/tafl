@@ -206,7 +206,7 @@ async function puzzleSubmit(m,shown=false){
  const playOut=puzzlePlayOut(s),finished=playOut?puzzleAttemptGoal(s,q):puzzleGoal(p,e,g,q);
  if(playOut)s.remaining--;
  if(!finished&&!q.win&&(!playOut||s.remaining>0))s.message='reply';
- renderPuzzle();tone(q.win||finished?'end':q.cap.length?'capture':'move');
+ renderPuzzle();tone(q.win||finished?'end':q.cap.length?'capture':'move');haptic(q.cap.length?'capture':'move');
  const motion=partial.length&&m.length>partial.length?{...q,last:[m.at(-2),m.at(-1)]}:partial.length?{...q,last:[]}:q;
  await animateBoardMove(previous,motion,$('puzzleBoard'));if(puzzleSession!==s)return;
  if(finished){markPuzzle(s,shown);return}
@@ -229,7 +229,7 @@ async function puzzleSubmit(m,shown=false){
   reply={m:move,q:e.record(q,move),solutions:[]};
  }
  if(!reply)throw Error('Missing puzzle reply');
- puzzleTimer=setTimeout(async()=>{puzzleTimer=null;if(puzzleSession!==s)return;s.g=reply.q;s.last=reply.q.last;s.cap=reply.q.cap;s.solutions=reply.solutions;s.message='';renderPuzzle();tone(reply.q.win?'end':reply.q.cap.length?'capture':'move');await animateBoardMove(q,reply.q,$('puzzleBoard'));if(puzzleSession!==s)return;s.locked=false;if(playOut?puzzleAttemptGoal(s,s.g):s.g.win===p.turn){markPuzzle(s,shown);return}if(s.g.win){puzzleFail(s);return}checkpointPuzzle(s);renderPuzzle();if(shown)puzzleReveal()},shown?300:450);
+ puzzleTimer=setTimeout(async()=>{puzzleTimer=null;if(puzzleSession!==s)return;s.g=reply.q;s.last=reply.q.last;s.cap=reply.q.cap;s.solutions=reply.solutions;s.message='';renderPuzzle();tone(reply.q.win?'end':reply.q.cap.length?'capture':'move');haptic(reply.q.cap.length?'capture':'move');await animateBoardMove(q,reply.q,$('puzzleBoard'));if(puzzleSession!==s)return;s.locked=false;if(playOut?puzzleAttemptGoal(s,s.g):s.g.win===p.turn){markPuzzle(s,shown);return}if(s.g.win){puzzleFail(s);return}checkpointPuzzle(s);renderPuzzle();if(shown)puzzleReveal()},shown?300:450);
 
 }
 function puzzleClick(i){
@@ -240,7 +240,7 @@ function puzzleClick(i){
  if(!s.path.length&&e.S[b[i]]===s.p.turn){s.selected=s.selected===i?-1:i;s.message='';renderPuzzle();return}
  if(from<0||!(s.path.length?e.continuations(b,from):e.dest(b,from)).includes(i))return;
  const path=s.path.length?[...s.path,i]:[from,i],r=e.apply(g.b,path);
- if(e.berserk&&!r.win&&r.cap.length&&e.continuations(r.b,i).length){s.path=path;s.selected=i;s.message='';tone('capture');renderPuzzle();return}
+ if(e.berserk&&!r.win&&r.cap.length&&e.continuations(r.b,i).length){s.path=path;s.selected=i;s.message='';tone('capture');haptic('capture');renderPuzzle();return}
  puzzleSubmit(path)
 }
 function puzzleReveal(){const s=puzzleSession;if(!s||s.locked||s.finished||!s.solutions.length)return;settleProcedural(s,'assisted');s.assisted=true;s.path=[];s.selected=-1;const m=s.solutions[0];if(m)puzzleSubmit(m,true)}

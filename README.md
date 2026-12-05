@@ -335,3 +335,8 @@ Remove board dimensions from country subtitles and redundant setup notes. Standa
 ## 0.19.6 — Rated game switch (build 92)
 
 Replace the setup checkbox appearance with an accessible animated on/off switch. Native input, label, keyboard interaction and existing rated/casual behavior remain intact. No changes to game rules, rating calculations or saves.
+
+
+## 0.19.7 — Random, rematch, independent saves and haptics (build 93)
+
+Random side resolves once at game start; saved and rematched games retain the actual side. Rematch uses exact previous rules and a small tie-breaking preference against the previous bot opening in the same position, without overriding forced wins or proven safety. Saves use unique game IDs, migrate old slots write-first, and can be individually resumed or deleted with confirmation. New games no longer overwrite previous saves. Haptics use Capacitor Haptics on native Android and a vibration fallback where available; preference is persisted. Completed game review and progress export/import (potential Google account synchronization) are deferred. Next milestone: AI strength, board balance and rules audit.
