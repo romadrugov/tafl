@@ -782,3 +782,27 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #men
 
 /* Shared themed picker controls: use the settings layout for every dropdown. */
 #statsFilters{display:flex;flex-direction:column;gap:4px}#statsFilters .settingsLine{width:100%;min-height:48px;gap:10px;padding:2px 0}#statsFilters select[hidden],#moveControls[hidden],#moveControls button[hidden],#resultUndo[hidden],#matchedOpponent[hidden]{display:none!important}#statsFilters .settingsLine .settingPicker,.profileHistoryHead.settingsLine .settingPicker{flex:0 0 min(52%,180px);width:min(52%,180px);max-width:none;height:44px;padding:0 12px;font-size:14px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}.profileHistoryHead.settingsLine{padding:0;gap:10px}.profileHistoryHead h3{margin:0!important;font-size:16px;min-width:0}.matchedOpponent{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:5px 0}.matchedOpponent strong{color:var(--text);font-size:13px}#statsBtn{position:relative;display:grid;place-items:center}#profileRatingNumber{position:absolute;right:0;bottom:0;max-width:100%;padding:1px 3px;border-radius:7px;background:var(--panel);font-size:10px;line-height:13px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--text)}#pickerModal{z-index:80}
+
+/* 0.18.4 — unified motion and compact identity. The moving layer never captures input. */
+#brandHeader .brandMark{display:block;width:44px;height:44px;flex-basis:44px}#brandHeader h1{font-size:clamp(20px,6vw,30px);letter-spacing:-.8px;margin:0}
+@media(max-width:350px){#brandHeader .brandMark{width:32px;height:32px;flex-basis:32px}#brandHeader h1{font-size:20px}#brandHeader .brand{gap:5px}}
+@media(max-width:300px){#brandHeader .brandMark{display:none}}
+.segMotion{position:relative;isolation:isolate}
+.segMotion::before{content:'';position:absolute;z-index:0;pointer-events:none;left:0;top:0;width:var(--seg-w,0px);height:var(--seg-h,0px);transform:translate(var(--seg-x,0px),var(--seg-y,0px));border-radius:10px;background:var(--gold);transition:transform 230ms cubic-bezier(.2,.75,.2,1),width 230ms cubic-bezier(.2,.75,.2,1),height 230ms ease}
+.segMotion>button{position:relative;z-index:1;transition:color 180ms ease,opacity 180ms ease}
+#galleryStage .galleryFilters.segMotion button[aria-pressed=true],.profileTabs.segMotion button[aria-selected=true],.progressModes.segMotion button[aria-pressed=true],#profileChartRanges.segMotion button[aria-pressed=true]{background:transparent;color:#292217;border-color:transparent;box-shadow:none}
+#profileChartRanges.segMotion::before{border-radius:7px}
+:root #sides.segMotion button.active,:root[data-theme=light] #sides.segMotion button.active{background:transparent!important;box-shadow:none;border-color:transparent!important;color:#292217}
+.progressModes{display:flex;gap:4px;padding:4px;border:1px solid var(--line);background:var(--panel2);border-radius:12px}
+.progressModes button{flex:1;min-width:0;min-height:38px;font-size:13px;font-weight:650;background:transparent;color:var(--muted);border:0;box-shadow:none;padding:7px}
+.progressModes button[aria-pressed=true]{background:var(--gold);color:#292217}
+.profileRatingPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.profileRatingPair .profileRating{min-width:0;padding:12px}.profileRatingPair .profileRatingValue{gap:6px}.profileRatingPair strong{font-size:clamp(25px,8vw,36px)}
+.profileRatingValue .statWin{color:var(--win)}.profileRatingValue .statLoss{color:var(--lose)}
+#statsGamePanel,#statsPuzzlePanel{display:flex;flex-direction:column;gap:12px}#statsGamePanel[hidden],#statsPuzzlePanel[hidden],#profileVariants[hidden],#profileVariantsTitle[hidden],#profileHistoryFilter[hidden],#profileChartEmpty[hidden],#statsPuzzleMore[hidden]{display:none!important}
+#profileChartEmpty{padding:4px;color:var(--muted)}
+.galleryTileMeta{display:flex;align-items:center;gap:5px;min-width:0}.gallerySavedMark{display:grid;place-items:center;color:var(--gold2)}.gallerySavedMark svg{width:15px;height:15px}.gallerySavedMark[hidden]{display:none!important}
+.galleryEmpty{border:1px dashed var(--line);border-radius:16px;align-self:center;margin-block:8px}.galleryEmpty button{min-width:140px}
+@keyframes taflPanelEnter{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.panelEnter,.setupOption:not([hidden]),.modal:not([hidden])>.sheet{animation:taflPanelEnter 200ms ease-out}
+@media(prefers-reduced-motion:reduce){.segMotion::before,.segMotion>button{transition:none!important}.panelEnter,.setupOption,.modal>.sheet{animation:none!important}}

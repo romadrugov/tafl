@@ -164,3 +164,12 @@ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])) #brandHeader{fle
 #puzzlePage #puzzleVariant.black{background:var(--royal-black,#292929);border-color:#151515}
 #puzzlePage #puzzleVariant.white{background:var(--royal-white,#f5f3ec);border-color:#b8b6ad}
 .puzzleFooter #puzzleNext:only-child{flex:1 1 100%}
+
+:root #bottomNav.segMotion button.navActive:not(.primary),:root[data-theme=light] #bottomNav.segMotion button.navActive:not(.primary){background:transparent;border-color:transparent;color:#292217}
+#bottomNav.segMotion::before{border-radius:13px}
+#puzzleHeaderCount small{display:block;font-size:11px;font-weight:750}#puzzleHeaderCount .statWin{color:var(--win)}#puzzleHeaderCount .statLoss{color:var(--lose)}
+#puzzleHistoryMore{width:100%;min-height:40px;margin-top:8px}#puzzleHistoryMore[hidden]{display:none!important}
+#puzzleFeedback.puzzleThinking::after{content:'';display:inline-block;margin-left:8px;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--gold2);border-radius:50%;animation:taflThink .8s linear infinite;vertical-align:middle}
+@keyframes taflThink{to{transform:rotate(360deg)}}
+.puzzleTaskSteps i{transition:background-color 180ms ease}
+@media(prefers-reduced-motion:reduce){#puzzleFeedback.puzzleThinking::after{animation:none}.puzzleTaskSteps i{transition:none}}

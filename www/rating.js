@@ -56,7 +56,7 @@ function adaptiveOpponent(rows,variant){
  const strength=RATED_STRENGTHS[index];return {strength,level:strengthLevel(strength)};
 }
 function matchedLevel(rows,variant){return adaptiveOpponent(rows,variant).level}
-function renderRatingBadge(){const value=ratingSummary(readResults()).value;$('profileRatingNumber').textContent=String(value);$('statsBtn').setAttribute('aria-label',pt('profile')+': '+value)}
+function renderRatingBadge(){const puzzles=!$('puzzlePage').hidden,value=puzzles?proceduralRating():ratingSummary(readResults()).value;$('profileRatingNumber').textContent=String(value);$('statsBtn').setAttribute('aria-label',pt('profile')+' · '+(puzzles?prw('rating'):pt('rating'))+': '+value)}
 function renderRatedSetup(){
  const available=ratingEligible(mode,opponent);$('ratedPanel').hidden=!available;$('ratedChoice').checked=ratedChoice;
  $('ratedChoiceLabel').textContent=rat('rated');const automatic=available&&ratedChoice;$('levelPanel').hidden=opponent!=='ai'||automatic;$('matchedOpponent').hidden=!automatic;

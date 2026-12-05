@@ -1,3 +1,13 @@
+const segmentTargets=new Map();
+function syncSegment(group,button){
+ if(!group||!button)return;
+ segmentTargets.set(group,button);
+ const update=()=>{if(!group.isConnected||!button.isConnected||!button.offsetWidth||!group.offsetWidth)return;
+  group.classList.add('segMotion');group.style.setProperty('--seg-x',button.offsetLeft+'px');group.style.setProperty('--seg-y',button.offsetTop+'px');group.style.setProperty('--seg-w',button.offsetWidth+'px');group.style.setProperty('--seg-h',button.offsetHeight+'px')};
+ update();requestAnimationFrame(()=>{if(segmentTargets.get(group)===button)update()});
+}
+function animatePanel(el){if(!el)return;el.classList.remove('panelEnter');void el.offsetWidth;el.classList.add('panelEnter')}
+window.addEventListener('resize',()=>{for(const [group,button] of segmentTargets)syncSegment(group,button)});
 // Gallery preferences are independent of saves and results.
 const galleryKey='tafl.gallery.preferences.v1';
 function normalizeGallery(raw){
@@ -26,7 +36,7 @@ function galleryChange(change,anchor=galleryModes()[slideIndex]){
  goSlide(slideIndex,false);
 }
 function toggleFavorite(k){
- galleryChange(()=>{const i=galleryPrefs.favorites.indexOf(k);if(i>=0)galleryPrefs.favorites.splice(i,1);else galleryPrefs.favorites.push(k)},k);
+ galleryChange(()=>{const i=galleryPrefs.favorites.indexOf(k);if(i>=0)galleryPrefs.favorites.splice(i,1);else galleryPrefs.favorites.push(k)},k);animatePanel($('variants').querySelector('[data-variant="'+k+'"] .galleryStar svg'));
 }
 function favoriteButton(k){
  const b=document.createElement('button'),on=galleryPrefs.favorites.includes(k);
@@ -36,13 +46,14 @@ function renderGalleryTools(){
  $('constructorBtn').title=ct('create');$('constructorBtn').setAttribute('aria-label',ct('create'));
  const box=$('variants');box.classList.toggle('galleryGrid',galleryPrefs.view==='grid');$('galleryStage').classList.toggle('gridView',galleryPrefs.view==='grid');
  for(const id of ['all','favorites','my']){const b=$('gallery'+({all:'All',favorites:'Favorites',my:'My'}[id]));b.textContent=gt(id);b.setAttribute('aria-pressed',String(galleryPrefs.filter===id))}
+ syncSegment($('galleryAll').parentElement,$('gallery'+({all:'All',favorites:'Favorites',my:'My'}[galleryPrefs.filter])));
  $('galleryView').innerHTML=galleryPrefs.view==='grid'?galleryCardsIcon:galleryGridIcon;$('galleryView').setAttribute('aria-label',gt(galleryPrefs.view==='grid'?'cards':'grid'));$('galleryView').title=gt(galleryPrefs.view==='grid'?'cards':'grid');
  $('galleryManageBtn').textContent=gt('manage');$('galleryManageTitle').textContent=gt('manage');$('galleryManageDone').textContent=gt('done');$('galleryManageReset').textContent=gt('showAll');
 }
 function galleryEmpty(){
  const box=$('variants');if(galleryModes().length)return;
  const node=document.createElement('div');node.className='galleryEmpty';const label=document.createElement('p');label.textContent=gt(galleryPrefs.filter==='my'?'emptyMy':galleryPrefs.filter==='favorites'?'empty':'emptyAll');
- const button=document.createElement('button');button.type='button';button.textContent=galleryPrefs.filter==='my'?ct('create'):gt(galleryPrefs.filter==='favorites'?'all':'showAll');button.onclick=()=>galleryPrefs.filter==='my'?openConstructor():galleryChange(()=>{if(galleryPrefs.filter==='favorites')galleryPrefs.filter='all';else galleryPrefs.hidden=[]});node.append(label,button);box.append(node);
+ const button=document.createElement('button');button.type='button';button.className=galleryPrefs.filter==='my'?'primary':'';button.textContent=galleryPrefs.filter==='my'?ct('create'):gt(galleryPrefs.filter==='favorites'?'all':'showAll');button.onclick=()=>galleryPrefs.filter==='my'?openConstructor():galleryChange(()=>{if(galleryPrefs.filter==='favorites')galleryPrefs.filter='all';else galleryPrefs.hidden=[]});node.append(label,button);box.append(node);
 }
 function renderGalleryManage(){
  const box=$('galleryManageList');box.replaceChildren();
@@ -60,7 +71,7 @@ function initGallery(){
  $('galleryAll').onclick=()=>selectGalleryFilter('all');
  $('galleryFavorites').onclick=()=>selectGalleryFilter('favorites');$('galleryMy').onclick=()=>selectGalleryFilter('my');
  $('variants').addEventListener('animationend',ev=>{if(ev.target===$('variants')&&ev.animationName==='taflAppear')$('variants').classList.remove('galleryFilterEnter')});
- $('galleryView').onclick=()=>galleryChange(()=>galleryPrefs.view=galleryPrefs.view==='grid'?'cards':'grid');
+ $('galleryView').onclick=()=>{galleryChange(()=>galleryPrefs.view=galleryPrefs.view==='grid'?'cards':'grid');animatePanel($('variants'))};
  $('galleryManageBtn').onclick=openGalleryManage;$('galleryManageDone').onclick=closeGalleryManage;$('galleryManageClose').onclick=closeGalleryManage;
  $('galleryManageReset').onclick=()=>{galleryChange(()=>galleryPrefs.hidden=[]);renderGalleryManage()};
  for(const id of ['galleryGameModal','galleryManageModal'])$(id).onclick=ev=>{if(ev.target===$(id))$(id).hidden=true};
@@ -73,7 +84,7 @@ function bindGridCard(card,k){
  const head=card.querySelector('.slideHead'),board=card.querySelector('.preview');
  const top=document.createElement('div');top.className='galleryTileTop';
  if(k!=='tutorial'){
-  const v=variants[k],size=document.createElement('span');size.className='galleryTileSize';size.textContent=v.n+'×'+v.n;top.append(size,head.querySelector('.galleryCardTools'));head.querySelector('small').textContent=t(v.sub);
+  const v=variants[k],size=document.createElement('span');size.className='galleryTileSize';size.textContent=v.n+'×'+v.n;const saved=document.createElement('span');saved.className='gallerySavedMark';saved.hidden=true;saved.setAttribute('role','img');saved.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>';const meta=document.createElement('span');meta.className='galleryTileMeta';meta.append(size,saved);top.append(meta,head.querySelector('.galleryCardTools'));head.querySelector('small').textContent=t(v.sub);
  }else{const badge=head.querySelector('.tutorialLearned');if(badge)top.append(badge)}
  card.insertBefore(top,head);card.insertBefore(board,head);
 

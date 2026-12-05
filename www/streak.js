@@ -12,9 +12,10 @@ function streakResultDay(row){
 function streakQualifies(row){
  return [1,2,3].includes(row.win)&&['ai','local'].includes(row.opponent)&&Number.isInteger(row.moves)&&row.moves>0&&(row.why!=='Время вышло'||row.moves>=2);
 }
-function streakSummary(rows,now=new Date()){
+function streakSummary(rows,now=new Date(),puzzles=[]){
  const today=streakLocalDay(now),days=new Set();
  for(const row of rows){if(!streakQualifies(row))continue;const d=streakResultDay(row);if(d!==null&&d<=today)days.add(d)}
+ for(const row of puzzles){if(row?.outcome!=='solved'||!Number.isInteger(row.day)||row.day<0||row.day>today)continue;days.add(row.day)}
  const ordered=[...days].sort((a,b)=>a-b);let best=0,run=0,last=null;
  for(const d of ordered){run=last!==null&&d===last+1?run+1:1;best=Math.max(best,run);last=d}
  const done=days.has(today);let current=0,day=done?today:today-1;while(days.has(day)){current++;day--}
@@ -30,7 +31,7 @@ const streakLocale=()=>({en:'en-US',ru:'ru-RU',es:'es-AR'}[lang]||'en-US');
 let streakLastDay=null;
 function streakWeek(info){return Array.from({length:7},(_,i)=>{const day=info.today-6+i;return {day,date:new Date(day*STREAK_DAY),played:info.days.has(day),today:day===info.today}})}
 function renderStreak(){
- const info=streakSummary(readResults());streakLastDay=info.today;
+ const info=streakSummary(readResults(),new Date(),Object.values(proceduralStore.ledger));streakLastDay=info.today;
  const button=$('streakBtn');$('streakNumber').textContent=info.current>999?'999+':info.current;
  button.classList.toggle('streakActive',info.current>0);button.classList.toggle('streakDone',info.done);
  button.setAttribute('aria-label',streakText('title')+': '+info.current);button.title=streakText('title');

@@ -88,3 +88,5 @@ assert.equal(rank.rankedStats(ranked.ledger).peak,1020);assert.equal(rank.ranked
 assert.equal(rank.rankedScore(rank.rankedLedger({'procedural-old':{depth:3,outcome:'solved'}})),1000);
 assert.deepEqual([.1,.5,.9,.99].map(x=>rank.rankedTarget(1000,x)),[775,965,1150,1325]);
 console.log('Elo, outcomes, replay, migration, peak, streak and matchmaking distribution passed');
+
+const dated={ledger:rank.rankedLedger(null),depth:3};const date=new Date(2026,11,5,12);rank.rankedSettle(dated,'procedural-date',3,'solved',true,1000,'brandubh',date);const restored=rank.rankedLedger(JSON.parse(JSON.stringify(dated.ledger)));assert.equal(restored['procedural-date'].at,date.getTime());assert.equal(restored['procedural-date'].day,Date.UTC(2026,11,5)/86400000);assert.equal(rank.rankedScore(restored),1020);console.log('Puzzle calendar metadata round-trip passed');

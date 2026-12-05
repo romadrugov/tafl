@@ -24,15 +24,16 @@ function rankedLedger(raw){
  for(const [id,v] of Object.entries(raw||{})){
   if(!/^procedural-[\w-]+$/.test(id)||!v||![2,3,4,5].includes(v.depth)||!RANK_OUTCOMES.includes(v.outcome)||!Number.isInteger(v.difficulty)||v.difficulty<400||v.difficulty>2400)continue;
   const delta=rankedDelta(rating,v.difficulty,v.outcome);
-  out[id]={depth:v.depth,difficulty:v.difficulty,outcome:v.outcome,mode:typeof v.mode==='string'?v.mode:'',before:rating,delta,after:rating+delta};rating+=delta;
+  out[id]={depth:v.depth,difficulty:v.difficulty,outcome:v.outcome,mode:typeof v.mode==='string'?v.mode:'',...(Number.isFinite(v.at)&&v.at>=0?{at:v.at}:{}),...(Number.isInteger(v.day)&&v.day>=0&&v.day<1000000?{day:v.day}:{}),before:rating,delta,after:rating+delta};rating+=delta;
  }
  return out;
 }
 function rankedScore(ledger){return Object.values(ledger).at(-1)?.after??PUZZLE_BASE}
-function rankedSettle(store,id,depth,outcome,eligible=true,difficulty=PUZZLE_STRENGTH[depth],mode=''){
+function rankedSettle(store,id,depth,outcome,eligible=true,difficulty=PUZZLE_STRENGTH[depth],mode='',date=new Date()){
  if(!eligible||Object.hasOwn(store.ledger,id)||![2,3,4,5].includes(depth)||!RANK_OUTCOMES.includes(outcome)||!Number.isInteger(difficulty)||difficulty<400||difficulty>2400)return 0;
  const before=rankedScore(store.ledger),delta=rankedDelta(before,difficulty,outcome),after=before+delta;
- store.ledger[id]={depth,difficulty,outcome,mode,before,delta,after};store.depth=rankedDepth(after);return delta;
+ const day=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
+ store.ledger[id]={depth,difficulty,outcome,mode,before,delta,after,...(Number.isFinite(date.getTime())?{at:date.getTime(),day}:{})};store.depth=rankedDepth(after);return delta;
 }
 function rankedStats(ledger){
  const entries=Object.values(ledger);let peak=PUZZLE_BASE,streak=0,best=0,solved=0;
@@ -67,7 +68,7 @@ function settleProcedural(s,outcome){
  s.ratedSettled=true;const previous=proceduralStore.depth;
  const points=rankedSettle(proceduralStore,s.p.id,s.p.depth,outcome,s.ratedEligible,s.difficulty,s.p.mode);
  if(previous!==proceduralStore.depth)proceduralRounds=0;
- s.points=points;s.ratingAfter=proceduralRating();saveProcedural();return points;
+ s.points=points;s.ratingAfter=proceduralRating();saveProcedural();if(outcome==='solved')renderStreak();return points;
 }
 function validActive(a){
  try{return a&&a.p&&a.p.id==='procedural-'+proceduralHash(proceduralKey(a.p))&&a.p.key===proceduralKey(a.p)&&[2,3,4,5].includes(a.p.depth)&&Number.isInteger(a.difficulty)&&a.difficulty>=400&&a.difficulty<=2400&&a.g&&Array.isArray(a.g.b)&&a.g.b.length===a.p.board.length&&Array.isArray(a.g.log)&&Array.isArray(a.solutions)&&Number.isInteger(a.remaining)&&a.remaining>=0&&a.remaining<=a.p.depth&&!a.finished?a:null}catch{return null}
@@ -116,18 +117,19 @@ const puzzleHomeWords={
 };
 const phw=k=>(puzzleHomeWords[lang]||puzzleHomeWords.en)[k];
 function puzzleHistory(ledger){return Object.values(ledger).map(v=>({...v,points:v.delta,total:v.after}))}
+let puzzleHistoryLimit=4;
 function renderPuzzleDashboard(){
  const history=puzzleHistory(proceduralStore.ledger),score=proceduralRating(),latest=history.at(-1),stats=rankedStats(proceduralStore.ledger);
  const fmt=n=>new Intl.NumberFormat(lang).format(n);
  $('proceduralRatingLabel').textContent=prw('rating');$('proceduralRatingValue').textContent=fmt(score);
  $('puzzleLastGain').hidden=!latest;$('puzzleLastGain').textContent=latest?ratingSign(latest.points):'';$('puzzleLastGain').dataset.negative=String((latest?.points??0)<0);
- $('proceduralCount').textContent=fmt(Object.values(proceduralStore.progress).filter(v=>v==='solved').length);
- $('puzzleSolvedLabel').textContent=phw('solved');$('puzzleAccuracyLabel').textContent=phw('accuracy');$('puzzleAccuracy').textContent=stats.accuracy===null?'—':stats.accuracy+'%';
+ $('proceduralCount').textContent=fmt(stats.solved);
+ $('puzzleSolvedLabel').textContent=progressCopy('rankedSolved');$('puzzleAccuracyLabel').textContent=phw('accuracy');$('puzzleAccuracy').textContent=stats.accuracy===null?'—':stats.accuracy+'%';
  $('proceduralDepthLabel').textContent=eloWord('peak');$('proceduralDepthValue').textContent=fmt(stats.peak);$('puzzleBestStreak').textContent=fmt(stats.best);$('puzzleBestStreakLabel').textContent=eloWord('streak');
  $('puzzleRatingEmpty').textContent=eloWord('ratingEmpty');$('puzzleRatingEmpty').hidden=history.length>0;
  const chart=$('puzzleRatingChart'),svg=$('puzzleRatingGraph');chart.hidden=!history.length;svg.replaceChildren();
  if(history.length){
-  const recent=history.slice(-50),values=[recent[0].before,...recent.map(v=>v.after)],low=Math.min(...values),high=Math.max(low+1,...values);
+  const recent=history.slice(-50),values=[recent[0].before,...recent.map(v=>v.after)],min=Math.min(...values),max=Math.max(...values),pad=Math.max(15,(100-(max-min))/2),low=Math.floor((min-pad)/25)*25,high=Math.ceil((max+pad)/25)*25;
   const pts=values.map((v,i)=>[3+i*314/(values.length-1),65-(v-low)*58/(high-low)]);
   const node=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,val] of Object.entries(attrs))el.setAttribute(key,String(val));svg.append(el);return el};
   for(const y of [7,36,65])node('line',{x1:3,y1:y,x2:317,y2:y,stroke:'var(--line)','stroke-opacity':'.45','stroke-dasharray':'3 5'});
@@ -137,12 +139,15 @@ function renderPuzzleDashboard(){
   svg.setAttribute('aria-label',phw('chart')+': '+fmt(values[0])+' → '+fmt(score));$('puzzleChartFrom').textContent=fmt(values[0]);$('puzzleChartTo').textContent=fmt(score);
  }
  $('puzzleRecentTitle').textContent=phw('recent');$('puzzleRecentEmpty').textContent=phw('empty');$('puzzleRecentEmpty').hidden=history.length>0;
- const list=$('puzzleRecentList');list.replaceChildren();
- for(const result of history.slice(-4).reverse()){
+ $('puzzleHistoryMore').hidden=history.length<=puzzleHistoryLimit;$('puzzleHistoryMore').textContent=pp('more');renderPuzzleHistoryList($('puzzleRecentList'),history,puzzleHistoryLimit);
+}
+function renderPuzzleHistoryList(list,history,limit){
+ list.replaceChildren();
+ for(const result of history.slice(-limit).reverse()){
   const row=document.createElement('div'),icon=document.createElement('span'),info=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small'),points=document.createElement('strong');
   row.className='puzzleHistoryRow';row.dataset.outcome=result.outcome;icon.className='puzzleHistoryIcon';icon.setAttribute('aria-hidden','true');icon.textContent={solved:'✓',failed:'×',assisted:'?',skipped:'›',restarted:'↻'}[result.outcome];
-  title.textContent=result.outcome==='restarted'?eloWord('restarted'):phw(result.outcome==='solved'?'solvedResult':result.outcome);detail.textContent=(variants[result.mode]?.title?variants[result.mode].title+' · ':'')+fmt(result.difficulty)+' · '+pw('depthLabel')(result.depth);info.className='puzzleHistoryInfo';info.append(title,detail);
-  points.className='puzzleHistoryPoints';points.textContent=ratingSign(result.points);points.dataset.negative=String(result.points<0);row.append(icon,info,points);list.append(row);
+  title.textContent=result.outcome==='restarted'?eloWord('restarted'):phw(result.outcome==='solved'?'solvedResult':result.outcome);detail.textContent=(variants[result.mode]?.title?variants[result.mode].title+' · ':'')+fmt(result.difficulty)+' · '+pw('depthLabel')(result.depth)+(Number.isFinite(result.at)?' · '+new Date(result.at).toLocaleDateString(lang):'');info.className='puzzleHistoryInfo';info.append(title,detail);
+  points.className='puzzleHistoryPoints';points.textContent=ratingSign(result.points)+' · '+result.after;points.dataset.negative=String(result.points<0);row.append(icon,info,points);list.append(row);
  }
 }
 const puzzleEloWords={en:{peak:'Highest rating',streak:'Best streak',resume:'Continue puzzle',difficulty:'Puzzle rating',restarted:'Restarted',unrated:'Practice · unrated',ratingEmpty:'Your rating starts at 1000 and changes with each ranked result.',penalty:'A hint, solution, restart after a move or skip counts as a loss.'},ru:{peak:'Лучший рейтинг',streak:'Лучшая серия',resume:'Продолжить задачу',difficulty:'Рейтинг задачи',restarted:'Перезапуск',unrated:'Тренировка · без рейтинга',ratingEmpty:'Начальный рейтинг — 1000. Он меняется после каждой рейтинговой попытки.',penalty:'Подсказка, решение, рестарт после хода или пропуск считаются поражением.'},es:{peak:'Puntuación máxima',streak:'Mejor racha',resume:'Continuar problema',difficulty:'Puntuación del problema',restarted:'Reiniciado',unrated:'Práctica · sin puntuación',ratingEmpty:'Empezás con 1000 puntos. La puntuación cambia con cada resultado.',penalty:'Una pista, solución, reinicio tras jugar o salto cuentan como derrota.'}};
@@ -207,7 +212,7 @@ function changeProceduralDepth(depth){
  if(![2,3,4,5].includes(depth))return;stopProcedural();proceduralStore.depth=depth;saveProcedural();updateProceduralUI();
 }
 function initProcedural(){
- $('proceduralStart').onclick=startProcedural;$('proceduralCancel').onclick=()=>{stopProcedural();updateProceduralUI()};
+ $('puzzleHistoryMore').onclick=()=>{puzzleHistoryLimit+=12;renderPuzzleDashboard()};$('proceduralStart').onclick=startProcedural;$('proceduralCancel').onclick=()=>{stopProcedural();updateProceduralUI()};
  // Depth is derived from skill; there is no player-controlled difficulty.
  document.addEventListener('visibilitychange',()=>{if(document.hidden){const active=proceduralActive;stopProcedural();proceduralActive=active}else if(proceduralActive){scheduleProcedural();updateProceduralUI()}});
  updateProceduralUI();
