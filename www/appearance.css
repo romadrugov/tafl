@@ -862,3 +862,6 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #men
 #savedGamesModal{z-index:95}#savedGamesModal .sheet{width:min(100%,480px);max-height:85dvh;overflow:auto}#savedGamesList{display:grid;gap:8px;margin-top:12px}
 .savedGameRow{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px}.savedGameRow .savedGameOpen{flex:1;min-width:0;text-align:left;display:grid;gap:4px;background:transparent;border:0;box-shadow:none;padding:8px}.savedGameOpen small{color:var(--muted);font-weight:400;overflow-wrap:anywhere}
 .savedGameDelete,.savedManage{display:grid;place-items:center;min-width:36px;min-height:36px;padding:6px}.savedManage[hidden]{display:none!important}.savedGameDelete svg,.savedManage svg{width:19px;height:19px}.savedGameRow p{flex:1;font-size:12px;color:var(--muted)}.savedGameRow .danger{color:var(--lose)}
+
+/* Grid cards already expose save management in their detail sheet; avoid a third tiny utility button. */
+.galleryGrid .galleryTileTop .savedManage{display:none!important}

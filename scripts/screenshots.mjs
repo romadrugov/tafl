@@ -508,6 +508,18 @@ console.log('All 54 localized reference layouts and special piece diagrams verif
  const ids=await fp.evaluate(()=>savedGames('brandubh','local').map(d=>d.gameId));assert.equal(ids.length,2);await fp.reload();await fp.locator('[data-variant=brandubh] .continueLocalChoice').click();assert.equal(await fp.locator('#savedGamesList .savedGameRow').count(),2);
  await fp.locator('#savedGamesList .savedGameRow').filter({hasText:'7×7'}).locator('.savedGameDelete').click();await fp.locator('#savedGamesList .savedGameRow .danger').click();assert.equal(await fp.locator('#savedGamesList .savedGameRow').count(),1);await fp.locator('#savedGamesList .savedGameOpen').click();assert.equal(await fp.evaluate(()=>e.n),11);
  await fp.evaluate(()=>{menu();setup('brandubh');opponent='ai';ratedChoice=false;updateMenu()});await fp.locator('#randomSideChoice').click();assert.equal(await fp.locator('#randomSideChoice').getAttribute('aria-pressed'),'true');await fp.locator('#play').click();assert(await fp.evaluate(()=>[1,2].includes(human)&&!randomSide));await fp.evaluate(()=>{stop();menu()});
+ // Migration of an actual old slot preserves the game ID, board and other saves.
+ await fp.evaluate(()=>{const d=readSave('brandubh','local');localStorage.setItem(SAVE+'brandubh.local',JSON.stringify(d));deleteSaved(d.gameId)});
+ await fp.reload();assert.equal(await fp.evaluate(()=>savedGames('brandubh','local').length),1);assert.equal(await fp.evaluate(()=>readSave('brandubh','local').boardSize),11);assert.equal(await fp.evaluate(()=>localStorage.getItem(SAVE+'brandubh.local')),null);
+ // Use a real bot opening, then a terminal fixture to exercise the Rematch UI.
+ await fp.evaluate(()=>{setup('brandubh');opponent='ai';human=2;level=0;ratedChoice=false;start()});
+ await fp.waitForFunction(()=>!busy&&hist.at(-1).log.length===1);const previous=await fp.evaluate(()=>({id:gameId,move:hist.at(-1).log[0].m,key:hist[0].b.join('')+':'+hist[0].turn}));
+ await fp.evaluate(()=>{stop();hist.push({...hist.at(-1),win:2,why:'Король спасся'});persist();render()});
+ assert.equal(await fp.locator('#newGameAction').textContent(),'Rematch');await fp.locator('#newGameAction').click();
+ assert(await fp.evaluate(old=>gameId!==old.id&&openingAvoid?.key===old.key&&openingAvoid.move.join()===old.move.join()&&e.n===7&&human===2,previous));await fp.waitForFunction(()=>!busy);await fp.evaluate(()=>{stop();menu()});
+ // Browser vibration fallback and independent preference, no vibration when off.
+ assert.deepEqual(await fp.evaluate(()=>{const events=[];Object.defineProperty(navigator,'vibrate',{configurable:true,value:n=>{events.push(n);return true}});hapticPreference=true;haptic('move');haptic('capture');hapticPreference=false;haptic('move');return events}),[12,35]);
+ await fp.locator('#settingsBtn').click();await fp.locator('#hapticEnabled').uncheck();await fp.reload();assert.equal(await fp.evaluate(()=>hapticPreference),false);
  assert.deepEqual(errors,[]);await fp.close();
 }
 

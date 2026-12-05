@@ -252,7 +252,7 @@ function evaluate(b,s,level=1){
 function choose(g,level,options={}){
  const s=g.turn,sign=s===1?1:-1;
  const rng=typeof options.random==='function'?options.random:Math.random;
- const avoid=g.log.length<=1&&options.avoid?.key===g.b.join('')+':'+g.turn&&Array.isArray(options.avoid.move)?options.avoid.move.join():null;
+ const avoid=options.avoid&&g.log?.length<=1&&options.avoid.key===g.b.join('')+':'+g.turn&&Array.isArray(options.avoid.move)?options.avoid.move.join():null;
  // Rated strengths stay fixed for a match; unranked presets and old saves are unchanged.
  const strength=options.strength;
  const adaptive=[400,500,600,700,800,900,1000,1100,1200,1250,1325,1400,1450].includes(strength);
