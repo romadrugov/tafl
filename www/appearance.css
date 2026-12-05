@@ -828,3 +828,13 @@ main:not(.inGame):not(.setupOpen):has(#galleryStage.gridView:not([hidden])) #men
 #statsGamePanel>h3,#statsPuzzlePanel>h3{margin-top:8px;margin-bottom:0}
 
 #familySizePanel[hidden]{display:none!important}#familySizeChoices{display:flex;gap:4px}#familySizeChoices button{flex:1;min-width:0;padding:10px 3px;font-size:13px}#familySizeNote{color:var(--muted);font-size:12px;line-height:1.35}#setupCard #familySizeChoices.segMotion button:not(.primary){background:transparent!important;border-color:transparent!important;box-shadow:none}#setupCard #familySizeChoices.segMotion button.active{color:#292217}#galleryManageList>h3{margin-top:12px;font-size:15px}#galleryManageList>button{width:100%;margin:3px 0;text-align:left}
+
+/* Consistent setup selection: individual outlined options with sliding gold selection. */
+#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices){gap:7px}
+#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip:not(.primary){min-height:44px;border:1px solid var(--line)!important;border-radius:12px;background:var(--panel2)!important;box-shadow:none!important;color:var(--text);font-weight:650;transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease}
+#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip.active:not(.primary){background:var(--gold)!important;color:#292217;border-color:var(--gold2)!important;box-shadow:none!important}
+#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices).segMotion>button.chip.active:not(.primary){background:transparent!important;border-color:var(--gold2)!important;color:#292217}
+#setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices).segMotion::before{border-radius:12px}
+#setupCard #familySizeChoices>button{flex:1;min-width:0;padding-inline:3px}
+#setupCard #ratedPanel{padding-block:4px 0}
+#setupCard #ratedPanel .ratedChoiceRow{min-height:36px}

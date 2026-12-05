@@ -85,7 +85,7 @@ function bindGridCard(card,k){
  const head=card.querySelector('.slideHead'),board=card.querySelector('.preview');
  const top=document.createElement('div');top.className='galleryTileTop';
  if(k!=='tutorial'){
-  const v=variants[k],size=document.createElement('span');size.className='galleryTileSize';size.textContent=v.n+'×'+v.n;const saved=document.createElement('span');saved.className='gallerySavedMark';saved.hidden=true;saved.setAttribute('role','img');saved.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>';const meta=document.createElement('span');meta.className='galleryTileMeta';meta.append(size,saved);top.append(meta,head.querySelector('.galleryCardTools'));head.querySelector('small').textContent=t(v.sub);
+  const v=variants[k],size=document.createElement('span');size.className='galleryTileSize';size.textContent=FAMILY_MODES.includes(k)?'':v.n+'×'+v.n;size.hidden=FAMILY_MODES.includes(k);const saved=document.createElement('span');saved.className='gallerySavedMark';saved.hidden=true;saved.setAttribute('role','img');saved.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>';const meta=document.createElement('span');meta.className='galleryTileMeta';meta.append(size,saved);top.append(meta,head.querySelector('.galleryCardTools'));head.querySelector('small').textContent=t(v.sub);
  }else{const badge=head.querySelector('.tutorialLearned');if(badge)top.append(badge)}
  card.insertBefore(top,head);card.insertBefore(board,head);
 
@@ -95,6 +95,13 @@ function bindGridCard(card,k){
 }
 let galleryGame=null;
 function closeGalleryGame(){ $('galleryGameModal').hidden=true;galleryGame=null;}
+function continueSaved(k,trigger=null){
+ const ai=readSave(k,'ai'),local=readSave(k,'local');
+ if(ai&&local){
+  openChoicePicker(t('continue'),trigger||$('galleryView'),[{value:'ai',label:t('vsBot')},{value:'local',label:t('vsLocal')}],'',kind=>resume(k,kind));return;
+ }
+ if(ai||local)resume(k,ai?'ai':'local');
+}
 function openGalleryGame(k){
  if(!galleryModes().includes(k))return;
  galleryGame=k;const source=$('variants').querySelector('[data-variant="'+k+'"]');
@@ -110,8 +117,7 @@ function openGalleryGame(k){
   action(tw('hide'),'gallerySecondary',()=>setTutorialVisible(false));
  }else{
   const ai=!!readSave(k,'ai'),local=!!readSave(k,'local');
-  if(ai)action(t('continueBot'),'primary',()=>resume(k,'ai'));
-  if(local)action(t('continueLocal'),'primary',()=>resume(k,'local'));
+  if(ai||local)action(t('continue'),'primary',()=>continueSaved(k));
   action(t('new'),ai||local?'gallerySecondary':'primary',()=>setup(k));
   if(isCustom(k))action(ct('edit'),'gallerySecondary',()=>openConstructor(k));
  }
