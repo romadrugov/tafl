@@ -159,3 +159,6 @@
 #guidePage .aboutVersion{font-variant-numeric:tabular-nums}
 #guidePage .aboutTutorial{width:100%;min-height:44px;margin-top:12px;border-radius:var(--ui-radius)}
 #galleryManageList .archiveGame{min-height:44px;border-radius:var(--ui-radius);margin:4px 0;width:100%;text-align:left}
+
+/* Override the legacy setup switch's ID-specific rule too. */
+:root[data-theme] #setupCard #ratedChoice:checked{background:var(--ui-switch-fill);border-color:var(--gold2)}
