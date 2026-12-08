@@ -363,3 +363,6 @@ Shared pale segmented controls; live About with four families and fifteen layout
 
 ## 0.19.12 — Final offline polish (build 98)
 Default new games to AI. Rated AI results use Next game with fresh matchmaking; casual games retain Rematch. Hide puzzle generation status when a saved puzzle can be resumed, without interrupting the worker. Remove the historical reconstruction footer from About in every locale. No advertising SDK added.
+
+## 0.19.13 — Unrated puzzle restarts (build 99)
+Restarting a puzzle before or after a move resets the position and move budget without an Elo loss. All subsequent attempts at that position are unrated, including after reload. No retroactive changes to old rating entries. Fresh ranked failures, hints and skips retain their existing penalties. Added scoring and browser regression coverage.

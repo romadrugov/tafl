@@ -81,10 +81,12 @@ assert.equal(rank.rankedDelta(1000,1000,'solved'),20);assert.equal(rank.rankedDe
 assert.equal(rank.rankedDelta(1000,1200,'solved'),30);assert.equal(rank.rankedDelta(1000,1200,'failed'),-10);
 assert.equal(rank.rankedSettle(ranked,'procedural-a',3,'solved',true,1000),20);assert.equal(rank.rankedScore(ranked.ledger),1020);
 assert.equal(rank.rankedSettle(ranked,'procedural-a',3,'failed',true,1000),0);assert.equal(rank.rankedScore(ranked.ledger),1020);
-for(const outcome of ['failed','assisted','skipped','restarted'])assert(rank.rankedSettle(ranked,'procedural-'+outcome,2,outcome,true,850)<0);
+for(const outcome of ['failed','assisted','skipped'])assert(rank.rankedSettle(ranked,'procedural-'+outcome,2,outcome,true,850)<0);
+const restartBefore=rank.rankedScore(ranked.ledger);assert.equal(rank.rankedSettle(ranked,'procedural-restart',2,'restarted',true,850),0);assert.equal(rank.rankedScore(ranked.ledger),restartBefore);assert.equal(Object.hasOwn(ranked.ledger,'procedural-restart'),false);ranked.restartIds=['procedural-restart'];for(const outcome of ['solved','failed','assisted','skipped'])assert.equal(rank.rankedSettle(ranked,'procedural-restart',2,outcome,true,850),0);assert.equal(rank.rankedScore(ranked.ledger),restartBefore);
+assert.equal(rank.rankedScore(rank.rankedLedger({'procedural-old-restart':{depth:2,difficulty:1000,outcome:'restarted'}})),980);
 const before=rank.rankedScore(ranked.ledger);assert.equal(rank.rankedSettle(ranked,'procedural-c',5,'solved',false,1800),0);assert.equal(rank.rankedScore(ranked.ledger),before);
 assert.equal(rank.rankedScore(rank.rankedLedger(JSON.parse(JSON.stringify(ranked.ledger)))),before);
-assert.equal(rank.rankedStats(ranked.ledger).peak,1020);assert.equal(rank.rankedStats(ranked.ledger).best,1);assert.equal(rank.rankedStats(ranked.ledger).accuracy,20);
+assert.equal(rank.rankedStats(ranked.ledger).peak,1020);assert.equal(rank.rankedStats(ranked.ledger).best,1);assert.equal(rank.rankedStats(ranked.ledger).accuracy,25);
 assert.equal(rank.rankedScore(rank.rankedLedger({'procedural-old':{depth:3,outcome:'solved'}})),1000);
 assert.deepEqual([.1,.5,.9,.99].map(x=>rank.rankedTarget(1000,x)),[775,965,1150,1325]);
 console.log('Elo, outcomes, replay, migration, peak, streak and matchmaking distribution passed');

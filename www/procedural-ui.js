@@ -12,6 +12,7 @@ const ENDLESS_RESERVE=(()=>{const out=new Map();for(const p of [...EXPANDED_RESE
 // Elo v2: one rated result per canonical position, independent from game Elo.
 const PUZZLE_BASE=1000,PUZZLE_K=40,PUZZLE_RATING_VERSION=2,PUZZLE_MIN=100;
 const PUZZLE_STRENGTH=Object.freeze({2:850,3:1100,4:1350,5:1600});
+// Keep historical restart losses readable; new restarts are never rated.
 const RANK_OUTCOMES=['solved','failed','assisted','skipped','restarted'];
 function rankedDepth(rating){return rating<850?2:rating<1200?3:rating<1450?4:5}
 function rankedDelta(rating,difficulty,outcome){
@@ -30,7 +31,7 @@ function rankedLedger(raw){
 }
 function rankedScore(ledger){return Object.values(ledger).at(-1)?.after??PUZZLE_BASE}
 function rankedSettle(store,id,depth,outcome,eligible=true,difficulty=PUZZLE_STRENGTH[depth],mode='',date=new Date()){
- if(!eligible||Object.hasOwn(store.ledger,id)||![2,3,4,5].includes(depth)||!RANK_OUTCOMES.includes(outcome)||!Number.isInteger(difficulty)||difficulty<400||difficulty>2400)return 0;
+ if(!eligible||outcome==='restarted'||store.restartIds?.includes(id)||Object.hasOwn(store.ledger,id)||![2,3,4,5].includes(depth)||!RANK_OUTCOMES.includes(outcome)||!Number.isInteger(difficulty)||difficulty<400||difficulty>2400)return 0;
  const before=rankedScore(store.ledger),delta=rankedDelta(before,difficulty,outcome),after=before+delta;
  const day=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
  store.ledger[id]={depth,difficulty,outcome,mode,before,delta,after,...(Number.isFinite(date.getTime())?{at:date.getTime(),day}:{})};store.depth=rankedDepth(after);return delta;
@@ -90,8 +91,8 @@ function readProcedural(){
  try{const raw=JSON.parse(localStorage.getItem(PROCEDURAL_KEY)||'{}');
  const ledger=rankedLedger(raw.ratingVersion===PUZZLE_RATING_VERSION?raw.ledger:null),legacyIds=[...new Set([...(Array.isArray(raw.legacyIds)?raw.legacyIds:[]),...Object.keys(raw.ratingVersion===PUZZLE_RATING_VERSION?{}:raw.ledger||{})])];
  const queue=Array.isArray(raw.queue)?raw.queue.filter(p=>p&&p.generated===1&&typeof p.id==='string'&&p.id.startsWith('procedural-')&&typeof p.key==='string'&&p.key===proceduralKey(p)&&Array.isArray(p.opening)&&Array.isArray(p.solutions)&&p.tree&&[2,3,4,5].includes(p.depth)).slice(0,PROCEDURAL_MAX_CACHE):[];
- return {queue,seen:Array.isArray(raw.seen)?raw.seen.filter(x=>typeof x==='string').slice(-2000):[],categories:Array.isArray(raw.categories)?raw.categories.filter(c=>['black','king','guard'].includes(c)).slice(-12):[],motifs:Array.isArray(raw.motifs)?raw.motifs.filter(x=>typeof x==='string').slice(-500):[],progress:raw.progress&&typeof raw.progress==='object'?raw.progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger,legacyIds,active:raw.ratingVersion===PUZZLE_RATING_VERSION?validActive(raw.active):null,depth:rankedDepth(rankedScore(ledger)),seed:Number.isInteger(raw.seed)?raw.seed>>>0:(Math.random()*4294967296)>>>0};
- }catch{return {queue:[],seen:[],categories:[],motifs:[],progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger:rankedLedger(null),legacyIds:[],active:null,depth:3,seed:(Math.random()*4294967296)>>>0}}
+ return {queue,seen:Array.isArray(raw.seen)?raw.seen.filter(x=>typeof x==='string').slice(-2000):[],categories:Array.isArray(raw.categories)?raw.categories.filter(c=>['black','king','guard'].includes(c)).slice(-12):[],motifs:Array.isArray(raw.motifs)?raw.motifs.filter(x=>typeof x==='string').slice(-500):[],progress:raw.progress&&typeof raw.progress==='object'?raw.progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger,legacyIds,restartIds:[...new Set(Array.isArray(raw.restartIds)?raw.restartIds.filter(id=>typeof id==='string'&&/^procedural-[\w-]+$/.test(id)):[])],active:raw.ratingVersion===PUZZLE_RATING_VERSION?validActive(raw.active):null,depth:rankedDepth(rankedScore(ledger)),seed:Number.isInteger(raw.seed)?raw.seed>>>0:(Math.random()*4294967296)>>>0};
+ }catch{return {queue:[],seen:[],categories:[],motifs:[],progress:{},ratingVersion:PUZZLE_RATING_VERSION,ledger:rankedLedger(null),legacyIds:[],restartIds:[],active:null,depth:3,seed:(Math.random()*4294967296)>>>0}}
 }
 let proceduralStore=readProcedural(),proceduralWorker=null,proceduralEpoch=0,proceduralRequest=false,proceduralTimer=null,proceduralWaiting=false,proceduralActive=false,proceduralStatus='idle',proceduralRounds=0,proceduralWatchdog=null;
 const proceduralWords={
@@ -153,7 +154,7 @@ function renderPuzzleHistoryList(list,history,limit){
   points.className='puzzleHistoryPoints';points.textContent=ratingSign(result.points)+' · '+result.after;points.dataset.negative=String(result.points<0);row.append(icon,info,points);list.append(row);
  }
 }
-const puzzleEloWords={en:{peak:'Highest rating',streak:'Best streak',resume:'Continue puzzle',difficulty:'Puzzle rating',restarted:'Restarted',unrated:'Practice · unrated',ratingEmpty:'Your rating starts at 1000 and changes with each ranked result.',penalty:'A hint, solution, restart after a move or skip counts as a loss.'},ru:{peak:'Лучший рейтинг',streak:'Лучшая серия',resume:'Продолжить задачу',difficulty:'Рейтинг задачи',restarted:'Перезапуск',unrated:'Тренировка · без рейтинга',ratingEmpty:'Начальный рейтинг — 1000. Он меняется после каждой рейтинговой попытки.',penalty:'Подсказка, решение, рестарт после хода или пропуск считаются поражением.'},es:{peak:'Puntuación máxima',streak:'Mejor racha',resume:'Continuar problema',difficulty:'Puntuación del problema',restarted:'Reiniciado',unrated:'Práctica · sin puntuación',ratingEmpty:'Empezás con 1000 puntos. La puntuación cambia con cada resultado.',penalty:'Una pista, solución, reinicio tras jugar o salto cuentan como derrota.'}};
+const puzzleEloWords={en:{peak:'Highest rating',streak:'Best streak',resume:'Continue puzzle',difficulty:'Puzzle rating',restarted:'Restarted',unrated:'Practice · unrated',ratingEmpty:'Your rating starts at 1000 and changes with each ranked result.',penalty:'A hint, solution or skip on a ranked attempt counts as a loss. Restarting makes the attempt unrated.'},ru:{peak:'Лучший рейтинг',streak:'Лучшая серия',resume:'Продолжить задачу',difficulty:'Рейтинг задачи',restarted:'Перезапуск',unrated:'Тренировка · без рейтинга',ratingEmpty:'Начальный рейтинг — 1000. Он меняется после каждой рейтинговой попытки.',penalty:'Подсказка, показ решения или пропуск рейтинговой попытки считаются поражением. Перезапуск переводит задачу в режим без рейтинга.'},es:{peak:'Puntuación máxima',streak:'Mejor racha',resume:'Continuar problema',difficulty:'Puntuación del problema',restarted:'Reiniciado',unrated:'Práctica · sin puntuación',ratingEmpty:'Empezás con 1000 puntos. La puntuación cambia con cada resultado.',penalty:'Una pista, solución o salto en un intento clasificado cuentan como derrota. Reiniciar deja el intento sin puntuación.'}};
 const eloWord=k=>(puzzleEloWords[lang]||puzzleEloWords.en)[k];
 function ratingSign(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0'}
 function updateProceduralUI(){
@@ -206,7 +207,7 @@ function startProcedural(){
 function takeProcedural(){
  const seen=proceduralStore.seen,known=tacticsProgress();
  const prior=ENDLESS_RESERVE.filter(p=>p.legacyId&&known[p.legacyId]).map(p=>p.key).filter(k=>!seen.includes(k));
- const blocked=new Set([...proceduralStore.legacyIds,...Object.keys(proceduralStore.ledger),...Object.keys(proceduralStore.progress)]);
+ const blocked=new Set([...proceduralStore.legacyIds,...proceduralStore.restartIds,...Object.keys(proceduralStore.ledger),...Object.keys(proceduralStore.progress)]);
  proceduralStore.seed=(proceduralStore.seed+1)>>>0;const chosen=rankedChoose([...proceduralStore.queue,...ENDLESS_RESERVE].filter(p=>FAMILY_MODES.includes(p.mode)),[...prior,...seen],blocked,proceduralRating(),proceduralSeed(proceduralStore.seed)(),seen.at(-1),proceduralStore.categories||[]);
  if(!chosen){updateProceduralUI();return} // Bundled reserve is nonempty, tested at build time.
  const p=chosen.puzzle;proceduralRemember(p);saveProcedural();
