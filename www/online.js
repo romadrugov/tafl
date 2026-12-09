@@ -42,14 +42,14 @@ async function onlineAuth(force=false){
  })();try{return await onlineAuthTask}finally{onlineAuthTask=null}
 }
 async function onlineRpc(action,payload={}){
- let session=await onlineAuth();let data;const endpoint='/rest/v1/rpc/'+(['state','history','detail','invite','accept','decline','cancel_invite'].includes(action)?'tafl_social_action':'tafl_room_action');
+ let session=await onlineAuth();let data;const endpoint='/rest/v1/rpc/'+(action==='state'||action==='profile'||action.startsWith('friend_')||action.startsWith('direct_')?'tafl_friends_action':['history','detail','invite','accept','decline','cancel_invite'].includes(action)?'tafl_social_action':'tafl_room_action');if(action==='state'||action==='profile'||action.startsWith('friend_')||action.startsWith('direct_'))payload={...payload,name:onlineName()};
  try{data=await onlineFetch(endpoint,{action,payload},session.access_token)}
  catch(err){if(err.status!==401)throw err;session=await onlineAuth(true);data=await onlineFetch(endpoint,{action,payload},session.access_token)}
  if(data?.error)throw Error(data.error);return data;
 }
-function onlineErrorKey(err){return ({INVALID_CODE:'invalid',ROOM_UNAVAILABLE:'unavailable',RATE_LIMIT:'limit',ACTIVE_ROOM:'exists',INVITE_UNAVAILABLE:'inviteUnavailable',INVITE_PENDING:'invitePending',STALE_GAME:'stale',ILLEGAL_MOVE:'illegal',AUTH_REQUIRED:'auth',anonymous_provider_disabled:'auth'})[err?.message]||'failed'}
+function onlineErrorKey(err){return onlineFriendErrors[err?.message]||({INVALID_CODE:'invalid',ROOM_UNAVAILABLE:'unavailable',RATE_LIMIT:'limit',ACTIVE_ROOM:'exists',INVITE_UNAVAILABLE:'inviteUnavailable',INVITE_PENDING:'invitePending',STALE_GAME:'stale',ILLEGAL_MOVE:'illegal',AUTH_REQUIRED:'auth',anonymous_provider_disabled:'auth'})[err?.message]||'failed'}
 function onlineStopPoll(){if(onlinePoll!==null)clearTimeout(onlinePoll);onlinePoll=null}
-function onlineSchedule(){onlineStopPoll();if(onlineVisible()&&!document.hidden&&['hub','room','game','history','archiveGame'].includes(onlineView))onlinePoll=setTimeout(()=>onlineRefresh(false),onlineView==='game'?1000:onlineRoom?3000:12000)}
+function onlineSchedule(){onlineStopPoll();if(onlineVisible()&&!document.hidden&&['hub','room','game','history','archiveGame','friends','invitations'].includes(onlineView))onlinePoll=setTimeout(()=>onlineRefresh(false),onlineView==='game'?1000:onlineRoom&&!onlineRoom.winner?3000:5000)}
 async function onlineRefresh(show=true){
  if(onlineBusy||onlineReading||!onlineVisible()){onlineSchedule();return}
  const epoch=onlineEpoch,previous=onlineState,previousRoom=onlineRoom,previousError=onlineError;
@@ -61,10 +61,10 @@ async function onlineRefresh(show=true){
   const state=await onlineRpc('state'),current=state?.room||null,invites=Array.isArray(state?.invites)?state.invites:[];
   if(epoch!==onlineEpoch||(!initial&&onlineBusy))return;
   changed=changed||onlineRoomFingerprint(current)!==onlineRoomFingerprint(onlineRoom)||JSON.stringify(invites)!==JSON.stringify(onlineInvites)||!!onlineError;
-  const priorInvites=onlineInvites;onlineInvites=invites;
+  const priorInvites=onlineInvites;onlineInvites=invites;changed=onlineApplyFriendsState(state)||changed;
   if(onlineRoom&&!current&&['room','game'].includes(onlineView)){onlineResetBoard();closeAction(true);if(!$('ruleModal').hidden)closeRules();onlineView='hub';onlineNotice='closed'}
   const accepted=!!current&&!current.winner&&current.status==='paired'&&current.id!==previousRoom?.id&&invites.some(i=>i.status==='accepted'&&i.new_room_id===current.id&&(previousRoom?.id===i.source_id||priorInvites.some(p=>p.id===i.id&&p.status==='pending')));
-  if(accepted&&['hub','game','room'].includes(onlineView)){onlineResetBoard();closeAction(true);if(!$('ruleModal').hidden)closeRules();onlineRoom=current;onlineEnterGame();changed=true}
+  if(accepted&&['hub','game','room','friends','invitations'].includes(onlineView)){onlineResetBoard();closeAction(true);if(!$('ruleModal').hidden)closeRules();onlineRoom=current;onlineEnterGame();changed=true}
   else{onlineRoom=current;if(onlineView==='room'&&current?.status==='paired'){onlineEnterGame();changed=true}}
   if(onlineView==='game'&&current)onlineRebuild();onlineError='';
  }catch(err){if(epoch===onlineEpoch){onlineError=onlineErrorKey(err);changed=changed||onlineError!==previousError}}
@@ -85,16 +85,16 @@ function openOnline(){
  if(!$('puzzlePage').hidden)closePuzzles();
  $('menu').hidden=true;$('onlinePage').hidden=false;$('brandHeader').hidden=false;onlineShow('hub');onlineRefresh();animatePanel($('onlinePage'));
 }
-function closeOnline(){onlineStopPoll();onlineStopClock();onlineResetBoard();$('onlinePage').hidden=true;$('menu').hidden=false;onlineView='hub';syncBottomNav()}
-function onlineBack(){if(onlineView==='hub')closeOnline();else if(onlineView==='archiveGame'){onlineArchiveRoom=null;onlineReplay=[];onlineShow('history')}else if(onlineView==='history')onlineShow('hub');else if(onlineView==='game'){if(!$('actionModal').hidden){closeAction(true);return}onlineResetBoard();onlineShow('hub')}else onlineShow(onlineView==='preview'?'join':'hub')}
-function onlinePickFamily(k){closeOnline();onlineSetupOrigin=true;setup(k);opponent='online';randomSide=true;clockChoice=0;updateMenu()}
+function closeOnline(){onlineStopPoll();onlineStopClock();onlineResetBoard();onlineFriendTarget=null;$('onlinePage').hidden=true;$('menu').hidden=false;onlineView='hub';syncBottomNav()}
+function onlineBack(){if(!$('actionModal').hidden){closeAction(true);return}if(onlineView==='hub')closeOnline();else if(onlineView==='archiveGame'){onlineArchiveRoom=null;onlineReplay=[];onlineShow('history')}else if(onlineView==='history'||onlineView==='friends'||onlineView==='invitations')onlineShow('hub');else if(onlineView==='addFriend'){onlineShow('friends')}else if(onlineView==='families'&&onlineFriendTarget){onlineFriendTarget=null;onlineShow('friends')}else if(onlineView==='game'){if(!$('actionModal').hidden){closeAction(true);return}onlineResetBoard();onlineShow('hub')}else onlineShow(onlineView==='preview'?'join':'hub')}
+function onlinePickFamily(k){const target=onlineFriendTarget;closeOnline();onlineFriendTarget=target;onlineSetupOrigin=true;setup(k);opponent='online';randomSide=true;clockChoice=0;updateMenu()}
 function onlineSetupBack(){const from=onlineSetupOrigin;onlineSetupOrigin=false;showStage('gallery');if(from){openOnline();onlineShow('families')}}
 async function onlineCreateFromSetup(){
  if(onlineBusy||!FAMILY_MODES.includes(mode))return;
  const payload={family:mode,board_size:selectedFamilySize(),side:randomSide?0:human,clock_minutes:clockChoice,name:onlineName()};
  onlineEpoch++;onlineBusy=true;onlineError='';$('play').disabled=true;
- try{onlineRoom=await onlineRpc('create',payload);onlineSetupOrigin=false;showStage('gallery');openOnline();onlineShow('room')}
- catch(err){onlineError=onlineErrorKey(err);if(onlineError==='exists'){onlineSetupOrigin=false;showStage('gallery');openOnline()}else{$('onlineSetupError').textContent=ow(onlineError);$('onlineSetupError').hidden=false}}
+ try{if(onlineFriendTarget){const inv=await onlineRpc('direct_invite',{...payload,friend_id:onlineFriendTarget.id});onlineRememberInvite(inv);onlineFriendTarget=null;onlineSetupOrigin=false;showStage('gallery');openOnline();onlineShow('invitations')}else{onlineRoom=await onlineRpc('create',payload);onlineSetupOrigin=false;showStage('gallery');openOnline();onlineShow('room')}}
+ catch(err){onlineError=onlineErrorKey(err);if(onlineError==='exists'){onlineFriendTarget=null;onlineSetupOrigin=false;showStage('gallery');openOnline()}else{$('onlineSetupError').textContent=ow(onlineError);$('onlineSetupError').hidden=false}}
  finally{onlineBusy=false;$('play').disabled=false;if(onlineVisible())renderOnline();onlineSchedule()}
 }
 async function onlineRun(action,payload,done){
@@ -128,14 +128,13 @@ function onlineDetails(r,joining=false){
 }
 function renderOnline(){
  $('navOnlineLabel').textContent=ow('nav');$('setupOnlineName').textContent=ow('nav');$('setupOnlineHint').textContent=ow('friend');
- if(!onlineVisible())return;
- const root=$('onlineContent'),head=$('onlineHead');root.replaceChildren();head.hidden=onlineView==='hub';$('onlineBack').setAttribute('aria-label',ow('back'));const heading=$('onlineHeading');heading.replaceChildren();if(onlineView==='game'&&onlineRoom){heading.append(onlineSideIcon(onlineRoomSide(onlineRoom)),onlineEl('span',onlineVs(onlineRoom)))}else heading.textContent=ow(({families:'family',join:'join',preview:'join',room:'room',history:'history',archiveGame:'replay'})[onlineView]||'nav');$('brandHeader').hidden=onlineView!=='hub';$('onlineMenuBtn').hidden=onlineView!=='game';const ended=onlineResultContext(),menuBtn=$('onlineMenuBtn');menuBtn.setAttribute('aria-label',ended?rt('reopen'):ow('menu'));menuBtn.classList.toggle('onlineResultReopen',ended);menuBtn.querySelector('svg').hidden=ended;$('onlineResultReopenLabel').hidden=!ended;$('onlineResultReopenLabel').textContent=rt('reopen');
+ onlineRenderProfileId();if(!onlineVisible())return;
+ const root=$('onlineContent'),head=$('onlineHead');root.replaceChildren();head.hidden=onlineView==='hub';$('onlineBack').setAttribute('aria-label',ow('back'));const heading=$('onlineHeading');heading.replaceChildren();if(onlineView==='game'&&onlineRoom){heading.append(onlineSideIcon(onlineRoomSide(onlineRoom)),onlineEl('span',onlineVs(onlineRoom)))}else heading.textContent=ow(({families:'family',join:'join',preview:'join',room:'room',history:'history',archiveGame:'replay',friends:'friends',invitations:'invitations',addFriend:'addFriend'})[onlineView]||'nav');$('brandHeader').hidden=onlineView!=='hub';$('onlineMenuBtn').hidden=onlineView!=='game';const ended=onlineResultContext(),menuBtn=$('onlineMenuBtn');menuBtn.setAttribute('aria-label',ended?rt('reopen'):ow('menu'));menuBtn.classList.toggle('onlineResultReopen',ended);menuBtn.querySelector('svg').hidden=ended;$('onlineResultReopenLabel').hidden=!ended;$('onlineResultReopenLabel').textContent=rt('reopen');
  if(onlineView==='hub'){
   if(onlineRoom&&!onlineRoom.winner){const active=onlineDetails(onlineRoom);active.append(onlineEl('p',onlineTurnLabel(onlineRoom),'onlineLobbyTurn'),onlineBtn(ow(onlineRoom.winner?'viewResult':onlineRoom.status==='paired'?'play':'resume'),()=>{if(onlineRoom.status==='paired'){onlineEnterGame();renderOnline();onlineSchedule()}else onlineShow('room')},'primary'));root.append(active)}
   else{const intro=onlineEl('div',undefined,'onlineIntro');intro.append(onlineEl('span','♙ ♟','onlineSymbol'),onlineEl('h2',ow('title')),onlineEl('p',ow('desc')));root.append(intro)}
-  onlineRenderInvites(root);
-  root.append(onlineBtn(ow('create'),()=>onlineShow('families'),'primary'),onlineBtn(ow('join'),()=>{onlineCode='';onlineShow('join')}),onlineBtn(ow('history'),()=>onlineLoadArchive(false),'onlineHistoryBtn'));
- }else if(onlineView==='history'){onlineRenderArchive(root)}else if(onlineView==='archiveGame'){onlineRenderReplay(root)}else if(onlineView==='families'){
+  root.append(onlineBtn(ow('create'),()=>{onlineFriendTarget=null;onlineShow('families')},'primary'),onlineBtn(ow('join'),()=>{onlineCode='';onlineShow('join')}));onlineRenderHubLinks(root);
+ }else if(onlineView==='friends'){onlineRenderFriends(root)}else if(onlineView==='invitations'){onlineRenderInbox(root)}else if(onlineView==='addFriend'){onlineRenderAddFriend(root)}else if(onlineView==='history'){onlineRenderArchive(root)}else if(onlineView==='archiveGame'){onlineRenderReplay(root)}else if(onlineView==='families'){
   for(const k of FAMILY_MODES){const b=onlineBtn(variants[k].title,()=>onlinePickFamily(k),'onlineFamily');b.prepend(preview(k));root.append(b)}
  }else if(onlineView==='join'){
   const form=onlineEl('form',undefined,'onlineForm');const label=onlineEl('label',ow('input'));label.htmlFor='onlineCode';const input=onlineEl('input');input.id='onlineCode';input.type='text';input.maxLength=6;input.autocapitalize='characters';input.autocomplete='off';input.spellcheck=false;input.placeholder='K7M4P2';input.value=onlineCode;input.disabled=onlineBusy;input.oninput=()=>{onlineCode=onlineNormalizeCode(input.value);input.value=onlineCode};const submit=onlineBtn(ow('next'),onlineLookup,'primary');submit.type='submit';form.onsubmit=ev=>{ev.preventDefault();onlineLookup()};form.append(label,input,onlineBtn(ow('paste'),async()=>{try{onlineCode=onlineNormalizeCode(await navigator.clipboard.readText());renderOnline()}catch{input.focus()}}),submit);root.append(form)
@@ -151,7 +150,7 @@ function renderOnline(){
   root.append(onlineBtn(ow('cancel'),onlineCloseRoom,'onlineDanger'))
  }
  if(onlineBusy&&onlineView!=='game'&&!onlinePending)root.append(onlineEl('p',ow('loading'),'onlineNotice'));
- if(onlineError&&(!onlineResultContext()||$('resultModal').hidden)){const msg=onlineEl('p',ow(onlineError),'onlineError');msg.setAttribute('role','alert');root.append(msg);if(['hub','room','game','history','archiveGame'].includes(onlineView))root.append(onlineBtn(ow('retry'),()=>onlineView==='history'?onlineLoadArchive(false):onlineRefresh()))}
+ if(onlineError&&(!onlineResultContext()||$('resultModal').hidden)){const msg=onlineEl('p',ow(onlineError),'onlineError');msg.setAttribute('role','alert');root.append(msg);if(['hub','room','game','history','archiveGame','friends','invitations'].includes(onlineView))root.append(onlineBtn(ow('retry'),()=>onlineView==='history'?onlineLoadArchive(false):onlineRefresh()))}
  if(onlineNotice)root.append(onlineEl('p',ow(onlineNotice),'onlineNotice'));
  syncBottomNav();onlineStartClock();
 }
@@ -164,7 +163,7 @@ function initOnline(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){onlineStopPoll();onlineStopClock()}else if(onlineVisible()){onlineRefresh(false);onlineStartClock()}});
  window.addEventListener('online',()=>{if(onlineVisible())onlineRefresh(false)});
  window.addEventListener('focus',()=>{if(onlineVisible()&&!document.hidden)onlineRefresh(false)});
- renderOnline();
+ initOnlineFriends();renderOnline();
 }
 
 function onlineResetBoard(){if(onlineResultContext())closeResult();if(onlineHistoryReturn){$('historyModal').hidden=true;onlineHistoryReturn=null}onlineResultSeen=null;onlineEngine=null;onlineState=null;onlineSelection=-1;onlineDraft=[];onlineGameKey=''}
@@ -272,7 +271,7 @@ function onlineRenderResult(){
  }
  $('resultLog').hidden=false;$('resultLog').textContent=t('gameLog');
  const invitation=onlineInvitationFor(r.id);$('newGameAction').hidden=!!invitation&&invitation.status==='pending';$('newGameAction').textContent=ow('rematch');$('newGameAction').disabled=onlineBusy;
- const inviteBox=$('onlineResultInvite');inviteBox.replaceChildren();inviteBox.hidden=!invitation;if(invitation)onlineRenderInvite(inviteBox,invitation,true);if(onlineError){inviteBox.hidden=false;const msg=onlineEl('p',ow(onlineError),'onlineError');msg.setAttribute('role','alert');inviteBox.append(msg)}
+ const inviteBox=$('onlineResultInvite');inviteBox.replaceChildren();inviteBox.hidden=false;onlineRenderOpponentFriend(inviteBox,r);if(invitation)onlineRenderInvite(inviteBox,invitation,true);if(onlineError){inviteBox.hidden=false;const msg=onlineEl('p',ow(onlineError),'onlineError');msg.setAttribute('role','alert');inviteBox.append(msg)}
  $('menuGameAction').hidden=false;$('menuGameAction').textContent=ow('done');$('menuGameAction').disabled=onlineBusy;
 }
 function onlineOpenResult(){
@@ -321,17 +320,18 @@ function onlineInvitationFor(id){return onlineInvites.find(i=>i.source_id===id&&
 function onlineRememberInvite(inv){if(!inv?.id)return;onlineInvites=[inv,...onlineInvites.filter(i=>i.id!==inv.id)]}
 function onlineRequestRematch(room=onlineRoom){if(!room?.winner)return;onlineRun('invite',{room_id:room.id},onlineRememberInvite)}
 function onlineRespondInvite(inv,action){
+ const rpc=inv.kind==='direct'?({accept:'direct_accept',decline:'direct_decline',cancel_invite:'direct_cancel'})[action]:action;
  if(action==='accept'){
-  onlineRun(action,{invite_id:inv.id,name:onlineName()},r=>{
+  onlineRun(rpc,{invite_id:inv.id,name:onlineName()},r=>{
    if(!r?.id)return;onlineRememberInvite({...inv,status:'accepted',new_room_id:r.id});
    onlineResetBoard();closeResult();closeAction(true);onlineRoom=r;onlineEnterGame()
   })
- }else onlineRun(action,{invite_id:inv.id},onlineRememberInvite)
+ }else onlineRun(rpc,{invite_id:inv.id},onlineRememberInvite)
 }
 function onlineRenderInvite(root,inv,compact=false){
  const box=onlineEl('div',undefined,compact?'onlineInviteInline':'onlineCard onlineInviteCard');
  if(inv.status==='pending'){
-  box.append(onlineEl('strong',inv.incoming?inv.opponent+' '+ow('inviteReceived'):ow('inviteSent')+' · '+inv.opponent));
+  box.append(onlineEl('strong',inv.incoming?inv.opponent+' '+ow(inv.kind==='direct'?'gameInviteReceived':'inviteReceived'):ow('inviteSent')+' · '+inv.opponent));
   box.append(onlineEl('small',(variants[inv.family]?.title||inv.family)+' · '+inv.board_size+'×'+inv.board_size+(inv.clock_minutes?' · '+inv.clock_minutes+' '+t('clockMinutes'):'')));
   if(inv.incoming){const actions=onlineEl('div',undefined,'onlineInviteActions');actions.append(onlineBtn(ow('accept'),()=>onlineRespondInvite(inv,'accept'),'primary'),onlineBtn(ow('decline'),()=>onlineRespondInvite(inv,'decline')));box.append(actions)}
   else box.append(onlineBtn(ow('cancelInvite'),()=>onlineRespondInvite(inv,'cancel_invite')))
@@ -378,5 +378,5 @@ function onlineRenderReplay(root){
  first.disabled=prev.disabled=onlineReplayPly===0;next.disabled=end.disabled=onlineReplayPly===last;
  for(const [el,label] of [[first,ow('move')+' 0'],[prev,ow('prev')],[next,ow('nextMove')],[end,ow('finalPosition')]])el.setAttribute('aria-label',label);
  controls.append(first,prev,onlineEl('span',onlineReplayPly+' / '+last,'onlineReplayPly'),next,end);root.append(controls,onlineBtn(ow('log'),()=>onlineOpenHistory('archive')));
- const inv=onlineInvitationFor(r.id);if(inv)onlineRenderInvite(root,inv);if(!inv||inv.status!=='pending')root.append(onlineBtn(ow('inviteAgain'),()=>onlineRequestRematch(r),'primary'))
+ onlineRenderOpponentFriend(root,r);const inv=onlineInvitationFor(r.id);if(inv)onlineRenderInvite(root,inv);if(!inv||inv.status!=='pending')root.append(onlineBtn(ow('inviteAgain'),()=>onlineRequestRematch(r),'primary'))
 }

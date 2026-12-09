@@ -1,0 +1,18 @@
+begin;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+set local role authenticated;
+select set_config('tafl.test.p1',public.tafl_friends_action('profile','{"name":"Host"}')->>'code',true);
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+select set_config('tafl.test.p2',public.tafl_friends_action('profile','{"name":"Guest"}')->>'code',true);
+select set_config('tafl.test.rel',public.tafl_friends_action('friend_request',jsonb_build_object('code',current_setting('tafl.test.p1')))->>'id',true);
+do $$ begin if public.tafl_friends_action('friend_accept',jsonb_build_object('friend_id',current_setting('tafl.test.rel')))->>'error' is distinct from 'FRIEND_UNAVAILABLE' then raise exception 'self accept';end if;end $$;
+select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
+do $$ begin if jsonb_array_length(public.tafl_friends_action('state')->'friends')<>0 then raise exception 'friends leaked';end if;if public.tafl_friends_action('friend_accept',jsonb_build_object('friend_id',current_setting('tafl.test.rel')))->>'error' is distinct from 'FRIEND_UNAVAILABLE' then raise exception 'outsider accepted';end if;end $$;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$ begin if public.tafl_friends_action('state')->'friends'->0->>'incoming' is distinct from 'true' then raise exception 'missing request';end if;if public.tafl_friends_action('friend_accept',jsonb_build_object('friend_id',current_setting('tafl.test.rel')))->>'status' is distinct from 'accepted' then raise exception 'accept failed';end if;end $$;
+select set_config('tafl.test.inv',public.tafl_friends_action('direct_invite',jsonb_build_object('friend_id',current_setting('tafl.test.rel'),'family','tablut','board_size',9,'side',2,'clock_minutes',10))->>'id',true);
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+do $$ declare p jsonb;begin if public.tafl_friends_action('state')->'invites'->0->>'kind' is distinct from 'direct' then raise exception 'direct invite missing';end if;p:=public.tafl_friends_action('direct_accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv')));if p->>'host_side' is distinct from '2' or p->>'black_ms' is distinct from '600000' or p->>'family' is distinct from 'tablut' then raise exception 'accept failed %',p;end if;if public.tafl_friends_action('direct_accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv')))->>'id' is distinct from p->>'id' then raise exception 'duplicate';end if;end $$;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$ begin if public.tafl_friends_action('friend_remove',jsonb_build_object('friend_id',current_setting('tafl.test.rel')))->>'status' is distinct from 'removed' then raise exception 'remove failed';end if;end $$;
+reset role;rollback;select 'friend identity, permissions, mutual friendship, direct timed game, duplicate acceptance and removal passed' as result;

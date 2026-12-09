@@ -384,3 +384,6 @@ Online games support no clock or 5/10/20 minutes per player. PostgreSQL starts t
 
 ## 0.20.3 — Complete friend-online feature set (build 105)
 Server-side archive of completed matches with participant-only access, paginated history, replay from initial position, existing game log/ChatGPT export, and repeat invitations. Finished games no longer block or occupy the active lobby slot. Explicit accept/decline/cancel; invitations expire after 24 hours; accept creates a new independent game with reversed sides and fresh clocks. SQL checks cover participant access, duplicate acceptance, active-game conflicts and immutable old results. Anonymous account identity is device/session-based; no account recovery or notifications outside the app yet. Physical-device QA remains required.
+
+## 0.20.4 — Friends and unified invitations (build 106)
+Private player IDs generated from anonymous accounts, profile ID copy, mutual friendship requests by ID or past opponent, friend list and removal, approximate online presence (90 seconds since online activity), direct games using existing setup, unified incoming/outgoing/recent game/rematch/friend invitations and pending badge. No external push or account recovery yet. Private tables deny direct client access; authenticated RPC checks membership. SQL regression tests are rollback-only. Existing friend-room codes remain available.
