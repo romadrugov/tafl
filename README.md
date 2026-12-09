@@ -372,3 +372,6 @@ Third Online tab, guest sign-in, create/join via six-character invitation code, 
 
 ## 0.20.1 — Online games (build 101)
 Games and Online setup are separate. Private paired rooms enter a server-validated board; the Edge Function runs the same engine and commits each move with compare-and-swap. Polling, resignation, move log and resume supported. Online time control is disabled for this milestone (server clocks follow in 0.20.2); existing rooms with clock settings play untimed. Finished results remain available independently until dismissed. No online Elo or rematch yet.
+
+## 0.20.1.1 — Online interaction polish (build 102)
+Optimistic legal moves and shared move/capture animation, server reconciliation and rollback on refusal, silent background polling without board lock or unchanged-state rerenders, shared pause-style menu, shared board cell styling, opponent and side in the lobby title, actual turn status, no redundant room labels. Server clocks remain a separate milestone. Added browser regressions with delayed and refused moves.
