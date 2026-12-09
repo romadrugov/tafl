@@ -375,3 +375,6 @@ Games and Online setup are separate. Private paired rooms enter a server-validat
 
 ## 0.20.1.1 — Online interaction polish (build 102)
 Optimistic legal moves and shared move/capture animation, server reconciliation and rollback on refusal, silent background polling without board lock or unchanged-state rerenders, shared pause-style menu, shared board cell styling, opponent and side in the lobby title, actual turn status, no redundant room labels. Server clocks remain a separate milestone. Added browser regressions with delayed and refused moves.
+
+## 0.20.1.2 — Online game log and result (build 103)
+Shared offline history modal, paired move rows and captures, complete position and rules export for ChatGPT. Server-confirmed results use the existing result sheet, player names and statistics, with board inspection and Back to lobby. No online Elo or undo. Rematch, history archive and clocks remain separate milestones.
