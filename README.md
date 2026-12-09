@@ -378,3 +378,6 @@ Optimistic legal moves and shared move/capture animation, server reconciliation 
 
 ## 0.20.1.2 — Online game log and result (build 103)
 Shared offline history modal, paired move rows and captures, complete position and rules export for ChatGPT. Server-confirmed results use the existing result sheet, player names and statistics, with board inspection and Back to lobby. No online Elo or undo. Rematch, history archive and clocks remain separate milestones.
+
+## 0.20.2 — Server clocks and reconnect (build 104)
+Online games support no clock or 5/10/20 minutes per player. PostgreSQL starts the clock on pairing and deducts elapsed server time atomically on each legal move; timeout is materialized on the next read or move. Client displays synchronized countdowns and optimistic handoff, never decides the winner locally. Reconnect on resume, focus and restored connectivity. Existing rooms remain untimed. Results show time used and finished lobby cards use View result rather than Continue game. Rematch/history are next.
