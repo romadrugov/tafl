@@ -381,3 +381,6 @@ Shared offline history modal, paired move rows and captures, complete position a
 
 ## 0.20.2 — Server clocks and reconnect (build 104)
 Online games support no clock or 5/10/20 minutes per player. PostgreSQL starts the clock on pairing and deducts elapsed server time atomically on each legal move; timeout is materialized on the next read or move. Client displays synchronized countdowns and optimistic handoff, never decides the winner locally. Reconnect on resume, focus and restored connectivity. Existing rooms remain untimed. Results show time used and finished lobby cards use View result rather than Continue game. Rematch/history are next.
+
+## 0.20.3 — Complete friend-online feature set (build 105)
+Server-side archive of completed matches with participant-only access, paginated history, replay from initial position, existing game log/ChatGPT export, and repeat invitations. Finished games no longer block or occupy the active lobby slot. Explicit accept/decline/cancel; invitations expire after 24 hours; accept creates a new independent game with reversed sides and fresh clocks. SQL checks cover participant access, duplicate acceptance, active-game conflicts and immutable old results. Anonymous account identity is device/session-based; no account recovery or notifications outside the app yet. Physical-device QA remains required.
