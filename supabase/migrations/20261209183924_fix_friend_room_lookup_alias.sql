@@ -1,0 +1,1 @@
+do $$ declare def text; begin select pg_get_functiondef('tafl_private.room_action(text,jsonb)'::regprocedure) into def; execute replace(def,'returning lookup_limits.attempts','returning l.attempts'); end $$;

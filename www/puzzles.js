@@ -53,13 +53,13 @@ const journeyIcon=(kind)=>({
 })[kind];
 const journeySvg=kind=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+journeyIcon(kind)+'</svg>';
 function syncBottomNav(){
- const active=!$('puzzlePage').hidden,nav=$('bottomNav');
- nav.hidden=active?puzzleArea!=='hub'||!!puzzleSession:stage!=='gallery'||!$('game').hidden;
- for(const [id,on] of [['navGames',!active],['puzzleOpen',active]]){const b=$(id);b.classList.toggle('navActive',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
- syncSegment(nav,$(active?'puzzleOpen':'navGames'));renderRatingBadge();
+ const active=!$('puzzlePage').hidden,online=onlineVisible(),nav=$('bottomNav');
+ nav.hidden=active?puzzleArea!=='hub'||!!puzzleSession:online?onlineView!=='hub':stage!=='gallery'||!$('game').hidden;
+ for(const [id,on] of [['navGames',!active&&!online],['navOnline',online],['puzzleOpen',active]]){const b=$(id);b.classList.toggle('navActive',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ syncSegment(nav,$(active?'puzzleOpen':online?'navOnline':'navGames'));renderRatingBadge();
 }
 function syncPuzzleLabels(){
- updateProceduralUI();$('navGamesLabel').textContent=jw('games');$('navPuzzlesLabel').textContent=pz('title');$('bottomNav').setAttribute('aria-label',jw('games')+' / '+pz('title'));
+ updateProceduralUI();$('navGamesLabel').textContent=jw('games');$('navPuzzlesLabel').textContent=pz('title');$('bottomNav').setAttribute('aria-label',jw('games')+' / '+ow('nav')+' / '+pz('title'));
  if(!$('puzzlePage').hidden){if(puzzleSession)renderPuzzle();else if(puzzleArea==='hub')renderPuzzleHub();else if(puzzleLevel!==null)renderPuzzleList();else renderJourney()}
 }
 function openPuzzles(){

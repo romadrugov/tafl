@@ -366,3 +366,6 @@ Default new games to AI. Rated AI results use Next game with fresh matchmaking; 
 
 ## 0.19.13 — Unrated puzzle restarts (build 99)
 Restarting a puzzle before or after a move resets the position and move budget without an Elo loss. All subsequent attempts at that position are unrated, including after reload. No retroactive changes to old rating entries. Fresh ranked failures, hints and skips retain their existing penalties. Added scoring and browser regression coverage.
+
+## 0.20.0 — Online friend rooms (build 100)
+Third Online tab, guest sign-in, create/join via six-character invitation code, preview, waiting room and persistent active room. Separate Supabase project, private room tables and authenticated RPC. Rooms refresh via polling; no online gameplay, clocks or rating yet. Waiting rooms expire in 30 minutes and paired rooms after 24 hours. Anonymous sign-ins must be enabled in Supabase. CI uses a mocked API; test two real devices before the next milestone.
