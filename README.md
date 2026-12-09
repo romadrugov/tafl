@@ -369,3 +369,6 @@ Restarting a puzzle before or after a move resets the position and move budget w
 
 ## 0.20.0 — Online friend rooms (build 100)
 Third Online tab, guest sign-in, create/join via six-character invitation code, preview, waiting room and persistent active room. Separate Supabase project, private room tables and authenticated RPC. Rooms refresh via polling; no online gameplay, clocks or rating yet. Waiting rooms expire in 30 minutes and paired rooms after 24 hours. Anonymous sign-ins must be enabled in Supabase. CI uses a mocked API; test two real devices before the next milestone.
+
+## 0.20.1 — Online games (build 101)
+Games and Online setup are separate. Private paired rooms enter a server-validated board; the Edge Function runs the same engine and commits each move with compare-and-swap. Polling, resignation, move log and resume supported. Online time control is disabled for this milestone (server clocks follow in 0.20.2); existing rooms with clock settings play untimed. Finished results remain available independently until dismissed. No online Elo or rematch yet.
