@@ -35,7 +35,7 @@ do $$ begin if public.tafl_social_action('cancel_invite',jsonb_build_object('inv
 select set_config('tafl.test.inv3',public.tafl_social_action('invite',jsonb_build_object('room_id',current_setting('tafl.test.room')))->>'id',true);
 select set_config('tafl.test.wait',public.tafl_room_action('create','{"family":"brandubh","board_size":7,"side":1,"clock_minutes":0,"name":"Host"}')->>'id',true);
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
-do $$ begin if public.tafl_social_action('accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv3')))->>'error' is distinct from 'ACTIVE_ROOM' then raise exception 'accept while peer busy';end if;end $$;
+do $$ begin if public.tafl_social_action('accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv3')))->>'winner' is distinct from '0' then raise exception 'accept with another room failed';end if;end $$;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 select public.tafl_room_action('close',jsonb_build_object('room_id',current_setting('tafl.test.wait')));
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
@@ -43,7 +43,7 @@ do $$ declare p jsonb;begin
  p:=public.tafl_social_action('accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv3'),'name','Guest'));
  if p->>'host_side' is distinct from '2' or p->>'winner' is distinct from '0' or p->>'black_ms' is distinct from '300000' or p->>'white_ms' is distinct from '300000' or p->>'id'=current_setting('tafl.test.room') or p->'moves'<>'[]'::jsonb then raise exception 'rematch creation failed: %',p;end if;
  if public.tafl_social_action('accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv3')))->>'id' is distinct from p->>'id' then raise exception 'accept not idempotent';end if;
- if public.tafl_room_action('create','{"family":"brandubh","board_size":7,"side":1,"clock_minutes":0}')->>'error' is distinct from 'ACTIVE_ROOM' then raise exception 'multiple active rooms';end if;
+ if public.tafl_room_action('create','{"family":"brandubh","board_size":7,"side":1,"clock_minutes":0}')->>'id' is null then raise exception 'second active room failed';end if;
  if public.tafl_room_action('close',jsonb_build_object('room_id',p->>'id'))->>'error' is distinct from 'ACTIVE_ROOM' then raise exception 'live match closed without resignation';end if;
  if public.tafl_social_action('detail',jsonb_build_object('room_id',current_setting('tafl.test.room')))->'moves'<>'[[3,2]]'::jsonb then raise exception 'old result modified';end if;
 end $$;

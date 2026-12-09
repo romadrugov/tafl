@@ -387,3 +387,6 @@ Server-side archive of completed matches with participant-only access, paginated
 
 ## 0.20.4 — Friends and unified invitations (build 106)
 Private player IDs generated from anonymous accounts, profile ID copy, mutual friendship requests by ID or past opponent, friend list and removal, approximate online presence (90 seconds since online activity), direct games using existing setup, unified incoming/outgoing/recent game/rematch/friend invitations and pending badge. No external push or account recovery yet. Private tables deny direct client access; authenticated RPC checks membership. SQL regression tests are rollback-only. Existing friend-room codes remain available.
+
+## 0.20.4.1 — Concurrent games and shared online design (build 107)
+Multiple independent active rooms, specific room ID for reads, moves and closing, compact lobby cards with play actions, unified line icons, classic board frame and coordinate labels, shared player cards and centered match layout. Invitations no longer blocked by another active match. Existing one-room clients remain supported; physical device layout QA still required.

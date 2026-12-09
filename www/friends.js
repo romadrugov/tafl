@@ -43,8 +43,8 @@ function initOnlineFriends(){onlineRenderProfileId()}
 function onlineRenderHubLinks(root){
  const row=onlineEl('div',undefined,'onlineHubLinks');
  const count=onlineFriends.filter(f=>f.incoming&&f.status==='pending').length+onlineInvites.filter(i=>i.incoming&&i.status==='pending').length;
- for(const [label,icon,fn,badge] of [[ow('friends'),'♙',()=>onlineShow('friends'),0],[ow('invitations'),'✉',()=>onlineShow('invitations'),count],[ow('history'),'☷',()=>onlineLoadArchive(false),0]]){
-  const b=onlineBtn('',fn,'onlineHubLink');b.setAttribute('aria-label',label);b.append(onlineEl('span',icon,'onlineHubIcon'),onlineEl('span',label));
+ for(const [label,icon,fn,badge] of [[ow('friends'),'friends',()=>onlineShow('friends'),0],[ow('invitations'),'invitations',()=>onlineShow('invitations'),count],[ow('history'),'history',()=>onlineLoadArchive(false),0]]){
+  const b=onlineBtn('',fn,'onlineHubLink');b.setAttribute('aria-label',label);const glyph=onlineEl('span',undefined,'onlineHubIcon');glyph.innerHTML=onlineGlyph(icon);b.append(glyph,onlineEl('span',label));
   if(badge)b.append(onlineEl('span',String(badge),'onlineInboxBadge'));row.append(b)
  }
  root.append(row)
@@ -58,7 +58,7 @@ function onlineRenderFriends(root){
   identity.append(onlineEl('strong',f.player.name),presence);
   const play=onlineBtn(ow('playFriend'),()=>{onlineFriendTarget=f;onlineShow('families')},'primary');
   const remove=onlineBtn('⋮',()=>showAction(f.player.name,'',[[ow('removeFriend'),'danger',()=>{showAction(ow('removeFriend'),ow('removeConfirm'),[[ow('removeFriend'),'danger',()=>{closeAction(true);onlineFriendResponse(f,'remove')}],[t('cancel'),'',()=>closeAction(true)]])}],[t('cancel'),'',()=>closeAction(true)]]),'onlineFriendMore');
-  remove.setAttribute('aria-label',ow('removeFriend'));card.append(identity,play,remove);root.append(card)
+  remove.innerHTML=onlineGlyph('more');remove.setAttribute('aria-label',ow('removeFriend'));card.append(identity,play,remove);root.append(card)
  }
 }
 function onlineRenderAddFriend(root){

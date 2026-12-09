@@ -1,0 +1,34 @@
+begin;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+set local role authenticated;
+select set_config('tafl.a',public.tafl_room_action('create','{"family":"brandubh","board_size":7,"side":1,"clock_minutes":5,"name":"Host"}')->>'code',true);
+select set_config('tafl.b',public.tafl_room_action('create','{"family":"tablut","board_size":9,"side":2,"clock_minutes":10,"name":"Host"}')->>'code',true);
+select set_config('tafl.c',public.tafl_room_action('create','{"family":"brandubh","board_size":7,"side":1,"clock_minutes":0,"name":"Host"}')->>'id',true);
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+select set_config('tafl.r1',public.tafl_room_action('join',jsonb_build_object('code',current_setting('tafl.a'),'name','Guest'))->>'id',true);
+select set_config('tafl.r2',public.tafl_room_action('join',jsonb_build_object('code',current_setting('tafl.b'),'name','Guest'))->>'id',true);
+do $$ begin
+ if jsonb_array_length(public.tafl_friends_action('state')->'rooms')<>2 then raise exception 'multi join failed';end if;
+ if public.tafl_room_action('current',jsonb_build_object('room_id',current_setting('tafl.r1')))->>'id' is distinct from current_setting('tafl.r1') then raise exception 'specific room unavailable';end if;
+end $$;
+reset role;set local role service_role;
+select public.tafl_game_commit('11111111-1111-4111-8111-111111111111',current_setting('tafl.r1')::uuid,0,'[3,2]',0,'',false)->'moves';
+select public.tafl_game_commit('22222222-2222-4222-8222-222222222222',current_setting('tafl.r2')::uuid,0,'[4,3]',0,'',false)->'moves';
+reset role;set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$ declare p jsonb;begin
+ p:=public.tafl_friends_action('state',jsonb_build_object('room_id',current_setting('tafl.r1')));
+ if jsonb_array_length(p->'rooms')<>3 or p->'room'->>'id' is distinct from current_setting('tafl.r1') or p->'room'->'moves'<>'[[3,2]]'::jsonb then raise exception 'selected game or list failed';end if;
+ if public.tafl_room_action('current',jsonb_build_object('room_id',current_setting('tafl.r2')))->'moves'<>'[[4,3]]'::jsonb then raise exception 'moves mixed';end if;
+ if public.tafl_room_action('close',jsonb_build_object('room_id',current_setting('tafl.r1')))->>'error' is distinct from 'ACTIVE_ROOM' then raise exception 'active game closed';end if;
+ perform public.tafl_room_action('close',jsonb_build_object('room_id',current_setting('tafl.c')));
+ if jsonb_array_length(public.tafl_friends_action('state')->'rooms')<>2 then raise exception 'targeted close failed';end if;
+end $$;
+select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
+do $$ begin if jsonb_array_length(public.tafl_friends_action('state')->'rooms')<>0 or public.tafl_room_action('current',jsonb_build_object('room_id',current_setting('tafl.r1'))) is not null then raise exception 'foreign game visible';end if;end $$;
+reset role;set local role service_role;
+select public.tafl_game_commit('11111111-1111-4111-8111-111111111111',current_setting('tafl.r1')::uuid,1,null,0,'',true)->>'winner';
+reset role;set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$ begin if jsonb_array_length(public.tafl_friends_action('state')->'rooms')<>1 or public.tafl_room_action('current',jsonb_build_object('room_id',current_setting('tafl.r2')))->>'winner' is distinct from '0' then raise exception 'independent finish failed';end if;end $$;
+reset role;rollback;select 'independent simultaneous rooms, moves, close, resignation and privacy passed' as result;

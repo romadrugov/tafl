@@ -19,7 +19,7 @@ Deno.serve(async(req:Request)=>{
   const user=await userRes.json();if(!user.id)return reply({error:'AUTH_REQUIRED'},401);
   const payload=await req.json();
   if(!['move','resign'].includes(payload.action)||typeof payload.room_id!=='string'||!Number.isInteger(payload.ply))return reply({error:'INVALID_ACTION'});
-  const room=await rpc('tafl_room_action',{action:'current',payload:{}},anon,token);
+  const room=await rpc('tafl_room_action',{action:'current',payload:{room_id:payload.room_id}},anon,token);
   if(!room||room.id!==payload.room_id||room.status!=='paired')return reply({error:'ROOM_UNAVAILABLE'});
   if(room.winner||room.moves.length!==payload.ply)return reply({error:'STALE_GAME'});
   const side=room.is_host?room.host_side:3-room.host_side;

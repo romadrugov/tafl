@@ -17,7 +17,7 @@ Object.assign(onlineWords.es,{history:'Historial de partidas',emptyHistory:'Toda
 const ow=k=>(onlineWords[lang]||onlineWords.en)[k]||k;
 let onlineView='hub',onlineRoom=null,onlinePreview=null,onlineCode='',onlineBusy=false,onlineError='',onlineNotice='',onlinePoll=null,onlineSetupOrigin=false,onlineSession=null,onlineAuthTask=null;
 let onlineEngine=null,onlineState=null,onlineSelection=-1,onlineDraft=[],onlineGameKey='',onlinePending=null,onlineReading=false,onlineEpoch=0,onlineResultSeen=null,onlineHistoryReturn=null;
-let onlineClockTimer=null,onlineClockRefreshAt=0;
+let onlineClockTimer=null,onlineClockRefreshAt=0,onlineRooms=[];
 let onlineInvites=[],onlineArchive=[],onlineArchiveMore=false,onlineArchiveRoom=null,onlineReplay=[],onlineReplayPly=0,onlineArchiveEngine=null;
 function onlineVisible(){return !$('onlinePage').hidden}
 function onlineName(){return cleanName(localProfile?.name)||ow('player')}
@@ -58,14 +58,16 @@ async function onlineRefresh(show=true){
  const initial=show&&!onlineRoom&&onlineView==='hub';if(initial){onlineBusy=true;onlineError='';renderOnline()}
  let changed=initial;
  try{
-  const state=await onlineRpc('state'),current=state?.room||null,invites=Array.isArray(state?.invites)?state.invites:[];
+  const selected=['room','game'].includes(onlineView)?onlineRoom?.id:null;
+  const state=await onlineRpc('state',selected?{room_id:selected}:{}),current=state?.room||null,invites=Array.isArray(state?.invites)?state.invites:[],rooms=Array.isArray(state?.rooms)?state.rooms:current&&!current.winner?[current]:[];
   if(epoch!==onlineEpoch||(!initial&&onlineBusy))return;
-  changed=changed||onlineRoomFingerprint(current)!==onlineRoomFingerprint(onlineRoom)||JSON.stringify(invites)!==JSON.stringify(onlineInvites)||!!onlineError;
+  changed=changed||(selected&&onlineRoomFingerprint(current)!==onlineRoomFingerprint(onlineRoom))||(!selected&&JSON.stringify(rooms.map(onlineRoomFingerprint))!==JSON.stringify(onlineRooms.map(onlineRoomFingerprint)))||JSON.stringify(invites)!==JSON.stringify(onlineInvites)||!!onlineError;
+  onlineRooms=rooms;
   const priorInvites=onlineInvites;onlineInvites=invites;changed=onlineApplyFriendsState(state)||changed;
-  if(onlineRoom&&!current&&['room','game'].includes(onlineView)){onlineResetBoard();closeAction(true);if(!$('ruleModal').hidden)closeRules();onlineView='hub';onlineNotice='closed'}
-  const accepted=!!current&&!current.winner&&current.status==='paired'&&current.id!==previousRoom?.id&&invites.some(i=>i.status==='accepted'&&i.new_room_id===current.id&&(previousRoom?.id===i.source_id||priorInvites.some(p=>p.id===i.id&&p.status==='pending')));
+  if(selected&&(!current||current.id!==selected)&&['room','game'].includes(onlineView)){onlineResetBoard();closeAction(true);if(!$('ruleModal').hidden)closeRules();onlineView='hub';onlineNotice='closed'}
+  const accepted=!selected&&!!current&&!current.winner&&current.status==='paired'&&invites.some(i=>i.status==='accepted'&&i.new_room_id===current.id&&priorInvites.some(p=>p.id===i.id&&p.status==='pending'));
   if(accepted&&['hub','game','room','friends','invitations'].includes(onlineView)){onlineResetBoard();closeAction(true);if(!$('ruleModal').hidden)closeRules();onlineRoom=current;onlineEnterGame();changed=true}
-  else{onlineRoom=current;if(onlineView==='room'&&current?.status==='paired'){onlineEnterGame();changed=true}}
+  else if(selected){onlineRoom=current?.id===selected?current:null;if(onlineView==='room'&&onlineRoom?.status==='paired'){onlineEnterGame();changed=true}}else{onlineRoom=null}
   if(onlineView==='game'&&current)onlineRebuild();onlineError='';
  }catch(err){if(epoch===onlineEpoch){onlineError=onlineErrorKey(err);changed=changed||onlineError!==previousError}}
  finally{
@@ -79,21 +81,21 @@ async function onlineRefresh(show=true){
   onlineSchedule()
  }
 }
-function onlineShow(view){onlineView=view;onlineError='';onlineNotice='';renderOnline();syncBottomNav();onlineSchedule()}
+function onlineShow(view){onlineView=view;onlineError='';onlineNotice='';renderOnline();syncBottomNav();onlineSchedule();if(view==='hub'&&!onlineBusy)onlineRefresh(false)}
 function openOnline(){
  if(!$('game').hidden||stage!=='gallery')return;
  if(!$('puzzlePage').hidden)closePuzzles();
  $('menu').hidden=true;$('onlinePage').hidden=false;$('brandHeader').hidden=false;onlineShow('hub');onlineRefresh();animatePanel($('onlinePage'));
 }
 function closeOnline(){onlineStopPoll();onlineStopClock();onlineResetBoard();onlineFriendTarget=null;$('onlinePage').hidden=true;$('menu').hidden=false;onlineView='hub';syncBottomNav()}
-function onlineBack(){if(!$('actionModal').hidden){closeAction(true);return}if(onlineView==='hub')closeOnline();else if(onlineView==='archiveGame'){onlineArchiveRoom=null;onlineReplay=[];onlineShow('history')}else if(onlineView==='history'||onlineView==='friends'||onlineView==='invitations')onlineShow('hub');else if(onlineView==='addFriend'){onlineShow('friends')}else if(onlineView==='families'&&onlineFriendTarget){onlineFriendTarget=null;onlineShow('friends')}else if(onlineView==='game'){if(!$('actionModal').hidden){closeAction(true);return}onlineResetBoard();onlineShow('hub')}else onlineShow(onlineView==='preview'?'join':'hub')}
+function onlineBack(){if(onlineBusy&&['room','game'].includes(onlineView))return;if(!$('actionModal').hidden){closeAction(true);return}if(onlineView==='hub')closeOnline();else if(onlineView==='archiveGame'){onlineArchiveRoom=null;onlineReplay=[];onlineShow('history')}else if(onlineView==='history'||onlineView==='friends'||onlineView==='invitations')onlineShow('hub');else if(onlineView==='addFriend'){onlineShow('friends')}else if(onlineView==='families'&&onlineFriendTarget){onlineFriendTarget=null;onlineShow('friends')}else if(onlineView==='game'){if(!$('actionModal').hidden){closeAction(true);return}onlineResetBoard();onlineRoom=null;onlineShow('hub')}else if(onlineView==='room'){onlineRoom=null;onlineShow('hub')}else onlineShow(onlineView==='preview'?'join':'hub')}
 function onlinePickFamily(k){const target=onlineFriendTarget;closeOnline();onlineFriendTarget=target;onlineSetupOrigin=true;setup(k);opponent='online';randomSide=true;clockChoice=0;updateMenu()}
 function onlineSetupBack(){const from=onlineSetupOrigin;onlineSetupOrigin=false;showStage('gallery');if(from){openOnline();onlineShow('families')}}
 async function onlineCreateFromSetup(){
  if(onlineBusy||!FAMILY_MODES.includes(mode))return;
  const payload={family:mode,board_size:selectedFamilySize(),side:randomSide?0:human,clock_minutes:clockChoice,name:onlineName()};
  onlineEpoch++;onlineBusy=true;onlineError='';$('play').disabled=true;
- try{if(onlineFriendTarget){const inv=await onlineRpc('direct_invite',{...payload,friend_id:onlineFriendTarget.id});onlineRememberInvite(inv);onlineFriendTarget=null;onlineSetupOrigin=false;showStage('gallery');openOnline();onlineShow('invitations')}else{onlineRoom=await onlineRpc('create',payload);onlineSetupOrigin=false;showStage('gallery');openOnline();onlineShow('room')}}
+ try{if(onlineFriendTarget){const inv=await onlineRpc('direct_invite',{...payload,friend_id:onlineFriendTarget.id});onlineRememberInvite(inv);onlineFriendTarget=null;onlineSetupOrigin=false;showStage('gallery');openOnline();onlineShow('invitations')}else{onlineRoom=await onlineRpc('create',payload);onlineRememberRoom(onlineRoom);onlineSetupOrigin=false;showStage('gallery');openOnline();onlineShow('room')}}
  catch(err){onlineError=onlineErrorKey(err);if(onlineError==='exists'){onlineFriendTarget=null;onlineSetupOrigin=false;showStage('gallery');openOnline()}else{$('onlineSetupError').textContent=ow(onlineError);$('onlineSetupError').hidden=false}}
  finally{onlineBusy=false;$('play').disabled=false;if(onlineVisible())renderOnline();onlineSchedule()}
 }
@@ -103,8 +105,8 @@ async function onlineRun(action,payload,done){
  finally{onlineBusy=false;if(onlineVisible())renderOnline();onlineSchedule()}
 }
 function onlineLookup(){const c=onlineNormalizeCode(onlineCode);if(c.length!==6){onlineError='invalid';renderOnline();return}onlineCode=c;onlineRun('preview',{code:c},r=>{onlinePreview=r;onlineView='preview'})}
-function onlineJoin(){onlineRun('join',{code:onlineCode,name:onlineName()},r=>{onlineRoom=r;onlinePreview=null;onlineEnterGame()})}
-function onlineCloseRoom(){if(!onlineRoom||!confirm(ow('leave')))return;onlineRun('close',{room_id:onlineRoom.id},()=>{onlineRoom=null;onlineView='hub'})}
+function onlineJoin(){onlineRun('join',{code:onlineCode,name:onlineName()},r=>{onlineRoom=r;onlineRememberRoom(r);onlinePreview=null;onlineEnterGame()})}
+function onlineCloseRoom(){if(!onlineRoom||!confirm(ow('leave')))return;const id=onlineRoom.id;onlineRun('close',{room_id:id},()=>{onlineRooms=onlineRooms.filter(r=>r.id!==id);onlineRoom=null;onlineView='hub'})}
 async function onlineCopy(share=false){const code=onlineRoom?.code;if(!code)return;
  const message='TAFL Club · '+ow('code')+': '+code;
  try{if(share&&navigator.share){await navigator.share({title:'TAFL Club',text:message});return}if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(share?message:code);onlineNotice='copied'}catch(err){if(err?.name==='AbortError')return;onlineNotice='notCopied'}renderOnline()}
@@ -118,7 +120,7 @@ function onlineSideIcon(side){const token=onlineEl('span',undefined,'onlineSideI
 function onlineTurnLabel(r){
  if(r.winner)return t(r.winner===3?'draw':r.winner===onlineRoomSide(r)?'won':'lost');
  if(r.status!=='paired')return ow('waiting');
- const ply=(r.moves||[]).length+(onlinePending?.room===r.id&&onlinePending.ply===(r.moves||[]).length?1:0);
+ const count=r.move_count??(r.moves||[]).length,ply=count+(onlinePending?.room===r.id&&onlinePending.ply===count?1:0);
  return 1+ply%2===onlineRoomSide(r)?t('yourTurn'):ow('opponentTurn')
 }
 function onlineDetails(r,joining=false){
@@ -129,10 +131,9 @@ function onlineDetails(r,joining=false){
 function renderOnline(){
  $('navOnlineLabel').textContent=ow('nav');$('setupOnlineName').textContent=ow('nav');$('setupOnlineHint').textContent=ow('friend');
  onlineRenderProfileId();if(!onlineVisible())return;
- const root=$('onlineContent'),head=$('onlineHead');root.replaceChildren();head.hidden=onlineView==='hub';$('onlineBack').setAttribute('aria-label',ow('back'));const heading=$('onlineHeading');heading.replaceChildren();if(onlineView==='game'&&onlineRoom){heading.append(onlineSideIcon(onlineRoomSide(onlineRoom)),onlineEl('span',onlineVs(onlineRoom)))}else heading.textContent=ow(({families:'family',join:'join',preview:'join',room:'room',history:'history',archiveGame:'replay',friends:'friends',invitations:'invitations',addFriend:'addFriend'})[onlineView]||'nav');$('brandHeader').hidden=onlineView!=='hub';$('onlineMenuBtn').hidden=onlineView!=='game';const ended=onlineResultContext(),menuBtn=$('onlineMenuBtn');menuBtn.setAttribute('aria-label',ended?rt('reopen'):ow('menu'));menuBtn.classList.toggle('onlineResultReopen',ended);menuBtn.querySelector('svg').hidden=ended;$('onlineResultReopenLabel').hidden=!ended;$('onlineResultReopenLabel').textContent=rt('reopen');
+ const root=$('onlineContent'),head=$('onlineHead');$('onlinePage').dataset.view=onlineView;root.replaceChildren();head.hidden=onlineView==='hub';$('onlineBack').setAttribute('aria-label',ow('back'));const heading=$('onlineHeading');heading.replaceChildren();if(onlineView==='game'&&onlineRoom){heading.append(onlineSideIcon(onlineRoomSide(onlineRoom)),onlineEl('span',onlineVs(onlineRoom)))}else heading.textContent=ow(({families:'family',join:'join',preview:'join',room:'room',history:'history',archiveGame:'replay',friends:'friends',invitations:'invitations',addFriend:'addFriend'})[onlineView]||'nav');$('brandHeader').hidden=onlineView!=='hub';$('onlineMenuBtn').hidden=onlineView!=='game';const ended=onlineResultContext(),menuBtn=$('onlineMenuBtn');menuBtn.setAttribute('aria-label',ended?rt('reopen'):ow('menu'));menuBtn.classList.toggle('onlineResultReopen',ended);menuBtn.querySelector('svg').hidden=ended;$('onlineResultReopenLabel').hidden=!ended;$('onlineResultReopenLabel').textContent=rt('reopen');
  if(onlineView==='hub'){
-  if(onlineRoom&&!onlineRoom.winner){const active=onlineDetails(onlineRoom);active.append(onlineEl('p',onlineTurnLabel(onlineRoom),'onlineLobbyTurn'),onlineBtn(ow(onlineRoom.winner?'viewResult':onlineRoom.status==='paired'?'play':'resume'),()=>{if(onlineRoom.status==='paired'){onlineEnterGame();renderOnline();onlineSchedule()}else onlineShow('room')},'primary'));root.append(active)}
-  else{const intro=onlineEl('div',undefined,'onlineIntro');intro.append(onlineEl('span','♙ ♟','onlineSymbol'),onlineEl('h2',ow('title')),onlineEl('p',ow('desc')));root.append(intro)}
+  if(onlineRooms.length){const list=onlineEl('div',undefined,'onlineActiveList');for(const r of onlineRooms)list.append(onlineActiveCard(r));root.append(list)}
   root.append(onlineBtn(ow('create'),()=>{onlineFriendTarget=null;onlineShow('families')},'primary'),onlineBtn(ow('join'),()=>{onlineCode='';onlineShow('join')}));onlineRenderHubLinks(root);
  }else if(onlineView==='friends'){onlineRenderFriends(root)}else if(onlineView==='invitations'){onlineRenderInbox(root)}else if(onlineView==='addFriend'){onlineRenderAddFriend(root)}else if(onlineView==='history'){onlineRenderArchive(root)}else if(onlineView==='archiveGame'){onlineRenderReplay(root)}else if(onlineView==='families'){
   for(const k of FAMILY_MODES){const b=onlineBtn(variants[k].title,()=>onlinePickFamily(k),'onlineFamily');b.prepend(preview(k));root.append(b)}
@@ -144,10 +145,10 @@ function renderOnline(){
   renderOnlineGame(root);
  }else if(onlineView==='room'&&onlineRoom){
   const r=onlineRoom;root.append(onlineDetails(r));
-  const seats=onlineEl('div',undefined,'onlineSeats');for(const name of [r.host_name,r.guest_name||ow('friend')])seats.append(onlineEl('div',name,'onlineCard'));root.append(seats,onlineEl('h2',onlineTurnLabel(r)));
+  root.append(onlineEl('p',onlineTurnLabel(r),'onlineNotice'));
   if(r.status==='paired')root.append(onlineBtn(ow('play'),()=>{onlineEnterGame();renderOnline();onlineSchedule()},'primary'));
   else{const code=onlineEl('div',undefined,'onlineCard onlineCodeCard');code.append(onlineEl('small',ow('code')),onlineEl('strong',r.code),onlineBtn(ow('copy'),()=>onlineCopy(false)));root.append(code,onlineBtn(ow('share'),()=>onlineCopy(true),'primary'),onlineEl('small',ow('expiry')))}
-  root.append(onlineBtn(ow('cancel'),onlineCloseRoom,'onlineDanger'))
+  if(r.status==='waiting')root.append(onlineBtn(ow('cancel'),onlineCloseRoom,'onlineDanger'))
  }
  if(onlineBusy&&onlineView!=='game'&&!onlinePending)root.append(onlineEl('p',ow('loading'),'onlineNotice'));
  if(onlineError&&(!onlineResultContext()||$('resultModal').hidden)){const msg=onlineEl('p',ow(onlineError),'onlineError');msg.setAttribute('role','alert');root.append(msg);if(['hub','room','game','history','archiveGame','friends','invitations'].includes(onlineView))root.append(onlineBtn(ow('retry'),()=>onlineView==='history'?onlineLoadArchive(false):onlineRefresh()))}
@@ -193,11 +194,11 @@ async function onlineGameAction(action,path=null){
   try{data=await onlineFetch('/functions/v1/tafl-game',payload,session.access_token)}
   catch(err){if(err.status!==401)throw err;session=await onlineAuth(true);data=await onlineFetch('/functions/v1/tafl-game',payload,session.access_token)}
   if(data?.error)throw Error(data.error);
-  onlineRoom=data;onlineRebuild();
+  onlineRoom=data;onlineRememberRoom(data);onlineRebuild();
  }catch(err){
   onlineError=onlineErrorKey(err);
   // Resolve an uncertain outcome with a read, not a duplicate mutation.
-  try{const current=await onlineRpc('current');if(current&&current.id===payload.room_id){onlineRoom=current;onlineGameKey='';onlineRebuild();if(action==='move'&&JSON.stringify(current.moves?.[payload.ply])===JSON.stringify(path)||action==='resign'&&current.winner)onlineError=''}else{onlineRoom=null;onlineView='hub'}}catch{}
+  try{const current=await onlineRpc('current',{room_id:payload.room_id});if(current&&current.id===payload.room_id){onlineRoom=current;onlineRememberRoom(current);onlineGameKey='';onlineRebuild();if(action==='move'&&JSON.stringify(current.moves?.[payload.ply])===JSON.stringify(path)||action==='resign'&&current.winner)onlineError=''}else{onlineRoom=null;onlineView='hub'}}catch{}
  }finally{
   await animation;onlinePending=null;onlineBusy=false;if(onlineVisible())renderOnline();onlineSchedule()
  }
@@ -220,15 +221,15 @@ function renderOnlineGame(root){
  try{onlineRebuild()}catch{root.append(onlineEl('p',ow('failed'),'onlineError'));return}
  const r=onlineRoom,eng=onlineEngine,g=onlinePending?.room===r.id&&onlinePending.ply===(r.moves||[]).length?onlinePending.state:onlineState;if(!eng||!g)return;const side=onlineSide(),winner=r.winner||(!onlinePending&&g.win),flip=side===1;
  const other=r.is_host?r.guest_name:r.host_name,me=r.is_host?r.host_name:r.guest_name;
- const makeSeat=(name,s)=>{const row=onlineEl('div',undefined,'onlinePlayer');const token=onlineEl('span',undefined,'seatToken '+(s===1?'black':'white'));row.append(token,onlineEl('strong',name||ow('player')),onlineEl('small',winner?'':g.turn===s?(s===side?t('yourTurn'):ow('opponentTurn')):''));if(!winner&&g.turn===s)row.classList.add('onlineTurn');if(onlineTimed(r)){const clock=onlineEl('span',clockFormat(onlineClockLeft(s)),'matchClock onlineClock');clock.dataset.side=String(s);row.append(clock)}return row};
- root.append(makeSeat(other,3-side));
+ const makeSeat=(name,s)=>{const seat=onlineEl('div',undefined,'aiSeat onlineMatchSeat'),card=onlineEl('div',undefined,'playerCard'),token=onlineEl('span',undefined,'countToken '+(s===1?'black':'white')),info=onlineEl('div',undefined,'playerInfo'),line=onlineEl('div',undefined,'playerLine');line.append(onlineEl('span',name||ow('player'),'playerIdentity'));if(onlineTimed(r)){const clock=onlineEl('span',clockFormat(onlineClockLeft(s)),'matchClock aiClock onlineClock');clock.dataset.side=String(s);line.append(clock)}const count=onlineEl('div',g.b.filter(x=>eng.S[x]===s&&x!==3).length+'/'+(s===1?eng.startA:eng.startW),'count');info.append(line,count);card.append(token,info);if(!winner&&g.turn===s){card.classList.add('activePlayer');card.setAttribute('aria-current','true')}seat.append(card);return seat};
+ const upper=onlineEl('div',undefined,'onlineMatchUpper'),lower=onlineEl('div',undefined,'onlineMatchLower');upper.append(makeSeat(other,3-side));root.append(upper);
  const view=onlineDraft.length?{...g,...eng.apply(g.b,onlineDraft)}:g,b=view.b,targets=onlineSelection>=0?(onlineDraft.length?eng.continuations(b,onlineSelection):eng.dest(b,onlineSelection)):[];
- const board=onlineEl('div',undefined,'onlineBoard');board.id='onlineBoard';board.style.gridTemplateColumns='repeat('+eng.n+',minmax(0,1fr))';
+ const board=onlineEl('div',undefined,'board onlineBoard');board.id='onlineBoard';board.style.gridTemplateColumns='repeat('+eng.n+',minmax(0,1fr))';
  for(let j=0;j<eng.L;j++){const i=flip?eng.L-1-j:j,p=b[i],cell=onlineEl('button');cell.type='button';cell.className='sq '+((i%eng.n+Math.floor(i/eng.n))%2?'alt ':'')+(eng.goal(i)?'goal ':'')+(eng.restricted(i)?'restricted ':'')+(view.last?.includes(i)?'last ':'')+(view.cap?.includes(i)?'cap ':'')+(onlineSelection===i?'sel':'');cell.setAttribute('aria-label',eng.name(i));cell.dataset.square=String(i);cell.innerHTML=squareIcon(eng,i,j)+(p?'<span class="piece '+pieceClass(p)+'">'+pieceIcon(p)+'</span>':targets.includes(i)?'<span class="dot"></span>':'');cell.onclick=()=>onlineCell(i);board.append(cell)}
- root.append(board,makeSeat(me,side));
+ root.append(onlineBoardFrame(board,eng,flip));lower.append(makeSeat(me,side));root.append(lower);
  if(onlineHistoryReturn&&!$('historyModal').hidden)renderHistoryRows(onlineEngine,onlineState,onlineInfo(r));
  if(winner){onlineSyncResult()}
- else{root.append(onlineEl('p',onlineError?ow('sync'):g.turn===side?t('yourTurn'):ow('opponentTurn'),'onlineStatus'));if(onlineDraft.length)root.append(onlineBtn(ow('finish'),()=>onlineGameAction('move',onlineDraft.slice()),'primary'));}
+ else{const status=onlineEl('p',onlineError?ow('sync'):g.turn===side?t('yourTurn'):ow('opponentTurn'),'onlineStatus');status.setAttribute('role','status');lower.append(status);if(onlineDraft.length)lower.append(onlineBtn(ow('finish'),()=>onlineGameAction('move',onlineDraft.slice()),'primary'));}
 }
 
 // The online game never touches offline hist, saves, clocks or Elo. The modals
@@ -288,7 +289,7 @@ function onlineSyncResult(){
 function onlineReturnLobby(){
  if(!onlineResultContext()||onlineBusy)return;
  closeResult();
- onlineRun('close',{room_id:onlineRoom.id},()=>{onlineResetBoard();onlineRoom=null;onlineView='hub'});
+ const id=onlineRoom.id;onlineRun('close',{room_id:id},()=>{onlineResetBoard();onlineRooms=onlineRooms.filter(r=>r.id!==id);onlineRoom=null;onlineView='hub'});
 }
 
 function onlineRoomFingerprint(r){if(!r)return '';const {server_now,...state}=r;return JSON.stringify(state)}
@@ -324,7 +325,7 @@ function onlineRespondInvite(inv,action){
  if(action==='accept'){
   onlineRun(rpc,{invite_id:inv.id,name:onlineName()},r=>{
    if(!r?.id)return;onlineRememberInvite({...inv,status:'accepted',new_room_id:r.id});
-   onlineResetBoard();closeResult();closeAction(true);onlineRoom=r;onlineEnterGame()
+   onlineResetBoard();closeResult();closeAction(true);onlineRoom=r;onlineRememberRoom(r);onlineEnterGame()
   })
  }else onlineRun(rpc,{invite_id:inv.id},onlineRememberInvite)
 }
@@ -370,13 +371,44 @@ function onlineLoadDetail(id){
 function onlineRenderReplay(root){
  const r=onlineArchiveRoom,eng=onlineArchiveEngine,g=onlineReplay[onlineReplayPly];if(!r||!g||!eng)return;
  root.append(onlineDetails(r),onlineEl('strong',onlineTurnLabel(r),'onlineLobbyTurn'));
- const board=onlineEl('div',undefined,'onlineBoard');board.style.gridTemplateColumns='repeat('+eng.n+',minmax(0,1fr))';
+ const board=onlineEl('div',undefined,'board onlineBoard');board.style.gridTemplateColumns='repeat('+eng.n+',minmax(0,1fr))';
  for(let j=0;j<eng.L;j++){const i=onlineRoomSide(r)===1?eng.L-1-j:j,p=g.b[i],cell=onlineEl('div',undefined,'sq '+((i%eng.n+Math.floor(i/eng.n))%2?'alt ':'')+(eng.goal(i)?'goal ':'')+(eng.restricted(i)?'restricted ':'')+(g.last?.includes(i)?'last ':'')+(g.cap?.includes(i)?'cap ':''));cell.innerHTML=squareIcon(eng,i,j)+(p?'<span class="piece '+pieceClass(p)+'">'+pieceIcon(p)+'</span>':'');board.append(cell)}
- root.append(board);
+ root.append(onlineBoardFrame(board,eng,onlineRoomSide(r)===1));
  const controls=onlineEl('div',undefined,'onlineReplayControls'),last=onlineReplay.length-1;
  const first=onlineBtn('«',()=>{onlineReplayPly=0;renderOnline()}),prev=onlineBtn('‹',()=>{onlineReplayPly--;renderOnline()}),next=onlineBtn('›',()=>{onlineReplayPly++;renderOnline()}),end=onlineBtn('»',()=>{onlineReplayPly=last;renderOnline()});
  first.disabled=prev.disabled=onlineReplayPly===0;next.disabled=end.disabled=onlineReplayPly===last;
  for(const [el,label] of [[first,ow('move')+' 0'],[prev,ow('prev')],[next,ow('nextMove')],[end,ow('finalPosition')]])el.setAttribute('aria-label',label);
  controls.append(first,prev,onlineEl('span',onlineReplayPly+' / '+last,'onlineReplayPly'),next,end);root.append(controls,onlineBtn(ow('log'),()=>onlineOpenHistory('archive')));
  onlineRenderOpponentFriend(root,r);const inv=onlineInvitationFor(r.id);if(inv)onlineRenderInvite(root,inv);if(!inv||inv.status!=='pending')root.append(onlineBtn(ow('inviteAgain'),()=>onlineRequestRematch(r),'primary'))
+}
+
+function onlineRememberRoom(r){
+ if(!r?.id)return;onlineRooms=onlineRooms.filter(x=>x.id!==r.id);
+ if(!r.winner&&['paired','waiting'].includes(r.status))onlineRooms.unshift(r)
+}
+function onlineOpenRoom(r){
+ if(onlineBusy)return;
+ onlineRun('current',{room_id:r.id},data=>{
+  if(!data||data.id!==r.id){onlineRooms=onlineRooms.filter(x=>x.id!==r.id);onlineError='unavailable';return}
+  onlineRoom=data;onlineRememberRoom(data);if(data.status==='paired')onlineEnterGame();else onlineView='room'
+ })
+}
+function onlineActiveCard(r){
+ const card=onlineEl('div',undefined,'onlineCard onlineActiveCard'),info=onlineEl('div',undefined,'onlineActiveInfo'),title=onlineEl('div',undefined,'onlineLobbyTitle');
+ title.append(onlineSideIcon(onlineRoomSide(r)),onlineEl('strong',r.status==='paired'?onlineVs(r):variants[r.family]?.title||r.family));
+ info.append(title,onlineEl('small',r.status==='paired'?onlineInfo(r):r.board_size+'×'+r.board_size+(r.clock_minutes?' · '+r.clock_minutes+' '+t('clockMinutes'):'')),onlineEl('small',onlineTurnLabel(r),'onlineLobbyTurn'));
+ const btn=onlineBtn('',()=>onlineOpenRoom(r),'onlinePlayIcon');btn.innerHTML=onlineGlyph('play');btn.setAttribute('aria-label',ow(r.status==='paired'?'play':'resume'));btn.title=ow(r.status==='paired'?'play':'resume');
+ if(r.status==='paired'&&1+(r.move_count??(r.moves||[]).length)%2===onlineRoomSide(r)){card.classList.add('yourTurn');btn.classList.add('primary')}
+ card.append(info,btn);return card
+}
+function onlineGlyph(k){
+ const paths={play:'<path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/>',friends:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',invitations:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',history:'<path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7m2-5v5l3 2"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+ return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[k]||'')+'</svg>'
+}
+function onlineBoardFrame(board,eng,flip){
+ const wrap=onlineEl('div',undefined,'boardWrap onlineBoardWrap'),grid=onlineEl('div',undefined,'boardGrid'),ranks=onlineEl('div',undefined,'rankLabels');
+ const letters='ABCDEFGHIJKLM'.slice(0,eng.n).split('');if(flip)letters.reverse();
+ const labels=()=>{const el=onlineEl('div',undefined,'labels');el.style.gridTemplateColumns='repeat('+eng.n+',1fr)';for(const x of letters)el.append(onlineEl('span',x));return el};
+ ranks.style.gridTemplateRows='repeat('+eng.n+',1fr)';for(let j=0;j<eng.n;j++)ranks.append(onlineEl('span',String(flip?j+1:eng.n-j)));
+ grid.append(ranks,board);wrap.append(labels(),grid,labels());return wrap
 }
