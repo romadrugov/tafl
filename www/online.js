@@ -104,6 +104,7 @@ function renderOnline(){
  if(onlineBusy)root.append(onlineEl('p',ow('loading'),'onlineNotice'));
  if(onlineError){const msg=onlineEl('p',ow(onlineError),'onlineError');msg.setAttribute('role','alert');root.append(msg);if(['hub','room'].includes(onlineView))root.append(onlineBtn(ow('retry'),()=>onlineRefresh()))}
  if(onlineNotice)root.append(onlineEl('p',ow(onlineNotice),'onlineNotice'));
+ syncBottomNav();
 }
 function initOnline(){
  $('navOnline').onclick=()=>{if(!onlineVisible())openOnline()};
