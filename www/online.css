@@ -121,3 +121,6 @@ body:has(#statsPage:not([hidden])) #actionModal{z-index:71}
 @media(max-height:500px){#onlineContent .onlineEmptyState svg{width:56px;height:56px}#onlineContent .onlineEmptyState{gap:6px;padding:4px 0}}
 
 #guideScroll>.aboutFeedback{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:54px}#guideScroll>.aboutFeedback .aboutFeedbackText{flex:1}#guideScroll>.aboutFeedback .settingsChevron{color:var(--muted)}
+
+/* Public website and account-deletion request links. */
+#profileAccount .accountDeletionLink{display:block;text-align:center;font-size:13px;font-weight:600;color:var(--lose);text-decoration:underline;text-underline-offset:3px;padding:10px 4px;min-height:44px;align-content:center}#profileAccount #accountWebsiteStatus:empty{display:none}#guideScroll .aboutWebsite{gap:12px}#guideScroll .aboutWebsite .settingsIcon svg{width:21px;height:21px}

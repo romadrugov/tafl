@@ -6,6 +6,10 @@ const accountWords={
  es:{guest:'Cuenta de invitado',linked:'Google vinculado',unknown:'Cuenta',hint:'Vinculá Google para recuperar tu perfil en línea, amigos y partidas en otro dispositivo.',local:'El progreso sin conexión queda en este dispositivo por ahora.',link:'Vincular Google',login:'Ingresar con Google',switchTitle:'¿Ingresar a otra cuenta?',switchText:'Tu perfil de invitado actual no se combinará con otra cuenta. Continuá solo si querés cambiar a una cuenta existente. El progreso sin conexión queda en el dispositivo.',continue:'Continuar',cancel:'Cancelar',waiting:'Terminá de ingresar en el navegador.',cancelFlow:'Cancelar inicio',success:'Cuenta de Google conectada.',conflict:'Esta cuenta de Google ya está vinculada a otro perfil. Tu cuenta actual no cambió.',failed:'No se pudo conectar Google. Tu cuenta actual no cambió.',disabled:'El inicio con Google todavía no está configurado.',native:'El inicio con Google está disponible en Android.',expired:'El inicio venció. Intentá de nuevo.',logout:'Cerrar sesión',logoutTitle:'¿Cerrar sesión?',logoutText:'Podés recuperar tu cuenta en línea ingresando con Google. El progreso sin conexión queda en este dispositivo.',refresh:'Comprobar cuenta'}
 };
 const aw=k=>(accountWords[lang]||accountWords.en)[k];
+const websiteWords={en:{website:'Official website',delete:'Request account deletion',failed:'Could not open the website. Visit taflclub.com in your browser.'},ru:{website:'Официальный сайт',delete:'Запросить удаление аккаунта',failed:'Не удалось открыть сайт. Перейди на taflclub.com в браузере.'},es:{website:'Sitio oficial',delete:'Solicitar eliminación de cuenta',failed:'No se pudo abrir el sitio. Visitá taflclub.com en tu navegador.'}};
+const websiteWord=k=>(websiteWords[lang]||websiteWords.en)[k];
+function websiteUrl(page){const locale=['ru','es'].includes(lang)?lang+'/':'';const path=page==='delete'?'delete-account/':page==='home'?'':null;if(path===null)throw Error('WEBSITE_PAGE');return 'https://taflclub.com/'+locale+path}
+function websiteLink(page,cls,statusId){const a=document.createElement('a');a.className=cls;a.href=websiteUrl(page);a.target='_blank';a.rel='noopener noreferrer';a.textContent=websiteWord(page==='home'?'website':page);a.addEventListener('click',async ev=>{if(!window.Capacitor?.isNativePlatform?.())return;ev.preventDefault();try{const browser=accountExternal();if(!browser?.openWebsite)throw Error('WEBSITE_UNAVAILABLE');await browser.openWebsite({page,locale:['en','ru','es'].includes(lang)?lang:'en'})}catch{const status=$(statusId);if(status)status.textContent=websiteWord('failed')}});return a}
 let accountUser=null,accountBusy=false,accountMessage='',accountInitialized=false,accountCheckTask=null;
 function accountPending(){try{const p=JSON.parse(localStorage.getItem(ACCOUNT_PENDING)||'null');if(p&&Date.now()-p.created<600000)return p;localStorage.removeItem(ACCOUNT_PENDING)}catch{}return null}
 function accountClearPending(){localStorage.removeItem(ACCOUNT_PENDING)}
@@ -41,7 +45,8 @@ function accountRender(){
  if(pending){root.append(onlineEl('small',aw('waiting')),button('cancelFlow',()=>{accountClearPending();accountMessage='';accountRender()}))}
  else if(linked)root.append(button('logout',accountAskLogout));
  else{root.append(button('login',accountAskLogin,'primary'));if(!known)root.append(button('refresh',()=>accountRefresh(true)))}
- if(accountMessage)root.append(onlineEl('small',aw(accountMessage)||cw(accountMessage),'accountMessage'))
+ if(accountMessage)root.append(onlineEl('small',aw(accountMessage)||cw(accountMessage),'accountMessage'));
+ if(!pending){const deletion=websiteLink('delete','accountDeletionLink','accountWebsiteStatus');deletion.id='accountDeletionLink';const status=onlineEl('small','','accountMessage');status.id='accountWebsiteStatus';status.setAttribute('role','status');root.append(deletion,status)}
 }
 async function accountRefresh(show=false){
  if(accountBusy||accountCheckTask)return;

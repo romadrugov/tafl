@@ -17,7 +17,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 117').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.8.3"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 118').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.8.4"'));
 // Test variant installs beside the production app and never overwrites existing saves.
 edit('android/app/build.gradle',s=>s.includes('applicationIdSuffix')?s:s.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug { applicationIdSuffix ".test" }'));
 mkdirSync('android/app/src/debug',{recursive:true});
@@ -94,6 +94,17 @@ public class TaflAuthBrowser extends Plugin {
    intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getActivity().getPackageName());
    getActivity().startActivity(intent); call.resolve();
   } catch (Exception e) { call.reject("Cannot open notification settings"); }
+ }
+ @PluginMethod public void openWebsite(PluginCall call) {
+  try {
+   String page = call.getString("page", "");
+   String locale = call.getString("locale", "en");
+   if (!("home".equals(page) || "delete".equals(page)) || !("en".equals(locale) || "ru".equals(locale) || "es".equals(locale))) {
+    call.reject("Invalid website destination"); return;
+   }
+   String path = ("en".equals(locale) ? "" : locale + "/") + ("delete".equals(page) ? "delete-account/" : "");
+   getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://taflclub.com/" + path))); call.resolve();
+  } catch (Exception e) { call.reject("Cannot open website"); }
  }
  @PluginMethod public void openFeedback(PluginCall call) {
   try {

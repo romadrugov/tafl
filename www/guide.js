@@ -79,7 +79,7 @@ function about(){
  const hero=el('div','aboutBrand');const logo=el('img');logo.src='icon.svg';logo.alt='';hero.append(logo,el('h1','','TAFL Club'),el('span','aboutVersion',aboutLabels().version+' '+document.querySelector('meta[name="tafl-version"]').content));scroll.append(hero);
  const links=el('div','settingsGroupCard aboutLinks');
  for(const id of ['privacy','terms']){const b=el('button','settingsNav legalNav');b.type='button';b.dataset.legal=id;b.innerHTML=aboutIcons[id];b.append(el('span','settingsNavLabel',legalCopy().titles[id]),el('span','settingsChevron','›'));b.onclick=()=>legalPage(id);links.append(b)}
- links.append(feedbackLink());scroll.append(links);const status=el('p','aboutFeedbackStatus');status.id='aboutFeedbackStatus';status.setAttribute('role','status');scroll.append(status);show()
+ const website=websiteLink('home','settingsNav aboutWebsite','aboutFeedbackStatus');website.id='aboutWebsite';const icon=el('span','settingsIcon');icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18"/></svg>';const websiteText=el('span','aboutFeedbackText');websiteText.append(el('strong','',websiteWord('website')),el('small','','taflclub.com'));website.replaceChildren(icon,websiteText,el('span','settingsChevron','›'));links.append(website,feedbackLink());scroll.append(links);const status=el('p','aboutFeedbackStatus');status.id='aboutFeedbackStatus';status.setAttribute('role','status');scroll.append(status);show()
 }
 function legalPage(id){
  kind=id;scroll.classList.remove('ruleReference');scroll.replaceChildren();

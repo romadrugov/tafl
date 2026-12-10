@@ -420,3 +420,6 @@ Settings show the app version and localized privacy/terms pages instead of the o
 
 ## 0.20.8.3 — Settings redesign and lobby polish (build 117)
 Grouped settings with shared icons and theme-aware surfaces, branded About with localized version, legal links and email feedback via Android mail intent. Direct profile edit returns to the originating tab and scroll position. Empty online lobby uses a centered translucent board mark, with actions anchored at the bottom for both empty and populated states.
+
+## 0.20.8.4 — Website and account request links (build 118)
+About links to the official localized website, and profile settings provide a discoverable account-deletion request link to the localized public page. Android opens only the fixed allowed HTTPS destinations in the system browser. This is an email-based request pathway, not automatic account deletion; server-side deletion operations remain to be implemented and tested.
