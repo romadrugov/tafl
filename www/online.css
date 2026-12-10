@@ -47,3 +47,37 @@
 #onlineContent .onlineMatchLower>button{width:var(--online-board-width);margin:auto}
 #onlinePage[data-view=archiveGame] .onlineBoardWrap{width:min(100%,480px)}
 @media(orientation:landscape) and (min-width:500px){#onlinePage[data-view=game] #onlineContent{--online-board-width:min(100%,max(140px,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 95px)));grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:16px}#onlinePage[data-view=game] .onlineBoardWrap{grid-column:1;grid-row:1/3;align-self:center}#onlinePage[data-view=game] .onlineMatchUpper{grid-column:2;grid-row:1;justify-content:flex-end}#onlinePage[data-view=game] .onlineMatchLower{grid-column:2;grid-row:2}#onlinePage[data-view=game] .onlineMatchSeat{width:100%;padding-left:0}#onlinePage[data-view=game] .onlineMatchLower>button{width:100%}}
+
+/* 0.20.4.2 — classic spacing and height-aware online screens */
+#onlineContent .onlineMatchSeat .playerCard .count{display:flex;align-items:center;gap:7px}
+#onlineContent .onlineMatchSeat .playerCard.activePlayer .count::after{flex:0 0 6px;margin:0 0 0 1px}
+#onlinePage[data-view=hub]{overflow:hidden;gap:0}
+#onlinePage[data-view=hub] #onlineContent{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.onlineActiveSection{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;padding-bottom:4px}
+#onlineContent .onlineSectionTitle{font-size:16px;font-weight:700;margin:2px 0 0}
+.onlineEmptyGames{padding:18px 0;text-align:center}
+.onlineLobbyActions{flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+#onlinePage[data-view=hub] #onlineContent>.onlineNotice,#onlinePage[data-view=hub] #onlineContent>.onlineError{flex:none}
+#onlinePage[data-view=archiveGame]{overflow:hidden;gap:6px;min-height:0}
+#onlinePage[data-view=archiveGame] #onlineContent{display:flex;flex-direction:column;flex:1;min-height:0;gap:6px;overflow:auto;padding:0 0 3px}
+.onlineReplaySummary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:5px 2px}
+.onlineReplayIdentity{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}
+.onlineReplayIdentity .onlineLobbyTitle{min-width:0}
+.onlineReplayIdentity .onlineLobbyTitle strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onlineReplayIdentity small{font-size:12px}
+.onlineReplayOutcome{font-size:12px;flex:0 0 auto;max-width:35%;text-align:right;overflow-wrap:anywhere}
+.onlineReplayOutcome[data-outcome=win]{color:var(--win)}
+.onlineReplayOutcome[data-outcome=loss]{color:var(--lose)}
+.onlineReplayOutcome[data-outcome=draw]{color:var(--muted)}
+.onlineReplayBoardSlot{container-type:size;flex:1 1 0;min-height:175px;min-width:0;display:grid;place-items:center}
+#onlinePage[data-view=archiveGame] .onlineBoardWrap{width:min(100%,480px,max(145px,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 300px)));margin:0 auto}
+@supports(width:1cqh){#onlinePage[data-view=archiveGame] .onlineBoardWrap{width:min(100%,480px,max(145px,calc(100cqh - 30px)))}}
+.onlineReplayFooter{display:flex;flex-direction:column;gap:6px;flex:none}
+.onlineReplayTools{display:flex;align-items:stretch;gap:6px;min-width:0}
+.onlineReplayTools>button{flex:1;min-width:0;font-size:12px;padding:5px 6px;line-height:1.2}
+.onlineReplayTools>small{flex:1;align-self:center;text-align:center;font-size:12px}
+#onlineContent .onlineReplayFooter button{min-height:44px}
+#onlineContent .onlineReplayFooter>.primary{min-height:44px}
+#onlineContent .onlineReplayFooter .onlineInviteInline{gap:4px}
+#onlineContent .onlineReplayFooter .onlineInviteInline>strong{font-size:12px}
+@media(orientation:landscape) and (min-width:500px){#onlinePage[data-view=archiveGame] #onlineContent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:12px}.onlineReplaySummary{grid-column:1/-1}.onlineReplayBoardSlot{grid-column:1;grid-row:2;min-height:0}.onlineReplayFooter{grid-column:2;grid-row:2;align-self:center}.onlineReplayTools{flex-wrap:wrap}.onlineReplayTools>button{flex-basis:45%}}

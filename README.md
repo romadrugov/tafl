@@ -390,3 +390,6 @@ Private player IDs generated from anonymous accounts, profile ID copy, mutual fr
 
 ## 0.20.4.1 — Concurrent games and shared online design (build 107)
 Multiple independent active rooms, specific room ID for reads, moves and closing, compact lobby cards with play actions, unified line icons, classic board frame and coordinate labels, shared player cards and centered match layout. Invitations no longer blocked by another active match. Existing one-room clients remain supported; physical device layout QA still required.
+
+## 0.20.4.2 — Final online UI polish (build 108)
+Separated turn indicator from piece count, titled scrollable active-games list and bottom-anchored lobby actions, responsive replay board with compact summary and controls, shared confirmation sheet for closing waiting rooms. No server changes. UI regression checks for the lobby, replay at 390×790 and 360×640, and cancellation/confirmation of room closure.
