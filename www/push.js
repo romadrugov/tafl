@@ -4,19 +4,12 @@ const pushWords={
  ru:{title:'Уведомления',enable:'Включить уведомления',copy:'Копировать тестовый токен',off:'Не включены',ready:'Уведомления включены',waiting:'Регистрация…',denied:'Разреши уведомления в настройках Android.',error:'Не удалось зарегистрировать устройство. Попробуй ещё раз.',received:'Уведомление получено',copied:'Токен скопирован',copyError:'Не удалось скопировать токен',games:'Ходы и завершение партий',invitations:'Приглашения в игру',friends:'Запросы в друзья',serverPending:'Открой онлайн-режим для получения игровых уведомлений.',serverError:'Регистрация устройства будет повторена.'},
  es:{title:'Notificaciones',enable:'Activar notificaciones',copy:'Copiar token de prueba',off:'Desactivadas',ready:'Notificaciones activadas',waiting:'Registrando…',denied:'Permití las notificaciones en los ajustes de Android.',error:'No se pudo registrar. Intentá de nuevo.',received:'Notificación recibida',copied:'Token copiado',copyError:'No se pudo copiar el token',games:'Jugadas y resultados',invitations:'Invitaciones a jugar',friends:'Solicitudes de amistad',serverPending:'Abrí el modo en línea para recibir notificaciones.',serverError:'Se volverá a intentar registrar el dispositivo.'}
 };
-const pn=k=>(pushWords[lang]||pushWords.en)[k],PUSH_INSTALL='tafl.push.install.v1',PUSH_PREFS='tafl.push.prefs.v1';
+const pn=k=>(pushWords[lang]||pushWords.en)[k],PUSH_INSTALL='tafl.push.install.v1',PUSH_PREFS='tafl.push.prefs.v1',PUSH_FIRST='tafl.push.first.v1';
 let pushToken='',pushState='off',pushDetail='',pushListeners=false,pushTimer=null,pushTask=null,pushSyncTask=null,pushRegistered='',pushServerError=false,pushLastPresence='',pushLastAt=0,pushPackage='',pushSignout=false,pushPending=null,pushRouteTimer=null;
 function pushPlugin(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.PushNotifications:null}
 function pushInstall(){let v;try{v=JSON.parse(localStorage.getItem(PUSH_INSTALL)||'null')}catch{}if(v?.installation&&/^[0-9a-f]{64}$/.test(v.proof))return v;v={installation:crypto.randomUUID(),proof:[...crypto.getRandomValues(new Uint8Array(32))].map(n=>n.toString(16).padStart(2,'0')).join('')};localStorage.setItem(PUSH_INSTALL,JSON.stringify(v));return v}
-function pushPrefs(){let v;try{v=JSON.parse(localStorage.getItem(PUSH_PREFS)||'{}')}catch{}return {games:v?.games!==false,invitations:v?.invitations!==false,friends:v?.friends!==false}}
-function pushRender(){
- const root=$('pushSettings');if(!root)return;root.hidden=!pushPlugin();if(root.hidden)return;
- $('pushTitle').textContent=pn('title');$('pushStatus').textContent=pn(pushState)+(pushDetail?' · '+pushDetail:'')+(pushToken&&pushServerError?' · '+pn('serverError'):pushToken&&!onlineStored()?' · '+pn('serverPending'):'');
- $('pushEnable').textContent=pn('enable');$('pushEnable').disabled=pushState==='waiting';$('pushEnable').hidden=!!pushToken;
- $('pushCopy').textContent=pn('copy');$('pushCopy').hidden=!pushToken||pushPackage!=='com.taflclub.test';
- const prefs=pushPrefs();$('pushCategories').hidden=!pushToken;
- for(const k of Object.keys(prefs)){$('pushLabel_'+k).textContent=pn(k);$('pushPref_'+k).checked=prefs[k]}
-}
+function pushPrefs(){let v;try{v=JSON.parse(localStorage.getItem(PUSH_PREFS)||'{}')}catch{}return {enabled:v?.enabled!==false,games:v?.games!==false,invitations:v?.invitations!==false,friends:v?.friends!==false}}
+function pushRender(){const root=$('pushSettings');if(!root)return;$('settingsNotifications').hidden=!pushPlugin();if(!pushPlugin()||root.hidden)return;const prefs=pushPrefs();$('pushTitle').textContent=pn('title');$('pushMaster').checked=prefs.enabled&&!!pushToken;$('pushMaster').disabled=pushState==='waiting';$('pushCategories').hidden=false;for(const k of ['games','invitations','friends']){$('pushLabel_'+k).textContent=pn(k);$('pushPref_'+k).checked=prefs[k];$('pushPref_'+k).disabled=!prefs.enabled||!pushToken}$('pushCopy').textContent=pn('copy');$('pushCopy').hidden=!pushToken||pushPackage!=='com.taflclub.test'}
 function pushSet(state,detail=''){pushState=state;pushDetail=detail;pushRender()}
 async function pushRpc(action,payload,session){
  const r=await onlineFetch('/rest/v1/rpc/tafl_push_device',{action,payload:{...pushInstall(),...payload}},session.access_token);
@@ -25,7 +18,7 @@ async function pushRpc(action,payload,session){
 async function pushSync(force=false){
  if(pushSignout||!pushToken||!pushPackage||!onlineStored())return false;
  if(pushSyncTask)return pushSyncTask;
- const token=pushToken,prefs=pushPrefs(),pack=pushPackage,locale=lang;
+ const token=pushToken,p=pushPrefs(),prefs={games:p.enabled&&p.games,invitations:p.enabled&&p.invitations,friends:p.enabled&&p.friends},pack=pushPackage,locale=lang;
  pushSyncTask=(async()=>{try{
   const session=await onlineAuth();if(pushSignout||pushToken!==token)return false;
   const key=[session.access_token,token,pack,locale,JSON.stringify(prefs)].join('|');
@@ -78,7 +71,7 @@ async function pushRegister(ask=false){
   try{pushPackage=(await window.Capacitor.Plugins.App.getInfo()).id}catch{pushPackage=''}
   await pushListen(plugin);
   let permission=await plugin.checkPermissions();
-  if(ask&&(permission.receive==='prompt'||permission.receive==='prompt-with-rationale'))permission=await plugin.requestPermissions();
+  if(ask&&(permission.receive==='prompt'||permission.receive==='prompt-with-rationale'))permission=await plugin.requestPermissions();else if(ask&&permission.receive==='denied'){try{await window.Capacitor.Plugins.TaflAuthBrowser?.openNotificationSettings?.()}catch{}}
   if(permission.receive!=='granted'){
    if(pushRegistered&&onlineStored()){try{await pushUnregister(await onlineAuth())}catch{}finally{pushSignout=false}}
    pushToken='';pushSet(permission.receive==='denied'?'denied':'off');return false
@@ -89,10 +82,10 @@ async function pushRegister(ask=false){
  }catch{clearTimeout(pushTimer);pushSet('error');return false}finally{pushTask=null}})();return pushTask
 }
 function initPush(){
- $('pushEnable').onclick=()=>pushRegister(true);
+ $('pushMaster').onchange=async()=>{const enabled=$('pushMaster').checked,p=pushPrefs();p.enabled=enabled;localStorage.setItem(PUSH_PREFS,JSON.stringify(p));pushRender();if(enabled&&!pushToken)await pushRegister(true);else await pushSync(true);pushRender()};
  $('pushCopy').onclick=async()=>{if(!pushToken)return;try{await navigator.clipboard.writeText(pushToken);pushSet('copied')}catch{pushSet('copyError')}};
  for(const k of ['games','invitations','friends'])$('pushPref_'+k).onchange=()=>{const p=pushPrefs();p[k]=$('pushPref_'+k).checked;localStorage.setItem(PUSH_PREFS,JSON.stringify(p));pushSync(true)};
- pushRender();if(pushPlugin())pushRegister(false);
+ pushRender();if(pushPlugin()){const first=!localStorage.getItem(PUSH_FIRST);if(first)localStorage.setItem(PUSH_FIRST,'1');pushRegister(first&&pushPrefs().enabled)}
  document.addEventListener('visibilitychange',()=>{if(!pushPlugin())return;if(document.hidden)pushPresence(true);else{pushRegister(false);pushPresence(true);pushRoutePump()}});
  window.addEventListener('online',()=>{if(pushPlugin()){pushSync(true);pushRoutePump()}});
  setInterval(()=>{if(pushPlugin()&&!document.hidden){pushSync();pushPresence();if(pushPending)pushRoutePump()}},10000)

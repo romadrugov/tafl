@@ -65,7 +65,7 @@ async function onlineRefresh(show=true){
   const state=await onlineRpc('state',selected?{room_id:selected}:{}),current=state?.room||null,invites=Array.isArray(state?.invites)?state.invites:[],rooms=Array.isArray(state?.rooms)?state.rooms:current&&!current.winner?[current]:[];
   if(epoch!==onlineEpoch||(!initial&&onlineBusy))return;
   changed=changed||(selected&&onlineRoomFingerprint(current)!==onlineRoomFingerprint(onlineRoom))||(!selected&&JSON.stringify(rooms.map(onlineRoomFingerprint))!==JSON.stringify(onlineRooms.map(onlineRoomFingerprint)))||JSON.stringify(invites)!==JSON.stringify(onlineInvites)||!!onlineError;
-  onlineRooms=rooms;
+  onlineRooms=rooms;refreshOnlineStreak(!!current?.winner&&!previousRoom?.winner);
   const priorInvites=onlineInvites;onlineInvites=invites;changed=onlineApplyFriendsState(state)||changed;
   if(selected&&(!current||current.id!==selected)&&['room','game'].includes(onlineView)){onlineResetBoard();closeAction(true);if(!$('ruleModal').hidden)closeRules();onlineView='hub';onlineNotice='closed'}
   const accepted=!selected&&!!current&&!current.winner&&current.status==='paired'&&invites.some(i=>i.status==='accepted'&&i.new_room_id===current.id&&priorInvites.some(p=>p.id===i.id&&p.status==='pending'));
@@ -134,7 +134,7 @@ function onlineDetails(r,joining=false){
 function renderOnline(){
  $('navOnlineLabel').textContent=ow('nav');$('setupOnlineName').textContent=ow('nav');$('setupOnlineHint').textContent=ow('friend');
  onlineRenderProfileId();if(!onlineVisible())return;
- const root=$('onlineContent'),head=$('onlineHead');$('onlinePage').dataset.view=onlineView;root.replaceChildren();head.hidden=onlineView==='hub';$('onlineBack').setAttribute('aria-label',ow('back'));const heading=$('onlineHeading');heading.replaceChildren();if(onlineView==='game'&&onlineRoom){heading.append(onlineSideIcon(onlineRoomSide(onlineRoom)),onlineEl('span',onlineVs(onlineRoom)))}else heading.textContent=ow(({families:'family',join:'join',preview:'join',room:'room',history:'history',archiveGame:'replay',friends:'friends',invitations:'invitations',addFriend:'addFriend'})[onlineView]||'nav');$('brandHeader').hidden=onlineView!=='hub';$('onlineMenuBtn').hidden=onlineView!=='game';const ended=onlineResultContext(),menuBtn=$('onlineMenuBtn');menuBtn.setAttribute('aria-label',ended?rt('reopen'):ow('menu'));menuBtn.classList.toggle('onlineResultReopen',ended);menuBtn.querySelector('svg').hidden=ended;$('onlineResultReopenLabel').hidden=!ended;$('onlineResultReopenLabel').textContent=rt('reopen');
+ const root=$('onlineContent'),head=$('onlineHead');$('onlinePage').dataset.view=onlineView;root.replaceChildren();root.classList.toggle('emptyOnlineHub',onlineView==='hub'&&!onlineRooms.length&&!onlineBusy&&!onlineError);head.hidden=onlineView==='hub';$('onlineBack').setAttribute('aria-label',ow('back'));const heading=$('onlineHeading');heading.replaceChildren();if(onlineView==='game'&&onlineRoom){heading.append(onlineSideIcon(onlineRoomSide(onlineRoom)),onlineEl('span',onlineVs(onlineRoom)))}else heading.textContent=ow(({families:'family',join:'join',preview:'join',room:'room',history:'history',archiveGame:'replay',friends:'friends',invitations:'invitations',addFriend:'addFriend'})[onlineView]||'nav');$('brandHeader').hidden=onlineView!=='hub';$('onlineMenuBtn').hidden=onlineView!=='game';const ended=onlineResultContext(),menuBtn=$('onlineMenuBtn');menuBtn.setAttribute('aria-label',ended?rt('reopen'):ow('menu'));menuBtn.classList.toggle('onlineResultReopen',ended);menuBtn.querySelector('svg').hidden=ended;$('onlineResultReopenLabel').hidden=!ended;$('onlineResultReopenLabel').textContent=rt('reopen');
  if(onlineView==='hub'){
   const section=onlineEl('section',undefined,'onlineActiveSection'),list=onlineEl('div',undefined,'onlineActiveList');
   section.append(onlineEl('h2',ow('activeGames'),'onlineSectionTitle'),list);
@@ -201,7 +201,7 @@ async function onlineGameAction(action,path=null){
   try{data=await onlineFetch('/functions/v1/tafl-game',payload,session.access_token)}
   catch(err){if(err.status!==401)throw err;session=await onlineAuth(true);data=await onlineFetch('/functions/v1/tafl-game',payload,session.access_token)}
   if(data?.error)throw Error(data.error);
-  onlineRoom=data;onlineRememberRoom(data);onlineRebuild();
+  onlineRoom=data;onlineRememberRoom(data);onlineRebuild();if(data.winner)refreshOnlineStreak(true);
  }catch(err){
   onlineError=onlineErrorKey(err);
   // Resolve an uncertain outcome with a read, not a duplicate mutation.

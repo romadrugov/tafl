@@ -411,3 +411,6 @@ Native Android FCM registration and notification channel, permission request, te
 
 ## 0.20.8 — Online notifications (build 114)
 FCM device registration and per-device game/invitation/friend settings; server-side transaction outbox with leased delivery, deduplication, stale-event checks, retries and invalid-token pruning. A private scheduled worker obtains short-lived Google OAuth credentials from FIREBASE_SERVICE_ACCOUNT in Supabase Secrets. Tapping a notification opens the associated game/result or social section; active offline games are not discarded. Test-token copy only in debug builds. Local streak and offline reminders are planned separately. Android end-to-end delivery still requires a real two-device test.
+
+## 0.20.8.1 — Full-screen settings and online streak (build 115)
+Settings contain profile and notification subpages. Google sign-in uses the guest transfer flow. Online completed-game days derive from server history, separate from offline ratings. Empty lobby centers creation and join actions. Notification master preference and automatic first-launch permission request.

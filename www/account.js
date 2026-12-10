@@ -22,25 +22,25 @@ async function accountGet(path,token){
 }
 async function accountReadUser(session){const u=await accountGet('/user',session.access_token);if(!u?.id)throw Error('AUTH_REQUIRED');return u}
 function accountSession(data){if(!data?.access_token||!data?.refresh_token||!data.user?.id)throw Error('AUTH_REQUIRED');return {access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)}}
-function accountError(e){const c=String(e?.message||e);if(/MERGE_|GUEST_REQUIRED|ACCOUNT_MERGED/.test(c))return 'mergeFailed';return /identity_already_exists|email_exists|identity_already_linked|user_already_exists/.test(c)?'conflict':/provider_disabled|manual_linking_disabled|validation_failed|unsupported_provider/.test(c)?'disabled':c==='native'?'native':c==='expired'?'expired':'failed'}
+function accountError(e){const c=String(e?.message||e);if(/MERGE_|GUEST_REQUIRED|ACCOUNT_MERGED/.test(c))return 'mergeFailed';return /identity_already_exists|email_exists|identity_already_linked|user_already_exists/.test(c)?'conflict':/provider_disabled|manual_linking_disabled|unsupported_provider/.test(c)?'disabled':c==='native'?'native':c==='expired'?'expired':'failed'}
 function accountDefaultName(v){return !v||['player','игрок','jugador'].includes(String(v).trim().toLowerCase())}
 function accountGoogleData(u=accountUser){if(!accountLinked(u))return {};const meta=u.user_metadata||{},identity=u.identities.find(i=>i.provider==='google')?.identity_data||{};return {...meta,...identity}}
 function accountGoogleName(u=accountUser){const d=accountGoogleData(u);return cleanName(d.full_name||d.name||d.given_name||'')}
 function accountAvatarUrl(u=accountUser){const d=accountGoogleData(u);try{const x=new URL(d.avatar_url||d.picture||'');if(x.protocol==='https:'&&(x.hostname==='googleusercontent.com'||x.hostname.endsWith('.googleusercontent.com')))return x.href}catch{}return ''}
 function accountRenderAvatar(){avatarRender()}
 function accountApplyName(u,serverName){if(!localProfile||!accountLinked(u)||!accountDefaultName(localProfile.name))return false;const name=!accountDefaultName(serverName)?cleanName(serverName):accountGoogleName(u);if(!name)return false;const next={...localProfile,name};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));localProfile=next;return true}catch{return false}}
-async function accountSyncIdentity(session,user){if(!accountLinked(user))return;try{const p=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{}},session.access_token);if(p?.code)onlinePlayer=p;if(accountApplyName(user,p?.name)){onlinePlayer=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{name:onlineName()}},session.access_token);if(!$('statsPage').hidden)renderProfile()}}catch{if(accountApplyName(user)&&!$('statsPage').hidden)renderProfile()}accountRenderAvatar();onlineRenderProfileId()}
+async function accountSyncIdentity(session,user){if(!accountLinked(user))return;try{const p=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{}},session.access_token);if(p?.code)onlinePlayer=p;if(accountApplyName(user,p?.name)){onlinePlayer=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{name:onlineName()}},session.access_token);if(!$('statsPage').hidden||!$('profileSettings').hidden)renderProfile()}}catch{if(accountApplyName(user)&&(!$('statsPage').hidden||!$('profileSettings').hidden))renderProfile()}accountRenderAvatar();onlineRenderProfileId()}
 function accountRender(){
  accountRenderAvatar();const root=$('profileAccount');if(!root)return;root.replaceChildren();
  const pending=accountPending(),linked=accountLinked(),known=accountUser||!(onlineSession||onlineStored());
  root.append(onlineEl('strong',aw(linked?'linked':known?'guest':'unknown'),'accountStatus'));
  if(linked&&accountUser.email)root.append(onlineEl('small',accountUser.email,'accountEmail'));
- else root.append(onlineEl('small',aw('hint')));
+ 
  cloudRender();
  const button=(key,fn,cls='')=>{const b=onlineBtn(aw(key),fn,cls);b.disabled=accountBusy||onlineBusy;return b};
  if(pending){root.append(onlineEl('small',aw('waiting')),button('cancelFlow',()=>{accountClearPending();accountMessage='';accountRender()}))}
  else if(linked)root.append(button('logout',accountAskLogout));
- else{root.append(button('link',()=>accountBegin('link'),'primary'));const login=button('login',accountAskLogin);if(onlineSession||onlineStored())login.textContent=cw('merge');root.append(login);if(!known)root.append(button('refresh',()=>accountRefresh(true)))}
+ else{root.append(button('login',accountAskLogin,'primary'));if(!known)root.append(button('refresh',()=>accountRefresh(true)))}
  if(accountMessage)root.append(onlineEl('small',aw(accountMessage)||cw(accountMessage),'accountMessage'))
 }
 async function accountRefresh(show=false){
@@ -52,7 +52,7 @@ async function accountRefresh(show=false){
 }
 function accountAskLogin(){
  if(accountBusy)return;if(!(onlineSession||onlineStored())){accountBegin('login');return}
- showAction(cw('mergeTitle'),cw('mergeText'),[[aw('cancel'),'',()=>closeAction(true)],[cw('merge'),'primary',()=>{closeAction(true);accountBegin('login')}]])
+ showAction(cw('mergeTitle'),cw('mergeText'),[[aw('cancel'),'',()=>closeAction(true)],[aw('continue'),'primary',()=>{closeAction(true);accountBegin('login')}]])
 }
 async function accountBegin(mode){
  if(accountBusy||onlineBusy)return;accountBusy=true;accountMessage='';accountRender();
@@ -90,7 +90,7 @@ async function accountCallback(url){
   if(!accountLinked(user)||(pending.mode==='link'&&user.id!==pending.expected))throw Error('identity_already_exists');
   if(pending.mergeTicket){const merged=await cloudRpc('merge_guest',{ticket:pending.mergeTicket},next);if(!merged?.ok)throw Error('MERGE_FAILED')}
   // Commit only after validation. Failed or conflicting links leave the old session intact.
-  onlineSave(next);accountUser=user;accountResetOnline();pushAfterAccount();
+  onlineSave(next);accountUser=user;accountResetOnline();pushAfterAccount();refreshOnlineStreak(true);
   {
    try{const p=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{}},next.access_token);if(p?.code){onlinePlayer=p;if(pending.mode==='login'&&!accountDefaultName(p.name)&&localProfile){localProfile={...localProfile,name:cleanName(p.name)};localStorage.setItem(PROFILE_KEY,JSON.stringify(localProfile));renderProfile()}}}catch{}
   }
@@ -103,7 +103,7 @@ async function accountLogout(){
  accountBusy=true;accountMessage='';accountRender();
  try{if(onlineVisible())closeOnline();if(onlineAuthTask)await onlineAuthTask;
  const session=onlineSession||onlineStored();if(session){if(!cloudSafe()||!await cloudSync(session,accountUser,true))throw Error('CLOUD_FAILED');await pushUnregister(session);const r=await fetch(ONLINE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:ONLINE_KEY,Authorization:'Bearer '+session.access_token}});if(!r.ok&&r.status!==401)throw Error('NETWORK')}
- localStorage.removeItem(ONLINE_SESSION);onlineSession=null;accountUser=null;accountClearPending();accountResetOnline();cloudClearLocal()
+ localStorage.removeItem(ONLINE_SESSION);onlineSession=null;accountUser=null;accountClearPending();accountResetOnline();clearOnlineStreak();cloudClearLocal()
  }catch{accountMessage='failed'}finally{pushAfterAccount();accountBusy=false;accountRender();onlineRenderProfileId()}
 }
 function initAccount(){

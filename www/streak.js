@@ -12,8 +12,8 @@ function streakResultDay(row){
 function streakQualifies(row){
  return [1,2,3].includes(row.win)&&['ai','local'].includes(row.opponent)&&Number.isInteger(row.moves)&&row.moves>0&&(row.why!=='Время вышло'||row.moves>=2);
 }
-function streakSummary(rows,now=new Date(),puzzles=[]){
- const today=streakLocalDay(now),days=new Set();
+function streakSummary(rows,now=new Date(),puzzles=[],onlineDays=[]){
+ const today=streakLocalDay(now),days=new Set(onlineDays.filter(d=>Number.isInteger(d)&&d>=0&&d<=today));
  for(const row of rows){if(!streakQualifies(row))continue;const d=streakResultDay(row);if(d!==null&&d<=today)days.add(d)}
  for(const row of puzzles){if(row?.outcome!=='solved'||!Number.isInteger(row.day)||row.day<0||row.day>today)continue;days.add(row.day)}
  const ordered=[...days].sort((a,b)=>a-b);let best=0,run=0,last=null;
@@ -31,7 +31,7 @@ const streakLocale=()=>({en:'en-US',ru:'ru-RU',es:'es-AR'}[lang]||'en-US');
 let streakLastDay=null;
 function streakWeek(info){return Array.from({length:7},(_,i)=>{const day=info.today-6+i;return {day,date:new Date(day*STREAK_DAY),played:info.days.has(day),today:day===info.today}})}
 function renderStreak(){
- const info=streakSummary(readResults(),new Date(),Object.values(proceduralStore.ledger));streakLastDay=info.today;
+ const info=streakSummary(readResults(),new Date(),Object.values(proceduralStore.ledger),onlineStreakDays());streakLastDay=info.today;
  const button=$('streakBtn');$('streakNumber').textContent=info.current>999?'999+':info.current;
  button.classList.toggle('streakActive',info.current>0);button.classList.toggle('streakDone',info.done);
  button.setAttribute('aria-label',streakText('title')+': '+info.current);button.title=streakText('title');
@@ -62,7 +62,13 @@ function initStreak(){
  $('streakBtn').onclick=openStreak;$('streakClose').onclick=closeStreak;
  $('streakModal').onclick=ev=>{if(ev.target===$('streakModal'))closeStreak()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderStreak()});
- window.addEventListener('focus',renderStreak);
+ window.addEventListener('focus',()=>{renderStreak();refreshOnlineStreak()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnlineStreak()});setTimeout(()=>refreshOnlineStreak(true),0);
  setInterval(()=>{if(streakLocalDay()!==streakLastDay)renderStreak()},15000);
  renderStreak();
 }
+
+const ONLINE_STREAK_CACHE='tafl.online.streak.v1';let onlineStreakTask=null,onlineStreakAt=0,onlineStreakOwner='';
+function onlineStreakSessionOwner(){try{const s=onlineStored()?.access_token?.split('.')[1];if(!s)return '';return JSON.parse(atob(s.replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch{return ''}}
+function onlineStreakDays(){try{const c=JSON.parse(localStorage.getItem(ONLINE_STREAK_CACHE)||'null');return c?.owner&&c.owner===onlineStreakSessionOwner()&&Array.isArray(c.days)?c.days:[]}catch{return []}}
+function clearOnlineStreak(){localStorage.removeItem(ONLINE_STREAK_CACHE);onlineStreakAt=0;onlineStreakOwner='';renderStreak()}
+async function refreshOnlineStreak(force=false){const owner=onlineStreakSessionOwner();if(!owner||onlineStreakTask||(!force&&owner===onlineStreakOwner&&Date.now()-onlineStreakAt<60000))return;onlineStreakTask=(async()=>{try{const session=await onlineAuth();const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';const r=await onlineFetch('/rest/v1/rpc/tafl_online_streak_days',{zone},session.access_token);if(r?.owner===owner&&owner===onlineStreakSessionOwner()&&Array.isArray(r.days)){localStorage.setItem(ONLINE_STREAK_CACHE,JSON.stringify({owner,days:r.days}));onlineStreakAt=Date.now();onlineStreakOwner=owner;renderStreak()}}catch{}finally{onlineStreakTask=null}})();return onlineStreakTask}

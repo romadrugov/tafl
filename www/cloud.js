@@ -72,7 +72,7 @@ function cloudApply(entries){
  p.active=values['puzzle-active']||null;if(p.active&&p.ledger[p.active.p?.id])p.active=null;
  write(PROCEDURAL_KEY,p);proceduralStore=readProcedural();
  write(PUZZLE_KEY,map('legacy-puzzle'));write(TACTICS_KEY,map('legacy-tactic'));
- refreshSave();renderStreak();renderRatingBadge();accountRenderAvatar();if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
+ refreshSave();renderStreak();renderRatingBadge();accountRenderAvatar();if(!$('statsPage').hidden||!$('profileSettings').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
 function cloudManagedKey(k){return k.startsWith(SAVE_ID)||[RESULTS,PROCEDURAL_KEY,CUSTOM_KEY,PUZZLE_KEY,TACTICS_KEY,AVATAR_KEY,PROFILE_KEY].includes(k)}
 function cloudApplyAtomic(entries){const original=Object.fromEntries(Object.keys(localStorage).filter(cloudManagedKey).map(k=>[k,localStorage.getItem(k)]));try{cloudApply(entries)}catch(e){for(const k of Object.keys(localStorage).filter(cloudManagedKey))localStorage.removeItem(k);for(const [k,v] of Object.entries(original))localStorage.setItem(k,v);localProfile=loadProfile();proceduralStore=readProcedural();for(const k of Object.keys(customGames))delete customGames[k];loadCustomGames();throw e}}
@@ -105,7 +105,7 @@ function cloudSchedule(){if(!cloudInitialized||!accountLinked())return;clearTime
 function cloudClearLocal(){
  // Called only after confirmed upload on sign-out; authentication and device preferences stay separate.
  for(const k of Object.keys(localStorage))if(k.startsWith(SAVE_ID)||[RESULTS,PROCEDURAL_KEY,CUSTOM_KEY,PUZZLE_KEY,TACTICS_KEY,AVATAR_KEY,CLOUD_BASE,PROFILE_KEY].includes(k))localStorage.removeItem(k);
- localProfile=loadProfile();proceduralStore=readProcedural();for(const k of Object.keys(customGames))delete customGames[k];syncCustomCatalog();if(typeof renderGallery==='function')renderGallery();else if(typeof renderVariants==='function')renderVariants();cloudOwner='';cloudStatus='';cloudLast=0;refreshSave();renderStreak();renderRatingBadge();if(!$('statsPage').hidden)renderProfile()
+ localProfile=loadProfile();proceduralStore=readProcedural();for(const k of Object.keys(customGames))delete customGames[k];syncCustomCatalog();if(typeof renderGallery==='function')renderGallery();else if(typeof renderVariants==='function')renderVariants();cloudOwner='';cloudStatus='';cloudLast=0;refreshSave();renderStreak();renderRatingBadge();if(!$('statsPage').hidden||!$('profileSettings').hidden)renderProfile()
 }
 function avatarLocal(){return cloudJson(AVATAR_KEY,null)}
 function avatarSource(){const local=avatarLocal();if(local?.mode==='default')return '';if(local?.mode==='custom'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(local.data||'')&&local.data.length<=240000)return local.data;return accountAvatarUrl()}

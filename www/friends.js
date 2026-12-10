@@ -33,7 +33,7 @@ async function onlineCopyId(profile=false){
 function onlinePublicId(p){const id=String(p?.public_id||'');return /^[0-9]{6}$/.test(id)?id:''}
 function onlineRenderProfileId(){const el=$('profilePublicId');if(el){const id=onlinePublicId(onlinePlayer);el.hidden=!id;el.textContent=id?'ID: '+id:''}accountRender()}
 function onlineCanAddFriend(){return onlinePlayer?.linked===true||accountLinked()}
-function onlineOpenAccount(){closeOnline();showStats();setProfileTab('settings')}
+function onlineOpenAccount(){closeOnline();openSettings('profile')}
 function initOnlineFriends(){onlineRenderProfileId()}
 function onlineRenderHubLinks(root){
  const row=onlineEl('div',undefined,'onlineHubLinks');
