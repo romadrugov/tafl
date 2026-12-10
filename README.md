@@ -399,3 +399,6 @@ Preserves existing anonymous user ID using OAuth identity linking with PKCE, sep
 
 ## 0.20.5.1 — Profile settings and Google avatar (build 110)
 Dedicated Settings tab for name, player ID and account. Google name fills the default nickname without replacing a chosen nickname. Google avatar appears on the overview, with default icon fallback. No custom avatar upload or storage migration. Linking and signing in are separate operations; no automatic merger of separate accounts.
+
+## 0.20.6 — Cloud profiles, avatar and linked friends (build 111)
+Private versioned cloud records sync offline results, saves, custom games, puzzle ledgers/progress, nickname and avatar. Guest transfer requires a short-lived ticket from the authenticated guest, consumed in a transaction. New friendships require Google on both sides; search by nickname. Existing friendships retained. Custom avatar compressed locally. Conflicts retain a local recovery copy. No merge by matching nickname or email.

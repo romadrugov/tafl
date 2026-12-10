@@ -143,7 +143,7 @@ function markPuzzle(s,shown=false){
  s.finished=true;s.locked=false;s.selected=-1;s.path=[];s.hint=false;s.message=shown?'shown':s.assisted?'assisted':'correct';
  if(s.procedural){settleProcedural(s,shown||s.assisted?'assisted':'solved');if(proceduralStore.progress[s.p.id]!=='solved')proceduralStore.progress[s.p.id]=shown||s.assisted?'assisted':'solved';checkpointPuzzle(s);renderPuzzle();return}
  const before=s.tactical?false:journeyState().stages[puzzleLevel].complete,progress=s.tactical?tacticsProgress():puzzleProgress();if(progress[s.p.id]?.status!=='solved')progress[s.p.id]={status:shown||s.assisted?'assisted':'solved',at:Date.now()};
- try{localStorage.setItem(s.tactical?TACTICS_KEY:PUZZLE_KEY,JSON.stringify(progress))}catch{s.message='saveError'}
+ try{localStorage.setItem(s.tactical?TACTICS_KEY:PUZZLE_KEY,JSON.stringify(progress));cloudSchedule()}catch{s.message='saveError'}
  s.stageCompleted=!s.tactical&&!before&&journeyState().stages[puzzleLevel].complete;renderPuzzle();
 }
 function puzzlePlayOut(s){return s.p.kind==='force'&&s.p.depth>1}

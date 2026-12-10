@@ -1,0 +1,1 @@
+alter function tafl_private.google_linked(uuid) security definer;

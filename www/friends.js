@@ -2,8 +2,10 @@
 Object.assign(onlineWords.en,{friends:'Friends',invitations:'Invitations',addFriend:'Add friend',playerId:'Player ID',showId:'Show ID',copyId:'Copy ID',friendCode:'Enter player ID',sendFriend:'Send request',friendSent:'Friend request sent',friendReceived:'wants to add you as a friend',friendAdded:'Friends',friendPending:'Friend request pending',noFriends:'No friends yet.',noInvites:'No invitations yet.',incoming:'Received',outgoing:'Sent',recent:'Recent',onlineNow:'Online',offlineNow:'Offline',playFriend:'Play',inviteFriend:'Invite to play',removeFriend:'Remove friend',removeConfirm:'Remove this friend?',gameInviteReceived:'invites you to play',invalidPlayer:'Enter a valid player ID.',playerNotFound:'Player not found.',selfFriend:'This is your own ID.',friendUnavailable:'Friend request is no longer available.',friendLimit:'Friend list is full.',accepted:'Accepted',idUnavailable:'Could not load ID.'});
 Object.assign(onlineWords.ru,{friends:'Друзья',invitations:'Приглашения',addFriend:'Добавить в друзья',playerId:'ID игрока',showId:'Показать ID',copyId:'Копировать ID',friendCode:'Введи ID игрока',sendFriend:'Отправить запрос',friendSent:'Запрос в друзья отправлен',friendReceived:'хочет добавить тебя в друзья',friendAdded:'В друзьях',friendPending:'Запрос в друзья ожидает ответа',noFriends:'Пока нет друзей.',noInvites:'Пока нет приглашений.',incoming:'Входящие',outgoing:'Отправленные',recent:'Недавние',onlineNow:'В сети',offlineNow:'Не в сети',playFriend:'Играть',inviteFriend:'Пригласить',removeFriend:'Удалить из друзей',removeConfirm:'Удалить этого друга?',gameInviteReceived:'приглашает сыграть',invalidPlayer:'Введи корректный ID игрока.',playerNotFound:'Игрок не найден.',selfFriend:'Это твой собственный ID.',friendUnavailable:'Запрос больше недоступен.',friendLimit:'Список друзей заполнен.',accepted:'Принято',idUnavailable:'Не удалось получить ID.'});
 Object.assign(onlineWords.es,{friends:'Amigos',invitations:'Invitaciones',addFriend:'Agregar amigo',playerId:'ID de jugador',showId:'Mostrar ID',copyId:'Copiar ID',friendCode:'Ingresá el ID del jugador',sendFriend:'Enviar solicitud',friendSent:'Solicitud enviada',friendReceived:'quiere agregarte como amigo',friendAdded:'Amigos',friendPending:'Solicitud pendiente',noFriends:'Todavía no tenés amigos.',noInvites:'No hay invitaciones.',incoming:'Recibidas',outgoing:'Enviadas',recent:'Recientes',onlineNow:'En línea',offlineNow:'Desconectado',playFriend:'Jugar',inviteFriend:'Invitar',removeFriend:'Eliminar amigo',removeConfirm:'¿Eliminar a este amigo?',gameInviteReceived:'te invita a jugar',invalidPlayer:'Ingresá un ID válido.',playerNotFound:'No se encontró al jugador.',selfFriend:'Es tu propio ID.',friendUnavailable:'La solicitud ya no está disponible.',friendLimit:'Lista de amigos llena.',accepted:'Aceptada',idUnavailable:'No se pudo obtener el ID.'});
+Object.assign(onlineWords.en,{friendSearch:'Search by player name',search:'Search',googleRequired:'Link Google to add friends.',friendGoogleRequired:'This player has not linked Google.',noSearchResults:'No matching players.',linkAccount:'Link account'});Object.assign(onlineWords.ru,{friendSearch:'Поиск по имени игрока',search:'Найти',googleRequired:'Привяжи Google, чтобы добавлять друзей.',friendGoogleRequired:'Этот игрок ещё не привязал Google.',noSearchResults:'Игроки не найдены.',linkAccount:'Привязать аккаунт'});Object.assign(onlineWords.es,{friendSearch:'Buscar por nombre',search:'Buscar',googleRequired:'Vinculá Google para agregar amigos.',friendGoogleRequired:'Este jugador todavía no vinculó Google.',noSearchResults:'No se encontraron jugadores.',linkAccount:'Vincular cuenta'});
+let onlineFriendResults=null;
 let onlinePlayer=null,onlineFriends=[],onlineFriendTarget=null,onlineFriendCode='',onlineFriendByRoom={},onlineProfileBusy=false,onlineProfileError='';
-const onlineFriendErrors={INVALID_PLAYER_CODE:'invalidPlayer',PLAYER_NOT_FOUND:'playerNotFound',SELF_FRIEND:'selfFriend',FRIEND_UNAVAILABLE:'friendUnavailable',FRIEND_LIMIT:'friendLimit'};
+const onlineFriendErrors={GOOGLE_REQUIRED:'googleRequired',FRIEND_GOOGLE_REQUIRED:'friendGoogleRequired',INVALID_PLAYER_CODE:'invalidPlayer',PLAYER_NOT_FOUND:'playerNotFound',SELF_FRIEND:'selfFriend',FRIEND_UNAVAILABLE:'friendUnavailable',FRIEND_LIMIT:'friendLimit'};
 function onlineApplyFriendsState(data){
  const friends=Array.isArray(data?.friends)?data.friends:[],player=data?.player||onlinePlayer;
  const changed=JSON.stringify(friends)!==JSON.stringify(onlineFriends)||JSON.stringify(player)!==JSON.stringify(onlinePlayer);
@@ -28,17 +30,9 @@ async function onlineCopyId(profile=false){
  try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(code);if(profile){onlineProfileError='copied';onlineRenderProfileId()}else{onlineNotice='copied';renderOnline()}}
  catch{if(profile){onlineProfileError='notCopied';onlineRenderProfileId()}else{onlineNotice='notCopied';renderOnline()}}
 }
-function onlineRenderProfileId(){
- accountRender();const root=$('profileOnlineId');if(!root)return;
- root.replaceChildren();
- const group=onlineEl('div',undefined,'profileOnlineIdText');group.append(onlineEl('small',ow('playerId')),onlineEl('strong',onlinePlayer?onlineFormatId(onlinePlayer.code):'—'));root.append(group);
- const b=onlineBtn(onlinePlayer?ow('copyId'):ow('showId'),async()=>{
-  if(onlinePlayer){onlineCopyId(true);return}
-  if(onlineProfileBusy)return;onlineProfileBusy=true;onlineProfileError='';onlineRenderProfileId();
-  try{onlinePlayer=await onlineRpc('profile')}catch{onlineProfileError='idUnavailable'}finally{onlineProfileBusy=false;onlineRenderProfileId()}
- });b.disabled=onlineProfileBusy;root.append(b);
- if(onlineProfileError)root.append(onlineEl('small',ow(onlineProfileError),'profileOnlineIdNotice'))
-}
+function onlineRenderProfileId(){accountRender()}
+function onlineCanAddFriend(){return onlinePlayer?.linked===true||accountLinked()}
+function onlineOpenAccount(){closeOnline();showStats();setProfileTab('settings')}
 function initOnlineFriends(){onlineRenderProfileId()}
 function onlineRenderHubLinks(root){
  const row=onlineEl('div',undefined,'onlineHubLinks');
@@ -50,7 +44,7 @@ function onlineRenderHubLinks(root){
  root.append(row)
 }
 function onlineRenderFriends(root){
- const own=onlineEl('div',undefined,'onlineCard onlineOwnId');own.append(onlineEl('small',ow('playerId')),onlineEl('strong',onlineFormatId(onlinePlayer?.code)||'—'),onlineBtn(ow('copyId'),()=>onlineCopyId()));root.append(own,onlineBtn(ow('addFriend'),()=>{onlineFriendCode='';onlineShow('addFriend')},'primary'));
+ if(onlineCanAddFriend())root.append(onlineBtn(ow('addFriend'),()=>{onlineFriendCode='';onlineFriendResults=null;onlineShow('addFriend')},'primary'));else{const note=onlineEl('div',undefined,'onlineCard');note.append(onlineEl('p',ow('googleRequired')),onlineBtn(ow('linkAccount'),onlineOpenAccount,'primary'));root.append(note)}
  const friends=onlineFriends.filter(f=>f.status==='accepted').sort((a,b)=>Number(b.player.online)-Number(a.player.online)||a.player.name.localeCompare(b.player.name));
  if(!friends.length)root.append(onlineEl('p',ow('noFriends'),'onlineNotice'));
  for(const f of friends){
@@ -62,9 +56,11 @@ function onlineRenderFriends(root){
  }
 }
 function onlineRenderAddFriend(root){
- const form=onlineEl('form',undefined,'onlineForm'),label=onlineEl('label',ow('friendCode')),input=onlineEl('input');label.htmlFor='onlineFriendCode';input.id='onlineFriendCode';input.maxLength=14;input.autocomplete='off';input.autocapitalize='characters';input.spellcheck=false;input.placeholder='ABCD-1234-EF56';input.value=onlineFormatId(onlineFriendCode);input.disabled=onlineBusy;input.oninput=()=>{onlineFriendCode=onlineNormalizeId(input.value);input.value=onlineFormatId(onlineFriendCode)};
- const submit=onlineBtn(ow('sendFriend'),()=>{},'primary');submit.type='submit';form.onsubmit=ev=>{ev.preventDefault();if(onlineFriendCode.length!==12){onlineError='invalidPlayer';renderOnline();return}onlineFriendRequest({code:onlineFriendCode},()=>{onlineView='invitations'})};
- form.append(label,input,submit);root.append(form)
+ if(!onlineCanAddFriend()){root.append(onlineEl('p',ow('googleRequired')),onlineBtn(ow('linkAccount'),onlineOpenAccount,'primary'));return}
+ const form=onlineEl('form',undefined,'onlineForm'),label=onlineEl('label',ow('friendSearch')),input=onlineEl('input');label.htmlFor='onlineFriendCode';input.id='onlineFriendCode';input.maxLength=32;input.autocomplete='off';input.autocapitalize='words';input.placeholder=ow('friendSearch');input.value=onlineFriendCode;input.disabled=onlineBusy;input.oninput=()=>{onlineFriendCode=input.value;onlineFriendResults=null};
+ const submit=onlineBtn(ow('search'),()=>{},'primary');submit.type='submit';form.onsubmit=ev=>{ev.preventDefault();const q=onlineFriendCode.trim();if(q.length<2){input.focus();return}onlineRun('friend_search',{name_query:q},data=>{onlineFriendResults=Array.isArray(data)?data:[]})};
+ form.append(label,input,submit);root.append(form);
+ if(onlineFriendResults){if(!onlineFriendResults.length)root.append(onlineEl('p',ow('noSearchResults'),'onlineNotice'));for(const p of onlineFriendResults){const card=onlineEl('div',undefined,'onlineCard onlineSearchFriend'),info=onlineEl('div',undefined,'onlineFriendIdentity');info.append(onlineEl('strong',p.name),onlineEl('small',ow(p.online?'onlineNow':'offlineNow')));const existing=onlineFriends.find(f=>f.player?.code===p.code);if(existing)card.append(info,onlineEl('small',ow(existing.status==='accepted'?'friendAdded':'friendPending')));else card.append(info,onlineBtn(ow('sendFriend'),()=>onlineFriendRequest({code:p.code},()=>{onlineView='invitations'}),'primary'));root.append(card)}}
 }
 function onlineRenderFriendInvite(root,f){
  const box=onlineEl('div',undefined,'onlineCard onlineInviteCard');
@@ -86,9 +82,9 @@ function onlineRenderInbox(root){
  if(!pending.length&&!requests.length&&!recent.length)root.append(onlineEl('p',ow('noInvites'),'onlineNotice'))
 }
 function onlineRenderOpponentFriend(root,r){
- if(!r?.winner||!r.guest_name)return;
+ if(!r?.winner||!r.guest_name||!onlineCanAddFriend())return;
  const code=r.opponent_code||onlineFriendByRoom[r.id],f=onlineFriends.find(x=>x.player?.code===code);
  if(f?.status==='accepted'){root.append(onlineEl('small',ow('friendAdded')));return}
  if(f?.status==='pending'){root.append(onlineEl('small',ow('friendPending')));return}
- root.append(onlineBtn(ow('addFriend'),()=>onlineFriendRequest({room_id:r.id}),'onlineAddOpponent'))
+ if(r.opponent_linked===true)root.append(onlineBtn(ow('addFriend'),()=>onlineFriendRequest({room_id:r.id}),'onlineAddOpponent'))
 }

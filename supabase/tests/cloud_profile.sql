@@ -1,0 +1,33 @@
+begin;
+insert into auth.users(id,is_anonymous) values('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',true),('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',false),('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3',false),('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4',true);
+insert into auth.identities(user_id,provider,provider_id,identity_data) values('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','google','tafl-test-merge-2','{}'),('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','google','tafl-test-merge-3','{}');
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',true);
+set local role authenticated;
+select set_config('tafl.t',public.tafl_account_action('merge_ticket')->>'ticket',true);
+select set_config('tafl.r',public.tafl_room_action('create','{"family":"brandubh","board_size":7,"side":1,"clock_minutes":0,"name":"Guest"}')->>'id',true);
+select public.tafl_friends_action('profile','{"name":"Guest Test"}');
+do $$ begin
+ if public.tafl_account_action('cloud_sync')->>'error' is distinct from 'GOOGLE_REQUIRED' then raise exception 'guest cloud allowed';end if;
+ if public.tafl_friends_action('friend_search','{"name_query":"test"}')->>'error' is distinct from 'GOOGLE_REQUIRED' then raise exception 'guest search allowed';end if;
+end $$;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3',true);
+select set_config('tafl.p3',public.tafl_friends_action('profile','{"name":"Peer Test"}')->>'code',true);
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',true);
+select public.tafl_friends_action('profile','{"name":"Registered Test"}');
+do $$ declare p jsonb;begin
+ p:=public.tafl_account_action('cloud_sync','{"patch":[{"key":"result:one","base":0,"value":{"id":"one","win":1}}]}');
+ if p->'entries'->'result:one'->>'rev' is distinct from '1' then raise exception 'cloud write failed: %',p;end if;
+ p:=public.tafl_account_action('cloud_sync','{"patch":[{"key":"result:one","base":0,"value":{"id":"one","win":2}}]}');
+ if p->'conflicts' is distinct from '["result:one"]'::jsonb or p->'entries'->'result:one'->'value'->>'win' is distinct from '1' then raise exception 'cloud compare and swap failed: %',p;end if;
+ if jsonb_array_length(public.tafl_friends_action('friend_search','{"name_query":"Peer Test"}'))<>1 then raise exception 'linked search failed';end if;
+ if jsonb_array_length(public.tafl_friends_action('friend_search','{"name_query":"Guest Test"}'))<>0 then raise exception 'guest discoverable';end if;
+ if public.tafl_friends_action('friend_request',jsonb_build_object('code',current_setting('tafl.p3')))->>'status' is distinct from 'pending' then raise exception 'registered friend request failed';end if;
+ p:=public.tafl_account_action('merge_guest',jsonb_build_object('ticket',current_setting('tafl.t')));
+ if p->>'rooms' is distinct from '1' then raise exception 'merge failed: %',p;end if;
+ if public.tafl_room_action('current',jsonb_build_object('room_id',current_setting('tafl.r')))->>'id' is distinct from current_setting('tafl.r') then raise exception 'room not transferred';end if;
+end $$;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',true);
+do $$ begin if public.tafl_room_action('current',jsonb_build_object('room_id',current_setting('tafl.r')))->>'error' is distinct from 'ACCOUNT_MERGED' then raise exception 'old session retained access';end if;end $$;
+select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3',true);
+do $$ begin if public.tafl_account_action('cloud_sync')->'entries'<>'{}'::jsonb then raise exception 'cloud data leaked';end if;if public.tafl_account_action('merge_guest',jsonb_build_object('ticket',current_setting('tafl.t')))->>'error' is distinct from 'MERGE_TICKET_EXPIRED' then raise exception 'ticket replay allowed';end if;end $$;
+reset role;rollback;select 'cloud isolation, CAS, linked-only search, merge and revoked guest access passed' as result;

@@ -36,7 +36,7 @@ function syncCustomCatalog(){
 }
 function gameEngine(k,revision=2){return Engine(isCustom(k)?customGames[k]?.config:k,revision)}
 function statsGameOptions(){const map=new Map([...modes,...builtinModes.filter(k=>readResults().some(r=>r.mode===k))].map(k=>[k,variants[k].title]));for(const row of readResults())if(!map.has(row.mode)&&row.variantTitle)map.set(row.mode,row.variantTitle);return [...map]}
-function saveCustomRows(rows){localStorage.setItem(CUSTOM_KEY,JSON.stringify(rows))}
+function saveCustomRows(rows){localStorage.setItem(CUSTOM_KEY,JSON.stringify(rows));if(typeof cloudSchedule==='function')cloudSchedule()}
 function putCustomGame(title,config,id=null){
  const row=customNormalize({id:id||'custom-'+newGameId().toLowerCase(),title,config});
  const next=Object.values(customGames);const index=next.findIndex(q=>q.id===row.id);if(index>=0)next[index]=row;else next.push(row);

@@ -107,7 +107,7 @@ const rankWords={
  es:{rating:'Puntuación de problemas',depth:'Dificultad adaptativa',description:'Resolvé problemas infinitos con puntuación. La dificultad se adapta a tus resultados.',skip:'Saltar problema',review:'Repaso · sin puntos',practice:'Práctica · sin puntos',points:n=>'+'+n+' puntos',noPoints:'0 puntos'}
 };
 const prw=k=>(rankWords[lang]||rankWords.en)[k];
-function saveProcedural(){try{localStorage.setItem(PROCEDURAL_KEY,JSON.stringify(proceduralStore))}catch{}}
+function saveProcedural(){try{localStorage.setItem(PROCEDURAL_KEY,JSON.stringify(proceduralStore));if(typeof cloudSchedule==='function')cloudSchedule()}catch{}}
 function proceduralRemember(p){
  proceduralStore.seen=proceduralStore.seen.filter(key=>key!==p.key);proceduralStore.seen.push(p.key);proceduralStore.categories=[...(proceduralStore.categories||[]),puzzleCategory(p)].slice(-12);
  if(p.motif&&!proceduralStore.motifs.includes(p.motif))proceduralStore.motifs.push(p.motif);
