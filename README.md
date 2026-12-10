@@ -408,3 +408,6 @@ Avatar menu contains only Choose photo and Remove photo; removing displays the d
 
 ## 0.20.7 — Firebase push transport (build 113)
 Native Android FCM registration and notification channel, permission request, temporary test token copy in Settings. Firebase client config covers production and debug packages. Send a test message via Firebase Console while the app is in the background. Automatic game notifications, device registry, notification routing and scheduled reminders are not yet enabled; no service-account key is in the repository.
+
+## 0.20.8 — Online notifications (build 114)
+FCM device registration and per-device game/invitation/friend settings; server-side transaction outbox with leased delivery, deduplication, stale-event checks, retries and invalid-token pruning. A private scheduled worker obtains short-lived Google OAuth credentials from FIREBASE_SERVICE_ACCOUNT in Supabase Secrets. Tapping a notification opens the associated game/result or social section; active offline games are not discarded. Test-token copy only in debug builds. Local streak and offline reminders are planned separately. Android end-to-end delivery still requires a real two-device test.

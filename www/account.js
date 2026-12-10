@@ -90,7 +90,7 @@ async function accountCallback(url){
   if(!accountLinked(user)||(pending.mode==='link'&&user.id!==pending.expected))throw Error('identity_already_exists');
   if(pending.mergeTicket){const merged=await cloudRpc('merge_guest',{ticket:pending.mergeTicket},next);if(!merged?.ok)throw Error('MERGE_FAILED')}
   // Commit only after validation. Failed or conflicting links leave the old session intact.
-  onlineSave(next);accountUser=user;accountResetOnline();
+  onlineSave(next);accountUser=user;accountResetOnline();pushAfterAccount();
   {
    try{const p=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{}},next.access_token);if(p?.code){onlinePlayer=p;if(pending.mode==='login'&&!accountDefaultName(p.name)&&localProfile){localProfile={...localProfile,name:cleanName(p.name)};localStorage.setItem(PROFILE_KEY,JSON.stringify(localProfile));renderProfile()}}}catch{}
   }
@@ -102,9 +102,9 @@ async function accountLogout(){
  if(accountBusy||onlineBusy||!accountLinked())return;
  accountBusy=true;accountMessage='';accountRender();
  try{if(onlineVisible())closeOnline();if(onlineAuthTask)await onlineAuthTask;
- const session=onlineSession||onlineStored();if(session){if(!cloudSafe()||!await cloudSync(session,accountUser,true))throw Error('CLOUD_FAILED');const r=await fetch(ONLINE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:ONLINE_KEY,Authorization:'Bearer '+session.access_token}});if(!r.ok&&r.status!==401)throw Error('NETWORK')}
+ const session=onlineSession||onlineStored();if(session){if(!cloudSafe()||!await cloudSync(session,accountUser,true))throw Error('CLOUD_FAILED');await pushUnregister(session);const r=await fetch(ONLINE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:ONLINE_KEY,Authorization:'Bearer '+session.access_token}});if(!r.ok&&r.status!==401)throw Error('NETWORK')}
  localStorage.removeItem(ONLINE_SESSION);onlineSession=null;accountUser=null;accountClearPending();accountResetOnline();cloudClearLocal()
- }catch{accountMessage='failed'}finally{accountBusy=false;accountRender();onlineRenderProfileId()}
+ }catch{accountMessage='failed'}finally{pushAfterAccount();accountBusy=false;accountRender();onlineRenderProfileId()}
 }
 function initAccount(){
  if(accountInitialized)return;accountInitialized=true;accountRender();

@@ -95,3 +95,5 @@ body:has(#statsPage:not([hidden])) #actionModal{z-index:71}
 #onlineContent .onlineForm{min-width:0;max-width:100%}#onlineFriendCode{box-sizing:border-box;width:100%;max-width:100%;min-width:0}#onlineFriendCode:focus,#onlineFriendCode:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}#profilePublicId{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;user-select:all}#profilePublicId[hidden]{display:none!important}.onlinePublicId{font-size:12px;font-variant-numeric:tabular-nums;user-select:all}
 
 #pushSettings{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line)}#pushSettings[hidden],#pushCopy[hidden]{display:none!important}#pushStatus{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+
+#pushCategories[hidden],#pushEnable[hidden]{display:none!important}#pushCategories .settingsLine{min-height:46px;margin:0;gap:8px}#pushCategories label{font-size:14px}

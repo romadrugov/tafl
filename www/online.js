@@ -26,7 +26,7 @@ function onlineVisible(){return !$('onlinePage').hidden}
 function onlineName(){return cleanName(localProfile?.name)||ow('player')}
 function onlineNormalizeCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)}
 function onlineStored(){try{return JSON.parse(localStorage.getItem(ONLINE_SESSION)||'null')}catch{return null}}
-function onlineSave(s){onlineSession=s;try{localStorage.setItem(ONLINE_SESSION,JSON.stringify(s))}catch{}return s}
+function onlineSave(s){onlineSession=s;try{localStorage.setItem(ONLINE_SESSION,JSON.stringify(s))}catch{}if(typeof pushSessionChanged==='function')pushSessionChanged();return s}
 async function onlineFetch(path,body,token){
  const sent=performance.now(),ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
  try{const r=await fetch(ONLINE_URL+path,{method:'POST',headers:{apikey:ONLINE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),signal:ctl.signal});
@@ -84,13 +84,13 @@ async function onlineRefresh(show=true){
   onlineSchedule()
  }
 }
-function onlineShow(view){onlineView=view;onlineError='';onlineNotice='';renderOnline();syncBottomNav();onlineSchedule();if(view==='hub'&&!onlineBusy)onlineRefresh(false)}
+function onlineShow(view){onlineView=view;onlineError='';onlineNotice='';renderOnline();syncBottomNav();onlineSchedule();pushPresence();if(view==='hub'&&!onlineBusy)onlineRefresh(false)}
 function openOnline(){
  if(!$('game').hidden||stage!=='gallery')return;
  if(!$('puzzlePage').hidden)closePuzzles();
  $('menu').hidden=true;$('onlinePage').hidden=false;$('brandHeader').hidden=false;onlineShow('hub');onlineRefresh();animatePanel($('onlinePage'));
 }
-function closeOnline(){onlineStopPoll();onlineStopClock();onlineResetBoard();onlineFriendTarget=null;$('onlinePage').hidden=true;$('menu').hidden=false;onlineView='hub';syncBottomNav()}
+function closeOnline(){onlineStopPoll();onlineStopClock();onlineResetBoard();onlineFriendTarget=null;$('onlinePage').hidden=true;$('menu').hidden=false;onlineView='hub';syncBottomNav();pushPresence()}
 function onlineBack(){if(onlineBusy&&['room','game'].includes(onlineView))return;if(!$('actionModal').hidden){closeAction(true);return}if(onlineView==='hub')closeOnline();else if(onlineView==='archiveGame'){onlineArchiveRoom=null;onlineReplay=[];onlineShow('history')}else if(onlineView==='history'||onlineView==='friends'||onlineView==='invitations')onlineShow('hub');else if(onlineView==='addFriend'){onlineShow('friends')}else if(onlineView==='families'&&onlineFriendTarget){onlineFriendTarget=null;onlineShow('friends')}else if(onlineView==='game'){if(!$('actionModal').hidden){closeAction(true);return}onlineResetBoard();onlineRoom=null;onlineShow('hub')}else if(onlineView==='room'){onlineRoom=null;onlineShow('hub')}else onlineShow(onlineView==='preview'?'join':'hub')}
 function onlinePickFamily(k){const target=onlineFriendTarget;closeOnline();onlineFriendTarget=target;onlineSetupOrigin=true;setup(k);opponent='online';randomSide=true;clockChoice=0;updateMenu()}
 function onlineSetupBack(){const from=onlineSetupOrigin;onlineSetupOrigin=false;showStage('gallery');if(from){openOnline();onlineShow('families')}}
@@ -183,7 +183,7 @@ function onlineRebuild(){
  for(const m of r.moves||[])state=eng.record(state,m);
  onlineEngine=eng;onlineState=state;onlineGameKey=key;onlineSelection=-1;onlineDraft=[];
 }
-function onlineEnterGame(){onlineResetBoard();onlineView='game';onlineRebuild()}
+function onlineEnterGame(){onlineResetBoard();onlineView='game';onlineRebuild();pushPresence(true)}
 function onlineSide(){return onlineRoom?.is_host?onlineRoom.host_side:3-onlineRoom.host_side}
 function onlineTurn(){return !!onlineState&&!onlineRoom?.winner&&!onlineState.win&&onlineState.turn===onlineSide()&&!onlineBusy&&!onlineError&&(!onlineTimed(onlineRoom)||onlineClockLeft(onlineSide())>0)}
 async function onlineGameAction(action,path=null){
