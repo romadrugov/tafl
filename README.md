@@ -417,3 +417,6 @@ Settings contain profile and notification subpages. Google sign-in uses the gues
 
 ## 0.20.8.2 — Settings and profile polish (build 116)
 Settings show the app version and localized privacy/terms pages instead of the old About introduction. The notification master switch sets all category preferences together. Profile identity remains above both tabs, public ID copies on tap, and the pencil opens profile settings. Completed streak days use the header flame icon. Legal text is an initial draft for maintainer review.
+
+## 0.20.8.3 — Settings redesign and lobby polish (build 117)
+Grouped settings with shared icons and theme-aware surfaces, branded About with localized version, legal links and email feedback via Android mail intent. Direct profile edit returns to the originating tab and scroll position. Empty online lobby uses a centered translucent board mark, with actions anchored at the bottom for both empty and populated states.

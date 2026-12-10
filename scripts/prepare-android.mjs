@@ -17,7 +17,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 116').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.8.2"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 117').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.8.3"'));
 // Test variant installs beside the production app and never overwrites existing saves.
 edit('android/app/build.gradle',s=>s.includes('applicationIdSuffix')?s:s.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug { applicationIdSuffix ".test" }'));
 mkdirSync('android/app/src/debug',{recursive:true});
@@ -94,6 +94,13 @@ public class TaflAuthBrowser extends Plugin {
    intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getActivity().getPackageName());
    getActivity().startActivity(intent); call.resolve();
   } catch (Exception e) { call.reject("Cannot open notification settings"); }
+ }
+ @PluginMethod public void openFeedback(PluginCall call) {
+  try {
+   Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:drugov.ro@gmail.com"));
+   intent.putExtra(Intent.EXTRA_SUBJECT, "TAFL Club");
+   getActivity().startActivity(intent); call.resolve();
+  } catch (Exception e) { call.reject("Cannot open email app"); }
  }
  @PluginMethod public void open(PluginCall call) {
   try {

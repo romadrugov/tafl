@@ -138,7 +138,7 @@ function renderOnline(){
  if(onlineView==='hub'){
   const section=onlineEl('section',undefined,'onlineActiveSection'),list=onlineEl('div',undefined,'onlineActiveList');
   section.append(onlineEl('h2',ow('activeGames'),'onlineSectionTitle'),list);
-  if(onlineRooms.length)for(const r of onlineRooms)list.append(onlineActiveCard(r));else list.append(onlineEl('p',ow('noActiveGames'),'onlineNotice onlineEmptyGames'));
+  if(onlineRooms.length)for(const r of onlineRooms)list.append(onlineActiveCard(r));else{const empty=onlineEl('div',undefined,'onlineEmptyState');empty.innerHTML='<svg viewBox="0 0 72 72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="54" height="54" rx="9"/><path d="M27 9v54M45 9v54M9 27h54M9 45h54"/><circle cx="36" cy="36" r="7" fill="var(--bg)"/><path d="M32 36h8m-4-4v8"/></svg>';empty.append(onlineEl('p',ow('noActiveGames'),'onlineNotice onlineEmptyGames'));list.append(empty)}
   const actions=onlineEl('div',undefined,'onlineLobbyActions');
   actions.append(onlineBtn(ow('create'),()=>{onlineFriendTarget=null;onlineShow('families')},'primary'),onlineBtn(ow('join'),()=>{onlineCode='';onlineShow('join')}));onlineRenderHubLinks(actions);
   root.append(section,actions);
