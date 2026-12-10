@@ -396,3 +396,6 @@ Separated turn indicator from piece count, titled scrollable active-games list a
 
 ## 0.20.5 — Optional Google account linking (build 109)
 Preserves existing anonymous user ID using OAuth identity linking with PKCE, separate explicit login and local sign-out, profile status and account conflict protection. Android opens the system browser and handles app callbacks. Requires Google web OAuth client, Supabase Google provider and manual linking enabled, exact redirect URLs com.taflclub://auth-callback and com.taflclub.test://auth-callback. Offline progress remains local. End-to-end Google authorization requires real provider configuration; CI uses simulated OAuth.
+
+## 0.20.5.1 — Profile settings and Google avatar (build 110)
+Dedicated Settings tab for name, player ID and account. Google name fills the default nickname without replacing a chosen nickname. Google avatar appears on the overview, with default icon fallback. No custom avatar upload or storage migration. Linking and signing in are separate operations; no automatic merger of separate accounts.

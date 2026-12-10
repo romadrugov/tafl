@@ -5,6 +5,7 @@ const profileWords={
  ru:{profile:'Профиль',overview:'Обзор',player:'Игрок',edit:'Редактировать профиль',name:'Имя игрока',rating:'Игровой рейтинг',games:'Сыграно партий',winRate:'Победы против ИИ',variants:'Партии по разновидностям',played:'Сыграно',noGames:'Партий пока нет',saveError:'Не удалось сохранить профиль. Проверь свободное место.'},
  es:{profile:'Perfil',overview:'Resumen',player:'Jugador',edit:'Editar perfil',name:'Nombre del jugador',rating:'Puntuación de juego',games:'Partidas jugadas',winRate:'Victorias contra IA',variants:'Partidas por variante',played:'Jugadas',noGames:'Todavía no hay partidas',saveError:'No se pudo guardar el perfil. Revisá el espacio disponible.'}
 };
+Object.assign(profileWords.en,{settings:'Settings'});Object.assign(profileWords.ru,{settings:'Настройки'});Object.assign(profileWords.es,{settings:'Ajustes'});
 const pt=k=>(profileWords[lang]||profileWords.en)[k];
 function profileNormalize(raw,makeId,now=Date.now(),legacyHistory=false){
  if(!raw||raw.v!==1||typeof raw.id!=='string'||!raw.id.trim()||!Number.isFinite(raw.createdAt)||raw.createdAt<0)return {v:1,id:makeId(),name:'',createdAt:now,avatar:'default',ratingBase:legacyHistory?PROFILE_LEGACY_RATING:PROFILE_BASE_RATING};
@@ -26,21 +27,21 @@ function profileSummary(rows){
  return {games:rows.length,ai:ai.length,winRate:ai.length?Math.round(wins/ai.length*100):null,byVariant:Object.fromEntries(builtinModes.map(k=>[k,rows.filter(r=>r.mode===k).length]))};
 }
 function syncProfileLabels(){
- renderRatingBadge();$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
+ renderRatingBadge();$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileSettingsTab').textContent=pt('settings');$('profileSettingsNameLabel').textContent=pt('name');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
  if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
 function setProfileTab(tab){
- const previous=profileTab;profileTab=tab==='statistics'?'statistics':'overview';
- for(const [key,button,panel] of [['overview','profileOverviewTab','profileOverview'],['statistics','profileStatsTab','profileStatistics']]){
+ const previous=profileTab;profileTab=['overview','statistics','settings'].includes(tab)?tab:'overview';
+ for(const [key,button,panel] of [['overview','profileOverviewTab','profileOverview'],['statistics','profileStatsTab','profileStatistics'],['settings','profileSettingsTab','profileSettings']]){
   const active=profileTab===key;$(button).setAttribute('aria-selected',String(active));$(button).tabIndex=active?0:-1;$(panel).hidden=!active;
  }
- syncSegment($('profileOverviewTab').parentElement,$(profileTab==='overview'?'profileOverviewTab':'profileStatsTab'));
- if(profileTab==='overview')renderProfile();else renderStats();if(previous!==profileTab)animatePanel($(profileTab==='overview'?'profileOverview':'profileStatistics'));
+ const tabs={overview:['profileOverviewTab','profileOverview'],statistics:['profileStatsTab','profileStatistics'],settings:['profileSettingsTab','profileSettings']};syncSegment($('profileOverviewTab').parentElement,$(tabs[profileTab][0]));
+ if(profileTab==='overview')renderProfile();else if(profileTab==='statistics')renderStats();else{renderProfile();accountRefresh()};if(previous!==profileTab)animatePanel($(tabs[profileTab][1]));
  $('statsPage').querySelector('.statsScroll').scrollTop=0;
 }
 function renderProfile(){
  if(!localProfile)return;accountRender();const rows=readResults(),summary=profileSummary(rows),rating=ratingSummary(rows);
- $('profileName').textContent=localProfile.name||pt('player');$('profileRatingLabel').textContent=pt('rating');$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';
+ $('profileName').textContent=localProfile.name||pt('player');$('profileSettingsName').textContent=localProfile.name||pt('player');accountRenderAvatar();$('profileRatingLabel').textContent=pt('rating');$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';
  const puzzles=puzzleHistory(proceduralStore.ledger),lastPuzzle=puzzles.at(-1),pd=$('profilePuzzleRatingDelta');
  $('profilePuzzleRatingLabel').textContent=prw('rating');$('profilePuzzleRatingValue').textContent=String(proceduralRating());pd.hidden=!lastPuzzle;pd.textContent=lastPuzzle?ratingSign(lastPuzzle.delta):'';pd.className=lastPuzzle?(lastPuzzle.delta>0?'statWin':lastPuzzle.delta<0?'statLoss':'statDraw'):'';
  syncProgressMode('profileRatingModes',profileRatingKind);
@@ -72,10 +73,10 @@ function openProfileEdit(){
 function closeProfileEdit(){$('profileEditModal').hidden=true;$('profileEdit').focus({preventScroll:true})}
 function closeProfile(){if(!$('profileEditModal').hidden)closeProfileEdit();$('statsPage').hidden=true;$('statsBtn').focus({preventScroll:true})}
 function initProfile(){
- localProfile=loadProfile();initProfileRatings();$('profileOverviewTab').onclick=()=>setProfileTab('overview');$('profileStatsTab').onclick=()=>setProfileTab('statistics');
- for(const id of ['profileOverviewTab','profileStatsTab'])$(id).onkeydown=ev=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;ev.preventDefault();const target=ev.key==='Home'?'overview':ev.key==='End'?'statistics':profileTab==='overview'?'statistics':'overview';setProfileTab(target);$(target==='overview'?'profileOverviewTab':'profileStatsTab').focus()};
+ localProfile=loadProfile();initProfileRatings();$('profileOverviewTab').onclick=()=>setProfileTab('overview');$('profileStatsTab').onclick=()=>setProfileTab('statistics');$('profileSettingsTab').onclick=()=>setProfileTab('settings');
+ const profileKeys=['overview','statistics','settings'],profileButtons=['profileOverviewTab','profileStatsTab','profileSettingsTab'];for(const id of profileButtons)$(id).onkeydown=ev=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;ev.preventDefault();const i=ev.key==='Home'?0:ev.key==='End'?2:(profileKeys.indexOf(profileTab)+(ev.key==='ArrowLeft'?2:1))%3;setProfileTab(profileKeys[i]);$(profileButtons[i]).focus()};
  $('profileEdit').onclick=openProfileEdit;$('profileEditClose').onclick=closeProfileEdit;$('profileEditModal').onclick=ev=>{if(ev.target===$('profileEditModal'))closeProfileEdit()};
- $('profileEditForm').onsubmit=ev=>{ev.preventDefault();const next={...localProfile,name:$('profileEditInput').value.trim().slice(0,32)};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next))}catch{$('profileEditError').textContent=pt('saveError');$('profileEditError').hidden=false;return}localProfile=next;renderProfile();closeProfileEdit()};
+ $('profileEditForm').onsubmit=ev=>{ev.preventDefault();const next={...localProfile,name:$('profileEditInput').value.trim().slice(0,32)};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next))}catch{$('profileEditError').textContent=pt('saveError');$('profileEditError').hidden=false;return}localProfile=next;renderProfile();closeProfileEdit();if(onlineSession||onlineStored())onlineRpc('profile').then(p=>{onlinePlayer=p;onlineRenderProfileId()}).catch(()=>{})};
 }
 
 // Profile graphs and history derive from the same ledger as the rating.
