@@ -402,3 +402,6 @@ Dedicated Settings tab for name, player ID and account. Google name fills the de
 
 ## 0.20.6 — Cloud profiles, avatar and linked friends (build 111)
 Private versioned cloud records sync offline results, saves, custom games, puzzle ledgers/progress, nickname and avatar. Guest transfer requires a short-lived ticket from the authenticated guest, consumed in a transaction. New friendships require Google on both sides; search by nickname. Existing friendships retained. Custom avatar compressed locally. Conflicts retain a local recovery copy. No merge by matching nickname or email.
+
+## 0.20.6.1 — Avatar menu and six-digit public IDs (build 112)
+Avatar menu contains only Choose photo and Remove photo; removing displays the default icon. Friend search accepts names or exact six-digit public IDs, and linked profiles show their permanent randomly assigned ID below the name. IDs are unique aliases, not auth credentials; the previous internal code remains unchanged. Friend search focus outline stays inside the input.
