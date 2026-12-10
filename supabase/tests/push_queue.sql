@@ -26,11 +26,18 @@ do $$ declare s text; b jsonb; q jsonb;begin
  if (select count(*) from tafl_private.push_events where recipient in('cccccccc-cccc-4ccc-8ccc-ccccccccccc1','cccccccc-cccc-4ccc-8ccc-ccccccccccc2'))<>4 then raise exception 'event trigger count';end if;
  select secret into s from tafl_private.push_worker_secret;
  b:=tafl_private.push_worker('claim',jsonb_build_object('secret',s));
- if (select count(*) from jsonb_array_elements(b) v where v->>'token' in(repeat('A',140),repeat('B',140)))<>3 then raise exception 'claim/stale suppression';end if;
+ if (select count(*) from jsonb_array_elements(b) v where v->>'token' in(repeat('A',140),repeat('B',140)))<>2 then raise exception 'claim/stale suppression';end if;
  for q in select value from jsonb_array_elements(b) where value->>'token' in(repeat('A',140),repeat('B',140)) loop
   perform tafl_private.push_worker('complete',jsonb_build_object('secret',s,'id',q->>'id','lease_id',q->>'lease_id','status','sent'));
  end loop;
- if (select count(*) from tafl_private.push_deliveries q join tafl_private.push_events e on e.id=q.event_id where e.recipient in('cccccccc-cccc-4ccc-8ccc-ccccccccccc1','cccccccc-cccc-4ccc-8ccc-ccccccccccc2') and q.state='sent')<>3 then raise exception 'complete failed';end if;
+ if (select count(*) from tafl_private.push_deliveries q join tafl_private.push_events e on e.id=q.event_id where e.recipient in('cccccccc-cccc-4ccc-8ccc-ccccccccccc1','cccccccc-cccc-4ccc-8ccc-ccccccccccc2') and q.state='sent')<>2 then raise exception 'complete failed';end if;
  if exists(select 1 from jsonb_array_elements(tafl_private.push_worker('claim',jsonb_build_object('secret',s))) v where v->>'token' in(repeat('A',140),repeat('B',140))) then raise exception 'duplicate dispatch';end if;
 end $$;
-rollback;select 'device ownership, triggers, stale request suppression, leases and deduplication passed' as result;
+-- Clock expiry works without the players polling.
+update tafl_private.rooms set clock_minutes=5,black_ms=300000,white_ms=1000,turn_started_at=now()-interval '2 seconds' where id::text=current_setting('tafl.push.room');
+select tafl_private.push_expire_clocks();
+do $$ begin
+ if not exists(select 1 from tafl_private.rooms where id::text=current_setting('tafl.push.room') and winner=1 and finish_reason='timeout' and white_ms=0) then raise exception 'clock expiry failed';end if;
+ if (select count(*) from tafl_private.push_events where room_id::text=current_setting('tafl.push.room') and kind='finished')<>2 then raise exception 'timeout notifications missing';end if;
+end $$;
+rollback;select 'device ownership, triggers, stale request suppression, leases, deduplication and background timeout passed' as result;
