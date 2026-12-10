@@ -63,7 +63,7 @@ function cloudApply(entries){
  if(values.profile){const p={...localProfile,name:cleanName(values.profile.name),ratingBase:values.profile.ratingBase===1000?1000:800};write(PROFILE_KEY,p);localProfile=p}
  write(AVATAR_KEY,values.avatar??null);
  const result=rows('result').filter(r=>r&&typeof r.id==='string').sort((a,b)=>(a.at||0)-(b.at||0)||a.id.localeCompare(b.id));write(RESULTS,result);
- const saves=map('save');for(const k of Object.keys(localStorage).filter(k=>k.startsWith(SAVE_ID)))if(!cloudOwn(saves,k.slice(SAVE_ID.length)))localStorage.removeItem(k);
+ const saves=map('save');for(const k of Object.keys(localStorage).filter(k=>k.startsWith(SAVE_ID)))if(!cloudOwn(saves,k.slice(SAVE_ID.length))||result.some(r=>r.id===k.slice(SAVE_ID.length)))localStorage.removeItem(k);
  for(const [id,d] of Object.entries(saves))if(validSaved(d)&&d.gameId===id&&!result.some(r=>r.id===id))write(SAVE_ID+id,d);
  const custom=rows('custom');if(cloudHash(custom)!==cloudHash(Object.values(customGames))){write(CUSTOM_KEY,custom);for(const k of Object.keys(customGames))delete customGames[k];loadCustomGames();if(!modes.includes(mode))mode='brandubh';if(typeof renderGallery==='function')renderGallery();else if(typeof renderVariants==='function')renderVariants()}
  const p=cloudJson(PROCEDURAL_KEY,{}),meta=values['puzzle-meta']||{},ledger=Object.entries(map('puzzle-ledger')).sort((a,b)=>(a[1].at||0)-(b[1].at||0)||a[0].localeCompare(b[0]));
@@ -74,6 +74,8 @@ function cloudApply(entries){
  write(PUZZLE_KEY,map('legacy-puzzle'));write(TACTICS_KEY,map('legacy-tactic'));
  refreshSave();renderStreak();renderRatingBadge();accountRenderAvatar();if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
+function cloudManagedKey(k){return k.startsWith(SAVE_ID)||[RESULTS,PROCEDURAL_KEY,CUSTOM_KEY,PUZZLE_KEY,TACTICS_KEY,AVATAR_KEY,PROFILE_KEY].includes(k)}
+function cloudApplyAtomic(entries){const original=Object.fromEntries(Object.keys(localStorage).filter(cloudManagedKey).map(k=>[k,localStorage.getItem(k)]));try{cloudApply(entries)}catch(e){for(const k of Object.keys(localStorage).filter(cloudManagedKey))localStorage.removeItem(k);for(const [k,v] of Object.entries(original))localStorage.setItem(k,v);localProfile=loadProfile();proceduralStore=readProcedural();for(const k of Object.keys(customGames))delete customGames[k];loadCustomGames();throw e}}
 function cloudSafe(){return $('game').hidden&&$('puzzlePage').hidden&&$('constructorPage').hidden&&stage==='gallery'&&!onlineVisible()}
 async function cloudRpc(action,payload,session){const x=await onlineFetch('/rest/v1/rpc/tafl_account_action',{action,payload},session.access_token);if(x?.error)throw Error(x.error);return x}
 async function cloudSync(session=null,user=accountUser,force=false){
@@ -89,7 +91,7 @@ async function cloudSync(session=null,user=accountUser,force=false){
    if(plan.patch.length){let reply=await cloudRpc('cloud_sync',{patch:plan.patch},session);if(reply?.conflicts?.length){remote=reply.entries;plan=cloudPlan(initialLocal,remote,baseline,safe);if(safe)for(const x of plan.conflicts)cloudBackUp(x.k,x.v);reply=plan.patch.length?await cloudRpc('cloud_sync',{patch:plan.patch},session):{entries:remote,conflicts:[]}}if(reply?.conflicts?.length)throw Error('CLOUD_CONFLICT');remote=reply.entries}
    if(accountUser?.id!==owner||cloudHash(initialLocal)!==cloudHash(cloudCollect())){cloudStatus='';return false}
    const applied=safe&&cloudSafe();
-   if(applied)cloudApply(remote);
+   if(applied){const visible=Object.fromEntries(Object.entries(remote).filter(([k,v])=>cloudKey(k)&&v?.value!==null&&v?.value!==undefined).map(([k,v])=>[k,v.value]));if(cloudHash(visible)!==cloudHash(initialLocal))cloudApplyAtomic(remote)}
    const now=cloudCollect(),next=applied?{}:{...baseline};
    for(const [k,v] of Object.entries(remote))if(applied||cloudHash(now[k]??null)===cloudHash(v.value??null))next[k]={rev:v.rev,hash:cloudHash(now[k]??null)};
    // Missing local-only keys were never uploaded, so don't mark them synced.
@@ -118,7 +120,7 @@ function initCloud(){
  if(cloudInitialized)return;cloudInitialized=true;
  $('profileAvatarEdit').onclick=()=>showAction(cw('avatar'),'',[[cw('avatarChoose'),'primary',()=>{closeAction(true);$('profileAvatarFile').click()}],...(accountAvatarUrl()?[[cw('avatarGoogle'),'',()=>{closeAction(true);avatarSet({mode:'google'})}]]:[]),[cw('avatarDefault'),'',()=>{closeAction(true);avatarSet({mode:'default'})}],[aw('cancel'),'',()=>closeAction(true)]]);
  $('profileAvatarFile').onchange=async()=>{const f=$('profileAvatarFile').files?.[0];$('profileAvatarFile').value='';if(f)try{await avatarFile(f)}catch{accountMessage='avatarError';accountRender()}};
- setInterval(()=>{if(!document.hidden&&accountLinked()&&!accountBusy)cloudSync()},15000);
+ setInterval(()=>{if(!document.hidden&&accountLinked()&&!accountBusy)cloudSync()},60000);
  document.addEventListener('visibilitychange',()=>{if(accountLinked()&&!accountBusy)cloudSync()});
  window.addEventListener('online',()=>{if(accountLinked())cloudSync()});
  if(onlineStored())accountRefresh()

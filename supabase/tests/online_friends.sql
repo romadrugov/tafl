@@ -1,4 +1,6 @@
 begin;
+insert into auth.users(id,is_anonymous) values ('11111111-1111-4111-8111-111111111111',false),('22222222-2222-4222-8222-222222222222',false),('33333333-3333-4333-8333-333333333333',false);
+insert into auth.identities(user_id,provider,provider_id,identity_data) values ('11111111-1111-4111-8111-111111111111','google','tafl-friends-test-0','{}'),('22222222-2222-4222-8222-222222222222','google','tafl-friends-test-1','{}'),('33333333-3333-4333-8333-333333333333','google','tafl-friends-test-2','{}');
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 set local role authenticated;
 select set_config('tafl.test.p1',public.tafl_friends_action('profile','{"name":"Host"}')->>'code',true);

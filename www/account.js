@@ -67,7 +67,7 @@ async function accountBegin(mode){
    const session=await onlineAuth();const user=await accountReadUser(session);if(accountLinked(user)){accountUser=user;await accountSyncIdentity(session,user);return}expected=user.id;
    q.set('skip_http_redirect','true');
    const response=await accountGet('/user/identities/authorize?'+q,session.access_token);url=response?.url;
-  }else{if(onlineSession||onlineStored()){const session=await onlineAuth(),user=await accountReadUser(session);if(user.is_anonymous){const proof=await cloudRpc('merge_ticket',{},session);if(!proof?.ticket)throw Error('MERGE_FAILED');mergeTicket=proof.ticket}else if(!accountLinked(user))throw Error('MERGE_FAILED')}url=ONLINE_URL+'/auth/v1/authorize?'+q}
+  }else{if(onlineSession||onlineStored()){const session=await onlineAuth(),user=await accountReadUser(session);if(user.is_anonymous){let proof;try{proof=await cloudRpc('merge_ticket',{},session)}catch(e){if(e.message!=='ACCOUNT_MERGED')throw e}if(proof){if(!proof.ticket)throw Error('MERGE_FAILED');mergeTicket=proof.ticket}}else if(!accountLinked(user))throw Error('MERGE_FAILED')}url=ONLINE_URL+'/auth/v1/authorize?'+q}
   const target=new URL(url);if(target.protocol!=='https:'||![new URL(ONLINE_URL).hostname,'accounts.google.com'].includes(target.hostname))throw Error('NETWORK');
   localStorage.setItem(ACCOUNT_PENDING,JSON.stringify({mode,redirect,verifier,expected,mergeTicket,created:Date.now()}));
   await accountExternal().open({url:target.href});
@@ -97,7 +97,7 @@ async function accountCallback(url){
   await accountSyncIdentity(next,user);await cloudSync(next,user,true);accountMessage='success';
  }catch(e){accountMessage=accountError(e)}finally{accountClearPending();accountBusy=false;accountRender();onlineRenderProfileId()}
 }
-function accountAskLogout(){showAction(aw('logoutTitle'),cw('sync')+' · '+cw('ready'),[[aw('cancel'),'',()=>closeAction(true)],[aw('logout'),'danger',()=>{closeAction(true);accountLogout()}]])}
+function accountAskLogout(){showAction(aw('logoutTitle'),({en:'Progress will be synced before signing out.',ru:'Перед выходом прогресс будет синхронизирован.',es:'Tu progreso se sincronizará antes de cerrar sesión.'}[lang]||'Progress will be synced before signing out.'),[[aw('cancel'),'',()=>closeAction(true)],[aw('logout'),'danger',()=>{closeAction(true);accountLogout()}]])}
 async function accountLogout(){
  if(accountBusy||onlineBusy||!accountLinked())return;
  accountBusy=true;accountMessage='';accountRender();
