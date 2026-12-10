@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "944892195609",
+    "project_id": "tafl-club-2e9fb",
+    "storage_bucket": "tafl-club-2e9fb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:944892195609:android:fbf7b9a92e4c3a62f98b88",
+        "android_client_info": {
+          "package_name": "com.taflclub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATx0MW23rhPOX1brEouNP_85RgzRbmC44"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:944892195609:android:cd5d6d8ce3af31aaf98b88",
+        "android_client_info": {
+          "package_name": "com.taflclub.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATx0MW23rhPOX1brEouNP_85RgzRbmC44"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

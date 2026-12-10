@@ -405,3 +405,6 @@ Private versioned cloud records sync offline results, saves, custom games, puzzl
 
 ## 0.20.6.1 — Avatar menu and six-digit public IDs (build 112)
 Avatar menu contains only Choose photo and Remove photo; removing displays the default icon. Friend search accepts names or exact six-digit public IDs, and linked profiles show their permanent randomly assigned ID below the name. IDs are unique aliases, not auth credentials; the previous internal code remains unchanged. Friend search focus outline stays inside the input.
+
+## 0.20.7 — Firebase push transport (build 113)
+Native Android FCM registration and notification channel, permission request, temporary test token copy in Settings. Firebase client config covers production and debug packages. Send a test message via Firebase Console while the app is in the background. Automatic game notifications, device registry, notification routing and scheduled reminders are not yet enabled; no service-account key is in the repository.
