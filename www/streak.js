@@ -48,7 +48,7 @@ function renderStreak(){
   if(today)cell.setAttribute('aria-current','date');
   const weekday=document.createElement('span');weekday.className='streakWeekday';weekday.textContent=streakText('days')[(date.getUTCDay()+6)%7];
   const slot=document.createElement('span');slot.className='streakSlot';slot.setAttribute('aria-hidden','true');
-  if(played){const king=document.createElement('span');king.className='piece '+pieceClass(3);king.innerHTML=pieceIcon(3);slot.append(king)}
+  if(played){const flame=$('streakBtn').querySelector('svg').cloneNode(true);flame.classList.add('streakFlame');slot.append(flame)}
   const number=document.createElement('span');number.className='streakDate';number.textContent=date.getUTCDate();
   cell.append(weekday,slot,number);grid.append(cell);
  }

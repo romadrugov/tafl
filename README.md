@@ -414,3 +414,6 @@ FCM device registration and per-device game/invitation/friend settings; server-s
 
 ## 0.20.8.1 — Full-screen settings and online streak (build 115)
 Settings contain profile and notification subpages. Google sign-in uses the guest transfer flow. Online completed-game days derive from server history, separate from offline ratings. Empty lobby centers creation and join actions. Notification master preference and automatic first-launch permission request.
+
+## 0.20.8.2 — Settings and profile polish (build 116)
+Settings show the app version and localized privacy/terms pages instead of the old About introduction. The notification master switch sets all category preferences together. Profile identity remains above both tabs, public ID copies on tap, and the pencil opens profile settings. Completed streak days use the header flame icon. Legal text is an initial draft for maintainer review.

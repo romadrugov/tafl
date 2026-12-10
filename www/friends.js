@@ -31,10 +31,10 @@ async function onlineCopyId(profile=false){
  catch{if(profile){onlineProfileError='notCopied';onlineRenderProfileId()}else{onlineNotice='notCopied';renderOnline()}}
 }
 function onlinePublicId(p){const id=String(p?.public_id||'');return /^[0-9]{6}$/.test(id)?id:''}
-function onlineRenderProfileId(){const el=$('profilePublicId');if(el){const id=onlinePublicId(onlinePlayer);el.hidden=!id;el.textContent=id?'ID: '+id:''}accountRender()}
+function onlineRenderProfileId(){const el=$('profilePublicId');if(el){const id=onlinePublicId(onlinePlayer);el.hidden=!id;el.textContent=id?'ID: '+id:'';el.setAttribute('aria-label',ow('copyId')+(id?' '+id:''));if(!el.classList.contains('idCopied'))el.title=ow('copyId')}accountRender()}
 function onlineCanAddFriend(){return onlinePlayer?.linked===true||accountLinked()}
 function onlineOpenAccount(){closeOnline();openSettings('profile')}
-function initOnlineFriends(){onlineRenderProfileId()}
+function initOnlineFriends(){const el=$('profilePublicId');el.onclick=async()=>{const id=onlinePublicId(onlinePlayer);if(!id)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(id);else{const input=document.createElement('textarea');input.value=id;input.style.cssText='position:fixed;left:-9999px';document.body.append(input);input.select();const ok=document.execCommand('copy');input.remove();if(!ok)throw Error('COPY')}el.classList.add('idCopied');el.title=ow('copied');setTimeout(()=>{el.classList.remove('idCopied');el.title=ow('copyId')},1200)}catch{el.title=ow('notCopied')}};onlineRenderProfileId()}
 function onlineRenderHubLinks(root){
  const row=onlineEl('div',undefined,'onlineHubLinks');
  const count=onlineFriends.filter(f=>f.incoming&&f.status==='pending').length+onlineInvites.filter(i=>i.incoming&&i.status==='pending').length;

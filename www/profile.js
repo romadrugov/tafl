@@ -27,7 +27,7 @@ function profileSummary(rows){
  return {games:rows.length,ai:ai.length,winRate:ai.length?Math.round(wins/ai.length*100):null,byVariant:Object.fromEntries(builtinModes.map(k=>[k,rows.filter(r=>r.mode===k).length]))};
 }
 function syncProfileLabels(){
- renderRatingBadge();$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileSettingsNameLabel').textContent=pt('name');$('profileAvatarEdit').setAttribute('aria-label',cw('avatar'));$('profileAvatarEdit').title=cw('avatar');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
+ renderRatingBadge();$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileSettingsNameLabel').textContent=pt('name');$('profileAvatarEdit').setAttribute('aria-label',cw('avatar'));$('profileAvatarEdit').title=cw('avatar');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileQuickEdit').setAttribute('aria-label',pt('edit'));$('profileQuickEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
  if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
 function setProfileTab(tab){
@@ -75,7 +75,7 @@ function closeProfile(){if(!$('profileEditModal').hidden)closeProfileEdit();$('s
 function initProfile(){
  localProfile=loadProfile();initProfileRatings();$('profileOverviewTab').onclick=()=>setProfileTab('overview');$('profileStatsTab').onclick=()=>setProfileTab('statistics');
  const profileKeys=['overview','statistics'],profileButtons=['profileOverviewTab','profileStatsTab'];for(const id of profileButtons)$(id).onkeydown=ev=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;ev.preventDefault();const i=ev.key==='Home'?0:ev.key==='End'?1:(profileKeys.indexOf(profileTab)+1)%2;setProfileTab(profileKeys[i]);$(profileButtons[i]).focus()};
- $('profileEdit').onclick=openProfileEdit;$('profileEditClose').onclick=closeProfileEdit;$('profileEditModal').onclick=ev=>{if(ev.target===$('profileEditModal'))closeProfileEdit()};
+ $('profileQuickEdit').onclick=()=>openSettings('profile');$('profileEdit').onclick=openProfileEdit;$('profileEditClose').onclick=closeProfileEdit;$('profileEditModal').onclick=ev=>{if(ev.target===$('profileEditModal'))closeProfileEdit()};
  $('profileEditForm').onsubmit=ev=>{ev.preventDefault();const next={...localProfile,name:$('profileEditInput').value.trim().slice(0,32)};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next))}catch{$('profileEditError').textContent=pt('saveError');$('profileEditError').hidden=false;return}localProfile=next;renderProfile();closeProfileEdit();cloudSchedule();if(onlineSession||onlineStored())onlineRpc('profile').then(p=>{onlinePlayer=p;onlineRenderProfileId()}).catch(()=>{})};
 }
 
