@@ -29,7 +29,7 @@ async function onlineCopyId(profile=false){
  catch{if(profile){onlineProfileError='notCopied';onlineRenderProfileId()}else{onlineNotice='notCopied';renderOnline()}}
 }
 function onlineRenderProfileId(){
- const root=$('profileOnlineId');if(!root)return;
+ accountRender();const root=$('profileOnlineId');if(!root)return;
  root.replaceChildren();
  const group=onlineEl('div',undefined,'profileOnlineIdText');group.append(onlineEl('small',ow('playerId')),onlineEl('strong',onlinePlayer?onlineFormatId(onlinePlayer.code):'—'));root.append(group);
  const b=onlineBtn(onlinePlayer?ow('copyId'):ow('showId'),async()=>{

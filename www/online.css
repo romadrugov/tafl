@@ -81,3 +81,5 @@
 #onlineContent .onlineReplayFooter .onlineInviteInline{gap:4px}
 #onlineContent .onlineReplayFooter .onlineInviteInline>strong{font-size:12px}
 @media(orientation:landscape) and (min-width:500px){#onlinePage[data-view=archiveGame] #onlineContent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:12px}.onlineReplaySummary{grid-column:1/-1}.onlineReplayBoardSlot{grid-column:1;grid-row:2;min-height:0}.onlineReplayFooter{grid-column:2;grid-row:2;align-self:center}.onlineReplayTools{flex-wrap:wrap}.onlineReplayTools>button{flex-basis:45%}}
+
+.profileAccount{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}.profileAccount .accountStatus{font-size:15px}.profileAccount small{font-size:12px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}.profileAccount button{min-height:44px;font-size:14px}.profileAccount .accountMessage{color:var(--text);font-weight:650}

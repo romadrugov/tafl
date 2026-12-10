@@ -39,7 +39,7 @@ function setProfileTab(tab){
  $('statsPage').querySelector('.statsScroll').scrollTop=0;
 }
 function renderProfile(){
- if(!localProfile)return;const rows=readResults(),summary=profileSummary(rows),rating=ratingSummary(rows);
+ if(!localProfile)return;accountRender();const rows=readResults(),summary=profileSummary(rows),rating=ratingSummary(rows);
  $('profileName').textContent=localProfile.name||pt('player');$('profileRatingLabel').textContent=pt('rating');$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';
  const puzzles=puzzleHistory(proceduralStore.ledger),lastPuzzle=puzzles.at(-1),pd=$('profilePuzzleRatingDelta');
  $('profilePuzzleRatingLabel').textContent=prw('rating');$('profilePuzzleRatingValue').textContent=String(proceduralRating());pd.hidden=!lastPuzzle;pd.textContent=lastPuzzle?ratingSign(lastPuzzle.delta):'';pd.className=lastPuzzle?(lastPuzzle.delta>0?'statWin':lastPuzzle.delta<0?'statLoss':'statDraw'):'';

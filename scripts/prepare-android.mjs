@@ -4,7 +4,7 @@ const run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit',shell:process.platf
 const edit=(p,f)=>writeFileSync(p,f(readFileSync(p,'utf8')));
 mkdirSync('dist',{recursive:true});
 cpSync('www','dist',{recursive:true});
-edit('dist/index.html',html=>html.replace('href="icon.png"','href="icon.svg"').replaceAll('0.6.5','0.20.4.2').replace('</style>',`
+edit('dist/index.html',html=>html.replace('href="icon.png"','href="icon.svg"').replaceAll('0.6.5','0.20.5').replace('</style>',`
 /* Capacitor 8 SystemBars safe area fallback for older Android WebViews. */
 :root{--tafl-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--tafl-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--tafl-left:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--tafl-right:var(--safe-area-inset-right,env(safe-area-inset-right,0px))}
 body{padding:var(--tafl-top) var(--tafl-right) var(--tafl-bottom) var(--tafl-left);background-color:var(--bg)}
@@ -15,7 +15,7 @@ main.inGame{min-height:calc(100dvh - var(--tafl-top) - var(--tafl-bottom))}
 if(!existsSync('android'))run('npx',['cap','add','android']);
 if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))throw new Error('Generated Android project has stale package ID; remove generated android/ and regenerate.');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 108').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.4.2"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 109').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.5"'));
 // Test variant installs beside the production app and never overwrites existing saves.
 edit('android/app/build.gradle',s=>s.includes('applicationIdSuffix')?s:s.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug { applicationIdSuffix ".test" }'));
 mkdirSync('android/app/src/debug',{recursive:true});
@@ -63,5 +63,50 @@ edit('android/app/src/main/AndroidManifest.xml',s=>{
  const manifest=s.replace(/android:icon="[^"]*"/,'android:icon="@mipmap/tafl_launcher"').replace(/android:roundIcon="[^"]*"/,'android:roundIcon="@mipmap/tafl_launcher_round"');
  if(!manifest.includes('android:icon="@mipmap/tafl_launcher"')||!manifest.includes('android:roundIcon="@mipmap/tafl_launcher_round"'))throw Error('Missing launcher icon manifest attributes');
  return manifest;
+});
+// The system browser handles Google OAuth. Debug and release use distinct callback schemes.
+const javaDir='android/app/src/main/java/com/taflclub';
+mkdirSync(javaDir,{recursive:true});
+writeFileSync(javaDir+'/MainActivity.java',`package com.taflclub;
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+public class MainActivity extends BridgeActivity {
+ @Override public void onCreate(Bundle savedInstanceState) {
+  registerPlugin(TaflAuthBrowser.class);
+  super.onCreate(savedInstanceState);
+ }
+}
+`);
+writeFileSync(javaDir+'/TaflAuthBrowser.java',`package com.taflclub;
+import android.content.Intent;
+import android.net.Uri;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+@CapacitorPlugin(name = "TaflAuthBrowser")
+public class TaflAuthBrowser extends Plugin {
+ @PluginMethod public void open(PluginCall call) {
+  try {
+   Uri uri = Uri.parse(call.getString("url", ""));
+   String host = uri.getHost();
+   if (!"https".equals(uri.getScheme()) || !("accounts.google.com".equals(host) || "nzwzqodtaizvdvrafdul.supabase.co".equals(host))) {
+    call.reject("Invalid OAuth URL"); return;
+   }
+   getActivity().startActivity(new Intent(Intent.ACTION_VIEW, uri));
+   call.resolve();
+  } catch (Exception e) { call.reject("Cannot open browser"); }
+ }
+}
+`);
+edit('android/app/src/main/AndroidManifest.xml',s=>{
+ if(s.includes('android:host="auth-callback"'))return s;
+ if(!s.includes('</activity>'))throw Error('Missing main activity');
+ return s.replace('</activity>',`<intent-filter>
+  <action android:name="android.intent.action.VIEW"/>
+  <category android:name="android.intent.category.DEFAULT"/>
+  <category android:name="android.intent.category.BROWSABLE"/>
+  <data android:scheme="\${applicationId}" android:host="auth-callback"/>
+ </intent-filter></activity>`);
 });
 console.log('Capacitor Android project prepared');

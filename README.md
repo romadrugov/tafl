@@ -393,3 +393,6 @@ Multiple independent active rooms, specific room ID for reads, moves and closing
 
 ## 0.20.4.2 — Final online UI polish (build 108)
 Separated turn indicator from piece count, titled scrollable active-games list and bottom-anchored lobby actions, responsive replay board with compact summary and controls, shared confirmation sheet for closing waiting rooms. No server changes. UI regression checks for the lobby, replay at 390×790 and 360×640, and cancellation/confirmation of room closure.
+
+## 0.20.5 — Optional Google account linking (build 109)
+Preserves existing anonymous user ID using OAuth identity linking with PKCE, separate explicit login and local sign-out, profile status and account conflict protection. Android opens the system browser and handles app callbacks. Requires Google web OAuth client, Supabase Google provider and manual linking enabled, exact redirect URLs com.taflclub://auth-callback and com.taflclub.test://auth-callback. Offline progress remains local. End-to-end Google authorization requires real provider configuration; CI uses simulated OAuth.

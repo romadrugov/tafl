@@ -41,7 +41,7 @@ async function onlineAuth(force=false){
    data=await onlineFetch('/auth/v1/token?grant_type=refresh_token',{refresh_token:old.refresh_token});
   }else{data=await onlineFetch('/auth/v1/signup',{data:{}})}
   if(!data?.access_token||!data?.refresh_token)throw Error('AUTH_REQUIRED');
-  return onlineSave({access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)});
+  if(data.user?.id)accountUser=data.user;return onlineSave({access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)});
  })();try{return await onlineAuthTask}finally{onlineAuthTask=null}
 }
 async function onlineRpc(action,payload={}){
