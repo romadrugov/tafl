@@ -27,7 +27,7 @@ const streakWords={
  es:{title:'Racha diaria',current:'Racha actual',best:'Récord',week:'Últimos 7 días',played:'Jugado',today:'Hoy',days:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']}
 };
 const streakText=k=>(streakWords[lang]||streakWords.en)[k];
-const streakLocale=()=>({en:'en-US',ru:'ru-RU',es:'es-AR'}[lang]||'en-US');
+const streakLocale=()=>({en:'en-US',ru:'ru-RU',es:'es-AR'}[lang]||lang);
 let streakLastDay=null;
 function streakWeek(info){return Array.from({length:7},(_,i)=>{const day=info.today-6+i;return {day,date:new Date(day*STREAK_DAY),played:info.days.has(day),today:day===info.today}})}
 function renderStreak(){

@@ -423,3 +423,6 @@ Grouped settings with shared icons and theme-aware surfaces, branded About with 
 
 ## 0.20.8.4 — Website and account request links (build 118)
 About links to the official localized website, and profile settings provide a discoverable account-deletion request link to the localized public page. Android opens only the fixed allowed HTTPS destinations in the system browser. This is an email-based request pathway, not automatic account deletion; server-side deletion operations remain to be implemented and tested.
+
+## 0.20.9 — Seven preview interface languages (build 119)
+German, French, Swedish, Norwegian Bokmål, Danish, Polish and Ukrainian are opt-in beta languages. Shared core labels with English fallback. Detailed rules, tutorial prose, legal documents, server push messages, website and store localization are still pending. Existing EN/ES/RU are unchanged. Added UI language selection coverage.

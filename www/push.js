@@ -18,7 +18,7 @@ async function pushRpc(action,payload,session){
 async function pushSync(force=false){
  if(pushSignout||!pushToken||!pushPackage||!onlineStored())return false;
  if(pushSyncTask)return pushSyncTask;
- const token=pushToken,p=pushPrefs(),prefs={games:p.enabled&&p.games,invitations:p.enabled&&p.invitations,friends:p.enabled&&p.friends},pack=pushPackage,locale=lang;
+ const token=pushToken,p=pushPrefs(),prefs={games:p.enabled&&p.games,invitations:p.enabled&&p.invitations,friends:p.enabled&&p.friends},pack=pushPackage,locale=TAFL_PREVIEW_LOCALES.includes(lang)?'en':lang;
  pushSyncTask=(async()=>{try{
   const session=await onlineAuth();if(pushSignout||pushToken!==token)return false;
   const key=[session.access_token,token,pack,locale,JSON.stringify(prefs)].join('|');
