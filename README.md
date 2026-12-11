@@ -446,3 +446,6 @@ Fix missing localization scripts in the isolated smoke-test context. Run the exi
 
 ## 0.20.10 — Landscape tablet layouts (build 125)
 Dedicated CSS for landscape viewports >=900px wide and >=560px high: gallery cards/grid, setup, solo/online matches, replay, puzzles, tutorial, constructor, profile, settings and rules. Preserve compact phone and existing local two-player layouts. Add browser regression screenshots and geometry checks for representative tablets, including rotation without restarting the game. No gameplay, save format, auth or backend changes.
+
+## 0.20.10.1 — Tablet regression fixture fix (build 126)
+The normal solo game intentionally hides gameActions except during a capture chain. Verify actual player panels and undo/redo controls instead, and wait for the AI to settle before asserting rotation preserves the position. Keep all viewport and overlap checks; no changes to tablet CSS or gameplay.
