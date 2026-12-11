@@ -14,14 +14,14 @@ async function adsUpdate(){
  const bridge=adsBridge();if(!bridge||!adsSlot)return;
  if(adsBusy){adsPending=true;return}
  adsBusy=true;try{
-  const nav=$('bottomNav'),home=adsHome()&&!adsFailed&&adsConsentAllowed!==false;
+  const nav=$('bottomNav'),home=adsHome()&&!adsFailed&&adsConsentAllowed!==false&&!billingOwned;
   if(!home){if(!adsSlot.hidden)adsSlot.hidden=true;if(adsLast!=='hidden'){adsLast='hidden';await bridge.placeBanner({visible:false})}return}
   if(adsSlot.parentElement!==nav.parentElement||adsSlot.nextElementSibling!==nav)nav.before(adsSlot);
   const width=Math.min(480,Math.floor(nav.getBoundingClientRect().width-20)),viewportWidth=document.documentElement.clientWidth;
   if(width<200||innerHeight<420){adsSlot.hidden=true;adsLast='hidden';await bridge.placeBanner({visible:false});return}
   const measureKey=width+':'+viewportWidth+':'+innerHeight;
   if(adsMeasureKey!==measureKey){const result=await bridge.measureBanner({width,viewportWidth});adsMeasureKey=measureKey;adsHeight=Number(result?.height)||0}
-  if(!adsHome()||adsFailed||!adsHeight){adsSlot.hidden=true;adsLast='hidden';await bridge.placeBanner({visible:false});return}
+  if(!adsHome()||adsFailed||!adsHeight||billingOwned||adsConsentAllowed===false){adsSlot.hidden=true;adsLast='hidden';await bridge.placeBanner({visible:false});return}
   adsSlot.style.width=width+'px';adsSlot.style.height=adsHeight+'px';adsSlot.hidden=false;
   const rect=adsSlot.getBoundingClientRect();const data={visible:true,x:rect.left,y:rect.top,width:rect.width,height:rect.height,viewportWidth};const key=JSON.stringify(data);
   if(key!==adsLast){adsLast=key;await bridge.placeBanner(data)}
@@ -29,7 +29,7 @@ async function adsUpdate(){
 }
 function initAds(){
  const bridge=adsBridge();if(!bridge)return;
- adsConsentAllowed=false;adsInitConsent(bridge);
+ adsConsentAllowed=false;billingInit();adsInitConsent(bridge);
  adsSlot=document.createElement('div');adsSlot.id='homeAdSlot';adsSlot.hidden=true;adsSlot.setAttribute('aria-hidden','true');$('bottomNav').before(adsSlot);
  const observer=new MutationObserver(()=>adsSchedule());observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-view','class','aria-current']});
  window.addEventListener('resize',adsSchedule);document.addEventListener('visibilitychange',adsSchedule);window.addEventListener('scroll',adsSchedule,true);
@@ -41,7 +41,7 @@ function adsWord(k){return adsUndoCopy[k]?.[lang]||previewText(k)}
 let adsUndoUsed=0,adsUndoPending=false;
 function adsRestoreUndo(value){adsUndoUsed=Number.isSafeInteger(value)&&value>0?1:0}
 function adsUndoNeedsAd(used,kind,hasRating,native,connected){return kind==='ai'&&!hasRating&&native&&connected&&used>=1}
-function adsWarmUndo(){try{const b=adsBridge();if(b?.prepareRewarded)Promise.resolve(b.prepareRewarded()).catch(()=>{})}catch{}}
+function adsWarmUndo(){if(billingOwned)return;try{const b=adsBridge();if(b?.prepareRewarded)Promise.resolve(b.prepareRewarded()).catch(()=>{})}catch{}}
 // Wait until the native ad has dismissed and the game has actually painted again.
 async function adsAfterReturn(){
  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
@@ -53,7 +53,7 @@ function adsRequestUndo(){
  const bridge=adsBridge(),fromResult=!$('resultModal').hidden,owner=gameId,position=hist.at(-1);
  const stillCurrent=()=>gameId===owner&&hist.at(-1)===position&&!$('game').hidden;
  const apply=(visual=false)=>{if(!stillCurrent()||!historyAllowed()||undoIndex()<0)return;if(opponent==='ai')adsUndoUsed=1;if(fromResult)closeResult();undoMove(visual);adsWarmUndo()};
- if(!adsUndoNeedsAd(adsUndoUsed,opponent,!!matchRating,!!bridge?.showRewardedUndo&&adsConsentAllowed!==false,navigator.onLine!==false)){apply();return}
+ if(!adsUndoNeedsAd(adsUndoUsed,opponent,!!matchRating,!!bridge?.showRewardedUndo&&adsConsentAllowed!==false&&!billingOwned,navigator.onLine!==false)){apply();return}
  const paused=!position.win;if(paused&&!pauseMatch())return;
  if(fromResult)closeResult();
  const cancel=()=>{if(!stillCurrent())return;if(fromResult)openResult()};
@@ -79,6 +79,7 @@ function adsHintEligible(s){return !!(s?.procedural&&s.ratedEligible&&!s.ratedSe
 function adsRequestHint(message=''){
  const s=puzzleSession;if(adsHintPending||!s||s.locked||s.finished||!puzzleHintMove(s))return;
  if(!s.procedural||!s.ratedEligible||s.ratedSettled||s.freeHintUsed||s.assisted){puzzleReveal();return}
+ if(billingOwned&&adsHintEligible(s)){puzzleReveal(true);return}
  const bridge=adsBridge(),canReward=adsHintEligible(s)&&!!bridge?.showRewardedHint&&adsConsentAllowed!==false&&navigator.onLine!==false;
  const stillCurrent=()=>puzzleSession===s&&!$('puzzlePage').hidden&&!s.finished;
  const buttons=[];
@@ -109,11 +110,11 @@ function adsReadPacing(){try{const x=JSON.parse(localStorage.getItem(ADS_PACING_
 function adsWritePacing(s){try{localStorage.setItem(ADS_PACING_KEY,JSON.stringify(s))}catch{}}
 function adsCountPuzzle(s){if(!s?.procedural||!s.finished||!s.p?.id)return;const p=adsReadPacing();if(p.seen.includes(s.p.id))return;p.seen.push(s.p.id);p.seen=p.seen.slice(-2000);p.count=Math.min(ADS_PUZZLES_EVERY,p.count+1);adsWritePacing(p)}
 function adsInterstitialDue(placement,p){return placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY}
-function adsWarmInterstitial(){try{const b=adsBridge();if(b?.prepareInterstitial)Promise.resolve(b.prepareInterstitial()).catch(()=>{})}catch{}}
+function adsWarmInterstitial(){if(billingOwned)return;try{const b=adsBridge();if(b?.prepareInterstitial)Promise.resolve(b.prepareInterstitial()).catch(()=>{})}catch{}}
 function adsBetween(placement,stillCurrent,proceed){
  if(adsInterstitialPending||adsUndoPending||adsHintPending)return;
  const bridge=adsBridge(),p=adsReadPacing();
- if(!bridge?.showInterstitial||adsConsentAllowed===false||navigator.onLine===false||!adsInterstitialDue(placement,p)){if(stillCurrent())proceed();adsWarmInterstitial();return}
+ if(billingOwned||!bridge?.showInterstitial||adsConsentAllowed===false||navigator.onLine===false||!adsInterstitialDue(placement,p)){if(stillCurrent())proceed();adsWarmInterstitial();return}
  adsInterstitialPending=true;
  return (async()=>{
   let result;
@@ -136,3 +137,19 @@ function adsInitConsent(bridge){
  };
  try{Promise.resolve(bridge.addListener('consentState',adsAcceptConsentState)).catch(()=>{});Promise.resolve(bridge.startConsent()).then(adsAcceptConsentState).catch(()=>{})}catch{}
 }
+
+const billingWords={"Remove ads":{"ru":"Убрать рекламу","es":"Quitar anuncios"},"Ads removed":{"ru":"Реклама отключена","es":"Sin anuncios"},"Restore purchases":{"ru":"Восстановить покупки","es":"Restaurar compras"},"One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.":{"ru":"Разовая покупка. Без баннеров и видеорекламы, бесплатная отмена хода и одна рейтинговая подсказка за задачу.","es":"Compra única. Sin banners ni videos, deshacer gratis y una pista con puntuación por problema."},"Purchase unavailable":{"ru":"Покупка недоступна","es":"Compra no disponible"},"Payment pending":{"ru":"Ожидается оплата","es":"Pago pendiente"},"No purchase found":{"ru":"Покупка не найдена","es":"No se encontró ninguna compra"},"Purchase restored":{"ru":"Покупка восстановлена","es":"Compra restaurada"}};
+let billingOwned=false,billingPrice='',billingReady=false,billingPending=false,billingMessage='';
+function billingWord(k){return billingWords[k]?.[lang]||previewText(k)}
+function billingBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflBilling:null}
+function billingRender(){const b=$('settingsRemoveAds');if(!b)return;b.hidden=!billingBridge();b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=billingOwned?'✓':billingPrice}
+function billingAccept(state){if(!state)return;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
+function billingDialog(){
+ const bridge=billingBridge();if(!bridge||billingPending)return;const buttons=[];
+ if(!billingOwned&&billingReady&&billingPrice)buttons.push([billingWord('Remove ads')+' · '+billingPrice,'primary',async()=>{billingPending=true;billingRender();closeAction();try{billingAccept(await bridge.buy())}catch{billingPending=false;billingMessage='error';billingRender()}}]);
+ buttons.push([billingWord('Restore purchases'),'adsFreeHint',async()=>{billingPending=true;billingRender();closeAction();try{billingAccept(await bridge.restore());if(!$('settingsModal').hidden)billingDialog()}catch{billingPending=false;billingMessage='error';billingRender();billingDialog()}}],[t('cancel'),'',()=>closeAction()]);
+ const messages={pending:'Payment pending',empty:'No purchase found',restored:'Purchase restored',error:'Purchase unavailable',setup:'Purchase unavailable',unavailable:'Purchase unavailable'};
+ const desc=billingWord('One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.')+(messages[billingMessage]?'\n\n'+billingWord(messages[billingMessage]):!billingOwned&&!billingReady?'\n\n'+billingWord('Purchase unavailable'):'');
+ showAction(billingWord(billingOwned?'Ads removed':'Remove ads'),desc,buttons);$('actionModal').classList.add('billingDialog');$('closeAction').hidden=true;
+}
+function billingInit(){const bridge=billingBridge();if(!bridge)return;const b=$('settingsRemoveAds');if(b)b.onclick=()=>{billingDialog();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}

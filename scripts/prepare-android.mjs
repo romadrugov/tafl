@@ -17,13 +17,14 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 141').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.4.1"'));
-// Phase 0.21.4.1: compile only the test ad implementation. Production requests are not possible.
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 142').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.5"'));
+// Phase 0.21.5: compile only the test ad implementation. Production requests are not possible.
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
 if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
 edit('android/app/build.gradle',s=>s.includes('com.google.android.gms:play-services-ads:')?s:s.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "com.google.android.gms:play-services-ads:25.5.0"'));
 edit('android/app/build.gradle',s=>s.includes('com.google.android.ump:user-messaging-platform:')?s:s.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "com.google.android.ump:user-messaging-platform:4.0.0"'));
 edit('android/app/src/main/AndroidManifest.xml',s=>s.includes('com.google.android.gms.ads.APPLICATION_ID')?s.replace(/(<meta-data\s+android:name="com.google.android.gms.ads.APPLICATION_ID"\s+android:value=")[^"]+("\s*\/>)/,'$1'+admob.appId+'$2'):s.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'+admob.appId+'"/></application>'));
+edit('android/app/build.gradle',s=>s.includes('com.android.billingclient:billing:')?s:s.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "com.android.billingclient:billing:8.3.0"'));
 // Test variant installs beside the production app and never overwrites existing saves.
 edit('android/app/build.gradle',s=>s.includes('applicationIdSuffix')?s:s.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug { applicationIdSuffix ".test" }'));
 mkdirSync('android/app/src/debug',{recursive:true});
@@ -82,11 +83,15 @@ public class MainActivity extends BridgeActivity {
  @Override public void onCreate(Bundle savedInstanceState) {
   registerPlugin(TaflAuthBrowser.class);
   registerPlugin(TaflAds.class);
+  registerPlugin(TaflBilling.class);
   super.onCreate(savedInstanceState);
  }
 }
 `);
 cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
+const billing=JSON.parse(readFileSync('config/billing.json','utf8'));
+if(billing.productId!=='remove_ads'||!/^[A-Za-z0-9+/=]*$/.test(billing.publicKey))throw Error('Invalid Play Billing config');
+writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey));
 writeFileSync(javaDir+'/TaflAuthBrowser.java',`package com.taflclub;
 import android.content.Intent;
 import android.net.Uri;

@@ -99,7 +99,7 @@ public class TaflAds extends Plugin {
    }catch(Exception e){desired=false;updateVisibility();call.reject("Cannot display test banner");}
   });
  }
- private boolean canRequestAds(){return !destroyed&&consentSettled&&!privacyFormOpen&&consentInformation!=null&&consentInformation.canRequestAds();}
+ private boolean canRequestAds(){return !TaflBilling.owns(getActivity())&&!destroyed&&consentSettled&&!privacyFormOpen&&consentInformation!=null&&consentInformation.canRequestAds();}
  private boolean privacyRequired(){return consentInformation!=null&&consentInformation.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;}
  private JSObject consentState(String status){JSObject data=new JSObject();data.put("status",status);data.put("canRequestAds",canRequestAds());data.put("privacyRequired",privacyRequired());return data;}
  private void publishConsent(){notifyListeners("consentState",consentState("ok"));updateVisibility();}
@@ -225,6 +225,7 @@ public class TaflAds extends Plugin {
    }catch(Exception e){fullScreen=false;updateVisibility();rewardResult(call,"unavailable");}
   });
  }
+ @PluginMethod public void entitlementChanged(PluginCall call){getActivity().runOnUiThread(()->{if(TaflBilling.owns(getActivity()))invalidateAds();else if(canRequestAds()){ensureInitialized();loadRewarded(0);loadRewarded(1);loadInterstitial(0);loadInterstitial(1);}updateVisibility();call.resolve();});}
  @Override protected void handleOnPause(){foreground=false;if(banner!=null){banner.pause();updateVisibility();}}
  @Override protected void handleOnResume(){foreground=true;desired=false;if(banner!=null){banner.resume();updateVisibility();}notifyListeners("bannerResume",new JSObject());loadRewarded(0);loadRewarded(1);loadInterstitial(0);loadInterstitial(1);}
  @Override protected void handleOnDestroy(){destroyed=true;rewardedAds[0]=null;rewardedAds[1]=null;interstitialAds[0]=null;interstitialAds[1]=null;destroyBanner();}
