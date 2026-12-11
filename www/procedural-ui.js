@@ -158,7 +158,7 @@ const puzzleEloWords={en:{peak:'Highest rating',streak:'Best streak',resume:'Con
 const eloWord=k=>(puzzleEloWords[lang]||puzzleEloWords.en)[k];
 function ratingSign(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0'}
 function updateProceduralUI(){
- renderPuzzleDashboard();$('proceduralStart').textContent=proceduralStore.active?eloWord('resume'):previewText(({en:'Solve puzzle',ru:'Решать задачи',es:'Resolver problema'})[lang]||'Solve puzzle');$('proceduralStart').disabled=false;
+ renderPuzzleDashboard();$('proceduralStart').textContent=previewText(({en:'Start puzzle',ru:'Начать задачу',es:'Empezar problema'})[lang]||'Start puzzle');$('proceduralStart').disabled=false;
  $('proceduralCancel').hidden=!proceduralWaiting;$('proceduralCancel').textContent=pw('cancel');
  const showPreparation=proceduralRequest&&!proceduralStore.active;$('proceduralStatus').textContent=showPreparation?pw('working'):'';$('proceduralStatus').hidden=!showPreparation;
 }

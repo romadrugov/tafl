@@ -17,7 +17,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 129').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.11.2"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 130').replace(/versionName\s+["'][^"']+["']/,'versionName "0.20.12"'));
 // Test variant installs beside the production app and never overwrites existing saves.
 edit('android/app/build.gradle',s=>s.includes('applicationIdSuffix')?s:s.replace(/buildTypes\s*\{/, 'buildTypes {\n        debug { applicationIdSuffix ".test" }'));
 mkdirSync('android/app/src/debug',{recursive:true});
@@ -88,6 +88,17 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "TaflAuthBrowser")
 public class TaflAuthBrowser extends Plugin {
+ @PluginMethod public void readRoomClipboard(PluginCall call) {
+  getActivity().runOnUiThread(() -> {
+   try {
+    android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getActivity().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+    android.content.ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
+    CharSequence value = clip == null || clip.getItemCount() == 0 ? "" : clip.getItemAt(0).coerceToText(getActivity());
+    com.getcapacitor.JSObject result = new com.getcapacitor.JSObject();
+    result.put("text", value == null ? "" : value.toString()); call.resolve(result);
+   } catch (Exception e) { call.reject("Cannot read clipboard"); }
+  });
+ }
  @PluginMethod public void openNotificationSettings(PluginCall call) {
   try {
    Intent intent = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);

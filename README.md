@@ -458,3 +458,6 @@ Define locale cases in the smoke test and pass them into its isolated VM context
 
 ## 0.20.11.2 — UI version regression fix (build 129)
 Read the expected version from package.json in both settings and About UI assertions instead of using a stale literal. Preserve all 0.20.11.1 changes.
+
+## 0.20.12 — Profile, About, online and puzzle polish (build 130)
+Remove rating header divider, fix About transitions and website icon, fill streak flames, add native room-code paste and larger family cards. Friends have private synchronized aliases, avatars and a fixed bottom add action. Replay begins at the initial board, requests rematches explicitly, and uses a full-width game log. Puzzle entry says Start puzzle. Update UI regression assertions and translations.
