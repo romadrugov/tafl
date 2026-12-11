@@ -3942,6 +3942,303 @@ const TAFL_PREVIEW_WORDS={
   "En side uden lovligt træk taber. I appen giver tredje forekomst af samme stilling med samme side i trækket remis. I tidspartier taber den der løber tør for tid.",
   "Strona bez legalnego ruchu przegrywa. W aplikacji trzecie wystąpienie identycznej pozycji z tą samą stroną na ruchu oznacza remis. W grach na czas przegrywa ten, komu skończył się czas.",
   "Сторона без дозволеного ходу програє. У застосунку третя поява однакової позиції з тією самою стороною на ході означає нічию. У партіях із часом програє той, у кого він закінчився."
+ ],
+ "Link Google to recover your online profile, friends and games on another device.": [
+  "Verbinde Google, um dein Online-Profil, Freunde und Partien auf einem anderen Gerät wiederherzustellen.",
+  "Associez Google pour retrouver votre profil en ligne, vos amis et vos parties sur un autre appareil.",
+  "Koppla Google för att återställa din onlineprofil, vänner och partier på en annan enhet.",
+  "Koble til Google for å gjenopprette nettprofilen, venner og partier på en annen enhet.",
+  "Tilknyt Google for at gendanne din onlineprofil, venner og partier på en anden enhed.",
+  "Połącz Google, aby odzyskać profil online, znajomych i partie na innym urządzeniu.",
+  "Під’єднай Google, щоб відновити онлайн-профіль, друзів і партії на іншому пристрої."
+ ],
+ "Offline progress stays on this device for now.": [
+  "Offline-Fortschritt bleibt vorerst auf diesem Gerät.",
+  "La progression hors ligne reste pour l’instant sur cet appareil.",
+  "Offlineframsteg stannar tills vidare på denna enhet.",
+  "Frakoblet fremgang blir foreløpig på denne enheten.",
+  "Offlinefremskridt bliver indtil videre på denne enhed.",
+  "Postęp offline na razie pozostaje na tym urządzeniu.",
+  "Офлайн-прогрес поки залишається на цьому пристрої."
+ ],
+ "Link Google": [
+  "Google verbinden",
+  "Associer Google",
+  "Koppla Google",
+  "Koble til Google",
+  "Tilknyt Google",
+  "Połącz Google",
+  "Під’єднати Google"
+ ],
+ "Sign in to another account?": [
+  "Bei einem anderen Konto anmelden?",
+  "Se connecter à un autre compte ?",
+  "Logga in på ett annat konto?",
+  "Logge inn på en annen konto?",
+  "Log ind på en anden konto?",
+  "Zalogować się na inne konto?",
+  "Увійти до іншого облікового запису?"
+ ],
+ "Your current guest online profile will not be merged. Only continue if you want to switch to an existing account. Offline progress stays on this device.": [
+  "Dein aktuelles Gast-Onlineprofil wird nicht zusammengeführt. Fahre nur fort, wenn du zu einem bestehenden Konto wechseln willst. Offline-Fortschritt bleibt auf diesem Gerät.",
+  "Votre profil invité en ligne actuel ne sera pas fusionné. Continuez uniquement pour passer à un compte existant. La progression hors ligne reste sur cet appareil.",
+  "Din nuvarande gästprofil online slås inte ihop. Fortsätt bara om du vill byta till ett befintligt konto. Offlineframsteg stannar på enheten.",
+  "Din nåværende gjesteprofil på nett slås ikke sammen. Fortsett bare hvis du vil bytte til en eksisterende konto. Frakoblet fremgang blir på enheten.",
+  "Din nuværende online-gæsteprofil sammenflettes ikke. Fortsæt kun hvis du vil skifte til en eksisterende konto. Offlinefremskridt bliver på enheden.",
+  "Bieżący profil gościa online nie zostanie scalony. Kontynuuj tylko, jeśli chcesz przełączyć się na istniejące konto. Postęp offline pozostaje na urządzeniu.",
+  "Поточний гостьовий онлайн-профіль не буде об’єднано. Продовжуй лише якщо хочеш перейти до наявного облікового запису. Офлайн-прогрес залишається на пристрої."
+ ],
+ "Finish signing in in your browser.": [
+  "Schließe die Anmeldung im Browser ab.",
+  "Terminez la connexion dans votre navigateur.",
+  "Slutför inloggningen i webbläsaren.",
+  "Fullfør innloggingen i nettleseren.",
+  "Fuldfør login i browseren.",
+  "Dokończ logowanie w przeglądarce.",
+  "Заверши вхід у браузері."
+ ],
+ "Cancel sign-in": [
+  "Anmeldung abbrechen",
+  "Annuler la connexion",
+  "Avbryt inloggning",
+  "Avbryt innlogging",
+  "Annuller login",
+  "Anuluj logowanie",
+  "Скасувати вхід"
+ ],
+ "Google account connected.": [
+  "Google-Konto verbunden.",
+  "Compte Google associé.",
+  "Google-kontot är kopplat.",
+  "Google-kontoen er tilkoblet.",
+  "Google-kontoen er tilknyttet.",
+  "Konto Google połączone.",
+  "Обліковий запис Google під’єднано."
+ ],
+ "This Google account is already connected to another profile. Your current account has not changed.": [
+  "Dieses Google-Konto ist bereits mit einem anderen Profil verbunden. Dein aktuelles Konto wurde nicht geändert.",
+  "Ce compte Google est déjà associé à un autre profil. Votre compte actuel n’a pas changé.",
+  "Detta Google-konto är redan kopplat till en annan profil. Ditt nuvarande konto har inte ändrats.",
+  "Denne Google-kontoen er allerede koblet til en annen profil. Din nåværende konto er ikke endret.",
+  "Denne Google-konto er allerede tilknyttet en anden profil. Din nuværende konto er ikke ændret.",
+  "To konto Google jest już połączone z innym profilem. Twoje bieżące konto nie uległo zmianie.",
+  "Цей обліковий запис Google уже під’єднано до іншого профілю. Твій поточний запис не змінено."
+ ],
+ "Could not connect Google. Your current account has not changed.": [
+  "Google konnte nicht verbunden werden. Dein aktuelles Konto wurde nicht geändert.",
+  "Impossible d’associer Google. Votre compte actuel n’a pas changé.",
+  "Kunde inte koppla Google. Ditt nuvarande konto har inte ändrats.",
+  "Kunne ikke koble til Google. Din nåværende konto er ikke endret.",
+  "Kunne ikke tilknytte Google. Din nuværende konto er ikke ændret.",
+  "Nie udało się połączyć Google. Twoje bieżące konto nie uległo zmianie.",
+  "Не вдалося під’єднати Google. Твій поточний запис не змінено."
+ ],
+ "Google sign-in is not configured yet.": [
+  "Google-Anmeldung ist noch nicht eingerichtet.",
+  "La connexion Google n’est pas encore configurée.",
+  "Google-inloggning är inte konfigurerad än.",
+  "Google-innlogging er ikke konfigurert ennå.",
+  "Google-login er ikke konfigureret endnu.",
+  "Logowanie przez Google nie jest jeszcze skonfigurowane.",
+  "Вхід через Google ще не налаштовано."
+ ],
+ "Google sign-in is available in the Android app.": [
+  "Google-Anmeldung ist in der Android-App verfügbar.",
+  "La connexion Google est disponible dans l’application Android.",
+  "Google-inloggning finns i Android-appen.",
+  "Google-innlogging er tilgjengelig i Android-appen.",
+  "Google-login er tilgængeligt i Android-appen.",
+  "Logowanie Google jest dostępne w aplikacji Android.",
+  "Вхід через Google доступний у застосунку Android."
+ ],
+ "Sign-in expired. Please try again.": [
+  "Anmeldung abgelaufen. Bitte versuche es erneut.",
+  "Connexion expirée. Réessayez.",
+  "Inloggningen har gått ut. Försök igen.",
+  "Innloggingen er utløpt. Prøv igjen.",
+  "Login er udløbet. Prøv igen.",
+  "Logowanie wygasło. Spróbuj ponownie.",
+  "Термін входу минув. Спробуй знову."
+ ],
+ "Sign out?": [
+  "Abmelden?",
+  "Se déconnecter ?",
+  "Logga ut?",
+  "Logge ut?",
+  "Logge ud?",
+  "Wylogować się?",
+  "Вийти з облікового запису?"
+ ],
+ "You can restore this online account by signing in with Google. Offline progress stays on this device.": [
+  "Du kannst dieses Online-Konto durch Anmeldung mit Google wiederherstellen. Offline-Fortschritt bleibt auf diesem Gerät.",
+  "Vous pouvez retrouver ce compte en ligne en vous connectant avec Google. La progression hors ligne reste sur cet appareil.",
+  "Du kan återställa detta onlinekonto genom att logga in med Google. Offlineframsteg stannar på enheten.",
+  "Du kan gjenopprette denne nettkontoen ved å logge inn med Google. Frakoblet fremgang blir på enheten.",
+  "Du kan gendanne denne onlinekonto ved at logge ind med Google. Offlinefremskridt bliver på enheden.",
+  "Możesz odzyskać to konto online, logując się przez Google. Postęp offline pozostaje na urządzeniu.",
+  "Можна відновити цей онлайн-обліковий запис, увійшовши через Google. Офлайн-прогрес залишається на пристрої."
+ ],
+ "Check account": [
+  "Konto prüfen",
+  "Vérifier le compte",
+  "Kontrollera konto",
+  "Kontroller konto",
+  "Kontrollér konto",
+  "Sprawdź konto",
+  "Перевірити обліковий запис"
+ ],
+ "Could not open the website. Visit taflclub.com in your browser.": [
+  "Website konnte nicht geöffnet werden. Besuche taflclub.com im Browser.",
+  "Impossible d’ouvrir le site. Rendez-vous sur taflclub.com dans votre navigateur.",
+  "Kunde inte öppna webbplatsen. Besök taflclub.com i webbläsaren.",
+  "Kunne ikke åpne nettstedet. Besøk taflclub.com i nettleseren.",
+  "Kunne ikke åbne hjemmesiden. Besøg taflclub.com i browseren.",
+  "Nie udało się otworzyć strony. Odwiedź taflclub.com w przeglądarce.",
+  "Не вдалося відкрити сайт. Відвідай taflclub.com у браузері."
+ ],
+ "Cloud sync": [
+  "Cloud-Synchronisierung",
+  "Synchronisation cloud",
+  "Molnsynkronisering",
+  "Skysynkronisering",
+  "Skysynkronisering",
+  "Synchronizacja w chmurze",
+  "Хмарна синхронізація"
+ ],
+ "Synced": [
+  "Synchronisiert",
+  "Synchronisé",
+  "Synkroniserat",
+  "Synkronisert",
+  "Synkroniseret",
+  "Zsynchronizowano",
+  "Синхронізовано"
+ ],
+ "Syncing…": [
+  "Synchronisierung…",
+  "Synchronisation…",
+  "Synkroniserar…",
+  "Synkroniserer…",
+  "Synkroniserer…",
+  "Synchronizacja…",
+  "Синхронізація…"
+ ],
+ "Sync unavailable. Local data is safe.": [
+  "Synchronisierung nicht verfügbar. Lokale Daten sind sicher.",
+  "Synchronisation indisponible. Les données locales sont en sécurité.",
+  "Synkronisering är inte tillgänglig. Lokala data är säkra.",
+  "Synkronisering er utilgjengelig. Lokale data er trygge.",
+  "Synkronisering er ikke tilgængelig. Lokale data er sikre.",
+  "Synchronizacja niedostępna. Dane lokalne są bezpieczne.",
+  "Синхронізація недоступна. Локальні дані в безпеці."
+ ],
+ "A concurrent edit was kept in a local recovery copy.": [
+  "Eine gleichzeitige Änderung wurde in einer lokalen Wiederherstellungskopie gespeichert.",
+  "Une modification simultanée a été conservée dans une copie locale de récupération.",
+  "En samtidig ändring sparades i en lokal återställningskopia.",
+  "En samtidig endring ble beholdt i en lokal gjenopprettingskopi.",
+  "En samtidig ændring blev gemt i en lokal gendannelseskopi.",
+  "Równoczesną zmianę zachowano w lokalnej kopii odzyskiwania.",
+  "Одночасну зміну збережено в локальній копії відновлення."
+ ],
+ "Sync now": [
+  "Jetzt synchronisieren",
+  "Synchroniser maintenant",
+  "Synkronisera nu",
+  "Synkroniser nå",
+  "Synkronisér nu",
+  "Synchronizuj teraz",
+  "Синхронізувати зараз"
+ ],
+ "Change avatar": [
+  "Avatar ändern",
+  "Modifier l’avatar",
+  "Byt avatar",
+  "Bytt avatar",
+  "Skift avatar",
+  "Zmień awatar",
+  "Змінити аватар"
+ ],
+ "Could not load that image.": [
+  "Bild konnte nicht geladen werden.",
+  "Impossible de charger cette image.",
+  "Kunde inte läsa in bilden.",
+  "Kunne ikke laste bildet.",
+  "Kunne ikke indlæse billedet.",
+  "Nie udało się wczytać obrazu.",
+  "Не вдалося завантажити зображення."
+ ],
+ "Sign in and merge progress": [
+  "Anmelden und Fortschritt zusammenführen",
+  "Se connecter et fusionner la progression",
+  "Logga in och slå ihop framsteg",
+  "Logg inn og slå sammen fremgang",
+  "Log ind og sammenflet fremskridt",
+  "Zaloguj się i scal postępy",
+  "Увійти й об’єднати прогрес"
+ ],
+ "If Google already has an account, sign in to it and merge your guest games, friends and local progress.": [
+  "Wenn bereits ein Google-Konto besteht, melde dich dort an und führe Gastpartien, Freunde und lokalen Fortschritt zusammen.",
+  "Si un compte Google existe déjà, connectez-vous-y pour fusionner les parties invité, les amis et la progression locale.",
+  "Om det redan finns ett Google-konto, logga in och slå ihop gästpartier, vänner och lokala framsteg.",
+  "Hvis en Google-konto allerede finnes, logg inn og slå sammen gjestepartier, venner og lokal fremgang.",
+  "Hvis der allerede findes en Google-konto, log ind og sammenflet gæstepartier, venner og lokale fremskridt.",
+  "Jeśli konto Google już istnieje, zaloguj się i scal partie gościa, znajomych oraz postęp lokalny.",
+  "Якщо обліковий запис Google уже існує, увійди й об’єднай гостьові партії, друзів і локальний прогрес."
+ ],
+ "Merge guest progress?": [
+  "Gastfortschritt zusammenführen?",
+  "Fusionner la progression invité ?",
+  "Slå ihop gästframsteg?",
+  "Slå sammen gjestefremgang?",
+  "Sammenflet gæstefremskridt?",
+  "Scalić postęp gościa?",
+  "Об’єднати гостьовий прогрес?"
+ ],
+ "Your guest games and friends will be transferred to the selected Google account. Local progress will be combined with its cloud history.": [
+  "Deine Gastpartien und Freunde werden auf das gewählte Google-Konto übertragen. Lokaler Fortschritt wird mit dessen Cloud-Verlauf zusammengeführt.",
+  "Vos parties invité et amis seront transférés vers le compte Google choisi. La progression locale sera fusionnée avec son historique cloud.",
+  "Dina gästpartier och vänner överförs till valt Google-konto. Lokala framsteg slås ihop med dess molnhistorik.",
+  "Gjestepartiene og vennene dine overføres til valgt Google-konto. Lokal fremgang slås sammen med skyhistorikken.",
+  "Dine gæstepartier og venner overføres til den valgte Google-konto. Lokale fremskridt sammenflettes med dens skyhistorik.",
+  "Partie gościa i znajomi zostaną przeniesieni na wybrane konto Google. Postęp lokalny zostanie scalony z historią w chmurze.",
+  "Гостьові партії й друзі буде перенесено до вибраного облікового запису Google. Локальний прогрес буде об’єднано з його хмарною історією."
+ ],
+ "Could not merge accounts. Your current session has not changed.": [
+  "Konten konnten nicht zusammengeführt werden. Deine aktuelle Sitzung wurde nicht geändert.",
+  "Impossible de fusionner les comptes. Votre session actuelle n’a pas changé.",
+  "Kunde inte slå ihop konton. Din nuvarande session har inte ändrats.",
+  "Kunne ikke slå sammen kontoer. Din nåværende økt er ikke endret.",
+  "Kunne ikke sammenflette konti. Din nuværende session er ikke ændret.",
+  "Nie udało się scalić kont. Bieżąca sesja nie uległa zmianie.",
+  "Не вдалося об’єднати облікові записи. Поточний сеанс не змінено."
+ ],
+ "Link Google to enable cloud sync.": [
+  "Verbinde Google, um die Cloud-Synchronisierung zu aktivieren.",
+  "Associez Google pour activer la synchronisation cloud.",
+  "Koppla Google för att aktivera molnsynkronisering.",
+  "Koble til Google for å aktivere skysynkronisering.",
+  "Tilknyt Google for at aktivere skysynkronisering.",
+  "Połącz Google, aby włączyć synchronizację w chmurze.",
+  "Під’єднай Google, щоб увімкнути хмарну синхронізацію."
+ ],
+ "Could not open the email app": [
+  "E-Mail-App konnte nicht geöffnet werden",
+  "Impossible d’ouvrir l’application de messagerie",
+  "Kunde inte öppna e-postappen",
+  "Kunne ikke åpne e-postappen",
+  "Kunne ikke åbne e-mailappen",
+  "Nie udało się otworzyć aplikacji pocztowej",
+  "Не вдалося відкрити поштовий застосунок"
+ ],
+ "Copy test token": [
+  "Testtoken kopieren",
+  "Copier le jeton de test",
+  "Kopiera testtoken",
+  "Kopier testtoken",
+  "Kopiér testtoken",
+  "Kopiuj token testowy",
+  "Копіювати тестовий токен"
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
