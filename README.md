@@ -506,3 +506,7 @@ The Play Console Digital Asset Links panel now shows com.taflclub with the same 
 
 ## 0.21.5.1 — First Play internal bundle (build 143)
 Version-only rebuild for the first Google Play internal release after importing the existing app signing key. Version code 142 was already used in Play Console. No gameplay, billing, ads or privacy changes; existing signing identity and test ad configuration retained.
+
+
+## 0.21.6 — Automated internal Google Play releases (build 144)
+After successful main-branch tests, signing and GitHub prerelease, a separate serialized job downloads the same signed AAB, verifies checksums, and uses short-lived WIF authentication to upload and commit only the internal track for com.taflclub. No production, open or closed track writes; no live ads. Already served builds are skipped, unfinished releases and conflicting codes fail closed. Includes mocked publisher regression tests. The Billing public key supplied by the owner is included; remove_ads product and purchase QA remain pending. First actual API write and Play availability require verification. Do not edit Play Console concurrently with a publishing run.
