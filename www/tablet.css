@@ -1,0 +1,123 @@
+/* Landscape tablet layout. The portrait and compact landscape phone layouts
+   remain unchanged, including the rotated local two-player seats. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 560px) {
+ :root { --tablet-width: 1280px; --tablet-gap: clamp(16px, 2vw, 28px); }
+ main:not(.localGame) { width:100%; max-width:var(--tablet-width); padding-inline:var(--tablet-gap); }
+ main:not(.inGame):not(.setupOpen):has(#bottomNav:not([hidden])) { padding-inline:var(--tablet-gap); gap:14px; }
+ main:not(.inGame) #brandHeader { flex-shrink:0; }
+ #bottomNav, #puzzlePage .bottomNav { width:min(100%,680px); max-width:680px; align-self:center; margin-inline:auto; flex-shrink:0; }
+ #bottomNav button { flex-direction:row; justify-content:center; gap:10px; min-height:48px; font-size:14px; }
+ /* Gallery: retain the selected cards/grid mode and native horizontal snap. */
+ main:not(.inGame):not(.setupOpen):has(#galleryStage:not([hidden])) #menu { flex:1 1 0; min-height:0; overflow:hidden; }
+ #galleryStage:not([hidden]) { flex:1 1 0; min-height:0; overflow:hidden; justify-content:flex-start; }
+ #galleryStage:not(.gridView) #variants { flex:1 1 0; min-height:0; align-items:center; padding-inline:0; scroll-padding-inline:0; overflow-y:auto; gap:16px; }
+ #variants:not(.galleryGrid) .slide { flex:0 0 calc((100% - 16px)/2); max-width:none; align-self:center; padding:16px; gap:12px; max-height:100%; overflow:auto; }
+ #variants:not(.galleryGrid) .slide .preview { width:min(100%,270px,30dvh); }
+ #variants.galleryGrid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+ #variants.galleryGrid .slide { padding:14px; }
+ #galleryStage .galleryFilters { max-width:520px; }
+ #galleryStage .galleryToolbar { gap:16px; }
+ /* Match setup: preview left, configurable controls right, persistent action. */
+ main.setupOpen { height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px)); min-height:0; overflow:hidden; padding-block:16px; }
+ main.setupOpen #menu, main.setupOpen #setupStage { min-height:0; overflow:hidden; }
+ #setupScroll { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); align-items:start; gap:var(--tablet-gap); padding:4px 3px 12px; }
+ #setupPreview { position:sticky; top:0; align-self:start; display:grid; place-items:center; min-width:0; padding:20px; }
+ #setupScroll #setupPreview .preview { width:min(100%,440px,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 200px)); margin:0; }
+ #setupCard { width:100%; min-width:0; max-width:none; padding:16px; }
+ #setupActions { width:min(100%,680px); align-self:center; }
+ #setupCard .chip { overflow-wrap:anywhere; }
+ /* Solo match: full-height board with status and players in a side panel. */
+ main.inGame:not(.localGame) { max-width:var(--tablet-width); padding:16px var(--tablet-gap); min-height:var(--match-height); }
+ main.inGame:not(.localGame) #game,
+ main.inGame:not(.localGame).resultGame #game {
+   --match-board-width:min(100%,calc(var(--match-height) - 88px),720px);
+   grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);
+   grid-template-rows:auto auto auto minmax(0,1fr);
+   gap:14px var(--tablet-gap); align-items:start; position:relative; overflow:auto;
+ }
+ main.inGame:not(.localGame) #matchUpper, main.inGame:not(.localGame) #matchLower { display:contents; }
+ main.inGame:not(.localGame) .boardWrap { grid-column:1; grid-row:1/5; align-self:center; }
+ main.inGame:not(.localGame) .gameTop { grid-column:2; grid-row:1; min-width:0; }
+ main.inGame:not(.localGame) .gameTop h2 { white-space:normal; overflow-wrap:anywhere; }
+ main.inGame:not(.localGame) .aiTop { grid-column:2; grid-row:2; }
+ main.inGame:not(.localGame) .aiBottom { grid-column:2; grid-row:3; }
+ main.inGame:not(.localGame) .aiSeat,
+ main.inGame:not(.localGame).resultGame .aiSeat { width:100%; min-width:0; }
+ main.inGame:not(.localGame) #gameActions,
+ main.inGame:not(.localGame).resultGame #gameActions { grid-column:2; grid-row:4; width:100%; max-width:none; align-self:end; }
+ main.inGame:not(.localGame) #matchResult:not([hidden]) { grid-column:2; grid-row:4; align-self:start; margin-bottom:12px; }
+ main.inGame:not(.localGame).resultGame #game { grid-template-rows:auto auto auto minmax(100px,1fr) auto; }
+ main.inGame:not(.localGame).resultGame .boardWrap { grid-row:1/6; }
+ main.inGame:not(.localGame).resultGame #gameActions { grid-row:5; }
+ /* Online: use the already-separated match layout, extend its board/room space. */
+ #onlinePage[data-view=game] #onlineContent { grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr); gap:12px var(--tablet-gap); --online-board-width:min(100%,720px,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 105px)); }
+ #onlinePage[data-view=game] .onlineMatchSeat { width:100%; max-width:none; }
+ #onlinePage[data-view=archiveGame] #onlineContent { grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr); gap:12px var(--tablet-gap); }
+ #onlinePage[data-view=archiveGame] .onlineBoardWrap { width:min(100%,660px,max(145px,calc(100cqh - 30px))); }
+ #onlinePage[data-view=hub] #onlineContent { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr); grid-template-rows:auto minmax(0,1fr); gap:16px var(--tablet-gap); }
+ #onlinePage[data-view=hub] #onlineContent > :is(.onlineNotice,.onlineError,.onlineHubLinks) { grid-column:1/-1; }
+ #onlinePage[data-view=hub] .onlineActiveSection { grid-column:1; grid-row:2; min-height:0; }
+ #onlinePage[data-view=hub] #onlineContent .onlineLobbyActions { grid-column:2; grid-row:2; align-self:end; min-width:0; margin:0; }
+ #onlinePage:not([data-view=game]):not([data-view=hub]):not([data-view=archiveGame]) #onlineContent { width:min(100%,880px); margin-inline:auto; }
+ /* Puzzles and course: board on left, readable text and feedback on right. */
+ #puzzlePage > #brandHeader { width:min(calc(100% - 2 * var(--tablet-gap)),var(--tablet-width)); }
+ #puzzleHubView { width:min(100%,1040px); padding-inline:var(--tablet-gap); }
+ #puzzlePage .puzzleHomeScroll { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-content:center; align-items:stretch; gap:var(--tablet-gap); }
+ #puzzlePage .puzzleHomeMetrics { align-content:center; }
+ #puzzlePage .puzzleHomeAction { width:min(100%,680px); align-self:center; }
+ #puzzlePlayView, #puzzleListView, #puzzleJourneyView { width:min(100%,var(--tablet-width)); }
+ #puzzleMatchHeader { width:min(100%,var(--tablet-width)); margin-inline:auto; flex-shrink:0; }
+ #puzzlePlayView .puzzlePlayContent { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; align-content:stretch; gap:12px var(--tablet-gap); padding:12px var(--tablet-gap); }
+ #puzzlePlayView .puzzleBoardSlot { grid-column:1; grid-row:1/4; min-height:0; }
+ #puzzlePlayView #puzzleBoard { width:min(100%,660px,100cqh); }
+ #puzzlePlayView .puzzleIntro { grid-column:2; grid-row:1; align-self:center; min-width:0; overflow:auto; max-height:100%; }
+ #puzzlePlayView #puzzleFeedback { grid-column:2; grid-row:2; height:auto; min-height:36px; overflow:visible; }
+ #puzzleStageReward { grid-column:2; grid-row:3; }
+ #puzzlePlayView .puzzleFooter { padding-inline:var(--tablet-gap); width:min(100%,900px); align-self:center; }
+ #tutorialPage { --lesson-gutter:var(--tablet-gap); }
+ #tutorialPage :is(.tutorialHeader,.tutorialProgressRow,.tutorialFooter,.tutorialContent) { width:min(100%,var(--tablet-width)); max-width:none; }
+ #tutorialPage .tutorialContent { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:12px var(--tablet-gap); padding:12px var(--tablet-gap); align-content:stretch; }
+ #tutorialPage .tutorialBoardSlot { grid-column:1; grid-row:1/3; min-height:0; }
+ #tutorialPage #tutorialBoard { width:min(100%,650px,100cqh); }
+ #tutorialPage .tutorialIntro { grid-column:2; grid-row:1; align-self:center; min-width:0; overflow:auto; max-height:100%; }
+ #tutorialPage .tutorialIntro h3 { font-size:clamp(23px,2.5vw,30px); }
+ #tutorialPage .tutorialIntro p { font-size:16px; line-height:1.5; }
+ #tutorialPage #tutorialFeedback { grid-column:2; grid-row:2; }
+ #tutorialPage:has(#tutorialPlay:not([hidden])) .tutorialContent { display:flex; justify-content:center; align-items:center; }
+ #tutorialPage .tutorialActions { justify-content:flex-end; }
+ #tutorialPage .tutorialActions button { max-width:300px; }
+ /* Editor: keep board visible while scrolling settings and rules. */
+ #constructorScroll { width:min(100%,var(--tablet-width)); display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); grid-template-rows:auto auto auto; align-content:start; align-items:start; gap:16px var(--tablet-gap); padding:12px var(--tablet-gap); }
+ #constructorScroll .constructorBoardSection { grid-column:1; grid-row:1/4; position:sticky; top:0; min-width:0; }
+ #constructorFields { grid-column:2; grid-row:1; min-width:0; }
+ #constructorRules { grid-column:2; grid-row:2; min-width:0; }
+ #constructorActions { grid-column:2; grid-row:3; min-width:0; }
+ #constructorBoard { width:min(100%,500px,max(220px,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 245px))); }
+ #constructorPalette { display:flex; flex-wrap:wrap; width:100%; justify-content:center; }
+ #constructorPage .constructorHead { width:min(100%,var(--tablet-width)); margin-inline:auto; }
+ /* Full-screen secondary pages: wider contents, with independent scroll. */
+ #statsPage>.profileIdentity, #statsPage>.profileTabs { width:min(calc(100% - 2 * var(--tablet-gap)),1040px); }
+ #statsPage .statsScroll { width:min(100%,1080px); padding-inline:var(--tablet-gap); }
+ #profileOverview:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; align-items:start; gap:14px; }
+ #profileOverview > :is(.profileRatingPair,#profileRatingModes,.profileRating,#profileMetrics,#profileVariantsTitle,#profileVariants,.profileHistoryHead,#profileRatingHistory) { grid-column:1/-1; min-width:0; }
+ #profileOverview .profileRatingPair { gap:16px; }
+ #profileMetrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ #statsPage #statsGamePanel .statGrid, #statsPage #statsPuzzlePanel .statGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ #settingsModal .settingsScroll { width:min(100%,1040px); padding-inline:var(--tablet-gap); }
+ #settingsMain:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; align-items:start; gap:18px; }
+ #settingsMain .settingsGroup:nth-of-type(3), #settingsVersion { grid-column:1/-1; }
+ #settingsMain .settingsGroupCard { min-width:0; }
+ #profileSettings, #pushSettings { width:min(100%,800px); margin-inline:auto; }
+ #guidePage .guideScroll { width:min(100%,860px); padding-inline:var(--tablet-gap); }
+ #guidePage .guideScroll.ruleReference { width:min(100%,var(--tablet-width)); }
+ #guidePage .guideRuleList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; }
+ #guidePage .guideRuleList .guideCard { margin:0; min-width:0; }
+ #guidePage .guideRuleList .guideCard p { font-size:15px; line-height:1.5; }
+ #guidePage .guideHead, #statsPage .guideHead, #settingsModal .guideHead { width:min(100%,var(--tablet-width)); margin-inline:auto; flex-shrink:0; }
+ .modal .sheet, #ruleModal .sheet, #puzzleResultModal .sheet { max-height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 32px); overflow:auto; overscroll-behavior:contain; }
+ .modal .resultSheet { width:min(100%,640px); }
+}
+@media (orientation:landscape) and (min-width:1200px) and (min-height:560px) {
+ #variants.galleryGrid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+ #variants:not(.galleryGrid) .slide { flex-basis:calc((100% - 32px)/3); }
+}

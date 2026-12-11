@@ -443,3 +443,6 @@ Localization audit: all nonempty static strings in the 31 shared dictionaries ha
 
 ## 0.20.9.5 — Tutorial test dependency fix (build 124)
 Fix missing localization scripts in the isolated smoke-test context. Run the existing interactive tutorial fixtures for all ten locales (220 exercises and 50 reading screens), checking rendered localized copy. No gameplay or translation changes.
+
+## 0.20.10 — Landscape tablet layouts (build 125)
+Dedicated CSS for landscape viewports >=900px wide and >=560px high: gallery cards/grid, setup, solo/online matches, replay, puzzles, tutorial, constructor, profile, settings and rules. Preserve compact phone and existing local two-player layouts. Add browser regression screenshots and geometry checks for representative tablets, including rotation without restarting the game. No gameplay, save format, auth or backend changes.
