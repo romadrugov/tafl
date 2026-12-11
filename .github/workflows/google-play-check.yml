@@ -1,0 +1,62 @@
+name: Google Play API check
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check read-only access to TAFL Club
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          token = os.environ["PLAY_TOKEN"]
+          if not token:
+              raise SystemExit("No OAuth access token returned")
+          print("WIF authentication: OK (temporary OAuth token acquired)")
+          request = urllib.request.Request(
+              "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.taflclub/reviews?maxResults=1",
+              headers={"Authorization": "Bearer " + token},
+              method="GET",
+          )
+          def summary(message):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write(message + "\n")
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  code = response.status
+              print(f"TAFL Club reviews endpoint: HTTP {code}")
+              summary("### Google Play API check\n- WIF authentication: OK\n- TAFL Club read access: OK\n- No releases, listings or products changed.")
+          except urllib.error.HTTPError as e:
+              try:
+                  error = json.loads(e.read()).get("error", {})
+                  reasons = [x.get("reason", "") for x in error.get("errors", []) if isinstance(x, dict)]
+                  reasons.extend(x.get("reason", "") for x in error.get("details", []) if isinstance(x, dict))
+                  print("API status:", error.get("status", ""), "Reasons:", ", ".join(x for x in reasons if x))
+              except Exception:
+                  pass
+              print(f"TAFL Club reviews endpoint: HTTP {e.code}")
+              summary(f"### Google Play API check\n- WIF authentication: OK\n- TAFL Club read access: HTTP {e.code}\n- The package may not be registered until the first AAB is uploaded, or the app-level permission may be missing.\n- No releases, listings or products changed.")
+              raise SystemExit(1)
+          PY
