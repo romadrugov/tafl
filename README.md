@@ -426,3 +426,6 @@ About links to the official localized website, and profile settings provide a di
 
 ## 0.20.9 — Seven preview interface languages (build 119)
 German, French, Swedish, Norwegian Bokmål, Danish, Polish and Ukrainian are opt-in beta languages. Shared core labels with English fallback. Detailed rules, tutorial prose, legal documents, server push messages, website and store localization are still pending. Existing EN/ES/RU are unchanged. Added UI language selection coverage.
+
+## 0.20.9.1 — Locale startup fix (build 120)
+Initialize preview locales with a complete base dictionary before legacy rule normalization, then rebuild translated copies after all extensions. Remove double translation and report page errors immediately in screenshot CI. Reproduced the original undefined shield error and verified all ten locale lookups in a JS harness with mocked DOM/data; full browser and Android CI still required.
