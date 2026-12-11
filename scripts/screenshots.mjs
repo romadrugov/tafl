@@ -516,7 +516,7 @@ console.log('All 54 localized reference layouts and special piece diagrams verif
  await fp.evaluate(()=>{setup('brandubh');opponent='ai';human=2;level=0;ratedChoice=false;start()});
  await fp.waitForFunction(()=>!busy&&hist.at(-1).log.length===1);const previous=await fp.evaluate(()=>({id:gameId,move:hist.at(-1).log[0].m,key:hist[0].b.join('')+':'+hist[0].turn}));
  await fp.evaluate(()=>{stop();hist.push({...hist.at(-1),win:2,why:'Король спасся'});persist();render()});
- assert.equal(await fp.locator('#newGameAction').textContent(),'Rematch');await fp.locator('#newGameAction').click();
+ assert.equal(await fp.locator('#newGameAction').textContent(),'Play again');await fp.locator('#newGameAction').click();
  assert(await fp.evaluate(old=>gameId!==old.id&&openingAvoid?.key===old.key&&openingAvoid.move.join()===old.move.join()&&e.n===7&&human===2,previous));await fp.waitForFunction(()=>!busy);await fp.evaluate(()=>{stop();menu()});
  // A rated next game uses fresh matchmaking, while casual Rematch above stays unchanged.
  await fp.evaluate(()=>{setup('brandubh');opponent='local';updateMenu();menu();setup('brandubh')});assert.equal(await fp.locator('#opponents [data-value=ai]').getAttribute('aria-pressed'),'true');

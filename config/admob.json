@@ -20,8 +20,12 @@
   "policy": {
     "gamesEvery": 1,
     "puzzlesEvery": 5,
-    "interstitialCooldownSeconds": 180,
+    "interstitialCooldownSeconds": 0,
     "freeUndoPerGame": 1,
     "ratedHintPerPuzzle": 1
+  },
+  "consent": {
+    "sdk": "4.0.0",
+    "requiredBeforeAdRequests": true
   }
 }

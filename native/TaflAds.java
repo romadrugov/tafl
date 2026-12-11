@@ -20,6 +20,9 @@ import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
 @CapacitorPlugin(name="TaflAds")
 public class TaflAds extends Plugin {
  private static final String TEST_BANNER="ca-app-pub-3940256099942544/9214589741";
@@ -32,6 +35,9 @@ public class TaflAds extends Plugin {
  private final boolean[] rewardedLoading=new boolean[2];
  private boolean fullScreen=false, destroyed=false;
  private final long[] rewardedLoadedAt=new long[2], rewardedRetryAt=new long[2];
+ private ConsentInformation consentInformation;
+ private boolean consentStarted=false,consentSettled=false,privacyFormOpen=false;
+ private int consentEpoch=0;
  private AdView banner;
  private int bannerWidth=0;
  private boolean ready=false, initializing=false, requested=false, loaded=false, failed=false, foreground=true, desired=false;
@@ -56,16 +62,16 @@ public class TaflAds extends Plugin {
   if(banner!=null){if(banner.getParent() instanceof ViewGroup)((ViewGroup)banner.getParent()).removeView(banner);banner.destroy();banner=null;}
   loaded=false;requested=false;failed=false;bannerWidth=0;
  }
- private void updateVisibility(){if(banner!=null)banner.setVisibility(loaded&&foreground&&desired&&!fullScreen?View.VISIBLE:View.INVISIBLE);}
+ private void updateVisibility(){if(banner!=null)banner.setVisibility(loaded&&foreground&&desired&&!fullScreen&&canRequestAds()?View.VISIBLE:View.INVISIBLE);}
  private void loadIfReady(){
-  if(!ready||banner==null||requested||failed||!desired||!foreground)return;
+  if(!canRequestAds()||!ready||banner==null||requested||failed||!desired||!foreground)return;
   requested=true;banner.loadAd(new AdRequest.Builder().build());
  }
  @PluginMethod public void placeBanner(PluginCall call) {
   getActivity().runOnUiThread(()->{
    try {
     desired=Boolean.TRUE.equals(call.getBoolean("visible",false));
-    if(!desired){updateVisibility();call.resolve();return;}
+    if(!desired||!canRequestAds()){updateVisibility();call.resolve();return;}
     double scale=scale(call);int w=widthDp(call,scale);
     if(scale<=0||w<200){desired=false;updateVisibility();call.resolve();return;}
     FrameLayout root=getActivity().findViewById(android.R.id.content);
@@ -90,8 +96,41 @@ public class TaflAds extends Plugin {
    }catch(Exception e){desired=false;updateVisibility();call.reject("Cannot display test banner");}
   });
  }
+ private boolean canRequestAds(){return !destroyed&&consentSettled&&!privacyFormOpen&&consentInformation!=null&&consentInformation.canRequestAds();}
+ private boolean privacyRequired(){return consentInformation!=null&&consentInformation.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;}
+ private JSObject consentState(String status){JSObject data=new JSObject();data.put("status",status);data.put("canRequestAds",canRequestAds());data.put("privacyRequired",privacyRequired());return data;}
+ private void publishConsent(){notifyListeners("consentState",consentState("ok"));updateVisibility();}
+ private void invalidateAds(){
+  consentEpoch++;destroyBanner();
+  for(int slot=0;slot<2;slot++){rewardedAds[slot]=null;interstitialAds[slot]=null;rewardedLoading[slot]=false;interstitialLoading[slot]=false;rewardedRetryAt[slot]=0;interstitialRetryAt[slot]=0;}
+ }
+ private void completeConsent(PluginCall call,String status){
+  if(destroyed)return;consentSettled=true;privacyFormOpen=false;publishConsent();
+  if(canRequestAds()){ensureInitialized();loadRewarded(0);loadRewarded(1);loadInterstitial(0);loadInterstitial(1);}
+  call.resolve(consentState(status));
+ }
+ @PluginMethod public void startConsent(PluginCall call){
+  getActivity().runOnUiThread(()->{
+   if(consentStarted){call.resolve(consentState(consentSettled?"ok":"pending"));return;}
+   consentStarted=true;
+   try{
+    consentInformation=UserMessagingPlatform.getConsentInformation(getActivity());
+    consentInformation.requestConsentInfoUpdate(getActivity(),new ConsentRequestParameters.Builder().build(),
+     ()->{if(destroyed)return;privacyFormOpen=true;try{UserMessagingPlatform.loadAndShowConsentFormIfRequired(getActivity(),error->completeConsent(call,error==null?"ok":"error"));}catch(Exception e){completeConsent(call,"error");}},
+     error->completeConsent(call,"error"));
+   }catch(Exception e){completeConsent(call,"error");}
+  });
+ }
+ @PluginMethod public void showPrivacyOptions(PluginCall call){
+  getActivity().runOnUiThread(()->{
+   if(destroyed||!foreground||fullScreen||privacyFormOpen||!privacyRequired()){call.resolve(consentState("error"));return;}
+   privacyFormOpen=true;invalidateAds();publishConsent();
+   try{UserMessagingPlatform.showPrivacyOptionsForm(getActivity(),error->completeConsent(call,error==null?"ok":"error"));}
+   catch(Exception e){completeConsent(call,"error");}
+  });
+ }
  private void ensureInitialized(){
-  if(destroyed||ready||initializing)return;
+  if(destroyed||!canRequestAds()||ready||initializing)return;
   initializing=true;
   MobileAds.initialize(getActivity(),status->getActivity().runOnUiThread(()->{
    if(destroyed)return;
@@ -99,14 +138,14 @@ public class TaflAds extends Plugin {
   }));
  }
  private void loadRewarded(int slot){
-  if(destroyed||!ready||rewardedLoading[slot]||fullScreen||!foreground)return;
+  if(destroyed||!canRequestAds()||!ready||rewardedLoading[slot]||fullScreen||!foreground)return;
   long now=android.os.SystemClock.elapsedRealtime();
   if(rewardedAds[slot]!=null&&now-rewardedLoadedAt[slot]<50*60*1000L)return;
-  rewardedAds[slot]=null;if(now<rewardedRetryAt[slot])return;rewardedLoading[slot]=true;
+  rewardedAds[slot]=null;if(now<rewardedRetryAt[slot])return;rewardedLoading[slot]=true;final int epoch=consentEpoch;
   try{
    RewardedAd.load(getActivity(),TEST_REWARDED,new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
-    @Override public void onAdLoaded(RewardedAd ad){rewardedLoading[slot]=false;if(destroyed)return;rewardedAds[slot]=ad;rewardedLoadedAt[slot]=android.os.SystemClock.elapsedRealtime();}
-    @Override public void onAdFailedToLoad(LoadAdError error){rewardedLoading[slot]=false;rewardedAds[slot]=null;rewardedRetryAt[slot]=android.os.SystemClock.elapsedRealtime()+30000L;}
+    @Override public void onAdLoaded(RewardedAd ad){if(epoch!=consentEpoch)return;rewardedLoading[slot]=false;if(destroyed)return;rewardedAds[slot]=ad;rewardedLoadedAt[slot]=android.os.SystemClock.elapsedRealtime();}
+    @Override public void onAdFailedToLoad(LoadAdError error){if(epoch!=consentEpoch)return;rewardedLoading[slot]=false;rewardedAds[slot]=null;rewardedRetryAt[slot]=android.os.SystemClock.elapsedRealtime()+30000L;}
    });
   }catch(Exception e){rewardedLoading[slot]=false;rewardedRetryAt[slot]=now+30000L;}
  }
@@ -120,7 +159,7 @@ public class TaflAds extends Plugin {
   getActivity().runOnUiThread(()->{
    if(fullScreen){rewardResult(call,"busy");return;}
    try{
-    if(destroyed||!foreground||rewardedAds[slot]==null||android.os.SystemClock.elapsedRealtime()-rewardedLoadedAt[slot]>=50*60*1000L){ensureInitialized();loadRewarded(slot);rewardResult(call,"unavailable");return;}
+    if(destroyed||!canRequestAds()||!foreground||rewardedAds[slot]==null||android.os.SystemClock.elapsedRealtime()-rewardedLoadedAt[slot]>=50*60*1000L){ensureInitialized();loadRewarded(slot);rewardResult(call,"unavailable");return;}
     RewardedAd ad=rewardedAds[slot];rewardedAds[slot]=null;fullScreen=true;updateVisibility();
     final boolean[] earned={false},settled={false};
     java.util.function.Consumer<String> finish=status->{
@@ -135,13 +174,13 @@ public class TaflAds extends Plugin {
   });
  }
  private void loadInterstitial(int slot){
-  if(destroyed||!ready||interstitialLoading[slot]||fullScreen||!foreground)return;
+  if(destroyed||!canRequestAds()||!ready||interstitialLoading[slot]||fullScreen||!foreground)return;
   long now=android.os.SystemClock.elapsedRealtime();
   if(interstitialAds[slot]!=null&&now-interstitialLoadedAt[slot]<50*60*1000L)return;
-  interstitialAds[slot]=null;if(now<interstitialRetryAt[slot])return;interstitialLoading[slot]=true;
+  interstitialAds[slot]=null;if(now<interstitialRetryAt[slot])return;interstitialLoading[slot]=true;final int epoch=consentEpoch;
   try{InterstitialAd.load(getActivity(),TEST_INTERSTITIAL,new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
-   @Override public void onAdLoaded(InterstitialAd ad){interstitialLoading[slot]=false;if(destroyed)return;interstitialAds[slot]=ad;interstitialLoadedAt[slot]=android.os.SystemClock.elapsedRealtime();}
-   @Override public void onAdFailedToLoad(LoadAdError error){interstitialLoading[slot]=false;interstitialAds[slot]=null;interstitialRetryAt[slot]=android.os.SystemClock.elapsedRealtime()+30000L;}
+   @Override public void onAdLoaded(InterstitialAd ad){if(epoch!=consentEpoch)return;interstitialLoading[slot]=false;if(destroyed)return;interstitialAds[slot]=ad;interstitialLoadedAt[slot]=android.os.SystemClock.elapsedRealtime();}
+   @Override public void onAdFailedToLoad(LoadAdError error){if(epoch!=consentEpoch)return;interstitialLoading[slot]=false;interstitialAds[slot]=null;interstitialRetryAt[slot]=android.os.SystemClock.elapsedRealtime()+30000L;}
   });}catch(Exception e){interstitialLoading[slot]=false;interstitialRetryAt[slot]=now+30000L;}
  }
  @PluginMethod public void prepareInterstitial(PluginCall call){
@@ -152,7 +191,7 @@ public class TaflAds extends Plugin {
    int slot="puzzles".equals(call.getString("placement"))?1:0;
    if(fullScreen){rewardResult(call,"busy");return;}
    try{
-    if(destroyed||!foreground||interstitialAds[slot]==null||android.os.SystemClock.elapsedRealtime()-interstitialLoadedAt[slot]>=50*60*1000L){ensureInitialized();loadInterstitial(slot);rewardResult(call,"unavailable");return;}
+    if(destroyed||!canRequestAds()||!foreground||interstitialAds[slot]==null||android.os.SystemClock.elapsedRealtime()-interstitialLoadedAt[slot]>=50*60*1000L){ensureInitialized();loadInterstitial(slot);rewardResult(call,"unavailable");return;}
     InterstitialAd ad=interstitialAds[slot];interstitialAds[slot]=null;fullScreen=true;updateVisibility();
     final boolean[] settled={false};
     java.util.function.Consumer<String> finish=status->{

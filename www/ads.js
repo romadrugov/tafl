@@ -14,7 +14,7 @@ async function adsUpdate(){
  const bridge=adsBridge();if(!bridge||!adsSlot)return;
  if(adsBusy){adsPending=true;return}
  adsBusy=true;try{
-  const nav=$('bottomNav'),home=adsHome()&&!adsFailed;
+  const nav=$('bottomNav'),home=adsHome()&&!adsFailed&&adsConsentAllowed!==false;
   if(!home){if(!adsSlot.hidden)adsSlot.hidden=true;if(adsLast!=='hidden'){adsLast='hidden';await bridge.placeBanner({visible:false})}return}
   if(adsSlot.parentElement!==nav.parentElement||adsSlot.nextElementSibling!==nav)nav.before(adsSlot);
   const width=Math.min(480,Math.floor(nav.getBoundingClientRect().width-20)),viewportWidth=document.documentElement.clientWidth;
@@ -29,7 +29,7 @@ async function adsUpdate(){
 }
 function initAds(){
  const bridge=adsBridge();if(!bridge)return;
- adsWarmUndo();adsWarmInterstitial();
+ adsConsentAllowed=false;adsInitConsent(bridge);
  adsSlot=document.createElement('div');adsSlot.id='homeAdSlot';adsSlot.hidden=true;adsSlot.setAttribute('aria-hidden','true');$('bottomNav').before(adsSlot);
  const observer=new MutationObserver(()=>adsSchedule());observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-view','class','aria-current']});
  window.addEventListener('resize',adsSchedule);document.addEventListener('visibilitychange',adsSchedule);window.addEventListener('scroll',adsSchedule,true);
@@ -53,7 +53,7 @@ function adsRequestUndo(){
  const bridge=adsBridge(),fromResult=!$('resultModal').hidden,owner=gameId,position=hist.at(-1);
  const stillCurrent=()=>gameId===owner&&hist.at(-1)===position&&!$('game').hidden;
  const apply=(visual=false)=>{if(!stillCurrent()||!historyAllowed()||undoIndex()<0)return;if(opponent==='ai')adsUndoUsed=1;if(fromResult)closeResult();undoMove(visual);adsWarmUndo()};
- if(!adsUndoNeedsAd(adsUndoUsed,opponent,!!matchRating,!!bridge?.showRewardedUndo,navigator.onLine!==false)){apply();return}
+ if(!adsUndoNeedsAd(adsUndoUsed,opponent,!!matchRating,!!bridge?.showRewardedUndo&&adsConsentAllowed!==false,navigator.onLine!==false)){apply();return}
  const paused=!position.win;if(paused&&!pauseMatch())return;
  if(fromResult)closeResult();
  const cancel=()=>{if(!stillCurrent())return;if(fromResult)openResult()};
@@ -79,7 +79,7 @@ function adsHintEligible(s){return !!(s?.procedural&&s.ratedEligible&&!s.ratedSe
 function adsRequestHint(message=''){
  const s=puzzleSession;if(adsHintPending||!s||s.locked||s.finished||!puzzleHintMove(s))return;
  if(!s.procedural||!s.ratedEligible||s.ratedSettled||s.freeHintUsed||s.assisted){puzzleReveal();return}
- const bridge=adsBridge(),canReward=adsHintEligible(s)&&!!bridge?.showRewardedHint&&navigator.onLine!==false;
+ const bridge=adsBridge(),canReward=adsHintEligible(s)&&!!bridge?.showRewardedHint&&adsConsentAllowed!==false&&navigator.onLine!==false;
  const stillCurrent=()=>puzzleSession===s&&!$('puzzlePage').hidden&&!s.finished;
  const buttons=[];
  if(canReward)buttons.push([adsHintWord('Watch ad to get a hint'),'primary',async()=>{
@@ -103,17 +103,17 @@ function adsRequestHint(message=''){
 }
 
 // Count only completed distinct puzzles. Persist the pacing locally, not in player ratings.
-const ADS_PACING_KEY='tafl.ads.pacing.v1',ADS_PUZZLES_EVERY=5,ADS_COOLDOWN_MS=180000;
+const ADS_PACING_KEY='tafl.ads.pacing.v1',ADS_PUZZLES_EVERY=5;
 let adsInterstitialPending=false;
 function adsReadPacing(){try{const x=JSON.parse(localStorage.getItem(ADS_PACING_KEY)||'{}');return {count:Math.max(0,Math.min(ADS_PUZZLES_EVERY,Number.isInteger(x.count)?x.count:0)),last:Number.isFinite(x.last)?x.last:0,seen:Array.isArray(x.seen)?x.seen.filter(v=>typeof v==='string').slice(-2000):[]}}catch{return {count:0,last:0,seen:[]}}}
 function adsWritePacing(s){try{localStorage.setItem(ADS_PACING_KEY,JSON.stringify(s))}catch{}}
 function adsCountPuzzle(s){if(!s?.procedural||!s.finished||!s.p?.id)return;const p=adsReadPacing();if(p.seen.includes(s.p.id))return;p.seen.push(s.p.id);p.seen=p.seen.slice(-2000);p.count=Math.min(ADS_PUZZLES_EVERY,p.count+1);adsWritePacing(p)}
-function adsInterstitialDue(placement,p,now){return (placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY)&&(!p.last||now<p.last||now-p.last>=ADS_COOLDOWN_MS)}
+function adsInterstitialDue(placement,p){return placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY}
 function adsWarmInterstitial(){try{const b=adsBridge();if(b?.prepareInterstitial)Promise.resolve(b.prepareInterstitial()).catch(()=>{})}catch{}}
 function adsBetween(placement,stillCurrent,proceed){
  if(adsInterstitialPending||adsUndoPending||adsHintPending)return;
  const bridge=adsBridge(),p=adsReadPacing();
- if(!bridge?.showInterstitial||navigator.onLine===false||!adsInterstitialDue(placement,p,Date.now())){if(stillCurrent())proceed();adsWarmInterstitial();return}
+ if(!bridge?.showInterstitial||adsConsentAllowed===false||navigator.onLine===false||!adsInterstitialDue(placement,p)){if(stillCurrent())proceed();adsWarmInterstitial();return}
  adsInterstitialPending=true;
  return (async()=>{
   let result;
@@ -121,4 +121,18 @@ function adsBetween(placement,stillCurrent,proceed){
   if(result?.status==='shown'){const current=adsReadPacing();current.last=Date.now();if(placement==='puzzles')current.count=0;adsWritePacing(current);await adsAfterReturn()}
   adsInterstitialPending=false;if(stillCurrent())proceed();adsWarmInterstitial();
  })();
+}
+
+let adsConsentAllowed=null,adsPrivacyRequired=false,adsPrivacyPending=false;
+function adsPrivacyWord(k){const copy={'Ad privacy choices':{ru:'Конфиденциальность рекламы',es:'Privacidad de anuncios'},'Privacy options unavailable. Try again later.':{ru:'Настройки конфиденциальности недоступны. Попробуй позже.',es:'Opciones de privacidad no disponibles. Intentá más tarde.'}};return copy[k]?.[lang]||previewText(k)}
+function adsRenderPrivacy(){const button=$('settingsAdPrivacy');if(!button)return;button.hidden=!adsPrivacyRequired;button.disabled=adsPrivacyPending;$('settingsAdPrivacyLabel').textContent=adsPrivacyWord('Ad privacy choices')}
+function adsAcceptConsentState(state){if(!state)return;const allowed=state.canRequestAds===true;adsPrivacyRequired=state.privacyRequired===true;if(adsConsentAllowed!==allowed){adsConsentAllowed=allowed;adsLast='';adsFailed=false;adsSchedule()}adsRenderPrivacy();if(allowed){adsWarmUndo();adsWarmInterstitial()}}
+function adsInitConsent(bridge){
+ const button=$('settingsAdPrivacy');if(button)button.onclick=async()=>{
+  if(adsPrivacyPending)return;adsPrivacyPending=true;adsRenderPrivacy();
+  try{const result=await bridge.showPrivacyOptions();adsAcceptConsentState(result);if(result?.status==='error')showAction(adsPrivacyWord('Ad privacy choices'),adsPrivacyWord('Privacy options unavailable. Try again later.'),[[t('close'),'',()=>closeAction()]])}
+  catch{showAction(adsPrivacyWord('Ad privacy choices'),adsPrivacyWord('Privacy options unavailable. Try again later.'),[[t('close'),'',()=>closeAction()]])}
+  finally{adsPrivacyPending=false;adsRenderPrivacy()}
+ };
+ try{Promise.resolve(bridge.addListener('consentState',adsAcceptConsentState)).catch(()=>{});Promise.resolve(bridge.startConsent()).then(adsAcceptConsentState).catch(()=>{})}catch{}
 }

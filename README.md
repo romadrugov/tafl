@@ -488,3 +488,6 @@ Exclude zero-point free-hint attempts from ranked success and ranked streak stat
 
 ## 0.21.3 — Interstitial transitions and hint polish (build 139)
 Free hint is a bordered secondary action; hints highlight origin and destination without auto-selecting a piece (a mandatory ongoing capture chain remains selected). Test interstitials preload separately for games and puzzles. Show on the explicit next AI game transition and after five distinct completed endless puzzles, shared 180s cooldown, persistent local pacing; no ads on skips, retries, active play, online/local multiplayer, or unavailable inventory. Continue only after dismissal, or immediately if unavailable. No live ads.
+
+## 0.21.4 — UMP and ad pacing (build 140)
+Remove the three-minute interstitial cooldown; every completed AI rematch and five distinct puzzles remain the placement triggers. Rename casual Rematch to Play again (rated Next game unchanged). Add Google UMP 4.0.0, real AdMob application ID for configured consent messages, and a conditional privacy options entry point. All ad units remain Google demo IDs. No ad SDK initialization/load/show before UMP allows requests; invalidate cached ads when reopening privacy choices. Publish European regulations and applicable US state messages in AdMob before end-to-end testing. Privacy disclosures updated.
