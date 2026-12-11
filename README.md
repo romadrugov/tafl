@@ -461,3 +461,6 @@ Read the expected version from package.json in both settings and About UI assert
 
 ## 0.20.12 — Profile, About, online and puzzle polish (build 130)
 Remove rating header divider, fix About transitions and website icon, fill streak flames, add native room-code paste and larger family cards. Friends have private synchronized aliases, avatars and a fixed bottom add action. Replay begins at the initial board, requests rematches explicitly, and uses a full-width game log. Puzzle entry says Start puzzle. Update UI regression assertions and translations.
+
+## 0.20.12.1 — Friend rename action label (build 131)
+Use the shared localized Save label instead of a missing general dictionary key.
