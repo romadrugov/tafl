@@ -21,6 +21,9 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentDebugSettings;
+import android.content.pm.ApplicationInfo;
+import android.content.Intent;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 @CapacitorPlugin(name="TaflAds")
@@ -104,6 +107,23 @@ public class TaflAds extends Plugin {
   consentEpoch++;destroyBanner();
   for(int slot=0;slot<2;slot++){rewardedAds[slot]=null;interstitialAds[slot]=null;rewardedLoading[slot]=false;interstitialLoading[slot]=false;rewardedRetryAt[slot]=0;interstitialRetryAt[slot]=0;}
  }
+ // Test geography is available only on the separate debuggable .test package.
+ // Release builds never honor these launch arguments.
+ private ConsentRequestParameters consentParameters(){
+  ConsentRequestParameters.Builder builder=new ConsentRequestParameters.Builder();
+  if(!"com.taflclub.test".equals(getActivity().getPackageName())||(getActivity().getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)==0)return builder.build();
+  Intent intent=getActivity().getIntent();if(intent==null)return builder.build();
+  String region=intent.getStringExtra("tafl_ump_test_region"),device=intent.getStringExtra("tafl_ump_test_device");
+  int geography;
+  if("eea".equals(region))geography=ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA;
+  else if("us".equals(region))geography=ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_REGULATED_US_STATE;
+  else if("other".equals(region))geography=ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_OTHER;
+  else return builder.build();
+  ConsentDebugSettings.Builder debug=new ConsentDebugSettings.Builder(getActivity()).setDebugGeography(geography);
+  if(device!=null&&device.matches("(?i)[a-f0-9]{32}"))debug.addTestDeviceHashedId(device.toUpperCase(java.util.Locale.ROOT));
+  if(intent.getBooleanExtra("tafl_ump_reset",false))consentInformation.reset();
+  return builder.setConsentDebugSettings(debug.build()).build();
+ }
  private void completeConsent(PluginCall call,String status){
   if(destroyed)return;consentSettled=true;privacyFormOpen=false;publishConsent();
   if(canRequestAds()){ensureInitialized();loadRewarded(0);loadRewarded(1);loadInterstitial(0);loadInterstitial(1);}
@@ -115,7 +135,7 @@ public class TaflAds extends Plugin {
    consentStarted=true;
    try{
     consentInformation=UserMessagingPlatform.getConsentInformation(getActivity());
-    consentInformation.requestConsentInfoUpdate(getActivity(),new ConsentRequestParameters.Builder().build(),
+    consentInformation.requestConsentInfoUpdate(getActivity(),consentParameters(),
      ()->{if(destroyed)return;privacyFormOpen=true;try{UserMessagingPlatform.loadAndShowConsentFormIfRequired(getActivity(),error->completeConsent(call,error==null?"ok":"error"));}catch(Exception e){completeConsent(call,"error");}},
      error->completeConsent(call,"error"));
    }catch(Exception e){completeConsent(call,"error");}
