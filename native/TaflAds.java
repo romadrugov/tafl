@@ -121,7 +121,7 @@ public class TaflAds extends Plugin {
      @Override public void onAdDismissedFullScreenContent(){finish.accept(earned[0]?"earned":"cancelled");}
      @Override public void onAdFailedToShowFullScreenContent(AdError error){finish.accept("unavailable");}
     });
-    try{ad.show(getActivity(),reward->{earned[0]=true;});}catch(Exception e){finish.accept("unavailable");}
+    try{ad.setImmersiveMode(false);ad.show(getActivity(),reward->{earned[0]=true;});}catch(Exception e){finish.accept("unavailable");}
    }catch(Exception e){fullScreen=false;updateVisibility();rewardResult(call,"unavailable");}
   });
  }

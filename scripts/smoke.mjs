@@ -88,3 +88,14 @@ console.log('Device language selection passed');
  vm.runInContext('adsRestoreUndo(undefined)',ac);assert.equal(vm.runInContext('adsUndoUsed',ac),0);
  console.log('Rewarded undo policy and saved quota passed');
 }
+
+// Undo animation maps removed moves back to the original squares, including captures.
+{
+ const begin=script.indexOf('function undoPieceOrigins('),end=script.indexOf('function animateUndo(',begin);
+ assert(begin>=0&&end>begin);
+ const uc=vm.createContext({});
+ vm.runInContext(script.slice(begin,end),uc);
+ const got=vm.runInContext('Array.from(undoPieceOrigins({b:[1,2,0,0,0]},[{log:[{m:[0,2]}],cap:[1]},{log:[{m:[2,4]}],cap:[]}]))',uc);
+ assert.equal(JSON.stringify(got),'[[0,4]]');
+ console.log('Undo reverse movement mapping passed');
+}

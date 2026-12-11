@@ -476,3 +476,6 @@ Load ads.js before inline initialization; add smoke-test checks for script order
 
 ## 0.21.1 — Rewarded undo (build 135)
 One free undo per nonrated AI game, saved with the game. Further undo requests offer an optional test rewarded ad, including the result sheet. Grant after SDK reward and dismissal; cancelling does not change the board. Offline/unavailable ads fall back to normal undo. Local multiplayer, rated and existing timed-game rules stay unchanged. Test IDs only.
+
+## 0.21.1.1 — Rewarded undo polish (build 136)
+Close the result sheet before the undo prompt and restore it if cancelled. Remove the redundant close icon; localize Watch ad to undo. Wait until ad dismissal and game repaint, then visibly animate reversed moves and restored captures. Keep native ad dismissal under SDK control and explicitly disable immersive mode.
