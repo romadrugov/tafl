@@ -470,3 +470,6 @@ Delete an account from Profile settings. Linked accounts require recent Google s
 
 ## 0.21.0 — AdMob test banner (build 133)
 All five production ad unit IDs and the actual app ID are recorded in config/admob.json. Android uses exclusively Google's demo app and adaptive banner ID, with no live request path. The shared home slot moves with the bottom navigation; banners hide on gameplay and modal screens, and unavailable ads collapse their slot. Rewarded and interstitial implementations, UMP and Remove ads follow in separate releases. Real ads stay disabled until consent, store linkage and QA are complete.
+
+## 0.21.0.1 — Ad module startup (build 134)
+Load ads.js before inline initialization; add smoke-test checks for script order, syntax and ordinary browser startup without Capacitor. No change to test-only ad IDs or placements.
