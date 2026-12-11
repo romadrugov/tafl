@@ -429,3 +429,6 @@ German, French, Swedish, Norwegian Bokmål, Danish, Polish and Ukrainian are opt
 
 ## 0.20.9.1 — Locale startup fix (build 120)
 Initialize preview locales with a complete base dictionary before legacy rule normalization, then rebuild translated copies after all extensions. Remove double translation and report page errors immediately in screenshot CI. Reproduced the original undefined shield error and verified all ten locale lookups in a JS harness with mocked DOM/data; full browser and Android CI still required.
+
+## 0.20.9.2 — Website bridge test fix (build 121)
+CI run 151 reached the OAuth/account test but attempted to access a nonexistent Capacitor global in the browser fixture. Use the same accountNative/accountExternal bridge for the website and OAuth; mock openWebsite in the existing external bridge fixture. Verify English link routing and English website fallback from German. No auth or database changes.
