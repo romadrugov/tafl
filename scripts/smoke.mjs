@@ -67,5 +67,6 @@ vm.runInNewContext(readFileSync('www/streak.js','utf8')+"\nconst now=new Date(20
 console.log('Combined games and ranked puzzle streak passed');
 
 // Device locale, explicit preference and unsupported-language fallback.
-vm.runInNewContext(readFileSync('www/locales-preview.js','utf8')+'\nfor(const [saved,system,expected] of '+JSON.stringify(cases)+' ){if(resolveTaflLocale(saved,system)!==expected)throw Error("Locale selection: "+system)}');
+const localeCases=[["","de-DE","de"],[null,"es-AR","es"],[null,"ru-RU","ru"],[null,"fr-CA","fr"],[null,"sv-SE","sv"],[null,"nb-NO","nb"],[null,"no-NO","nb"],[null,"nn-NO","en"],[null,"da-DK","da"],[null,"pl-PL","pl"],[null,"uk-UA","uk"],[null,"ja-JP","en"],["ru","de-DE","ru"],["bad","es-AR","es"],[null,null,"en"]];
+vm.runInNewContext(readFileSync('www/locales-preview.js','utf8')+'\nfor(const [saved,system,expected] of localeCases){if(resolveTaflLocale(saved,system)!==expected)throw Error("Locale selection: "+system)}',{localeCases});
 console.log('Device language selection passed');

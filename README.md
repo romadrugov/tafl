@@ -452,3 +452,6 @@ The normal solo game intentionally hides gameActions except during a capture cha
 
 ## 0.20.11 — Device language and localized notifications (build 127)
 Use the device's primary language for new installations when supported, otherwise English. Preserve explicit language settings. All ten supported locales can register for push notifications; all seven push event types are translated. Localize navigation accessibility labels and Android notification channel description. Add locale resolution and browser startup regression checks.
+
+## 0.20.11.1 — Locale regression fixture fix (build 128)
+Define locale cases in the smoke test and pass them into its isolated VM context. Preserve all 0.20.11 behavior.
