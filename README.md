@@ -455,3 +455,6 @@ Use the device's primary language for new installations when supported, otherwis
 
 ## 0.20.11.1 — Locale regression fixture fix (build 128)
 Define locale cases in the smoke test and pass them into its isolated VM context. Preserve all 0.20.11 behavior.
+
+## 0.20.11.2 — UI version regression fix (build 129)
+Read the expected version from package.json in both settings and About UI assertions instead of using a stale literal. Preserve all 0.20.11.1 changes.
