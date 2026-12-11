@@ -3393,6 +3393,555 @@ const TAFL_PREVIEW_WORDS={
   "Enhedsregistrering forsøges igen.",
   "Rejestracja urządzenia zostanie ponowiona.",
   "Реєстрацію пристрою буде повторено."
+ ],
+ "Objective": [
+  "Spielziel",
+  "Objectif",
+  "Mål",
+  "Mål",
+  "Mål",
+  "Cel gry",
+  "Мета гри"
+ ],
+ "The board": [
+  "Das Brett",
+  "Le plateau",
+  "Brädet",
+  "Brettet",
+  "Brættet",
+  "Plansza",
+  "Дошка"
+ ],
+ "Movement": [
+  "Bewegung",
+  "Déplacement",
+  "Förflyttning",
+  "Bevegelse",
+  "Bevægelse",
+  "Ruch",
+  "Переміщення"
+ ],
+ "Capturing a soldier": [
+  "Einen Soldaten schlagen",
+  "Capturer un soldat",
+  "Slå en soldat",
+  "Slå en soldat",
+  "Slå en soldat",
+  "Bicie żołnierza",
+  "Захоплення солдата"
+ ],
+ "Entering a gap": [
+  "In eine Lücke ziehen",
+  "Entrer dans un espace",
+  "Gå in i en lucka",
+  "Gå inn i en åpning",
+  "Gå ind i et mellemrum",
+  "Wejście w lukę",
+  "Хід у проміжок"
+ ],
+ "The king can capture": [
+  "Der König kann schlagen",
+  "Le roi peut capturer",
+  "Kungen kan slå",
+  "Kongen kan slå",
+  "Kongen kan slå",
+  "Król może bić",
+  "Король може захоплювати"
+ ],
+ "Capture against the throne": [
+  "Schlagen am Thron",
+  "Capture contre le trône",
+  "Slag mot tronen",
+  "Slag mot tronen",
+  "Slag mod tronen",
+  "Bicie przy tronie",
+  "Захоплення біля трону"
+ ],
+ "Capture against a corner": [
+  "Schlagen an einer Ecke",
+  "Capture contre un coin",
+  "Slag mot hörn",
+  "Slag mot hjørnet",
+  "Slag mod hjørnet",
+  "Bicie przy rogu",
+  "Захоплення біля кута"
+ ],
+ "Capturing the king": [
+  "Den König fangen",
+  "Capturer le roi",
+  "Fånga kungen",
+  "Fange kongen",
+  "Fange kongen",
+  "Pojmanie króla",
+  "Захоплення короля"
+ ],
+ "King on the throne": [
+  "König auf dem Thron",
+  "Roi sur le trône",
+  "Kungen på tronen",
+  "Kongen på tronen",
+  "Kongen på tronen",
+  "Król na tronie",
+  "Король на троні"
+ ],
+ "King beside the throne": [
+  "König neben dem Thron",
+  "Roi à côté du trône",
+  "Kungen intill tronen",
+  "Kongen ved tronen",
+  "Kongen ved tronen",
+  "Król obok tronu",
+  "Король поруч із троном"
+ ],
+ "King at the edge": [
+  "König am Rand",
+  "Roi au bord",
+  "Kungen vid kanten",
+  "Kongen ved kanten",
+  "Kongen ved kanten",
+  "Król na krawędzi",
+  "Король біля краю"
+ ],
+ "One-square king": [
+  "König mit Einzelschritt",
+  "Roi à un pas",
+  "Kung med ett steg",
+  "Konge med ett steg",
+  "Konge med ét skridt",
+  "Król o jednym kroku",
+  "Король на одну клітину"
+ ],
+ "King captured at the edge": [
+  "König am Rand fangen",
+  "Capturer le roi au bord",
+  "Fånga kungen vid kanten",
+  "Fange kongen ved kanten",
+  "Fange kongen ved kanten",
+  "Pojmanie króla na krawędzi",
+  "Захоплення короля біля краю"
+ ],
+ "Encirclement": [
+  "Umzingelung",
+  "Encerclement",
+  "Omringning",
+  "Omringing",
+  "Omringning",
+  "Okrążenie",
+  "Оточення"
+ ],
+ "Lone king": [
+  "Einsamer König",
+  "Roi isolé",
+  "Ensam kung",
+  "Enslig konge",
+  "Enlig konge",
+  "Samotny król",
+  "Самотній король"
+ ],
+ "Commander: axe": [
+  "Kommandant: Axt",
+  "Commandant : hache",
+  "Befälhavare: yxa",
+  "Kommandant: øks",
+  "Kommandant: økse",
+  "Dowódca: topór",
+  "Командир: сокира"
+ ],
+ "Knight: sword": [
+  "Ritter: Schwert",
+  "Cavalier : épée",
+  "Riddare: svärd",
+  "Ridder: sverd",
+  "Ridder: sværd",
+  "Rycerz: miecz",
+  "Лицар: меч"
+ ],
+ "King’s jump": [
+  "Königssprung",
+  "Saut du roi",
+  "Kungens hopp",
+  "Kongens hopp",
+  "Kongens hop",
+  "Skok króla",
+  "Стрибок короля"
+ ],
+ "Capture chain": [
+  "Schlagkette",
+  "Chaîne de captures",
+  "Slagkedja",
+  "Slagkjede",
+  "Slagkæde",
+  "Seria bić",
+  "Ланцюжок захоплень"
+ ],
+ "Escape at the end of a chain": [
+  "Flucht am Ende einer Schlagkette",
+  "Fuite en fin de chaîne",
+  "Flykt i slutet av en kedja",
+  "Flukt på slutten av en kjede",
+  "Flugt ved slutningen af en kæde",
+  "Ucieczka na końcu serii",
+  "Побіг наприкінці ланцюжка"
+ ],
+ "Two commanders capture the king": [
+  "Zwei Kommandanten fangen den König",
+  "Deux commandants capturent le roi",
+  "Två befälhavare fångar kungen",
+  "To kommandanter fanger kongen",
+  "To kommandanter fanger kongen",
+  "Dwóch dowódców pojmuje króla",
+  "Два командири захоплюють короля"
+ ],
+ "Commander and corner": [
+  "Kommandant und Ecke",
+  "Commandant et coin",
+  "Befälhavare och hörn",
+  "Kommandant og hjørne",
+  "Kommandant og hjørne",
+  "Dowódca i róg",
+  "Командир і кут"
+ ],
+ "Other endings": [
+  "Weitere Spielenden",
+  "Autres fins",
+  "Andra slut",
+  "Andre avslutninger",
+  "Andre afslutninger",
+  "Inne zakończenia",
+  "Інші завершення"
+ ],
+ "Black attackers surround the smaller white army. White protects the crowned king and tries to escape; black tries to capture him. Black moves first, then sides alternate.": [
+  "Schwarz umzingelt die kleinere weiße Armee. Weiß schützt den gekrönten König und versucht zu entkommen; Schwarz will ihn fangen. Schwarz beginnt, dann wechseln sich die Seiten ab.",
+  "Les noirs encerclent la plus petite armée blanche. Les blancs protègent le roi couronné et cherchent à fuir ; les noirs veulent le capturer. Les noirs commencent, puis les camps alternent.",
+  "Svarta angripare omringar den mindre vita armén. Vit skyddar den krönte kungen och försöker fly; svart försöker fånga honom. Svart börjar, sedan turas sidorna om.",
+  "Svarte angripere omringer den mindre hvite hæren. Hvit beskytter kongen med kronen og prøver å unnslippe; svart prøver å fange ham. Svart begynner, deretter veksler sidene.",
+  "Sorte angribere omringer den mindre hvide hær. Hvid beskytter kongen med kronen og forsøger at undslippe; sort forsøger at fange ham. Sort begynder, derefter skiftes siderne.",
+  "Czarni atakujący otaczają mniejszą białą armię. Biali chronią króla z koroną i próbują uciec; czarni chcą go pojmać. Czarni zaczynają, potem strony grają na zmianę.",
+  "Чорні нападники оточують меншу білу армію. Білі захищають короля з короною й намагаються втекти; чорні прагнуть його захопити. Чорні починають, далі сторони ходять по черзі."
+ ],
+ "There is no throne or restricted square. Any piece may occupy any empty square, including the center, edge and corners. The marks along the edge indicate escape squares for the king, not forbidden squares.": [
+  "Es gibt weder Thron noch Sonderfelder. Jede Figur darf auf jedem freien Feld stehen, auch in der Mitte, am Rand und in den Ecken. Randmarkierungen zeigen Fluchtfelder des Königs, keine Verbote.",
+  "Il n’y a ni trône ni case réservée. Toute pièce peut occuper une case libre, y compris au centre, au bord ou dans un coin. Les marques du bord signalent des sorties du roi, non des cases interdites.",
+  "Det finns ingen tron eller begränsad ruta. Alla pjäser får stå på alla tomma rutor, även mitten, kanten och hörnen. Kantmarkeringarna visar kungens utgångar, inte förbjudna rutor.",
+  "Det finnes ingen trone eller begrensede felt. Alle brikker kan stå på alle ledige felt, også i midten, på kanten og i hjørnene. Kantmerkene viser kongens utganger, ikke forbudte felt.",
+  "Der er ingen trone eller begrænsede felter. Alle brikker må stå på alle tomme felter, også i midten, ved kanten og i hjørnerne. Kantmærkerne viser kongens udgange, ikke forbudte felter.",
+  "Nie ma tronu ani pól zastrzeżonych. Każdy pionek może stać na każdym wolnym polu, również w centrum, na krawędzi i w rogach. Oznaczenia krawędzi wskazują wyjścia króla, a nie pola zakazane.",
+  "Трону й заборонених клітин немає. Будь-яка фігура може стояти на вільній клітині, зокрема в центрі, на краю й у кутах. Позначки краю вказують виходи короля, а не заборонені клітини."
+ ],
+ "The double diamond is the throne. The four marked corners are escape squares. Only the king may stop on those five squares; he may return to the throne. All pieces may pass through the empty throne.": [
+  "Die Doppelraute ist der Thron. Die vier markierten Ecken sind Fluchtfelder. Nur der König darf auf diesen fünf Feldern anhalten und zum Thron zurückkehren. Alle Figuren dürfen den leeren Thron durchqueren.",
+  "Le double losange est le trône. Les quatre coins marqués sont des sorties. Seul le roi peut s’arrêter sur ces cinq cases et revenir au trône. Toutes les pièces peuvent traverser le trône vide.",
+  "Dubbelromben är tronen. De fyra markerade hörnen är flyktfält. Bara kungen får stanna på dessa fem rutor och återvända till tronen. Alla pjäser får passera den tomma tronen.",
+  "Dobbeltruten er tronen. De fire markerte hjørnene er fluktfelt. Bare kongen kan stoppe på disse fem feltene og vende tilbake til tronen. Alle brikker kan passere den tomme tronen.",
+  "Den dobbelte rombe er tronen. De fire markerede hjørner er flugtfelter. Kun kongen må standse på disse fem felter og vende tilbage til tronen. Alle brikker må passere den tomme trone.",
+  "Podwójny romb to tron. Cztery oznaczone rogi są polami ucieczki. Tylko król może zatrzymać się na tych pięciu polach i wrócić na tron. Wszystkie pionki mogą przejść przez pusty tron.",
+  "Подвійний ромб — трон. Чотири позначені кути — виходи. Лише король може зупинятися на цих п’яти клітинах і повертатися на трон. Усі фігури можуть проходити через порожній трон."
+ ],
+ "The double diamond is the throne. Only the king may stop there or return to it. All pieces may pass through the empty throne. Edge marks are exits for the king; the edge and corners are ordinary squares for other pieces.": [
+  "Die Doppelraute ist der Thron. Nur der König darf dort anhalten oder zurückkehren. Alle Figuren dürfen den leeren Thron durchqueren. Randmarkierungen sind Königsausgänge; Rand und Ecken sind für andere Figuren gewöhnliche Felder.",
+  "Le double losange est le trône. Seul le roi peut s’y arrêter ou y revenir. Toutes les pièces peuvent traverser le trône vide. Les marques du bord sont les sorties du roi ; le bord et les coins sont des cases ordinaires pour les autres pièces.",
+  "Dubbelromben är tronen. Bara kungen får stanna där eller återvända dit. Alla pjäser får passera den tomma tronen. Kantmarkeringarna är kungens utgångar; kanten och hörnen är vanliga rutor för andra pjäser.",
+  "Dobbeltruten er tronen. Bare kongen kan stoppe der eller vende tilbake dit. Alle brikker kan passere den tomme tronen. Kantmerkene er kongens utganger; kanten og hjørnene er vanlige felt for andre brikker.",
+  "Den dobbelte rombe er tronen. Kun kongen må standse der eller vende tilbage dertil. Alle brikker må passere den tomme trone. Kantmærkerne er kongens udgange; kanten og hjørnerne er almindelige felter for andre brikker.",
+  "Podwójny romb to tron. Tylko król może się tam zatrzymać lub wrócić. Wszystkie pionki mogą przejść przez pusty tron. Oznaczenia krawędzi są wyjściami króla; krawędź i rogi to zwykłe pola dla innych pionków.",
+  "Подвійний ромб — трон. Лише король може там зупинятися або повертатися. Усі фігури можуть проходити через порожній трон. Позначки краю — виходи короля; край і кути звичайні для інших фігур."
+ ],
+ "Select one of your pieces, then a free square in the same row or column. Move any distance along a clear path. Ordinary soldiers cannot move diagonally or jump over pieces.": [
+  "Wähle eine eigene Figur, dann ein freies Feld derselben Reihe oder Spalte. Ziehe beliebig weit auf freiem Weg. Gewöhnliche Soldaten dürfen weder diagonal ziehen noch Figuren überspringen.",
+  "Choisissez une pièce alliée puis une case libre de la même ligne ou colonne. Avancez aussi loin que le chemin est libre. Les soldats ordinaires ne peuvent ni aller en diagonale ni sauter des pièces.",
+  "Välj en egen pjäs och sedan en tom ruta i samma rad eller kolumn. Flytta valfritt långt på fri väg. Vanliga soldater får inte gå diagonalt eller hoppa över pjäser.",
+  "Velg en egen brikke og et ledig felt i samme rad eller kolonne. Flytt så langt du vil langs fri vei. Vanlige soldater kan ikke gå diagonalt eller hoppe over brikker.",
+  "Vælg en egen brik og et tomt felt i samme række eller kolonne. Flyt vilkårligt langt ad fri vej. Almindelige soldater må ikke gå diagonalt eller hoppe over brikker.",
+  "Wybierz własny pionek, potem wolne pole w tym samym rzędzie lub kolumnie. Przesuń się dowolnie daleko po wolnej drodze. Zwykli żołnierze nie mogą chodzić po skosie ani przeskakiwać pionków.",
+  "Вибери свою фігуру, потім вільну клітину в тому самому ряду або стовпці. Рухайся на будь-яку відстань вільним шляхом. Звичайні солдати не ходять по діагоналі й не перестрибують фігури."
+ ],
+ "The king moves only one square.": [
+  "Der König zieht nur ein Feld.",
+  "Le roi ne se déplace que d’une case.",
+  "Kungen går bara en ruta.",
+  "Kongen går bare ett felt.",
+  "Kongen går kun ét felt.",
+  "Król porusza się tylko o jedno pole.",
+  "Король рухається лише на одну клітину."
+ ],
+ "Officers have additional jumps, shown below.": [
+  "Offiziere haben zusätzliche Sprünge, siehe unten.",
+  "Les officiers ont des sauts supplémentaires, décrits ci-dessous.",
+  "Officerare har extra hopp, se nedan.",
+  "Offiserer har ekstra hopp, se nedenfor.",
+  "Officerer har ekstra hop, se nedenfor.",
+  "Oficerowie mają dodatkowe skoki opisane poniżej.",
+  "Офіцери мають додаткові стрибки, описані нижче."
+ ],
+ "Close a trap with two friendly pieces on opposite sides of an enemy soldier. The captured soldier is removed for the rest of the game. Both armies can capture, and the king can assist. No diagonal captures.": [
+  "Schließe eine Falle mit zwei eigenen Figuren auf gegenüberliegenden Seiten eines feindlichen Soldaten. Er wird für den Rest der Partie entfernt. Beide Armeen können schlagen, der König kann helfen. Keine diagonalen Schläge.",
+  "Fermez un piège avec deux pièces alliées de part et d’autre d’un soldat ennemi. Le soldat capturé est retiré jusqu’à la fin. Les deux armées peuvent capturer et le roi peut aider. Pas de capture diagonale.",
+  "Stäng en fälla med två egna pjäser på motsatta sidor av en fiendesoldat. Den slagna soldaten tas bort resten av partiet. Båda arméerna kan slå och kungen kan hjälpa. Inga diagonala slag.",
+  "Steng en felle med to egne brikker på motsatte sider av en fiendesoldat. Den slåtte soldaten fjernes resten av partiet. Begge hærer kan slå, og kongen kan hjelpe. Ingen diagonale slag.",
+  "Luk en fælde med to egne brikker på modsatte sider af en fjendtlig soldat. Den slåede soldat fjernes resten af partiet. Begge hære kan slå, og kongen kan hjælpe. Ingen diagonale slag.",
+  "Zamknij pułapkę dwoma własnymi pionkami po przeciwnych stronach wrogiego żołnierza. Zbity żołnierz znika do końca partii. Obie armie mogą bić, a król może pomagać. Nie ma bić po skosie.",
+  "Замкни пастку двома своїми фігурами з протилежних боків ворожого солдата. Захопленого солдата знімають до кінця партії. Обидві армії можуть захоплювати, король може допомагати. Діагональних захоплень немає."
+ ],
+ "A piece is not captured just by moving between two enemies. Only a trap closed by the opposing side captures it.": [
+  "Eine Figur wird nicht geschlagen, nur weil sie zwischen zwei Feinde zieht. Erst der Gegner muss die Falle schließen.",
+  "Une pièce n’est pas capturée simplement en se plaçant entre deux ennemis. Seul le camp adverse peut fermer le piège.",
+  "En pjäs slås inte bara för att den går mellan två fiender. Motståndaren måste stänga fällan.",
+  "En brikke slås ikke bare fordi den går mellom to fiender. Motstanderen må stenge fellen.",
+  "En brik slås ikke blot ved at gå mellem to fjender. Modstanderen skal lukke fælden.",
+  "Pionek nie zostaje zbity tylko dlatego, że wszedł między dwóch wrogów. Pułapkę musi zamknąć przeciwnik.",
+  "Фігура не захоплюється лише через те, що стала між двома ворогами. Пастку має замкнути суперник."
+ ],
+ "The king helps capture ordinary soldiers using the same sandwich rule.": [
+  "Der König hilft nach derselben Zangenregel beim Schlagen gewöhnlicher Soldaten.",
+  "Le roi aide à capturer les soldats ordinaires selon la même règle d’encadrement.",
+  "Kungen hjälper till att slå vanliga soldater enligt samma inklämningsregel.",
+  "Kongen hjelper med å slå vanlige soldater etter samme klemmeregel.",
+  "Kongen hjælper med at slå almindelige soldater efter samme klemmeregel.",
+  "Król pomaga bić zwykłych żołnierzy według tej samej zasady zaciskania.",
+  "Король допомагає захоплювати звичайних солдатів за тим самим правилом затискання."
+ ],
+ "An empty throne can replace one friendly piece in a capture. The board edge alone does not capture ordinary soldiers.": [
+  "Ein leerer Thron kann beim Schlagen eine eigene Figur ersetzen. Der Brettrand allein schlägt keine gewöhnlichen Soldaten.",
+  "Un trône vide peut remplacer une pièce alliée lors d’une capture. Le bord seul ne capture pas les soldats ordinaires.",
+  "En tom tron kan ersätta en egen pjäs vid slag. Brädkanten ensam slår inte vanliga soldater.",
+  "En tom trone kan erstatte en egen brikke ved slag. Brettkanten alene slår ikke vanlige soldater.",
+  "En tom trone kan erstatte en egen brik ved slag. Brætkanten alene slår ikke almindelige soldater.",
+  "Pusty tron może zastąpić własny pionek przy biciu. Sama krawędź nie zbija zwykłych żołnierzy.",
+  "Порожній трон може замінити свою фігуру під час захоплення. Сам край дошки не захоплює звичайних солдатів."
+ ],
+ "An empty escape corner can also complete a capture.": [
+  "Auch eine leere Fluchtecke kann einen Schlag vollenden.",
+  "Un coin de sortie vide peut aussi compléter une capture.",
+  "Ett tomt flykthörn kan också fullborda ett slag.",
+  "Et tomt flukthjørne kan også fullføre et slag.",
+  "Et tomt flugthjørne kan også fuldføre et slag.",
+  "Pusty róg ucieczki również może dopełnić bicie.",
+  "Порожній кут-вихід також може завершити захоплення."
+ ],
+ "Reach any of the four marked corners with the king. Capturing all attackers is unnecessary.": [
+  "Erreiche mit dem König eine der vier markierten Ecken. Du musst nicht alle Angreifer schlagen.",
+  "Atteignez l’un des quatre coins marqués avec le roi. Il n’est pas nécessaire de capturer tous les attaquants.",
+  "Nå ett av de fyra markerade hörnen med kungen. Du behöver inte slå alla angripare.",
+  "Nå ett av de fire markerte hjørnene med kongen. Du trenger ikke slå alle angripere.",
+  "Nå et af de fire markerede hjørner med kongen. Du behøver ikke slå alle angribere.",
+  "Dotrzyj królem do jednego z czterech oznaczonych rogów. Nie trzeba zbijać wszystkich atakujących.",
+  "Досягни королем одного з чотирьох позначених кутів. Захоплювати всіх нападників не потрібно."
+ ],
+ "Reach any square of the outer edge with the king. Corners count as edge squares too.": [
+  "Erreiche mit dem König ein beliebiges Randfeld. Auch Ecken zählen als Randfelder.",
+  "Atteignez n’importe quelle case du bord avec le roi. Les coins comptent aussi.",
+  "Nå valfri kantruta med kungen. Hörnen räknas också som kantrutor.",
+  "Nå et valgfritt kantfelt med kongen. Hjørnene teller også som kantfelt.",
+  "Nå et vilkårligt kantfelt med kongen. Hjørnerne tæller også som kantfelter.",
+  "Dotrzyj królem na dowolne pole krawędzi. Rogi również się liczą.",
+  "Досягни королем будь-якої клітини краю. Кути також належать до краю."
+ ],
+ "Away from the throne, four surrounding ordinary attackers are required. Two are insufficient.": [
+  "Fern vom Thron sind vier umzingelnde gewöhnliche Angreifer nötig. Zwei reichen nicht.",
+  "Loin du trône, quatre attaquants ordinaires doivent encercler le roi. Deux ne suffisent pas.",
+  "Bortom tronen krävs fyra omringande vanliga angripare. Två räcker inte.",
+  "Borte fra tronen kreves fire omringende vanlige angripere. To er ikke nok.",
+  "Væk fra tronen kræves fire omringende almindelige angribere. To er ikke nok.",
+  "Z dala od tronu potrzeba czterech zwykłych atakujących. Dwóch nie wystarczy.",
+  "Далеко від трону потрібні чотири звичайні нападники з усіх боків. Двох недостатньо."
+ ],
+ "Capture the king between two opposing attackers, like any soldier. There is no throne exception.": [
+  "Fange den König zwischen zwei gegenüberliegenden Angreifern wie einen Soldaten. Es gibt keine Thron-Ausnahme.",
+  "Capturez le roi entre deux attaquants opposés, comme un soldat. Il n’existe pas d’exception liée au trône.",
+  "Fånga kungen mellan två motstående angripare, som en soldat. Det finns inget tronundantag.",
+  "Fang kongen mellom to motstående angripere som en soldat. Det finnes ikke noe troneunntak.",
+  "Fang kongen mellem to modstående angribere som en soldat. Der er ingen troneundtagelse.",
+  "Pojmij króla między dwoma atakującymi po przeciwnych stronach, jak żołnierza. Nie ma wyjątku dotyczącego tronu.",
+  "Захопи короля між двома нападниками з протилежних боків, як солдата. Винятку для трону немає."
+ ],
+ "Away from the throne and its neighboring squares, capture the king between two opposing attackers.": [
+  "Fern vom Thron und seinen Nachbarfeldern fängst du den König zwischen zwei gegenüberliegenden Angreifern.",
+  "Loin du trône et des cases adjacentes, capturez le roi entre deux attaquants opposés.",
+  "Bortom tronen och grannrutorna fångas kungen mellan två motstående angripare.",
+  "Borte fra tronen og nabofeltene fanges kongen mellom to motstående angripere.",
+  "Væk fra tronen og nabofelterne fanges kongen mellem to modstående angribere.",
+  "Z dala od tronu i sąsiednich pól pojmij króla między dwoma atakującymi z przeciwnych stron.",
+  "Далеко від трону й сусідніх клітин захопи короля між двома нападниками з протилежних боків."
+ ],
+ "Four black pieces must close all four sides of the throne.": [
+  "Vier schwarze Figuren müssen alle vier Seiten des Throns schließen.",
+  "Quatre pièces noires doivent fermer les quatre côtés du trône.",
+  "Fyra svarta pjäser måste stänga alla fyra sidor om tronen.",
+  "Fire svarte brikker må stenge alle fire sider av tronen.",
+  "Fire sorte brikker skal lukke alle fire sider af tronen.",
+  "Cztery czarne pionki muszą zamknąć wszystkie cztery strony tronu.",
+  "Чотири чорні фігури мають перекрити всі чотири боки трону."
+ ],
+ "When the king is directly next to the throne, three attackers occupy the remaining adjacent squares.": [
+  "Steht der König direkt neben dem Thron, besetzen drei Angreifer die übrigen Nachbarfelder.",
+  "Lorsque le roi est adjacent au trône, trois attaquants occupent les autres cases voisines.",
+  "När kungen står direkt intill tronen upptar tre angripare de övriga grannrutorna.",
+  "Når kongen står rett ved tronen, opptar tre angripere de øvrige nabofeltene.",
+  "Når kongen står direkte ved tronen, besætter tre angribere de øvrige nabofelter.",
+  "Gdy król stoi tuż przy tronie, trzech atakujących zajmuje pozostałe sąsiednie pola.",
+  "Коли король безпосередньо поруч із троном, три нападники займають решту сусідніх клітин."
+ ],
+ "Ordinary attackers cannot capture the strong king merely by occupying the three available adjacent squares at the edge.": [
+  "Gewöhnliche Angreifer können den starken König am Rand nicht allein durch Besetzen der drei freien Nachbarfelder fangen.",
+  "Les attaquants ordinaires ne peuvent capturer le roi fort au bord simplement en occupant les trois cases adjacentes disponibles.",
+  "Vanliga angripare kan inte fånga den starka kungen vid kanten bara genom att uppta de tre tillgängliga grannrutorna.",
+  "Vanlige angripere kan ikke fange den sterke kongen ved kanten bare ved å oppta de tre tilgjengelige nabofeltene.",
+  "Almindelige angribere kan ikke fange den stærke konge ved kanten blot ved at besætte de tre tilgængelige nabofelter.",
+  "Zwykli atakujący nie mogą pojmać silnego króla przy krawędzi tylko przez zajęcie trzech dostępnych sąsiednich pól.",
+  "Звичайні нападники не можуть захопити сильного короля біля краю, просто зайнявши три доступні сусідні клітини."
+ ],
+ "The commander exception still applies.": [
+  "Die Kommandanten-Ausnahme gilt weiterhin.",
+  "L’exception des commandants reste valable.",
+  "Undantaget för befälhavare gäller fortfarande.",
+  "Unntaket for kommandanter gjelder fortsatt.",
+  "Undtagelsen for kommandanter gælder stadig.",
+  "Wyjątek dla dowódców nadal obowiązuje.",
+  "Виняток для командирів залишається чинним."
+ ],
+ "A complete encirclement can still win.": [
+  "Eine vollständige Umzingelung kann dennoch gewinnen.",
+  "Un encerclement complet peut toujours donner la victoire.",
+  "En fullständig omringning kan fortfarande ge seger.",
+  "Full omringing kan fortsatt gi seier.",
+  "Fuld omringning kan stadig give sejr.",
+  "Pełne okrążenie nadal może dać zwycięstwo.",
+  "Повне оточення все одно може принести перемогу."
+ ],
+ "The king moves just one square horizontally or vertically, unlike the other pieces.": [
+  "Anders als andere Figuren zieht der König nur ein Feld horizontal oder vertikal.",
+  "Contrairement aux autres pièces, le roi avance d’une seule case horizontalement ou verticalement.",
+  "Till skillnad från andra pjäser går kungen bara en ruta horisontellt eller vertikalt.",
+  "I motsetning til andre brikker går kongen bare ett felt horisontalt eller vertikalt.",
+  "I modsætning til andre brikker går kongen kun ét felt vandret eller lodret.",
+  "W odróżnieniu od innych pionków król porusza się tylko o jedno pole poziomo lub pionowo.",
+  "На відміну від інших фігур король рухається лише на одну клітину горизонтально або вертикально."
+ ],
+ "The board edge counts as a hostile side for the king; an empty restricted corner can also help. Close all remaining sides. Ordinary soldiers still need the normal capture rule.": [
+  "Der Brettrand zählt für den König als feindliche Seite; eine leere Sonderecke kann ebenfalls helfen. Schließe alle übrigen Seiten. Für gewöhnliche Soldaten gilt weiterhin die normale Schlagregel.",
+  "Le bord compte comme côté hostile pour le roi ; un coin réservé vide peut aussi aider. Fermez les côtés restants. Les soldats ordinaires suivent toujours la règle normale.",
+  "Brädkanten räknas som fientlig sida för kungen; ett tomt specialhörn kan också hjälpa. Stäng alla återstående sidor. Vanliga soldater följer den vanliga slagregeln.",
+  "Brettkanten teller som fiendtlig side for kongen; et tomt spesialhjørne kan også hjelpe. Steng alle resterende sider. Vanlige soldater følger vanlig slagregel.",
+  "Brætkanten tæller som fjendtlig side for kongen; et tomt specialhjørne kan også hjælpe. Luk alle resterende sider. Almindelige soldater følger normal slagregel.",
+  "Krawędź liczy się jako wroga strona dla króla; pusty zastrzeżony róg też może pomóc. Zamknij pozostałe strony. Zwykłych żołnierzy nadal bije się według normalnej zasady.",
+  "Край дошки вважається ворожим боком для короля; порожній особливий кут також може допомогти. Перекрий решту боків. Для звичайних солдатів діє звичайне правило захоплення."
+ ],
+ "Black also wins by sealing every remaining white piece inside a ring of attackers, cutting all routes to the board edge.": [
+  "Schwarz gewinnt auch, wenn alle übrigen weißen Figuren in einem Ring von Angreifern eingeschlossen sind und keinen Weg zum Rand haben.",
+  "Les noirs gagnent aussi en enfermant toutes les pièces blanches restantes dans un cercle d’attaquants, coupant toutes les routes vers le bord.",
+  "Svart vinner också genom att stänga in alla kvarvarande vita pjäser i en ring av angripare och skära av alla vägar till kanten.",
+  "Svart vinner også ved å stenge alle gjenværende hvite brikker inne i en ring av angripere og kutte alle veier til kanten.",
+  "Sort vinder også ved at lukke alle resterende hvide brikker inde i en ring af angribere og afskære alle veje til kanten.",
+  "Czarni wygrywają również, zamykając wszystkie pozostałe białe pionki w pierścieniu atakujących i odcinając wszystkie drogi do krawędzi.",
+  "Чорні також перемагають, замкнувши всі білі фігури, що залишилися, в кільці нападників і відрізавши всі шляхи до краю."
+ ],
+ "A lone king blocked at the edge also loses. The edge itself is not a capturing piece.": [
+  "Ein am Rand blockierter einsamer König verliert ebenfalls. Der Rand selbst ist keine schlagende Figur.",
+  "Un roi isolé bloqué au bord perd aussi. Le bord lui-même n’est pas une pièce capturante.",
+  "En ensam kung blockerad vid kanten förlorar också. Kanten i sig är ingen slående pjäs.",
+  "En enslig konge blokkert ved kanten taper også. Kanten i seg selv er ingen slående brikke.",
+  "En enlig konge blokeret ved kanten taber også. Kanten selv er ikke en slående brik.",
+  "Samotny król zablokowany przy krawędzi również przegrywa. Sama krawędź nie jest bijącym pionkiem.",
+  "Самотній король, заблокований біля краю, також програє. Сам край не є фігурою, що захоплює."
+ ],
+ "Capture a row of at least two enemies along an edge by blocking both ends and every square directly inward. A vacant corner may serve as an end. The king is never removed by this capture.": [
+  "Schlage eine Reihe von mindestens zwei Feinden am Rand, indem du beide Enden und alle direkt innen angrenzenden Felder blockierst. Eine freie Ecke kann ein Ende bilden. Der König wird durch diesen Schlag nie entfernt.",
+  "Capturez une rangée d’au moins deux ennemis au bord en bloquant les deux extrémités et toutes les cases juste à l’intérieur. Un coin vide peut former une extrémité. Le roi n’est jamais retiré par cette capture.",
+  "Slå en rad med minst två fiender vid kanten genom att blockera båda ändarna och varje ruta direkt innanför. Ett tomt hörn kan vara en ände. Kungen tas aldrig bort med detta slag.",
+  "Slå en rekke med minst to fiender ved kanten ved å blokkere begge ender og hvert felt rett innenfor. Et tomt hjørne kan være en ende. Kongen fjernes aldri ved dette slaget.",
+  "Slå en række med mindst to fjender ved kanten ved at blokere begge ender og alle felter direkte indenfor. Et tomt hjørne kan være en ende. Kongen fjernes aldrig med dette slag.",
+  "Zbij rząd co najmniej dwóch wrogów przy krawędzi, blokując oba końce i wszystkie pola tuż od wewnątrz. Pusty róg może stanowić koniec. Król nigdy nie zostaje usunięty tym biciem.",
+  "Захопи ряд із щонайменше двох ворогів біля краю, перекривши обидва кінці й усі клітини безпосередньо зсередини. Порожній кут може бути кінцем. Король ніколи не знімається цим захопленням."
+ ],
+ "White can also win if the king is at the edge, can still move, and is protected by an unbreakable wall. The app automatically recognizes proven secure forts; it may not recognize every possible fort.": [
+  "Weiß kann auch gewinnen, wenn der König am Rand steht, sich noch bewegen kann und durch eine uneinnehmbare Mauer geschützt ist. Die App erkennt nachweislich sichere Festungen automatisch, möglicherweise aber nicht jede Festung.",
+  "Les blancs peuvent aussi gagner si le roi est au bord, peut encore bouger et est protégé par un mur imprenable. L’application reconnaît automatiquement les forts dont la sûreté est prouvée, mais pas forcément tous les forts.",
+  "Vit kan också vinna om kungen är vid kanten, fortfarande kan röra sig och skyddas av en ointaglig mur. Appen känner automatiskt igen bevisat säkra fästningar, men kanske inte alla möjliga.",
+  "Hvit kan også vinne hvis kongen er ved kanten, fortsatt kan bevege seg og beskyttes av en uinntakelig mur. Appen gjenkjenner beviselig sikre fort automatisk, men kanskje ikke alle mulige fort.",
+  "Hvid kan også vinde hvis kongen er ved kanten, stadig kan bevæge sig og beskyttes af en uindtagelig mur. Appen genkender beviseligt sikre fæstninger automatisk, men måske ikke alle mulige.",
+  "Biali mogą też wygrać, gdy król stoi przy krawędzi, może się poruszać i chroni go niezdobyty mur. Aplikacja automatycznie rozpoznaje dowiedzione bezpieczne forty, ale może nie rozpoznać wszystkich.",
+  "Білі також можуть перемогти, якщо король біля краю, може рухатися й захищений неприступною стіною. Застосунок автоматично розпізнає доведено безпечні фортеці, але може не розпізнати всі можливі."
+ ],
+ "Four black commanders are marked with an axe. In addition to normal movement, a commander can jump one ordinary white soldier horizontally or vertically, landing on the next empty non-restricted square. The jumped soldier stays unless the landing completes a normal capture.": [
+  "Vier schwarze Kommandanten sind mit einer Axt markiert. Neben normalen Zügen kann ein Kommandant einen gewöhnlichen weißen Soldaten horizontal oder vertikal auf das nächste freie, nicht beschränkte Feld überspringen. Der Soldat bleibt, außer der Zug vollendet einen normalen Schlag.",
+  "Quatre commandants noirs portent une hache. En plus des déplacements normaux, un commandant peut sauter un soldat blanc ordinaire horizontalement ou verticalement vers la case libre non réservée suivante. Le soldat reste sauf si l’arrivée complète une capture normale.",
+  "Fyra svarta befälhavare markeras med en yxa. Utöver vanliga drag kan de hoppa över en vanlig vit soldat horisontellt eller vertikalt till nästa tomma icke-begränsade ruta. Soldaten blir kvar om inte landningen fullbordar ett vanligt slag.",
+  "Fire svarte kommandanter er merket med øks. I tillegg til vanlige trekk kan en kommandant hoppe over en vanlig hvit soldat horisontalt eller vertikalt til neste ledige ubegrensede felt. Soldaten blir stående med mindre landingen fullfører et vanlig slag.",
+  "Fire sorte kommandanter er markeret med en økse. Ud over normale træk kan en kommandant hoppe over en almindelig hvid soldat vandret eller lodret til næste tomme ubegrænsede felt. Soldaten bliver stående medmindre landingen fuldfører et normalt slag.",
+  "Czterech czarnych dowódców oznaczono toporem. Oprócz normalnych ruchów dowódca może przeskoczyć zwykłego białego żołnierza poziomo lub pionowo na następne wolne niezastrzeżone pole. Żołnierz zostaje, chyba że lądowanie kończy normalne bicie.",
+  "Чотирьох чорних командирів позначено сокирою. Крім звичайного ходу, командир може перестрибнути одного звичайного білого солдата горизонтально або вертикально на наступну вільну неособливу клітину. Солдат залишається, якщо приземлення не завершує звичайне захоплення."
+ ],
+ "The single white knight is marked with a sword. It can jump an ordinary black soldier to the next free non-restricted square and removes that soldier. It also captures by normal sandwiching. Officers cannot jump allies or other officers, including the king.": [
+  "Der einzige weiße Ritter trägt ein Schwert. Er kann einen gewöhnlichen schwarzen Soldaten auf das nächste freie, nicht beschränkte Feld überspringen und entfernen. Er schlägt auch normal durch Einklemmen. Offiziere können weder Verbündete noch andere Offiziere einschließlich des Königs überspringen.",
+  "L’unique cavalier blanc porte une épée. Il peut sauter un soldat noir ordinaire vers la case libre non réservée suivante et le retirer. Il capture aussi par encadrement normal. Les officiers ne peuvent sauter ni alliés ni autres officiers, roi compris.",
+  "Den enda vita riddaren har ett svärd. Den kan hoppa över en vanlig svart soldat till nästa tomma icke-begränsade ruta och ta bort soldaten. Den slår också genom vanlig inklämning. Officerare får inte hoppa över allierade eller andra officerare, inklusive kungen.",
+  "Den eneste hvite ridderen er merket med sverd. Den kan hoppe over en vanlig svart soldat til neste ledige ubegrensede felt og fjerne soldaten. Den slår også ved vanlig klemming. Offiserer kan ikke hoppe over allierte eller andre offiserer, inkludert kongen.",
+  "Den eneste hvide ridder er markeret med sværd. Den kan hoppe over en almindelig sort soldat til næste tomme ubegrænsede felt og fjerne soldaten. Den slår også ved normal klemning. Officerer må ikke hoppe over allierede eller andre officerer, inklusive kongen.",
+  "Jedynego białego rycerza oznaczono mieczem. Może przeskoczyć zwykłego czarnego żołnierza na następne wolne niezastrzeżone pole i usunąć go. Bije też przez zwykłe zaciskanie. Oficerowie nie mogą przeskakiwać sojuszników ani innych oficerów, w tym króla.",
+  "Єдиного білого лицаря позначено мечем. Він може перестрибнути звичайного чорного солдата на наступну вільну неособливу клітину й зняти солдата. Також захоплює звичайним затисканням. Офіцери не перестрибують союзників чи інших офіцерів, зокрема короля."
+ ],
+ "The king may jump one ordinary attacker only if the starting or landing square is restricted. Jumping alone does not remove the soldier. In this example the vacant throne completes a normal capture.": [
+  "Der König darf einen gewöhnlichen Angreifer nur überspringen, wenn Start- oder Zielfeld beschränkt ist. Der Sprung allein entfernt den Soldaten nicht. Hier vollendet der leere Thron einen normalen Schlag.",
+  "Le roi peut sauter un attaquant ordinaire uniquement si la case de départ ou d’arrivée est réservée. Le saut seul ne retire pas le soldat. Ici, le trône vide complète une capture normale.",
+  "Kungen får hoppa över en vanlig angripare endast om start- eller målrutan är begränsad. Hoppet i sig tar inte bort soldaten. Här fullbordar den tomma tronen ett vanligt slag.",
+  "Kongen kan hoppe over en vanlig angriper bare hvis start- eller målfeltet er begrenset. Hoppet alene fjerner ikke soldaten. Her fullfører den tomme tronen et vanlig slag.",
+  "Kongen må kun hoppe over en almindelig angriber hvis start- eller målfeltet er begrænset. Hoppet alene fjerner ikke soldaten. Her fuldfører den tomme trone et normalt slag.",
+  "Król może przeskoczyć zwykłego atakującego tylko gdy pole początkowe lub docelowe jest zastrzeżone. Sam skok nie usuwa żołnierza. Tu pusty tron dopełnia zwykłe bicie.",
+  "Король може перестрибнути звичайного нападника лише якщо початкова чи кінцева клітина особлива. Сам стрибок не знімає солдата. Тут порожній трон завершує звичайне захоплення."
+ ],
+ "After capturing, any piece may keep moving in the same turn if the next move by that same piece captures again. Stop whenever you wish using Finish turn. No quiet continuation or switching pieces.": [
+  "Nach einem Schlag darf jede Figur im selben Zug weitermachen, wenn ihr nächster Zug erneut schlägt. Beende die Kette jederzeit mit Zug beenden. Keine Züge ohne Schlag und kein Figurenwechsel.",
+  "Après une capture, toute pièce peut continuer le même tour si son prochain coup capture à nouveau. Arrêtez à tout moment avec Terminer le tour. Pas de continuation sans capture ni de changement de pièce.",
+  "Efter ett slag får varje pjäs fortsätta samma tur om nästa drag med samma pjäs slår igen. Avsluta när du vill med Avsluta turen. Inga drag utan slag eller byte av pjäs.",
+  "Etter et slag kan enhver brikke fortsette samme tur hvis neste trekk med samme brikke slår igjen. Stopp når du vil med Avslutt turen. Ingen trekk uten slag eller bytte av brikke.",
+  "Efter et slag må enhver brik fortsætte samme tur hvis næste træk med samme brik slår igen. Stop når du vil med Afslut turen. Ingen træk uden slag eller skift af brik.",
+  "Po biciu każdy pionek może kontynuować tę samą turę, jeśli kolejny ruch tym samym pionkiem znów bije. Zakończ w dowolnym momencie przyciskiem Zakończ turę. Bez ruchów bez bicia i zmiany pionka.",
+  "Після захоплення будь-яка фігура може продовжити той самий хід, якщо наступний рух нею знову захоплює. Зупинись будь-коли кнопкою Завершити хід. Не можна продовжувати без захоплення або змінювати фігуру."
+ ],
+ "The king is the exception: after a capture he may finish a chain by escaping to a corner even without another capture.": [
+  "Der König ist die Ausnahme: Nach einem Schlag darf er die Kette durch Flucht in eine Ecke beenden, auch ohne weiteren Schlag.",
+  "Le roi fait exception : après une capture, il peut terminer une chaîne en s’échappant dans un coin même sans autre capture.",
+  "Kungen är undantaget: efter ett slag får han avsluta kedjan genom att fly till ett hörn även utan ytterligare slag.",
+  "Kongen er unntaket: etter et slag kan han avslutte kjeden ved å flykte til et hjørne selv uten et nytt slag.",
+  "Kongen er undtagelsen: efter et slag må han afslutte kæden ved at flygte til et hjørne selv uden endnu et slag.",
+  "Król jest wyjątkiem: po biciu może zakończyć serię ucieczką do rogu nawet bez kolejnego bicia.",
+  "Король — виняток: після захоплення може завершити ланцюжок побігом у кут навіть без нового захоплення."
+ ],
+ "When the king is neither on nor adjacent to the throne, two commanders on opposite sides can capture him. Two ordinary attackers cannot. On or beside the throne the normal four/three-side rule applies.": [
+  "Steht der König weder auf noch direkt neben dem Thron, können ihn zwei gegenüberliegende Kommandanten fangen. Zwei gewöhnliche Angreifer reichen nicht. Auf oder neben dem Thron gilt die normale Vier-/Dreiseitenregel.",
+  "Lorsque le roi n’est ni sur le trône ni adjacent, deux commandants opposés peuvent le capturer. Deux attaquants ordinaires ne le peuvent pas. Sur le trône ou à côté, la règle normale des quatre/trois côtés s’applique.",
+  "När kungen varken står på eller intill tronen kan två motstående befälhavare fånga honom. Två vanliga angripare kan inte. På eller vid tronen gäller den vanliga fyr-/tresidorsregeln.",
+  "Når kongen verken står på eller ved tronen, kan to motstående kommandanter fange ham. To vanlige angripere kan ikke. På eller ved tronen gjelder vanlig fire-/tresidersregel.",
+  "Når kongen hverken står på eller ved tronen, kan to modstående kommandanter fange ham. To almindelige angribere kan ikke. På eller ved tronen gælder den normale fire-/tresidersregel.",
+  "Gdy król nie stoi na tronie ani obok niego, dwóch dowódców po przeciwnych stronach może go pojmać. Dwóch zwykłych atakujących nie może. Na tronie lub obok obowiązuje normalna zasada czterech/trzech stron.",
+  "Коли король не на троні й не поруч із ним, два командири з протилежних боків можуть його захопити. Два звичайні нападники — ні. На троні або поруч діє звичайне правило чотирьох/трьох боків."
+ ],
+ "A single commander can capture the king by trapping him against an empty restricted corner. Encircling all defenders alone is not a win in Berserk.": [
+  "Ein einzelner Kommandant kann den König fangen, indem er ihn an einer leeren Sonderecke einklemmt. Alle Verteidiger zu umzingeln genügt in Berserk nicht zum Sieg.",
+  "Un seul commandant peut capturer le roi en le coinçant contre un coin réservé vide. Encercler tous les défenseurs ne suffit pas à gagner dans Berserk.",
+  "En ensam befälhavare kan fånga kungen genom att klämma honom mot ett tomt specialhörn. Att bara omringa alla försvarare ger inte seger i Berserk.",
+  "En enkelt kommandant kan fange kongen ved å klemme ham mot et tomt spesialhjørne. Bare å omringe alle forsvarere gir ikke seier i Berserk.",
+  "En enkelt kommandant kan fange kongen ved at klemme ham mod et tomt specialhjørne. Blot at omringe alle forsvarere giver ikke sejr i Berserk.",
+  "Jeden dowódca może pojmać króla, przyciskając go do pustego zastrzeżonego rogu. Samo okrążenie wszystkich obrońców nie daje zwycięstwa w Berserk.",
+  "Один командир може захопити короля, затиснувши його біля порожнього особливого кута. Саме оточення всіх захисників не дає перемоги в Berserk."
+ ],
+ "A side that has no legal move loses. In this app, the third occurrence of an identical position with the same side to move is a loss for white. In timed games, running out of time loses.": [
+  "Eine Seite ohne legalen Zug verliert. In dieser App verliert Weiß beim dritten Auftreten derselben Stellung mit derselben Seite am Zug. In Zeitpartien verliert, wer keine Zeit mehr hat.",
+  "Un camp sans coup légal perd. Dans cette application, la troisième occurrence d’une position identique avec le même camp au trait est une défaite des blancs. En partie chronométrée, l’expiration du temps fait perdre.",
+  "En sida utan lagligt drag förlorar. I appen innebär tredje förekomsten av samma ställning med samma sida vid draget förlust för vit. I tidspartier förlorar den vars tid tar slut.",
+  "En side uten lovlig trekk taper. I appen gir tredje forekomst av samme stilling med samme side i trekket tap for hvit. I tidspartier taper den som går tom for tid.",
+  "En side uden lovligt træk taber. I appen giver tredje forekomst af samme stilling med samme side i trækket nederlag for hvid. I tidspartier taber den der løber tør for tid.",
+  "Strona bez legalnego ruchu przegrywa. W aplikacji trzecie wystąpienie identycznej pozycji z tą samą stroną na ruchu oznacza porażkę białych. W grach na czas przegrywa ten, komu skończył się czas.",
+  "Сторона без дозволеного ходу програє. У застосунку третя поява однакової позиції з тією самою стороною на ході означає поразку білих. У партіях із часом програє той, у кого він закінчився."
+ ],
+ "A side that has no legal move loses. In this app, the third occurrence of an identical position with the same side to move is a draw. In timed games, running out of time loses.": [
+  "Eine Seite ohne legalen Zug verliert. In dieser App ist das dritte Auftreten derselben Stellung mit derselben Seite am Zug remis. In Zeitpartien verliert, wer keine Zeit mehr hat.",
+  "Un camp sans coup légal perd. Dans cette application, la troisième occurrence d’une position identique avec le même camp au trait est un match nul. En partie chronométrée, l’expiration du temps fait perdre.",
+  "En sida utan lagligt drag förlorar. I appen blir tredje förekomsten av samma ställning med samma sida vid draget remi. I tidspartier förlorar den vars tid tar slut.",
+  "En side uten lovlig trekk taper. I appen gir tredje forekomst av samme stilling med samme side i trekket remis. I tidspartier taper den som går tom for tid.",
+  "En side uden lovligt træk taber. I appen giver tredje forekomst af samme stilling med samme side i trækket remis. I tidspartier taber den der løber tør for tid.",
+  "Strona bez legalnego ruchu przegrywa. W aplikacji trzecie wystąpienie identycznej pozycji z tą samą stroną na ruchu oznacza remis. W grach na czas przegrywa ten, komu skończył się czas.",
+  "Сторона без дозволеного ходу програє. У застосунку третя поява однакової позиції з тією самою стороною на ході означає нічию. У партіях із часом програє той, у кого він закінчився."
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
