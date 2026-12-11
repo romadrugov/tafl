@@ -432,3 +432,6 @@ Initialize preview locales with a complete base dictionary before legacy rule no
 
 ## 0.20.9.2 — Website bridge test fix (build 121)
 CI run 151 reached the OAuth/account test but attempted to access a nonexistent Capacitor global in the browser fixture. Use the same accountNative/accountExternal bridge for the website and OAuth; mock openWebsite in the existing external bridge fixture. Verify English link routing and English website fallback from German. No auth or database changes.
+
+## 0.20.9.3 — Language selector and translation pass (build 122)
+Remove beta markers at the owner's request. Extend shared translations and localize dynamic puzzle objective text, puzzle action labels and legal page titles; detailed tutorial/rule/legal content, push messages, website and Play listing translations still incomplete. Existing locale identifiers and saved preferences unchanged.

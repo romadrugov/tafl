@@ -13,8 +13,9 @@ let source=null,kind='about',selected='tablut',fromAbout=false;
 const scroll=$('guideScroll');
 function labels(){ $('aboutLabel').textContent=L().about;$('howToPlay').textContent=t('rules');$('guideBack').setAttribute('aria-label',L().return);}
 function sec(title){let s=el('section','guideSection');s.append(el('h3','',title));scroll.append(s);return s}
-function show(){page.hidden=false;scroll.scrollTop=0;scroll.style.animation='none';void scroll.offsetWidth;scroll.style.animation='';$('guideTitle').textContent=kind==='about'?L().about:kind==='privacy'||kind==='terms'?legalCopy().titles[kind]:t('rules');}
+function show(){page.hidden=false;scroll.scrollTop=0;scroll.style.animation='none';void scroll.offsetWidth;scroll.style.animation='';$('guideTitle').textContent=kind==='about'?L().about:kind==='privacy'||kind==='terms'?previewText(legalCopy().titles[kind]):t('rules');}
 const guideLocales={en:{before:'Before',after:'After',moves:'Move',captured:'Captured'},ru:{before:'До хода',after:'После хода',moves:'Ход',captured:'Захват'},es:{before:'Antes',after:'Después',moves:'Jugada',captured:'Captura'}};
+addPreviewLocales(guideLocales);
 const gl=()=>guideLocales[lang]||guideLocales.en;
 function guideBounds(ex){
  const e=ex.engine;if(ex.full)return {x:0,y:0,n:e.n};
@@ -79,7 +80,7 @@ function about(){
  kind='about';scroll.classList.remove('ruleReference');scroll.replaceChildren();
  const hero=el('div','aboutBrand');const logo=el('img');logo.src='icon.svg';logo.alt='';hero.append(logo,el('h1','','TAFL Club'),el('span','aboutVersion',previewText(aboutLabels().version)+' '+document.querySelector('meta[name="tafl-version"]').content));scroll.append(hero);
  const links=el('div','settingsGroupCard aboutLinks');
- for(const id of ['privacy','terms']){const b=el('button','settingsNav legalNav');b.type='button';b.dataset.legal=id;b.innerHTML=aboutIcons[id];b.append(el('span','settingsNavLabel',legalCopy().titles[id]),el('span','settingsChevron','›'));b.onclick=()=>legalPage(id);links.append(b)}
+ for(const id of ['privacy','terms']){const b=el('button','settingsNav legalNav');b.type='button';b.dataset.legal=id;b.innerHTML=aboutIcons[id];b.append(el('span','settingsNavLabel',previewText(legalCopy().titles[id])),el('span','settingsChevron','›'));b.onclick=()=>legalPage(id);links.append(b)}
  const website=websiteLink('home','settingsNav aboutWebsite','aboutFeedbackStatus');website.id='aboutWebsite';const icon=el('span','settingsIcon');icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18"/></svg>';const websiteText=el('span','aboutFeedbackText');websiteText.append(el('strong','',websiteWord('website')),el('small','','taflclub.com'));website.replaceChildren(icon,websiteText,el('span','settingsChevron','›'));links.append(website,feedbackLink());scroll.append(links);const status=el('p','aboutFeedbackStatus');status.id='aboutFeedbackStatus';status.setAttribute('role','status');scroll.append(status);show()
 }
 function legalPage(id){

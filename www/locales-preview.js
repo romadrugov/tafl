@@ -1548,6 +1548,465 @@ const TAFL_PREVIEW_WORDS={
   "Lapland",
   "Laponia",
   "Лапландія"
+ ],
+ "Play against": [
+  "Spielen gegen",
+  "Jouer contre",
+  "Spela mot",
+  "Spill mot",
+  "Spil mod",
+  "Graj przeciwko",
+  "Грати проти"
+ ],
+ "Solo game": [
+  "Einzelspiel",
+  "Partie solo",
+  "Enspelarspel",
+  "Enspillerspill",
+  "Solospil",
+  "Gra jednoosobowa",
+  "Одиночна гра"
+ ],
+ "Same device": [
+  "Gleiches Gerät",
+  "Même appareil",
+  "Samma enhet",
+  "Samme enhet",
+  "Samme enhed",
+  "To samo urządzenie",
+  "Один пристрій"
+ ],
+ "Local two-player game": [
+  "Lokales Spiel zu zweit",
+  "Partie locale à deux",
+  "Lokalt spel för två",
+  "Lokalt spill for to",
+  "Lokalt spil for to",
+  "Lokalna gra dwuosobowa",
+  "Локальна гра вдвох"
+ ],
+ "Black wins": [
+  "Schwarz gewinnt",
+  "Les noirs gagnent",
+  "Svart vinner",
+  "Svart vinner",
+  "Sort vinder",
+  "Czarne wygrywają",
+  "Чорні перемагають"
+ ],
+ "White wins": [
+  "Weiß gewinnt",
+  "Les blancs gagnent",
+  "Vit vinner",
+  "Hvit vinner",
+  "Hvid vinder",
+  "Białe wygrywają",
+  "Білі перемагають"
+ ],
+ "Recent games": [
+  "Letzte Partien",
+  "Parties récentes",
+  "Senaste partier",
+  "Siste partier",
+  "Seneste partier",
+  "Ostatnie partie",
+  "Останні партії"
+ ],
+ "No completed games yet": [
+  "Noch keine beendeten Partien",
+  "Aucune partie terminée",
+  "Inga avslutade partier än",
+  "Ingen fullførte partier ennå",
+  "Ingen afsluttede partier endnu",
+  "Brak ukończonych partii",
+  "Ще немає завершених ігор"
+ ],
+ "Players": [
+  "Spieler",
+  "Joueurs",
+  "Spelare",
+  "Spillere",
+  "Spillere",
+  "Gracze",
+  "Гравці"
+ ],
+ "Player 1": [
+  "Spieler 1",
+  "Joueur 1",
+  "Spelare 1",
+  "Spiller 1",
+  "Spiller 1",
+  "Gracz 1",
+  "Гравець 1"
+ ],
+ "Player 2": [
+  "Spieler 2",
+  "Joueur 2",
+  "Spelare 2",
+  "Spiller 2",
+  "Spiller 2",
+  "Gracz 2",
+  "Гравець 2"
+ ],
+ "Edit name": [
+  "Namen bearbeiten",
+  "Modifier le nom",
+  "Redigera namn",
+  "Rediger navn",
+  "Rediger navn",
+  "Edytuj nazwę",
+  "Редагувати ім’я"
+ ],
+ "Switch color": [
+  "Farbe wechseln",
+  "Changer de couleur",
+  "Byt färg",
+  "Bytt farge",
+  "Skift farve",
+  "Zmień kolor",
+  "Змінити колір"
+ ],
+ "Time expired": [
+  "Zeit abgelaufen",
+  "Temps écoulé",
+  "Tiden är slut",
+  "Tiden er ute",
+  "Tiden er gået",
+  "Czas minął",
+  "Час вичерпано"
+ ],
+ "Time remaining": [
+  "Verbleibende Zeit",
+  "Temps restant",
+  "Återstående tid",
+  "Gjenværende tid",
+  "Resterende tid",
+  "Pozostały czas",
+  "Залишок часу"
+ ],
+ "Game paused": [
+  "Spiel pausiert",
+  "Partie en pause",
+  "Spelet pausat",
+  "Spillet satt på pause",
+  "Spillet sat på pause",
+  "Gra wstrzymana",
+  "Гру призупинено"
+ ],
+ "Game log": [
+  "Zugliste",
+  "Journal de partie",
+  "Draglista",
+  "Trekkliste",
+  "Trækliste",
+  "Zapis partii",
+  "Журнал партії"
+ ],
+ "Rematch": [
+  "Revanche",
+  "Revanche",
+  "Revansch",
+  "Omspill",
+  "Revanche",
+  "Rewanż",
+  "Реванш"
+ ],
+ "No saved games": [
+  "Keine gespeicherten Partien",
+  "Aucune partie sauvegardée",
+  "Inga sparade partier",
+  "Ingen lagrede partier",
+  "Ingen gemte partier",
+  "Brak zapisanych partii",
+  "Немає збережених партій"
+ ],
+ "Delete this saved game?": [
+  "Diese gespeicherte Partie löschen?",
+  "Supprimer cette partie sauvegardée ?",
+  "Ta bort det sparade partiet?",
+  "Slette det lagrede partiet?",
+  "Slet det gemte parti?",
+  "Usunąć zapisaną partię?",
+  "Видалити збережену партію?"
+ ],
+ "Casual": [
+  "Ungewertet",
+  "Non classé",
+  "Orankat",
+  "Urangert",
+  "Urangeret",
+  "Bez rankingu",
+  "Без рейтингу"
+ ],
+ "Rated": [
+  "Gewertet",
+  "Classé",
+  "Rankat",
+  "Rangert",
+  "Rangeret",
+  "Rankingowa",
+  "Рейтингова"
+ ],
+ "Archived saved games": [
+  "Archivierte Partien",
+  "Parties archivées",
+  "Arkiverade partier",
+  "Arkiverte partier",
+  "Arkiverede partier",
+  "Zarchiwizowane partie",
+  "Архів збережених партій"
+ ],
+ "Privacy policy": [
+  "Datenschutzerklärung",
+  "Politique de confidentialité",
+  "Integritetspolicy",
+  "Personvernerklæring",
+  "Privatlivspolitik",
+  "Polityka prywatności",
+  "Політика конфіденційності"
+ ],
+ "Terms of use": [
+  "Nutzungsbedingungen",
+  "Conditions d’utilisation",
+  "Användarvillkor",
+  "Bruksvilkår",
+  "Brugsvilkår",
+  "Warunki korzystania",
+  "Умови використання"
+ ],
+ "Variants": [
+  "Varianten",
+  "Variantes",
+  "Varianter",
+  "Varianter",
+  "Varianter",
+  "Warianty",
+  "Варіанти"
+ ],
+ "Offline": [
+  "Offline",
+  "Hors ligne",
+  "Offline",
+  "Frakoblet",
+  "Offline",
+  "Offline",
+  "Офлайн"
+ ],
+ "Before": [
+  "Vorher",
+  "Avant",
+  "Före",
+  "Før",
+  "Før",
+  "Przed",
+  "До ходу"
+ ],
+ "After": [
+  "Nachher",
+  "Après",
+  "Efter",
+  "Etter",
+  "Efter",
+  "Po",
+  "Після ходу"
+ ],
+ "Move": [
+  "Zug",
+  "Coup",
+  "Drag",
+  "Trekk",
+  "Træk",
+  "Ruch",
+  "Хід"
+ ],
+ "Captured": [
+  "Geschlagen",
+  "Capturé",
+  "Slaget",
+  "Slått",
+  "Slået",
+  "Zbito",
+  "Захоплено"
+ ],
+ "Escape with the king": [
+  "Mit dem König entkommen",
+  "S’échapper avec le roi",
+  "Fly med kungen",
+  "Unnslipp med kongen",
+  "Undslip med kongen",
+  "Ucieknij królem",
+  "Виведи короля"
+ ],
+ "Win": [
+  "Gewinnen",
+  "Gagner",
+  "Vinn",
+  "Vinn",
+  "Vind",
+  "Wygraj",
+  "Переможи"
+ ],
+ "Capture at least two pieces": [
+  "Mindestens zwei Figuren schlagen",
+  "Capturer au moins deux pièces",
+  "Slå minst två pjäser",
+  "Slå minst to brikker",
+  "Slå mindst to brikker",
+  "Zbij co najmniej dwa pionki",
+  "Захопи щонайменше дві фігури"
+ ],
+ "Prevent the opponent from winning on their next move": [
+  "Verhindere den Sieg des Gegners im nächsten Zug",
+  "Empêcher l’adversaire de gagner au prochain coup",
+  "Hindra motståndaren från att vinna i nästa drag",
+  "Hindre motstanderen i å vinne på neste trekk",
+  "Forhindr modstanderen i at vinde i næste træk",
+  "Nie pozwól przeciwnikowi wygrać w następnym ruchu",
+  "Не дай супернику перемогти наступним ходом"
+ ],
+ "Your moves": [
+  "Deine Züge",
+  "Vos coups",
+  "Dina drag",
+  "Dine trekk",
+  "Dine træk",
+  "Twoje ruchy",
+  "Твої ходи"
+ ],
+ "Move limit": [
+  "Zuglimit",
+  "Limite de coups",
+  "Draggräns",
+  "Trekkgrense",
+  "Trækgrænse",
+  "Limit ruchów",
+  "Ліміт ходів"
+ ],
+ "Back to puzzles": [
+  "Zurück zu den Aufgaben",
+  "Retour aux problèmes",
+  "Tillbaka till pusslen",
+  "Tilbake til oppgavene",
+  "Tilbage til opgaverne",
+  "Wróć do łamigłówek",
+  "До головоломок"
+ ],
+ "Solved with help": [
+  "Mit Hilfe gelöst",
+  "Résolu avec aide",
+  "Löst med hjälp",
+  "Løst med hjelp",
+  "Løst med hjælp",
+  "Rozwiązano z pomocą",
+  "Розв’язано з допомогою"
+ ],
+ "Solution shown": [
+  "Lösung angezeigt",
+  "Solution affichée",
+  "Lösning visad",
+  "Løsning vist",
+  "Løsning vist",
+  "Pokazano rozwiązanie",
+  "Розв’язок показано"
+ ],
+ "Opponent replies…": [
+  "Gegner antwortet…",
+  "L’adversaire répond…",
+  "Motståndaren svarar…",
+  "Motstanderen svarer…",
+  "Modstanderen svarer…",
+  "Przeciwnik odpowiada…",
+  "Суперник відповідає…"
+ ],
+ "Ranked success": [
+  "Erfolgsquote",
+  "Taux de réussite classé",
+  "Rankad träffsäkerhet",
+  "Rangert treffprosent",
+  "Rangeret succesrate",
+  "Skuteczność rankingowa",
+  "Успішність у рейтингу"
+ ],
+ "Recent results": [
+  "Letzte Ergebnisse",
+  "Résultats récents",
+  "Senaste resultat",
+  "Siste resultater",
+  "Seneste resultater",
+  "Ostatnie wyniki",
+  "Останні результати"
+ ],
+ "With help": [
+  "Mit Hilfe",
+  "Avec aide",
+  "Med hjälp",
+  "Med hjelp",
+  "Med hjælp",
+  "Z pomocą",
+  "З допомогою"
+ ],
+ "Skipped": [
+  "Übersprungen",
+  "Passé",
+  "Överhoppat",
+  "Hoppet over",
+  "Sprunget over",
+  "Pominięto",
+  "Пропущено"
+ ],
+ "All games": [
+  "Alle Spiele",
+  "Tous les jeux",
+  "Alla spel",
+  "Alle spill",
+  "Alle spil",
+  "Wszystkie gry",
+  "Усі ігри"
+ ],
+ "Practice · unrated": [
+  "Training · ungewertet",
+  "Entraînement · non classé",
+  "Träning · orankat",
+  "Trening · urangert",
+  "Træning · urangeret",
+  "Trening · bez rankingu",
+  "Тренування · без рейтингу"
+ ],
+ "in one move": [
+  "in einem Zug",
+  "en un coup",
+  "på ett drag",
+  "på ett trekk",
+  "på ét træk",
+  "w jednym ruchu",
+  "за один хід"
+ ],
+ "within {n} of your moves": [
+  "innerhalb von {n} eigenen Zügen",
+  "en {n} de vos coups maximum",
+  "inom {n} egna drag",
+  "innen {n} egne trekk",
+  "inden for {n} egne træk",
+  "w maks. {n} własnych ruchach",
+  "за {n} своїх ходи"
+ ],
+ "Prevent defeat for {n} of your moves": [
+  "Verhindere eine Niederlage für {n} eigene Züge",
+  "Éviter la défaite pendant {n} de vos coups",
+  "Undvik förlust under {n} egna drag",
+  "Unngå tap i {n} egne trekk",
+  "Undgå nederlag i {n} egne træk",
+  "Uniknij porażki przez {n} własnych ruchów",
+  "Не програй протягом {n} своїх ходів"
+ ],
+ "Capture {target} enemy pieces within {n} of your moves": [
+  "Schlage {target} gegnerische Figuren in höchstens {n} eigenen Zügen",
+  "Capturer {target} pièces adverses en {n} de vos coups maximum",
+  "Slå {target} motståndarpjäser inom {n} egna drag",
+  "Slå {target} motstanderbrikker innen {n} egne trekk",
+  "Slå {target} modstanderbrikker inden for {n} egne træk",
+  "Zbij {target} pionków przeciwnika w maks. {n} własnych ruchach",
+  "Захопи фігури суперника: {target} за {n} своїх ходи"
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
