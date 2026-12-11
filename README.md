@@ -438,3 +438,5 @@ Remove beta markers at the owner's request. Extend shared translations and local
 
 ## 0.20.9.4 — Tutorial and online localization (build 123)
 All 27 active tutorial lessons translated into seven additional languages via stable lesson IDs, preserving game fixtures. Online room, friends, invitation, editor and notification settings labels expanded. UI tests verify tutorial coverage across languages. Illustrated rule reference, constructor help diagrams and in-app legal notices are now translated. Expanded common gameplay, save, account, gallery, statistics and puzzle labels. Some legacy and dynamic UI strings and server-generated push content still require localization; no claim of 100% coverage. No production backend changes.
+
+Localization audit: all nonempty static strings in the 31 shared dictionaries have explicit seven-language entries. Tutorial IDs, rule-reference source strings, constructor help and legal sections are covered. Additional plural formatting, puzzle goals and dates are localized. English fallback remains for uncatalogued literals and server notifications; real-device language QA and native Android strings still need separate verification.

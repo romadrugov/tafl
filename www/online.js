@@ -362,7 +362,7 @@ function onlineRenderArchive(root){
  for(const r of onlineArchive){
   const card=onlineDetails(r),meta=onlineEl('div',undefined,'onlineArchiveMeta');
   const date=r.finished_at?new Date(r.finished_at):null;
-  meta.append(onlineEl('strong',onlineTurnLabel(r)),onlineEl('small',date&&!isNaN(date)?date.toLocaleDateString(lang==='ru'?'ru-RU':lang==='es'?'es-AR':'en-US'):''));
+  meta.append(onlineEl('strong',onlineTurnLabel(r)),onlineEl('small',date&&!isNaN(date)?date.toLocaleDateString(lang==='ru'?'ru-RU':lang==='es'?'es-AR':lang):''));
   card.append(meta,onlineEl('small',r.move_count+' '+t('moves')),onlineBtn(ow('replay'),()=>onlineLoadDetail(r.id)));
   root.append(card)
  }

@@ -102,7 +102,7 @@ async function accountCallback(url){
   await accountSyncIdentity(next,user);await cloudSync(next,user,true);accountMessage='success';
  }catch(e){accountMessage=accountError(e)}finally{accountClearPending();accountBusy=false;accountRender();onlineRenderProfileId()}
 }
-function accountAskLogout(){showAction(aw('logoutTitle'),({en:'Progress will be synced before signing out.',ru:'Перед выходом прогресс будет синхронизирован.',es:'Tu progreso se sincronizará antes de cerrar sesión.'}[lang]||'Progress will be synced before signing out.'),[[aw('cancel'),'',()=>closeAction(true)],[aw('logout'),'danger',()=>{closeAction(true);accountLogout()}]])}
+function accountAskLogout(){showAction(aw('logoutTitle'),previewText({en:'Progress will be synced before signing out.',ru:'Перед выходом прогресс будет синхронизирован.',es:'Tu progreso se sincronizará antes de cerrar sesión.'}[lang]||'Progress will be synced before signing out.'),[[aw('cancel'),'',()=>closeAction(true)],[aw('logout'),'danger',()=>{closeAction(true);accountLogout()}]])}
 async function accountLogout(){
  if(accountBusy||onlineBusy||!accountLinked())return;
  accountBusy=true;accountMessage='';accountRender();

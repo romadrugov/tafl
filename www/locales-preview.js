@@ -6489,7 +6489,128 @@ const TAFL_PREVIEW_WORDS={
   "Online-ure kommer i næste opdatering.",
   "Zegary online pojawią się w następnej aktualizacji.",
   "Онлайн-годинники з’являться в наступному оновленні."
+ ],
+ "Progress will be synced before signing out.": [
+  "Der Fortschritt wird vor der Abmeldung synchronisiert.",
+  "La progression sera synchronisée avant la déconnexion.",
+  "Framstegen synkroniseras innan du loggar ut.",
+  "Fremgangen synkroniseres før du logger ut.",
+  "Fremskridt synkroniseres før du logger ud.",
+  "Postęp zostanie zsynchronizowany przed wylogowaniem.",
+  "Перед виходом прогрес буде синхронізовано."
+ ],
+ "Available challenge: {n}": [
+  "Verfügbare Aufgabe: {n}",
+  "Défi disponible : {n}",
+  "Tillgänglig utmaning: {n}",
+  "Tilgjengelig utfordring: {n}",
+  "Tilgængelig udfordring: {n}",
+  "Dostępne zadanie: {n}",
+  "Доступне завдання: {n}"
+ ],
+ "+{n} rating": [
+  "+{n} Wertung",
+  "+{n} au classement",
+  "+{n} rating",
+  "+{n} rating",
+  "+{n} rating",
+  "+{n} rankingu",
+  "+{n} рейтингу"
+ ],
+ "First captures": [
+  "Erste Schläge",
+  "Premières captures",
+  "Första slagen",
+  "Første slag",
+  "Første slag",
+  "Pierwsze bicia",
+  "Перші захоплення"
+ ],
+ "Royal escape": [
+  "Königsflucht",
+  "Fuite du roi",
+  "Kungens flykt",
+  "Kongens flukt",
+  "Kongens flugt",
+  "Ucieczka króla",
+  "Побіг короля"
+ ],
+ "Hunt the king": [
+  "Jagd auf den König",
+  "Chasse au roi",
+  "Jaga kungen",
+  "Jakt på kongen",
+  "Jagt på kongen",
+  "Polowanie na króla",
+  "Полювання на короля"
+ ],
+ "Double strike": [
+  "Doppelschlag",
+  "Double frappe",
+  "Dubbelslag",
+  "Dobbelslag",
+  "Dobbeltslag",
+  "Podwójne uderzenie",
+  "Подвійний удар"
+ ],
+ "Winning combinations": [
+  "Gewinnkombinationen",
+  "Combinaisons gagnantes",
+  "Vinstkombinationer",
+  "Vinnerkombinasjoner",
+  "Vinderkombinationer",
+  "Zwycięskie kombinacje",
+  "Переможні комбінації"
+ ],
+ "Learn to surround enemy pieces.": [
+  "Lerne, feindliche Figuren einzuklemmen.",
+  "Apprenez à encercler les pièces ennemies.",
+  "Lär dig att omringa fiendepjäser.",
+  "Lær å omringe fiendebrikker.",
+  "Lær at omringe fjendtlige brikker.",
+  "Naucz się otaczać wrogie pionki.",
+  "Навчися оточувати ворожі фігури."
+ ],
+ "Find the king’s route to safety.": [
+  "Finde den Fluchtweg des Königs.",
+  "Trouvez la route du roi vers la sécurité.",
+  "Hitta kungens väg till säkerhet.",
+  "Finn kongens vei til sikkerhet.",
+  "Find kongens vej i sikkerhed.",
+  "Znajdź drogę króla do bezpieczeństwa.",
+  "Знайди шлях короля до порятунку."
+ ],
+ "Close the trap around the king.": [
+  "Schließe die Falle um den König.",
+  "Fermez le piège autour du roi.",
+  "Stäng fällan runt kungen.",
+  "Lukk fellen rundt kongen.",
+  "Luk fælden om kongen.",
+  "Zamknij pułapkę wokół króla.",
+  "Замкни пастку навколо короля."
+ ],
+ "Capture multiple pieces in one turn.": [
+  "Schlage mehrere Figuren in einem Zug.",
+  "Capturez plusieurs pièces en un tour.",
+  "Slå flera pjäser på en tur.",
+  "Slå flere brikker i én tur.",
+  "Slå flere brikker på én tur.",
+  "Zbij kilka pionków w jednej turze.",
+  "Захопи кілька фігур за один хід."
+ ],
+ "Calculate a forced win through every reply.": [
+  "Berechne einen erzwungenen Sieg gegen jede Antwort.",
+  "Calculez une victoire forcée contre toute réponse.",
+  "Beräkna en tvingad vinst mot alla svar.",
+  "Beregn en tvungen seier mot alle svar.",
+  "Beregn en tvungen sejr mod alle svar.",
+  "Oblicz wymuszoną wygraną na każdą odpowiedź.",
+  "Розрахуй вимушену перемогу за будь-якої відповіді."
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
-function addPreviewLocales(...dictionaries){for(const dict of dictionaries)for(const locale of TAFL_PREVIEW_LOCALES){dict[locale]=Object.fromEntries(Object.entries(dict.en).map(([k,v])=>[k,previewText(v,locale)]))}}
+function addPreviewLocales(...dictionaries){for(const dict of dictionaries)for(const locale of TAFL_PREVIEW_LOCALES){dict[locale]=Object.fromEntries(Object.entries(dict.en).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>previewText(x,locale)):previewText(v,locale)]))}}
+
+const TAFL_COUNT_FORMS={de:{move:['Zug','Züge'],game:['Partie','Partien']},fr:{move:['coup','coups'],game:['partie','parties']},sv:{move:['drag','drag'],game:['parti','partier']},nb:{move:['trekk','trekk'],game:['parti','partier']},da:{move:['træk','træk'],game:['parti','partier']},pl:{move:['ruch','ruchy','ruchów'],game:['partia','partie','partii']},uk:{move:['хід','ходи','ходів'],game:['партія','партії','партій']}};
+function previewCount(n,kind,locale){const forms=TAFL_COUNT_FORMS[locale]?.[kind];if(!forms)return String(n);const category=new Intl.PluralRules(locale).select(n),i=category==='one'?0:category==='few'?1:forms.length-1;return new Intl.NumberFormat(locale).format(n)+' '+forms[i]}
+function previewTemplate(text,values,locale=lang){return previewText(text,locale).replace(/\{(\w+)\}/g,(all,k)=>values[k]??all)}
