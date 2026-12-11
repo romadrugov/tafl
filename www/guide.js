@@ -68,6 +68,302 @@ const legalTexts={
  ['Disponibilidad','El juego y los servicios en línea se ofrecen según disponibilidad, sin garantía de acceso continuo o permanente. Estos términos no limitan derechos irrenunciables por ley.'],
  ['Cambios y contacto','Las funciones y estos términos pueden cambiar. Contactá al responsable en drugov.ro@gmail.com si tenés preguntas.']]}
 };
+Object.assign(legalTexts,{
+ "de": {
+  "titles": {
+   "privacy": "Datenschutzerklärung",
+   "terms": "Nutzungsbedingungen"
+  },
+  "privacy": [
+   [
+    "Verwendete Informationen",
+    "TAFL Club speichert deine Einstellungen, dein Profil, gespeicherte Partien, Ergebnisse, Wertungen und Aufgabenfortschritte auf deinem Gerät. Beim Online-Spiel werden eine Konto-ID, die öffentliche Spieler-ID, dein Spitzname, Spielzüge, Ergebnisse, Einladungen und Freundschaften verwendet. Wenn du Google verbindest, werden deine Kontoinformationen (einschließlich Name, E-Mail-Adresse und Profilbild) für die Anmeldung und Profilfunktionen verwendet. Ein selbst gewählter Avatar kann mit deinem Profil synchronisiert werden."
+   ],
+   [
+    "Online-Dienste",
+    "Supabase stellt die Authentifizierung, das Mehrspielerspiel und die Cloud-Synchronisierung bereit. Google Sign-In authentifiziert dein Google-Konto; Firebase Cloud Messaging nutzt ein Gerätetoken und Benachrichtigungseinstellungen, um aktivierte Benachrichtigungen zuzustellen. Andere Spieler können dein öffentliches Profil und Informationen zu Online-Partien sehen, nicht deine private E-Mail-Adresse."
+   ],
+   [
+    "Deine Wahlmöglichkeiten",
+    "Offline-Spielen erfordert keine Google-Anmeldung. Du kannst in den Einstellungen deinen Spitznamen und Avatar ändern, dich abmelden oder Benachrichtigungen deaktivieren. Eine Deinstallation oder das Löschen der App-Daten entfernt lokale Informationen, aber nicht unbedingt Serverdaten. Bei Kontolöschung oder Datenschutzfragen wende dich an den Projektbetreuer unter drugov.ro@gmail.com."
+   ],
+   [
+    "Änderungen",
+    "Diese Erklärung kann bei Änderungen der Funktionen oder Datenverarbeitung aktualisiert werden."
+   ]
+  ],
+  "terms": [
+   [
+    "Nutzung von TAFL Club",
+    "TAFL Club wird für privates Spielen und Üben bereitgestellt. Beachte die Spielregeln und das geltende Recht. Missbrauche keine Online-Dienste, gib dich nicht als andere aus, belästige keine Spieler, betrüge nicht in Online-Partien und versuche keinen unbefugten Zugriff."
+   ],
+   [
+    "Konten und Fortschritt",
+    "Schütze dein Konto. Wertungen, Ergebnisse, gespeicherte Partien und Online-Verfügbarkeit können sich durch Updates oder technische Probleme ändern. Verlasse dich nicht darauf, dass die App die einzige Kopie wichtiger Informationen enthält."
+   ],
+   [
+    "Verfügbarkeit",
+    "Das Spiel und die Online-Dienste werden nach Verfügbarkeit bereitgestellt, ohne Garantie für ununterbrochenen Zugriff oder dauerhafte Verfügbarkeit. Diese Bedingungen schränken keine Rechte ein, auf die rechtlich nicht verzichtet werden kann."
+   ],
+   [
+    "Änderungen und Kontakt",
+    "Funktionen und diese Bedingungen können sich ändern. Bei Fragen wende dich an den Betreuer unter drugov.ro@gmail.com."
+   ]
+  ]
+ },
+ "fr": {
+  "titles": {
+   "privacy": "Politique de confidentialité",
+   "terms": "Conditions d’utilisation"
+  },
+  "privacy": [
+   [
+    "Informations utilisées",
+    "TAFL Club conserve sur votre appareil vos paramètres, profil, parties sauvegardées, résultats, classements et progression dans les problèmes. Le jeu en ligne utilise un identifiant de compte, un ID public de joueur, un pseudonyme, les coups, les résultats, les invitations et les relations d’amitié. Si vous associez Google, les informations de votre compte (dont le nom, l’adresse e-mail et la photo de profil) servent à la connexion et aux fonctions de profil. Un avatar personnalisé peut être synchronisé avec votre profil."
+   ],
+   [
+    "Services en ligne",
+    "Supabase fournit l’authentification, le multijoueur et la synchronisation dans le cloud. Google Sign-In authentifie votre compte Google ; Firebase Cloud Messaging utilise un jeton d’appareil et vos préférences de notification pour envoyer les notifications activées. Les autres joueurs peuvent voir votre profil public et les informations sur vos parties en ligne, mais pas votre adresse e-mail privée."
+   ],
+   [
+    "Vos choix",
+    "Le jeu hors ligne ne nécessite pas de connexion à Google. Dans les paramètres, vous pouvez modifier votre pseudonyme et votre avatar, vous déconnecter ou désactiver les notifications. Désinstaller l’application ou effacer ses données supprime les informations locales, mais pas nécessairement les enregistrements du serveur. Pour supprimer votre compte ou poser une question de confidentialité, contactez le responsable du projet à drugov.ro@gmail.com."
+   ],
+   [
+    "Modifications",
+    "Cette notice peut être mise à jour si les fonctionnalités ou les pratiques de traitement des données changent."
+   ]
+  ],
+  "terms": [
+   [
+    "Utilisation de TAFL Club",
+    "TAFL Club est fourni pour jouer et s’entraîner à titre personnel. Respectez les règles du jeu et la législation applicable. N’abusez pas des services en ligne, n’usurpez pas l’identité d’autrui, ne harcelez pas les joueurs, ne trichez pas en ligne et ne tentez pas d’accès non autorisé."
+   ],
+   [
+    "Comptes et progression",
+    "Protégez votre compte. Les classements, résultats, parties sauvegardées et la disponibilité en ligne peuvent changer en raison de mises à jour ou de problèmes techniques. Ne considérez pas l’application comme l’unique copie d’informations importantes."
+   ],
+   [
+    "Disponibilité",
+    "Le jeu et les services en ligne sont fournis selon leur disponibilité, sans garantie d’accès ininterrompu ni de disponibilité permanente. Ces conditions ne limitent pas les droits auxquels il est légalement impossible de renoncer."
+   ],
+   [
+    "Modifications et contact",
+    "Les fonctionnalités et ces conditions peuvent changer. Pour toute question, contactez le responsable à drugov.ro@gmail.com."
+   ]
+  ]
+ },
+ "sv": {
+  "titles": {
+   "privacy": "Integritetspolicy",
+   "terms": "Användarvillkor"
+  },
+  "privacy": [
+   [
+    "Information som används",
+    "TAFL Club lagrar dina inställningar, din profil, sparade partier, resultat, rating och pusselframsteg på din enhet. Onlinespel använder ett konto-ID, ett offentligt spelar-ID, smeknamn, speldrag, resultat, inbjudningar och vänrelationer. När du kopplar Google används kontouppgifter (inklusive namn, e-postadress och profilbild) för inloggning och profilfunktioner. En egen avatar kan synkroniseras med profilen."
+   ],
+   [
+    "Onlinetjänster",
+    "Supabase tillhandahåller autentisering, flerspelarläge och molnsynkronisering. Google Sign-In autentiserar ditt Google-konto; Firebase Cloud Messaging använder en enhetstoken och aviseringsinställningar för att leverera aktiverade notiser. Andra spelare kan se din offentliga profil och information om onlinepartier, inte din privata e-postadress."
+   ],
+   [
+    "Dina val",
+    "Offlinespel kräver ingen Google-inloggning. Du kan ändra smeknamn och avatar, logga ut eller stänga av notiser i inställningarna. Avinstallation eller rensning av appdata tar bort lokal information, men inte nödvändigtvis serverposter. Kontakta projektansvarig på drugov.ro@gmail.com för kontoradering eller integritetsfrågor."
+   ],
+   [
+    "Ändringar",
+    "Denna information kan uppdateras när funktioner eller datahantering ändras."
+   ]
+  ],
+  "terms": [
+   [
+    "Användning av TAFL Club",
+    "TAFL Club tillhandahålls för personligt spelande och träning. Följ spelreglerna och gällande lag. Missbruka inte onlinetjänster, utge dig inte för att vara andra, trakassera inte spelare, fuska inte i onlinepartier och försök inte få obehörig åtkomst."
+   ],
+   [
+    "Konton och framsteg",
+    "Skydda ditt konto. Rating, resultat, sparade partier och onlinetillgänglighet kan förändras på grund av uppdateringar eller tekniska problem. Förlita dig inte på appen som enda kopia av viktig information."
+   ],
+   [
+    "Tillgänglighet",
+    "Spelet och onlinetjänsterna tillhandahålls i mån av tillgänglighet, utan garanti för oavbruten åtkomst eller permanent tillgänglighet. Villkoren begränsar inte rättigheter som enligt lag inte kan avtalas bort."
+   ],
+   [
+    "Ändringar och kontakt",
+    "Funktioner och dessa villkor kan ändras. Kontakta projektansvarig på drugov.ro@gmail.com vid frågor."
+   ]
+  ]
+ },
+ "nb": {
+  "titles": {
+   "privacy": "Personvernerklæring",
+   "terms": "Bruksvilkår"
+  },
+  "privacy": [
+   [
+    "Informasjon som brukes",
+    "TAFL Club lagrer innstillingene dine, profilen, lagrede partier, resultater, rating og oppgavefremgang på enheten din. Nettspill bruker en konto-ID, offentlig spiller-ID, kallenavn, trekk, resultater, invitasjoner og vennerelasjoner. Når du kobler til Google, brukes kontoopplysninger (inkludert navn, e-post og profilbilde) til innlogging og profilfunksjoner. En egendefinert avatar kan synkroniseres med profilen."
+   ],
+   [
+    "Nettjenester",
+    "Supabase leverer autentisering, flerspillerspill og skysynkronisering. Google Sign-In autentiserer Google-kontoen din; Firebase Cloud Messaging bruker en enhetstoken og varslingsinnstillinger for å levere aktiverte varsler. Andre spillere kan se den offentlige profilen din og informasjon om nettpartier, men ikke din private e-postadresse."
+   ],
+   [
+    "Dine valg",
+    "Frakoblet spill krever ikke Google-innlogging. Du kan endre kallenavn og avatar, logge ut eller deaktivere varsler i innstillingene. Avinstallering eller sletting av appdata fjerner lokal informasjon, men ikke nødvendigvis serveroppføringer. Ved sletting av konto eller spørsmål om personvern, kontakt prosjektansvarlig på drugov.ro@gmail.com."
+   ],
+   [
+    "Endringer",
+    "Denne erklæringen kan oppdateres når funksjoner eller databehandling endres."
+   ]
+  ],
+  "terms": [
+   [
+    "Bruk av TAFL Club",
+    "TAFL Club tilbys for personlig spilling og øving. Følg spillereglene og gjeldende lov. Ikke misbruk nettjenester, utgi deg for å være andre, trakasser spillere, juks i nettpartier eller forsøk uautorisert tilgang."
+   ],
+   [
+    "Kontoer og fremgang",
+    "Hold kontoen din sikker. Rating, resultater, lagrede partier og tilgjengelighet på nett kan endres på grunn av oppdateringer eller tekniske problemer. Ikke stol på appen som eneste kopi av viktig informasjon."
+   ],
+   [
+    "Tilgjengelighet",
+    "Spillet og nettjenestene tilbys etter tilgjengelighet, uten garanti for uavbrutt tilgang eller permanent tilgjengelighet. Vilkårene begrenser ikke rettigheter som ikke lovlig kan fraskrives."
+   ],
+   [
+    "Endringer og kontakt",
+    "Funksjoner og disse vilkårene kan endres. Kontakt prosjektansvarlig på drugov.ro@gmail.com ved spørsmål."
+   ]
+  ]
+ },
+ "da": {
+  "titles": {
+   "privacy": "Privatlivspolitik",
+   "terms": "Brugsvilkår"
+  },
+  "privacy": [
+   [
+    "Oplysninger der anvendes",
+    "TAFL Club gemmer dine indstillinger, profil, gemte partier, resultater, rating og opgavefremskridt på din enhed. Onlinespil anvender et konto-id, offentligt spiller-id, kaldenavn, træk, resultater, invitationer og vennerelationer. Når du tilknytter Google, anvendes kontooplysninger (herunder navn, e-mailadresse og profilbillede) til login og profilfunktioner. En brugerdefineret avatar kan synkroniseres med din profil."
+   ],
+   [
+    "Onlinetjenester",
+    "Supabase leverer autentificering, flerspillerspil og skysynkronisering. Google Sign-In autentificerer din Google-konto; Firebase Cloud Messaging bruger en enhedstoken og notifikationsindstillinger til at levere aktiverede notifikationer. Andre spillere kan se din offentlige profil og oplysninger om onlinepartier, men ikke din private e-mailadresse."
+   ],
+   [
+    "Dine valg",
+    "Offlinespil kræver ikke Google-login. Du kan ændre kaldenavn og avatar, logge ud eller deaktivere notifikationer i indstillingerne. Afinstallation eller sletning af appdata fjerner lokale oplysninger, men ikke nødvendigvis serverposter. Ved sletning af konto eller spørgsmål om privatliv, kontakt den projektansvarlige på drugov.ro@gmail.com."
+   ],
+   [
+    "Ændringer",
+    "Denne meddelelse kan opdateres, når funktioner eller databehandling ændres."
+   ]
+  ],
+  "terms": [
+   [
+    "Brug af TAFL Club",
+    "TAFL Club stilles til rådighed til personligt spil og træning. Følg spillereglerne og gældende lov. Misbrug ikke onlinetjenester, udgiv dig ikke for at være andre, chikanér ikke spillere, snyd ikke i onlinepartier og forsøg ikke uautoriseret adgang."
+   ],
+   [
+    "Konti og fremskridt",
+    "Beskyt din konto. Rating, resultater, gemte partier og tilgængelighed online kan ændres på grund af opdateringer eller tekniske problemer. Stol ikke på appen som eneste kopi af vigtige oplysninger."
+   ],
+   [
+    "Tilgængelighed",
+    "Spillet og onlinetjenesterne leveres efter tilgængelighed uden garanti for uafbrudt adgang eller permanent tilgængelighed. Disse vilkår begrænser ikke rettigheder, der ikke lovligt kan fraviges."
+   ],
+   [
+    "Ændringer og kontakt",
+    "Funktioner og disse vilkår kan ændres. Kontakt den projektansvarlige på drugov.ro@gmail.com ved spørgsmål."
+   ]
+  ]
+ },
+ "pl": {
+  "titles": {
+   "privacy": "Polityka prywatności",
+   "terms": "Warunki korzystania"
+  },
+  "privacy": [
+   [
+    "Wykorzystywane informacje",
+    "TAFL Club zapisuje na urządzeniu ustawienia, profil, zapisane partie, wyniki, rankingi i postępy w łamigłówkach. Gra online korzysta z identyfikatora konta, publicznego ID gracza, pseudonimu, ruchów, wyników, zaproszeń i relacji ze znajomymi. Po połączeniu z Google informacje o koncie (w tym imię i nazwisko, adres e-mail oraz zdjęcie profilowe) są używane do logowania i funkcji profilu. Wybrany własny awatar może być synchronizowany z profilem."
+   ],
+   [
+    "Usługi online",
+    "Supabase zapewnia uwierzytelnianie, grę wieloosobową i synchronizację w chmurze. Google Sign-In uwierzytelnia konto Google; Firebase Cloud Messaging używa tokena urządzenia i ustawień powiadomień do dostarczania włączonych powiadomień. Inni gracze widzą publiczny profil i informacje o partiach online, ale nie prywatny adres e-mail."
+   ],
+   [
+    "Twoje wybory",
+    "Gra offline nie wymaga logowania przez Google. W ustawieniach możesz zmienić pseudonim i awatar, wylogować się lub wyłączyć powiadomienia. Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa informacje lokalne, ale niekoniecznie dane na serwerze. W sprawie usunięcia konta lub prywatności skontaktuj się z opiekunem projektu: drugov.ro@gmail.com."
+   ],
+   [
+    "Zmiany",
+    "Niniejsza informacja może być aktualizowana w razie zmian funkcji lub zasad przetwarzania danych."
+   ]
+  ],
+  "terms": [
+   [
+    "Korzystanie z TAFL Club",
+    "TAFL Club jest udostępniany do osobistej gry i ćwiczeń. Przestrzegaj zasad gry i obowiązującego prawa. Nie nadużywaj usług online, nie podszywaj się pod innych, nie nękaj graczy, nie oszukuj w partiach online i nie próbuj uzyskiwać nieuprawnionego dostępu."
+   ],
+   [
+    "Konta i postępy",
+    "Dbaj o bezpieczeństwo konta. Rankingi, wyniki, zapisane partie i dostępność online mogą się zmieniać wskutek aktualizacji lub problemów technicznych. Nie traktuj aplikacji jako jedynej kopii ważnych informacji."
+   ],
+   [
+    "Dostępność",
+    "Gra i usługi online są udostępniane w miarę dostępności, bez gwarancji nieprzerwanego dostępu ani trwałej dostępności. Warunki te nie ograniczają praw, których zgodnie z prawem nie można się zrzec."
+   ],
+   [
+    "Zmiany i kontakt",
+    "Funkcje i niniejsze warunki mogą się zmieniać. W razie pytań skontaktuj się z opiekunem projektu: drugov.ro@gmail.com."
+   ]
+  ]
+ },
+ "uk": {
+  "titles": {
+   "privacy": "Політика конфіденційності",
+   "terms": "Умови використання"
+  },
+  "privacy": [
+   [
+    "Які дані використовуються",
+    "TAFL Club зберігає на твоєму пристрої налаштування, профіль, збережені партії, результати, рейтинги й прогрес головоломок. Онлайн-гра використовує ідентифікатор облікового запису, публічний ID гравця, псевдонім, ходи, результати, запрошення та зв’язки з друзями. Під час підключення Google дані облікового запису (зокрема ім’я, електронна пошта й фото профілю) використовуються для входу та функцій профілю. Вибраний власний аватар може синхронізуватися з профілем."
+   ],
+   [
+    "Онлайн-сервіси",
+    "Supabase забезпечує автентифікацію, багатокористувацьку гру та хмарну синхронізацію. Google Sign-In автентифікує твій обліковий запис Google; Firebase Cloud Messaging використовує токен пристрою й налаштування сповіщень для доставки увімкнених сповіщень. Інші гравці можуть бачити публічний профіль та інформацію про онлайн-партії, але не приватну електронну пошту."
+   ],
+   [
+    "Твій вибір",
+    "Офлайн-гра не потребує входу через Google. У налаштуваннях можна змінити псевдонім та аватар, вийти з облікового запису або вимкнути сповіщення. Видалення застосунку чи очищення його даних видаляє локальну інформацію, але не обов’язково серверні записи. Щодо видалення облікового запису або питань конфіденційності звертайся до відповідального за проєкт: drugov.ro@gmail.com."
+   ],
+   [
+    "Зміни",
+    "Це повідомлення може оновлюватися зі змінами функцій або порядку обробки даних."
+   ]
+  ],
+  "terms": [
+   [
+    "Використання TAFL Club",
+    "TAFL Club надається для особистої гри й тренування. Дотримуйся правил гри та чинного законодавства. Не зловживай онлайн-сервісами, не видавай себе за інших, не переслідуй гравців, не шахраюй в онлайн-партіях і не намагайся отримати несанкціонований доступ."
+   ],
+   [
+    "Облікові записи й прогрес",
+    "Дбай про безпеку свого облікового запису. Рейтинги, результати, збережені партії та доступність онлайн можуть змінюватися через оновлення або технічні проблеми. Не покладайся на застосунок як на єдину копію важливої інформації."
+   ],
+   [
+    "Доступність",
+    "Гра й онлайн-сервіси надаються за наявності, без гарантії безперервного доступу чи постійної доступності. Ці умови не обмежують прав, від яких за законом не можна відмовитися."
+   ],
+   [
+    "Зміни й контакт",
+    "Функції та ці умови можуть змінюватися. З питаннями звертайся до відповідального за проєкт: drugov.ro@gmail.com."
+   ]
+  ]
+ }
+});
 const legalCopy=()=>legalTexts[lang]||legalTexts.en;
 const feedbackAddress='drugov.ro@gmail.com';
 const aboutLabels=()=>({en:{version:'Version',feedback:'Feedback',error:'Could not open the email app'},ru:{version:'Версия',feedback:'Обратная связь',error:'Не удалось открыть почтовое приложение'},es:{version:'Versión',feedback:'Contacto',error:'No se pudo abrir la aplicación de correo'}}[lang]||{version:'Version',feedback:'Feedback',error:'Could not open the email app'});
