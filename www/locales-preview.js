@@ -5634,6 +5634,861 @@ const TAFL_PREVIEW_WORDS={
   "Urangeret forsøg",
   "Próba bez rankingu",
   "Нерейтингова спроба"
+ ],
+ "Black moves first. All pieces move like rooks in chess: horizontally or vertically, without jumping. Capture an enemy soldier by sandwiching it between two friendly pieces; empty restricted squares can also act as capture partners. The king can help capture.": [
+  "Schwarz beginnt. Alle Figuren ziehen wie Schachtürme horizontal oder vertikal, ohne zu springen. Schlage gegnerische Soldaten durch Einklemmen zwischen zwei eigenen Figuren; auch leere Sonderfelder können helfen. Der König kann mitschlagen.",
+  "Les noirs commencent. Toutes les pièces se déplacent comme des tours aux échecs, horizontalement ou verticalement, sans sauter. Capturez un soldat ennemi en l’encadrant entre deux pièces alliées ; les cases réservées vides peuvent aider. Le roi peut participer.",
+  "Svart börjar. Alla pjäser går som schacktorn, horisontellt eller vertikalt utan hopp. Slå en fiendesoldat mellan två egna pjäser; tomma specialrutor kan också hjälpa. Kungen kan delta i slag.",
+  "Svart begynner. Alle brikker går som sjakktårn, horisontalt eller vertikalt uten hopp. Slå en fiendesoldat mellom to egne brikker; tomme spesialfelt kan også hjelpe. Kongen kan delta i slag.",
+  "Sort begynder. Alle brikker går som skaktårne, vandret eller lodret uden hop. Slå en fjendtlig soldat mellem to egne brikker; tomme specialfelter kan også hjælpe. Kongen kan deltage i slag.",
+  "Czarni zaczynają. Wszystkie pionki poruszają się jak wieże szachowe, poziomo lub pionowo, bez skoków. Zbij wrogiego żołnierza między dwoma własnymi pionkami; puste pola zastrzeżone mogą pomóc. Król może uczestniczyć w biciu.",
+  "Чорні починають. Усі фігури ходять як шахові тури: горизонтально або вертикально, без стрибків. Захопи ворожого солдата між двома своїми фігурами; порожні особливі клітини також допомагають. Король може брати участь у захопленні."
+ ],
+ "Capture the king from two opposite sides, from three sides next to the throne, or from four sides on the throne.": [
+  "Fange den König von zwei gegenüberliegenden Seiten, neben dem Thron von drei, auf dem Thron von vier.",
+  "Capturez le roi de deux côtés opposés, de trois côtés près du trône ou de quatre sur le trône.",
+  "Fånga kungen från två motsatta sidor, från tre intill tronen eller fyra på tronen.",
+  "Fang kongen fra to motsatte sider, fra tre ved tronen eller fire på tronen.",
+  "Fang kongen fra to modsatte sider, fra tre ved tronen eller fire på tronen.",
+  "Pojmij króla z dwóch przeciwnych stron, z trzech obok tronu lub czterech na tronie.",
+  "Захопи короля з двох протилежних боків, із трьох поруч із троном або з чотирьох на троні."
+ ],
+ "Capture the king from four sides, or three next to the throne. On the edge he cannot be captured normally.": [
+  "Fange den König von vier Seiten, neben dem Thron von drei. Am Rand ist er normal nicht zu fangen.",
+  "Capturez le roi de quatre côtés, ou de trois près du trône. Au bord, il ne peut être capturé normalement.",
+  "Fånga kungen från fyra sidor eller tre intill tronen. Vid kanten kan han inte fångas normalt.",
+  "Fang kongen fra fire sider eller tre ved tronen. Ved kanten kan han ikke fanges normalt.",
+  "Fang kongen fra fire sider eller tre ved tronen. Ved kanten kan han ikke fanges normalt.",
+  "Pojmij króla z czterech stron lub trzech obok tronu. Na krawędzi normalne pojmanie jest niemożliwe.",
+  "Захопи короля з чотирьох боків або трьох поруч із троном. Біля краю звичайне захоплення неможливе."
+ ],
+ "The king wins by reaching any corner. Only the king can stop on the throne or corners.": [
+  "Der König gewinnt in jeder Ecke. Nur er darf auf dem Thron oder in den Ecken anhalten.",
+  "Le roi gagne en atteignant n’importe quel coin. Lui seul peut s’arrêter sur le trône ou dans les coins.",
+  "Kungen vinner när han når valfritt hörn. Bara kungen får stanna på tronen eller i hörnen.",
+  "Kongen vinner ved å nå et valgfritt hjørne. Bare kongen kan stoppe på tronen eller i hjørnene.",
+  "Kongen vinder ved at nå et vilkårligt hjørne. Kun kongen må standse på tronen eller i hjørnerne.",
+  "Król wygrywa po dotarciu do dowolnego rogu. Tylko król może zatrzymać się na tronie lub w rogach.",
+  "Король перемагає, досягнувши будь-якого кута. Лише король може зупинятися на троні або в кутах."
+ ],
+ "The king wins by reaching any edge. Only the king can stop on the throne.": [
+  "Der König gewinnt an jedem Rand. Nur er darf auf dem Thron anhalten.",
+  "Le roi gagne en atteignant n’importe quel bord. Lui seul peut s’arrêter sur le trône.",
+  "Kungen vinner vid valfri kant. Bara kungen får stanna på tronen.",
+  "Kongen vinner ved valgfri kant. Bare kongen kan stoppe på tronen.",
+  "Kongen vinder ved en vilkårlig kant. Kun kongen må standse på tronen.",
+  "Król wygrywa na dowolnej krawędzi. Tylko król może zatrzymać się na tronie.",
+  "Король перемагає, досягнувши будь-якого краю. Лише король може зупинятися на троні."
+ ],
+ "Black also wins by surrounding all defenders. A side with no legal moves loses. Threefold repetition is a draw.": [
+  "Schwarz gewinnt auch durch vollständige Umzingelung aller Verteidiger. Wer keinen legalen Zug hat, verliert. Dreifache Wiederholung ist remis.",
+  "Les noirs gagnent aussi en encerclant tous les défenseurs. Un camp sans coup légal perd. La triple répétition donne un nul.",
+  "Svart vinner också genom att omringa alla försvarare. En sida utan lagliga drag förlorar. Trefaldig upprepning ger remi.",
+  "Svart vinner også ved å omringe alle forsvarere. En side uten lovlige trekk taper. Tredobbelt gjentakelse gir remis.",
+  "Sort vinder også ved at omringe alle forsvarere. En side uden lovlige træk taber. Trefoldig gentagelse giver remis.",
+  "Czarni wygrywają też przez okrążenie wszystkich obrońców. Strona bez legalnych ruchów przegrywa. Trzykrotne powtórzenie to remis.",
+  "Чорні також перемагають, оточивши всіх захисників. Сторона без дозволених ходів програє. Триразове повторення — нічия."
+ ],
+ "Shieldwall: a row of at least two enemy soldiers on the edge can be captured by surrounding its ends and its inner side. The king is not removed by this rule.": [
+  "Schildwall: Eine Reihe von mindestens zwei feindlichen Soldaten am Rand kann durch Einschließen der Enden und Innenseite geschlagen werden. Der König wird dabei nicht entfernt.",
+  "Mur de boucliers : une rangée d’au moins deux soldats ennemis au bord peut être capturée en entourant ses extrémités et son côté intérieur. Le roi n’est pas retiré par cette règle.",
+  "Sköldmur: en rad av minst två fiendesoldater vid kanten kan slås genom att omringa ändarna och insidan. Kungen tas inte bort enligt denna regel.",
+  "Skjoldmur: en rekke med minst to fiendesoldater ved kanten kan slås ved å omringe endene og innsiden. Kongen fjernes ikke av denne regelen.",
+  "Skjoldmur: en række med mindst to fjendtlige soldater ved kanten kan slås ved at omringe enderne og indersiden. Kongen fjernes ikke af denne regel.",
+  "Mur tarcz: rząd co najmniej dwóch wrogich żołnierzy przy krawędzi można zbić, otaczając jego końce i wewnętrzną stronę. Króla nie usuwa się tą zasadą.",
+  "Стіна щитів: ряд із щонайменше двох ворожих солдатів біля краю можна захопити, оточивши кінці й внутрішній бік. Король за цим правилом не знімається."
+ ],
+ "A lone king blocked on the edge also loses.": [
+  "Ein einsamer König, der am Rand blockiert ist, verliert ebenfalls.",
+  "Un roi isolé bloqué au bord perd également.",
+  "En ensam kung blockerad vid kanten förlorar också.",
+  "En enslig konge blokkert ved kanten taper også.",
+  "En enlig konge blokeret ved kanten taber også.",
+  "Samotny król zablokowany na krawędzi też przegrywa.",
+  "Самотній король, заблокований біля краю, також програє."
+ ],
+ "Four rule families with flexible boards, offline AI and local multiplayer.": [
+  "Vier Regelfamilien mit flexiblen Brettern, Offline-KI und lokalem Mehrspielermodus.",
+  "Quatre familles de règles, plateaux flexibles, IA hors ligne et multijoueur local.",
+  "Fyra regelfamiljer med flexibla bräden, offline-AI och lokalt flerspelarläge.",
+  "Fire regelfamilier med fleksible brett, frakoblet KI og lokalt flerspillerspill.",
+  "Fire regelfamilier med fleksible brætter, offline-AI og lokal flerspiller.",
+  "Cztery rodziny zasad, elastyczne plansze, AI offline i lokalna gra wieloosobowa.",
+  "Чотири сімейства правил, гнучкі дошки, офлайн-ШІ та локальна гра вдвох."
+ ],
+ "The Fetlar variant: a strong king, a larger army and escape through the corners.": [
+  "Die Fetlar-Variante: starker König, größere Armee und Flucht über die Ecken.",
+  "La variante Fetlar : un roi fort, une armée plus nombreuse et une fuite par les coins.",
+  "Fetlar-varianten: en stark kung, större armé och flykt genom hörnen.",
+  "Fetlar-varianten: en sterk konge, større hær og flukt gjennom hjørnene.",
+  "Fetlar-varianten: en stærk konge, større hær og flugt gennem hjørnerne.",
+  "Wariant Fetlar: silny król, większa armia i ucieczka przez rogi.",
+  "Варіант Fetlar: сильний король, більша армія й побіг через кути."
+ ],
+ "Historical reconstruction": [
+  "Historische Rekonstruktion",
+  "Reconstitution historique",
+  "Historisk rekonstruktion",
+  "Historisk rekonstruksjon",
+  "Historisk rekonstruktion",
+  "Rekonstrukcja historyczna",
+  "Історична реконструкція"
+ ],
+ "Scotland": [
+  "Schottland",
+  "Écosse",
+  "Skottland",
+  "Skottland",
+  "Skotland",
+  "Szkocja",
+  "Шотландія"
+ ],
+ "Wales": [
+  "Wales",
+  "Pays de Galles",
+  "Wales",
+  "Wales",
+  "Wales",
+  "Walia",
+  "Уельс"
+ ],
+ "Modern variant": [
+  "Moderne Variante",
+  "Variante moderne",
+  "Modern variant",
+  "Moderne variant",
+  "Moderne variant",
+  "Nowoczesny wariant",
+  "Сучасний варіант"
+ ],
+ "Historical 11×11: weak king, central throne and escape to any edge.": [
+  "Historisch 11×11: schwacher König, zentraler Thron und Flucht zum Rand.",
+  "Historique 11×11 : roi faible, trône central et fuite vers tout bord.",
+  "Historiskt 11×11: svag kung, central tron och flykt till valfri kant.",
+  "Historisk 11×11: svak konge, sentral trone og flukt til valgfri kant.",
+  "Historisk 11×11: svag konge, central trone og flugt til vilkårlig kant.",
+  "Historyczne 11×11: słaby król, centralny tron i ucieczka na dowolną krawędź.",
+  "Історичний 11×11: слабкий король, центральний трон і побіг до будь-якого краю."
+ ],
+ "Scottish 7×7: no restricted squares, weak king, escape to any edge.": [
+  "Schottisch 7×7: keine Sonderfelder, schwacher König, Flucht zum Rand.",
+  "Écossais 7×7 : aucune case réservée, roi faible, fuite vers tout bord.",
+  "Skotskt 7×7: inga specialrutor, svag kung, flykt till valfri kant.",
+  "Skotsk 7×7: ingen spesialfelt, svak konge, flukt til valgfri kant.",
+  "Skotsk 7×7: ingen specialfelter, svag konge, flugt til vilkårlig kant.",
+  "Szkockie 7×7: brak pól zastrzeżonych, słaby król, ucieczka na dowolną krawędź.",
+  "Шотландський 7×7: без особливих клітин, слабкий король, побіг до будь-якого краю."
+ ],
+ "Welsh 11×11: Lewis Cross formation, no restricted squares, edge escape.": [
+  "Walisisch 11×11: Lewis-Kreuz-Aufstellung, keine Sonderfelder, Randflucht.",
+  "Gallois 11×11 : formation en croix de Lewis, aucune case réservée, fuite par le bord.",
+  "Walesiskt 11×11: Lewis-korsformation, inga specialrutor, flykt till kanten.",
+  "Walisisk 11×11: Lewis-korsformasjon, ingen spesialfelt, flukt til kanten.",
+  "Walisisk 11×11: Lewis-korsformation, ingen specialfelter, flugt til kanten.",
+  "Walijskie 11×11: formacja krzyża Lewisa, brak pól zastrzeżonych, ucieczka na krawędź.",
+  "Валлійський 11×11: розстановка «хрест Льюїса», без особливих клітин, побіг через край."
+ ],
+ "A strong king moving one square at a time, escaping to the corners.": [
+  "Ein starker König, der jeweils ein Feld zieht und in die Ecken flieht.",
+  "Un roi fort avançant d’une case à la fois, avec fuite par les coins.",
+  "En stark kung som går en ruta åt gången och flyr till hörnen.",
+  "En sterk konge som går ett felt om gangen og flykter til hjørnene.",
+  "En stærk konge der går ét felt ad gangen og flygter til hjørnerne.",
+  "Silny król poruszający się po jednym polu, uciekający do rogów.",
+  "Сильний король ходить на одну клітину й тікає до кутів."
+ ],
+ "There are no restricted squares. The king can be captured from two opposite sides anywhere.": [
+  "Es gibt keine Sonderfelder. Der König kann überall von zwei gegenüberliegenden Seiten gefangen werden.",
+  "Il n’y a pas de cases réservées. Le roi peut être capturé partout de deux côtés opposés.",
+  "Det finns inga specialrutor. Kungen kan fångas från två motsatta sidor överallt.",
+  "Det finnes ingen spesialfelt. Kongen kan fanges fra to motsatte sider overalt.",
+  "Der er ingen specialfelter. Kongen kan fanges fra to modsatte sider overalt.",
+  "Nie ma pól zastrzeżonych. Króla można pojmać wszędzie z dwóch przeciwnych stron.",
+  "Особливих клітин немає. Короля можна захопити будь-де з двох протилежних боків."
+ ],
+ "The king moves only one square orthogonally. Four hostile sides capture him; the board edge counts as hostile to the king, so three attackers can capture him on an edge. Restricted squares can help capture him.": [
+  "Der König zieht nur ein Feld waagerecht oder senkrecht. Vier feindliche Seiten fangen ihn; der Rand zählt als feindlich, daher genügen am Rand drei Angreifer. Sonderfelder können beim Fang helfen.",
+  "Le roi avance d’une seule case orthogonalement. Quatre côtés hostiles le capturent ; le bord est hostile au roi, donc trois attaquants peuvent le capturer au bord. Les cases réservées peuvent aider.",
+  "Kungen går bara en ruta ortogonalt. Fyra fientliga sidor fångar honom; kanten räknas som fientlig, så tre angripare kan fånga honom där. Specialrutor kan hjälpa.",
+  "Kongen går bare ett felt ortogonalt. Fire fiendtlige sider fanger ham; kanten teller som fiendtlig, så tre angripere kan fange ham der. Spesialfelt kan hjelpe.",
+  "Kongen går kun ét felt ortogonalt. Fire fjendtlige sider fanger ham; kanten tæller som fjendtlig, så tre angribere kan fange ham der. Specialfelter kan hjælpe.",
+  "Król porusza się tylko o jedno pole ortogonalnie. Cztery wrogie strony go pojmują; krawędź jest dla niego wroga, więc trzech atakujących może pojmać go przy krawędzi. Pola zastrzeżone mogą pomóc.",
+  "Король рухається лише на одну клітину ортогонально. Чотири ворожі боки захоплюють його; край для короля ворожий, тож біля краю достатньо трьох нападників. Особливі клітини можуть допомагати."
+ ],
+ "Commanders (C), knight (N) and king can jump over one ordinary enemy to an empty square. The king jumps only to or from a restricted square. The knight captures the jumped soldier; other officers do not, unless a normal sandwich is formed. Two commanders, or a commander and hostile corner, can capture the king away from the throne. After capturing, optionally continue with the same piece, capturing each time; the king may finish with a corner escape. Tap Finish turn to stop a chain. Encirclement alone does not win.": [
+  "Kommandanten (C), Ritter (N) und König können einen gewöhnlichen Feind auf ein freies Feld überspringen. Der König springt nur von oder zu einem Sonderfeld. Der Ritter schlägt den übersprungenen Soldaten; andere Offiziere nicht, außer bei normalem Einklemmen. Zwei Kommandanten oder ein Kommandant und eine feindliche Ecke können den König fern vom Thron fangen. Nach einem Schlag darf dieselbe Figur freiwillig weiterschlagen; der König darf mit Eckflucht abschließen. Tippe auf Zug beenden, um die Kette zu stoppen. Umzingelung allein genügt nicht.",
+  "Les commandants (C), le cavalier (N) et le roi peuvent sauter un ennemi ordinaire vers une case libre. Le roi ne saute que depuis ou vers une case réservée. Le cavalier capture le soldat sauté ; les autres officiers non, sauf capture normale par encadrement. Deux commandants, ou un commandant et un coin hostile, peuvent capturer le roi loin du trône. Après une capture, on peut continuer avec la même pièce en capturant à chaque coup ; le roi peut finir par une fuite dans un coin. Touchez Terminer le tour pour arrêter la chaîne. L’encerclement seul ne donne pas la victoire.",
+  "Befälhavare (C), riddare (N) och kung kan hoppa över en vanlig fiende till en tom ruta. Kungen hoppar bara från eller till en specialruta. Riddaren slår den överhoppade soldaten; övriga officerare gör det inte utan vanlig inklämning. Två befälhavare eller en befälhavare och ett fientligt hörn kan fånga kungen bortom tronen. Efter slag får samma pjäs frivilligt fortsätta slå; kungen får avsluta med flykt till hörn. Tryck Avsluta turen för att stoppa kedjan. Omringning ensam ger inte vinst.",
+  "Kommandanter (C), ridder (N) og konge kan hoppe over en vanlig fiende til et ledig felt. Kongen hopper bare fra eller til et spesialfelt. Ridderen slår den overhoppede soldaten; andre offiserer gjør ikke det uten vanlig klemming. To kommandanter eller en kommandant og et fiendtlig hjørne kan fange kongen borte fra tronen. Etter slag kan samme brikke valgfritt fortsette å slå; kongen kan avslutte med flukt til hjørne. Trykk Avslutt turen for å stoppe kjeden. Omringing alene gir ikke seier.",
+  "Kommandanter (C), ridder (N) og konge kan hoppe over en almindelig fjende til et tomt felt. Kongen hopper kun fra eller til et specialfelt. Ridderen slår den oversprungne soldat; andre officerer gør det ikke uden normal klemning. To kommandanter eller en kommandant og et fjendtligt hjørne kan fange kongen væk fra tronen. Efter slag kan samme brik frivilligt fortsætte med at slå; kongen kan afslutte med flugt til et hjørne. Tryk Afslut turen for at stoppe kæden. Omringning alene giver ikke sejr.",
+  "Dowódcy (C), rycerz (N) i król mogą przeskoczyć jednego zwykłego wroga na wolne pole. Król skacze tylko z pola zastrzeżonego lub na nie. Rycerz zbija przeskoczonego żołnierza; inni oficerowie nie, chyba że tworzą normalne zaciskanie. Dwóch dowódców lub dowódca i wrogi róg mogą pojmać króla z dala od tronu. Po biciu można dobrowolnie kontynuować tym samym pionkiem, bijąc za każdym razem; król może zakończyć ucieczką do rogu. Naciśnij Zakończ turę, by przerwać serię. Samo okrążenie nie daje zwycięstwa.",
+  "Командири (C), лицар (N) і король можуть перестрибнути одного звичайного ворога на вільну клітину. Король стрибає лише з особливої клітини або на неї. Лицар захоплює перестрибнутого солдата; інші офіцери — ні, якщо не утворюють звичайне затискання. Два командири або командир і ворожий кут можуть захопити короля далеко від трону. Після захоплення можна добровільно продовжити тією самою фігурою, щоразу захоплюючи; король може завершити побігом у кут. Натисни Завершити хід, щоб зупинити ланцюжок. Саме оточення не дає перемоги."
+ ],
+ "A third repetition of the same position and side to move counts as a loss for White (digital enforcement of the perpetual-repetition rule). A player without a legal move loses.": [
+  "Die dritte Wiederholung derselben Stellung mit derselben Seite am Zug zählt als Niederlage für Weiß (digitale Umsetzung der Wiederholungsregel). Wer keinen legalen Zug hat, verliert.",
+  "La troisième répétition de la même position avec le même camp au trait compte comme une défaite des blancs (application numérique de la règle de répétition). Un joueur sans coup légal perd.",
+  "Tredje upprepningen av samma ställning med samma sida vid draget räknas som förlust för vit (digital tillämpning av upprepningsregeln). En spelare utan lagligt drag förlorar.",
+  "Tredje gjentakelse av samme stilling med samme side i trekket teller som tap for hvit (digital håndheving av gjentakelsesregelen). En spiller uten lovlig trekk taper.",
+  "Tredje gentagelse af samme stilling med samme side i trækket tæller som nederlag for hvid (digital håndhævelse af gentagelsesreglen). En spiller uden lovligt træk taber.",
+  "Trzecie powtórzenie tej samej pozycji z tą samą stroną na ruchu liczy się jako porażka białych (cyfrowe egzekwowanie zasady powtórzeń). Gracz bez legalnego ruchu przegrywa.",
+  "Третє повторення тієї самої позиції з тією самою стороною на ході вважається поразкою білих (цифрове застосування правила повторення). Гравець без дозволеного ходу програє."
+ ],
+ "Nine tafl variants with offline AI and local multiplayer.": [
+  "Neun Tafl-Varianten mit Offline-KI und lokalem Mehrspielermodus.",
+  "Neuf variantes de tafl avec IA hors ligne et multijoueur local.",
+  "Nio taflvarianter med offline-AI och lokalt flerspelarläge.",
+  "Ni taflvarianter med frakoblet KI og lokalt flerspillerspill.",
+  "Ni taflvarianter med offline-AI og lokal flerspiller.",
+  "Dziewięć wariantów tafl z AI offline i lokalną grą wieloosobową.",
+  "Дев’ять варіантів тафлу з офлайн-ШІ й локальною грою вдвох."
+ ],
+ "The king wins by reaching any edge.": [
+  "Der König gewinnt an jedem Rand.",
+  "Le roi gagne en atteignant n’importe quel bord.",
+  "Kungen vinner vid valfri kant.",
+  "Kongen vinner ved valgfri kant.",
+  "Kongen vinder ved en vilkårlig kant.",
+  "Król wygrywa na dowolnej krawędzi.",
+  "Король перемагає, досягнувши будь-якого краю."
+ ],
+ "Black moves first. Ordinary soldiers move horizontally or vertically across empty squares. Capture by sandwiching an enemy between two friendly pieces; where present, empty hostile special squares can help. The king participates in captures.": [
+  "Schwarz beginnt. Gewöhnliche Soldaten ziehen horizontal oder vertikal über freie Felder. Schlage durch Einklemmen zwischen zwei eigenen Figuren; vorhandene leere feindliche Sonderfelder können helfen. Der König beteiligt sich an Schlägen.",
+  "Les noirs commencent. Les soldats ordinaires avancent horizontalement ou verticalement sur les cases libres. Capturez un ennemi entre deux pièces alliées ; les cases spéciales hostiles vides, si présentes, peuvent aider. Le roi participe aux captures.",
+  "Svart börjar. Vanliga soldater går horisontellt eller vertikalt över tomma rutor. Slå en fiende mellan två egna pjäser; eventuella tomma fientliga specialrutor kan hjälpa. Kungen deltar i slag.",
+  "Svart begynner. Vanlige soldater går horisontalt eller vertikalt over ledige felt. Slå en fiende mellom to egne brikker; eventuelle tomme fiendtlige spesialfelt kan hjelpe. Kongen deltar i slag.",
+  "Sort begynder. Almindelige soldater går vandret eller lodret over tomme felter. Slå en fjende mellem to egne brikker; eventuelle tomme fjendtlige specialfelter kan hjælpe. Kongen deltager i slag.",
+  "Czarni zaczynają. Zwykli żołnierze poruszają się poziomo lub pionowo przez wolne pola. Zbij wroga między dwoma własnymi pionkami; istniejące puste wrogie pola specjalne mogą pomóc. Król uczestniczy w biciu.",
+  "Чорні починають. Звичайні солдати рухаються горизонтально або вертикально через вільні клітини. Захоплюй ворога між двома своїми фігурами; за наявності порожні ворожі особливі клітини можуть допомагати. Король бере участь у захопленнях."
+ ],
+ "Attackers also win by completely encircling all defenders.": [
+  "Angreifer gewinnen auch durch vollständige Umzingelung aller Verteidiger.",
+  "Les attaquants gagnent aussi en encerclant entièrement tous les défenseurs.",
+  "Angriparna vinner också genom att helt omringa alla försvarare.",
+  "Angriperne vinner også ved å omringe alle forsvarere fullstendig.",
+  "Angriberne vinder også ved at omringe alle forsvarere fuldstændigt.",
+  "Atakujący wygrywają również przez pełne okrążenie wszystkich obrońców.",
+  "Нападники також перемагають повним оточенням усіх захисників."
+ ],
+ "Ordinary soldiers move in straight lines; officers can also jump as described below.": [
+  "Gewöhnliche Soldaten ziehen geradeaus; Offiziere können zusätzlich wie unten beschrieben springen.",
+  "Les soldats ordinaires avancent en ligne droite ; les officiers peuvent aussi sauter comme décrit ci-dessous.",
+  "Vanliga soldater går rakt; officerare kan också hoppa enligt nedan.",
+  "Vanlige soldater går rett; offiserer kan også hoppe som beskrevet nedenfor.",
+  "Almindelige soldater går ligeud; officerer kan også hoppe som beskrevet nedenfor.",
+  "Zwykli żołnierze chodzą po linii prostej; oficerowie mogą też skakać zgodnie z opisem poniżej.",
+  "Звичайні солдати ходять по прямій; офіцери також можуть стрибати за правилами нижче."
+ ],
+ "Ordinary soldiers move in straight lines; the king moves just one square.": [
+  "Gewöhnliche Soldaten ziehen geradeaus; der König zieht nur ein Feld.",
+  "Les soldats ordinaires avancent en ligne droite ; le roi avance d’une seule case.",
+  "Vanliga soldater går rakt; kungen går bara en ruta.",
+  "Vanlige soldater går rett; kongen går bare ett felt.",
+  "Almindelige soldater går ligeud; kongen går kun ét felt.",
+  "Zwykli żołnierze chodzą po linii prostej; król porusza się tylko o jedno pole.",
+  "Звичайні солдати ходять по прямій; король рухається лише на одну клітину."
+ ],
+ "Continue · Computer": [
+  "Fortsetzen · Computer",
+  "Continuer · Ordinateur",
+  "Fortsätt · Dator",
+  "Fortsett · Datamaskin",
+  "Fortsæt · Computer",
+  "Kontynuuj · Komputer",
+  "Продовжити · Комп’ютер"
+ ],
+ "Continue · Two players": [
+  "Fortsetzen · Zwei Spieler",
+  "Continuer · Deux joueurs",
+  "Fortsätt · Två spelare",
+  "Fortsett · To spillere",
+  "Fortsæt · To spillere",
+  "Kontynuuj · Dwóch graczy",
+  "Продовжити · Два гравці"
+ ],
+ "Only completed games on this device are counted. Undoing a result removes it until the game ends again. Local games are separate from your AI record.": [
+  "Nur beendete Partien auf diesem Gerät werden gezählt. Rückgängig entfernt das Ergebnis bis zum erneuten Spielende. Lokale Partien werden getrennt von KI-Partien erfasst.",
+  "Seules les parties terminées sur cet appareil sont comptées. Annuler un résultat le retire jusqu’à la prochaine fin de partie. Les parties locales sont séparées du bilan contre l’IA.",
+  "Bara avslutade partier på enheten räknas. Att ångra ett resultat tar bort det tills partiet avslutas igen. Lokala partier hålls åtskilda från AI-resultat.",
+  "Bare fullførte partier på enheten telles. Å angre et resultat fjerner det til partiet avsluttes igjen. Lokale partier holdes atskilt fra KI-resultater.",
+  "Kun afsluttede partier på enheden tælles. At fortryde et resultat fjerner det, indtil partiet afsluttes igen. Lokale partier holdes adskilt fra AI-resultater.",
+  "Liczą się tylko zakończone partie na tym urządzeniu. Cofnięcie wyniku usuwa go do ponownego zakończenia gry. Partie lokalne są oddzielone od wyników przeciw AI.",
+  "Враховуються лише завершені партії на цьому пристрої. Скасування результату видаляє його до повторного завершення гри. Локальні партії відокремлено від статистики проти ШІ."
+ ],
+ "Exit fort: the defenders win when the king stands on the edge, has a legal move, and is protected by an unbreakable fortress. This app detects provably secure formations; some complex forts may not be recognized.": [
+  "Fluchtfestung: Verteidiger gewinnen, wenn der König am Rand steht, einen legalen Zug hat und uneinnehmbar geschützt ist. Die App erkennt nachweislich sichere Formationen; manche komplexen Festungen werden eventuell nicht erkannt.",
+  "Fort de sortie : les défenseurs gagnent si le roi est au bord, dispose d’un coup légal et est protégé par un fort imprenable. L’application détecte les formations dont la sûreté est prouvée ; certains forts complexes peuvent ne pas être reconnus.",
+  "Flyktfästning: försvararna vinner när kungen står vid kanten, har ett lagligt drag och skyddas av en ointaglig fästning. Appen känner igen bevisat säkra formationer; vissa komplexa fästningar kanske inte känns igen.",
+  "Fluktfort: forsvarerne vinner når kongen står ved kanten, har et lovlig trekk og er beskyttet av et uinntakelig fort. Appen gjenkjenner beviselig sikre formasjoner; enkelte komplekse fort kan ikke bli gjenkjent.",
+  "Flugtfæstning: forsvarerne vinder når kongen står ved kanten, har et lovligt træk og beskyttes af en uindtagelig fæstning. Appen genkender beviseligt sikre formationer; nogle komplekse fæstninger genkendes måske ikke.",
+  "Fort ucieczkowy: obrońcy wygrywają, gdy król stoi przy krawędzi, ma legalny ruch i chroni go niezdobyty fort. Aplikacja wykrywa dowiedzione bezpieczne formacje; niektóre złożone forty mogą nie zostać rozpoznane.",
+  "Вихідна фортеця: захисники перемагають, коли король біля краю, має дозволений хід і захищений неприступною фортецею. Застосунок виявляє доведено безпечні формації; деякі складні фортеці можуть не розпізнаватися."
+ ],
+ "min": [
+  "min",
+  "min",
+  "min",
+  "min",
+  "min",
+  "min",
+  "хв"
+ ],
+ "Standard board · rated play available against AI": [
+  "Standardbrett · Wertungsspiel gegen KI verfügbar",
+  "Plateau standard · jeu classé contre l’IA disponible",
+  "Standardbräde · rankat spel mot AI tillgängligt",
+  "Standardbrett · rangert spill mot KI tilgjengelig",
+  "Standardbræt · rangeret spil mod AI tilgængeligt",
+  "Standardowa plansza · ranking przeciw AI dostępny",
+  "Стандартна дошка · доступна рейтингова гра проти ШІ"
+ ],
+ "Alternative layout · experimental, unrated": [
+  "Alternative Aufstellung · experimentell, ungewertet",
+  "Disposition alternative · expérimentale, non classée",
+  "Alternativ uppställning · experimentell, orankad",
+  "Alternativ oppstilling · eksperimentell, urangert",
+  "Alternativ opstilling · eksperimentel, urangeret",
+  "Alternatywne ustawienie · eksperymentalne, bez rankingu",
+  "Альтернативна розстановка · експериментальна, без рейтингу"
+ ],
+ "Commanders jump over ordinary defenders without capturing; knights jump over ordinary attackers and capture them. The king jumps to/from restricted squares. Two commanders, or a commander and a restricted corner, can capture the king away from the throne.": [
+  "Kommandanten überspringen gewöhnliche Verteidiger ohne Schlag; Ritter überspringen gewöhnliche Angreifer und schlagen sie. Der König springt von oder zu Sonderfeldern. Zwei Kommandanten oder ein Kommandant und eine Sonderecke können den König fern vom Thron fangen.",
+  "Les commandants sautent les défenseurs ordinaires sans capture ; les cavaliers sautent et capturent les attaquants ordinaires. Le roi saute depuis ou vers les cases réservées. Deux commandants, ou un commandant et un coin réservé, peuvent capturer le roi loin du trône.",
+  "Befälhavare hoppar över vanliga försvarare utan slag; riddare hoppar över vanliga angripare och slår dem. Kungen hoppar från eller till specialrutor. Två befälhavare eller en befälhavare och ett specialhörn kan fånga kungen bortom tronen.",
+  "Kommandanter hopper over vanlige forsvarere uten slag; riddere hopper over vanlige angripere og slår dem. Kongen hopper fra eller til spesialfelt. To kommandanter eller en kommandant og et spesialhjørne kan fange kongen borte fra tronen.",
+  "Kommandanter hopper over almindelige forsvarere uden slag; riddere hopper over almindelige angribere og slår dem. Kongen hopper fra eller til specialfelter. To kommandanter eller en kommandant og et specialhjørne kan fange kongen væk fra tronen.",
+  "Dowódcy przeskakują zwykłych obrońców bez bicia; rycerze przeskakują zwykłych atakujących i biją ich. Król skacze z pól zastrzeżonych lub na nie. Dwóch dowódców lub dowódca i zastrzeżony róg mogą pojmać króla z dala od tronu.",
+  "Командири перестрибують звичайних захисників без захоплення; лицарі перестрибують звичайних нападників і захоплюють їх. Король стрибає з особливих клітин або на них. Два командири або командир і особливий кут можуть захопити короля далеко від трону."
+ ],
+ "Attackers win if all defenders, including the king, are cut off from the edge.": [
+  "Angreifer gewinnen, wenn alle Verteidiger einschließlich König vom Rand abgeschnitten sind.",
+  "Les attaquants gagnent si tous les défenseurs, roi compris, sont coupés du bord.",
+  "Angriparna vinner om alla försvarare, inklusive kungen, skärs av från kanten.",
+  "Angriperne vinner hvis alle forsvarere, inkludert kongen, avskjæres fra kanten.",
+  "Angriberne vinder hvis alle forsvarere, inklusive kongen, afskæres fra kanten.",
+  "Atakujący wygrywają, jeśli wszyscy obrońcy, w tym król, są odcięci od krawędzi.",
+  "Нападники перемагають, якщо всі захисники, зокрема король, відрізані від краю."
+ ],
+ "Attackers win if the king is the last defender, on the edge, and has no legal moves. Requires corner exits and a strong king.": [
+  "Angreifer gewinnen, wenn der letzte Verteidiger, der König, am Rand keinen legalen Zug hat. Erfordert Eckausgänge und starken König.",
+  "Les attaquants gagnent si le roi, dernier défenseur, est au bord sans coup légal. Nécessite des sorties aux coins et un roi fort.",
+  "Angriparna vinner om kungen är sista försvararen, står vid kanten och saknar lagliga drag. Kräver hörnutgångar och stark kung.",
+  "Angriperne vinner hvis kongen er siste forsvarer, står ved kanten og mangler lovlige trekk. Krever hjørneutganger og sterk konge.",
+  "Angriberne vinder hvis kongen er sidste forsvarer, står ved kanten og mangler lovlige træk. Kræver hjørneudgange og stærk konge.",
+  "Atakujący wygrywają, jeśli król jest ostatnim obrońcą, stoi na krawędzi i nie ma legalnych ruchów. Wymaga wyjść w rogach i silnego króla.",
+  "Нападники перемагають, якщо король — останній захисник, стоїть біля краю й не має дозволених ходів. Потрібні кутові виходи й сильний король."
+ ],
+ "Capture a line of at least two enemy soldiers on the edge by enclosing both ends and blocking their inward squares. Requires restricted corners.": [
+  "Schlage eine Reihe von mindestens zwei Feinden am Rand durch Einschließen beider Enden und Blockieren der inneren Nachbarfelder. Erfordert beschränkte Ecken.",
+  "Capturez une rangée d’au moins deux ennemis au bord en fermant les deux extrémités et en bloquant les cases intérieures. Nécessite des coins réservés.",
+  "Slå en rad med minst två fiendesoldater vid kanten genom att stänga båda ändarna och blockera inre rutor. Kräver begränsade hörn.",
+  "Slå en rekke med minst to fiendesoldater ved kanten ved å stenge begge ender og blokkere indre felt. Krever begrensede hjørner.",
+  "Slå en række med mindst to fjendtlige soldater ved kanten ved at lukke begge ender og blokere indre felter. Kræver begrænsede hjørner.",
+  "Zbij rząd co najmniej dwóch wrogich żołnierzy przy krawędzi, zamykając oba końce i blokując pola od wewnątrz. Wymaga zastrzeżonych rogów.",
+  "Захопи ряд із щонайменше двох ворогів біля краю, перекривши обидва кінці й внутрішні клітини. Потрібні особливі кути."
+ ],
+ "Defenders win if the king reaches a secure fort on an edge. Requires shieldwall, corner exits and a strong king.": [
+  "Verteidiger gewinnen, wenn der König eine sichere Festung am Rand erreicht. Erfordert Schildwall, Eckausgänge und starken König.",
+  "Les défenseurs gagnent si le roi atteint un fort sûr au bord. Nécessite le mur de boucliers, les sorties aux coins et un roi fort.",
+  "Försvararna vinner om kungen når en säker fästning vid kanten. Kräver sköldmur, hörnutgångar och stark kung.",
+  "Forsvarerne vinner hvis kongen når et sikkert fort ved kanten. Krever skjoldmur, hjørneutganger og sterk konge.",
+  "Forsvarerne vinder hvis kongen når en sikker fæstning ved kanten. Kræver skjoldmur, hjørneudgange og stærk konge.",
+  "Obrońcy wygrywają, jeśli król dotrze do bezpiecznego fortu przy krawędzi. Wymaga muru tarcz, wyjść w rogach i silnego króla.",
+  "Захисники перемагають, якщо король досягає безпечної фортеці біля краю. Потрібні стіна щитів, кутові виходи й сильний король."
+ ],
+ "Only the king may stop on exit squares or corners; empty restricted squares help capture soldiers.": [
+  "Nur der König darf auf Ausgängen oder Ecken anhalten; leere Sonderfelder helfen beim Schlagen von Soldaten.",
+  "Seul le roi peut s’arrêter sur les sorties ou les coins ; les cases réservées vides aident à capturer les soldats.",
+  "Bara kungen får stanna på utgångar eller hörn; tomma specialrutor hjälper till att slå soldater.",
+  "Bare kongen kan stoppe på utganger eller hjørner; tomme spesialfelt hjelper med å slå soldater.",
+  "Kun kongen må standse på udgange eller hjørner; tomme specialfelter hjælper med at slå soldater.",
+  "Tylko król może zatrzymać się na wyjściach lub rogach; puste pola zastrzeżone pomagają bić żołnierzy.",
+  "Лише король може зупинятися на виходах або в кутах; порожні особливі клітини допомагають захоплювати солдатів."
+ ],
+ "Adds commanders and knights with special jumps. Requires restricted corner exits and a strong rook-moving king.": [
+  "Fügt Kommandanten und Ritter mit Sondersprüngen hinzu. Erfordert beschränkte Eckausgänge und einen starken König mit Turmbewegung.",
+  "Ajoute des commandants et cavaliers avec sauts spéciaux. Nécessite des sorties réservées aux coins et un roi fort se déplaçant comme une tour.",
+  "Lägger till befälhavare och riddare med specialhopp. Kräver begränsade hörnutgångar och en stark kung som rör sig som ett torn.",
+  "Legger til kommandanter og riddere med spesialhopp. Krever begrensede hjørneutganger og en sterk konge som beveger seg som et tårn.",
+  "Tilføjer kommandanter og riddere med specialhop. Kræver begrænsede hjørneudgange og en stærk konge der bevæger sig som et tårn.",
+  "Dodaje dowódców i rycerzy ze specjalnymi skokami. Wymaga zastrzeżonych wyjść w rogach i silnego króla poruszającego się jak wieża.",
+  "Додає командирів і лицарів з особливими стрибками. Потрібні особливі кутові виходи й сильний король, що рухається як тура."
+ ],
+ "6 · Copenhagen": [
+  "6 · Copenhagen",
+  "6 · Copenhagen",
+  "6 · Copenhagen",
+  "6 · Copenhagen",
+  "6 · Copenhagen",
+  "6 · Copenhagen",
+  "6 · Copenhagen"
+ ],
+ "7 · Berserk": [
+  "7 · Berserk",
+  "7 · Berserk",
+  "7 · Berserk",
+  "7 · Berserk",
+  "7 · Berserk",
+  "7 · Berserk",
+  "7 · Berserk"
+ ],
+ "Solve multi-move challenges. New positions are generated while you play.": [
+  "Löse Aufgaben mit mehreren Zügen. Neue Stellungen werden beim Spielen erzeugt.",
+  "Résolvez des défis en plusieurs coups. De nouvelles positions sont générées pendant le jeu.",
+  "Lös utmaningar på flera drag. Nya ställningar genereras medan du spelar.",
+  "Løs utfordringer med flere trekk. Nye stillinger genereres mens du spiller.",
+  "Løs udfordringer med flere træk. Nye stillinger genereres mens du spiller.",
+  "Rozwiązuj zadania wieloruchowe. Nowe pozycje są generowane podczas gry.",
+  "Розв’язуй багатоходові завдання. Нові позиції створюються під час гри."
+ ],
+ "Preferred depth": [
+  "Bevorzugte Tiefe",
+  "Profondeur souhaitée",
+  "Önskat djup",
+  "Foretrukket dybde",
+  "Foretrukken dybde",
+  "Preferowana głębokość",
+  "Бажана глибина"
+ ],
+ "Preparing more puzzles…": [
+  "Weitere Aufgaben werden vorbereitet…",
+  "Préparation de nouveaux problèmes…",
+  "Förbereder fler pussel…",
+  "Forbereder flere oppgaver…",
+  "Forbereder flere opgaver…",
+  "Przygotowywanie kolejnych łamigłówek…",
+  "Підготовка нових головоломок…"
+ ],
+ "Playing from the verified reserve when needed.": [
+  "Bei Bedarf wird aus dem geprüften Vorrat gespielt.",
+  "Utilisation de la réserve vérifiée si nécessaire.",
+  "Använder verifierad reserv vid behov.",
+  "Bruker verifisert reserve ved behov.",
+  "Bruger verificeret reserve ved behov.",
+  "W razie potrzeby gra z weryfikowanej rezerwy.",
+  "За потреби використовується перевірений резерв."
+ ],
+ "Review · previously seen position": [
+  "Wiederholung · bekannte Stellung",
+  "Révision · position déjà vue",
+  "Repetition · tidigare sedd ställning",
+  "Repetisjon · tidligere sett stilling",
+  "Repetition · tidligere set stilling",
+  "Powtórka · znana pozycja",
+  "Повторення · знайома позиція"
+ ],
+ "Solve endless ranked challenges. Difficulty adapts to your results.": [
+  "Löse endlose gewertete Aufgaben. Die Schwierigkeit passt sich deinen Ergebnissen an.",
+  "Résolvez des défis classés sans fin. La difficulté s’adapte à vos résultats.",
+  "Lös oändliga rankade utmaningar. Svårighetsgraden anpassas till dina resultat.",
+  "Løs uendelige rangerte utfordringer. Vanskelighetsgraden tilpasses resultatene dine.",
+  "Løs uendelige rangerede udfordringer. Sværhedsgraden tilpasses dine resultater.",
+  "Rozwiązuj nieskończone zadania rankingowe. Trudność dostosowuje się do wyników.",
+  "Розв’язуй нескінченні рейтингові завдання. Складність підлаштовується під твої результати."
+ ],
+ "Review · no rating points": [
+  "Wiederholung · keine Wertungspunkte",
+  "Révision · sans points de classement",
+  "Repetition · inga ratingpoäng",
+  "Repetisjon · ingen ratingpoeng",
+  "Repetition · ingen ratingpoint",
+  "Powtórka · bez punktów rankingu",
+  "Повторення · без рейтингових балів"
+ ],
+ "Practice · no rating points": [
+  "Training · keine Wertungspunkte",
+  "Entraînement · sans points de classement",
+  "Träning · inga ratingpoäng",
+  "Trening · ingen ratingpoeng",
+  "Træning · ingen ratingpoint",
+  "Trening · bez punktów rankingu",
+  "Тренування · без рейтингових балів"
+ ],
+ "0 rating points": [
+  "0 Wertungspunkte",
+  "0 point de classement",
+  "0 ratingpoäng",
+  "0 ratingpoeng",
+  "0 ratingpoint",
+  "0 punktów rankingu",
+  "0 рейтингових балів"
+ ],
+ "Practice tactics": [
+  "Taktik üben",
+  "Entraîner la tactique",
+  "Öva taktik",
+  "Øv på taktikk",
+  "Øv taktik",
+  "Ćwicz taktykę",
+  "Тренуй тактику"
+ ],
+ "Win in two turns": [
+  "In zwei Zügen gewinnen",
+  "Gagner en deux tours",
+  "Vinn på två drag",
+  "Vinn på to trekk",
+  "Vind på to træk",
+  "Wygraj w dwóch ruchach",
+  "Переможи за два ходи"
+ ],
+ "Find a forced win in two of your turns": [
+  "Finde einen erzwungenen Sieg in zwei eigenen Zügen",
+  "Trouvez une victoire forcée en deux de vos tours",
+  "Hitta en tvingad vinst på två egna drag",
+  "Finn en tvungen seier på to egne trekk",
+  "Find en tvungen sejr på to egne træk",
+  "Znajdź wymuszoną wygraną w dwóch własnych ruchach",
+  "Знайди вимушену перемогу за два свої ходи"
+ ],
+ "Finish move": [
+  "Zug beenden",
+  "Terminer le coup",
+  "Avsluta draget",
+  "Avslutt trekket",
+  "Afslut trækket",
+  "Zakończ ruch",
+  "Завершити хід"
+ ],
+ "No puzzles here yet": [
+  "Hier noch keine Aufgaben",
+  "Aucun problème ici",
+  "Inga pussel här än",
+  "Ingen oppgaver her ennå",
+  "Ingen opgaver her endnu",
+  "Brak łamigłówek",
+  "Тут ще немає головоломок"
+ ],
+ "Collection completed": [
+  "Sammlung abgeschlossen",
+  "Collection terminée",
+  "Samling slutförd",
+  "Samling fullført",
+  "Samling gennemført",
+  "Kolekcja ukończona",
+  "Колекцію завершено"
+ ],
+ "All puzzles": [
+  "Alle Aufgaben",
+  "Tous les problèmes",
+  "Alla pussel",
+  "Alle oppgaver",
+  "Alle opgaver",
+  "Wszystkie łamigłówki",
+  "Усі головоломки"
+ ],
+ "The path to mastery": [
+  "Der Weg zur Meisterschaft",
+  "Le chemin vers la maîtrise",
+  "Vägen till mästerskap",
+  "Veien til mestring",
+  "Vejen til mestring",
+  "Droga do mistrzostwa",
+  "Шлях до майстерності"
+ ],
+ "TACTICAL TRAINING": [
+  "TAKTIKTRAINING",
+  "ENTRAÎNEMENT TACTIQUE",
+  "TAKTISK TRÄNING",
+  "TAKTISK TRENING",
+  "TAKTISK TRÆNING",
+  "TRENING TAKTYCZNY",
+  "ТАКТИЧНЕ ТРЕНУВАННЯ"
+ ],
+ "Level": [
+  "Stufe",
+  "Niveau",
+  "Nivå",
+  "Nivå",
+  "Niveau",
+  "Poziom",
+  "Рівень"
+ ],
+ "Levels": [
+  "Stufen",
+  "Niveaux",
+  "Nivåer",
+  "Nivåer",
+  "Niveauer",
+  "Poziomy",
+  "Рівні"
+ ],
+ "Continue training": [
+  "Training fortsetzen",
+  "Continuer l’entraînement",
+  "Fortsätt träna",
+  "Fortsett treningen",
+  "Fortsæt træningen",
+  "Kontynuuj trening",
+  "Продовжити тренування"
+ ],
+ "Start training": [
+  "Training starten",
+  "Commencer l’entraînement",
+  "Starta träning",
+  "Start trening",
+  "Start træning",
+  "Rozpocznij trening",
+  "Почати тренування"
+ ],
+ "Review levels": [
+  "Stufen wiederholen",
+  "Revoir les niveaux",
+  "Repetera nivåer",
+  "Repeter nivåer",
+  "Gentag niveauer",
+  "Powtórz poziomy",
+  "Повторити рівні"
+ ],
+ "Open level": [
+  "Stufe öffnen",
+  "Ouvrir le niveau",
+  "Öppna nivå",
+  "Åpne nivå",
+  "Åbn niveau",
+  "Otwórz poziom",
+  "Відкрити рівень"
+ ],
+ "Complete the previous level": [
+  "Schließe die vorige Stufe ab",
+  "Terminez le niveau précédent",
+  "Slutför föregående nivå",
+  "Fullfør forrige nivå",
+  "Gennemfør forrige niveau",
+  "Ukończ poprzedni poziom",
+  "Заверши попередній рівень"
+ ],
+ "In progress": [
+  "In Bearbeitung",
+  "En cours",
+  "Pågår",
+  "Pågår",
+  "I gang",
+  "W toku",
+  "У процесі"
+ ],
+ "Level completed!": [
+  "Stufe abgeschlossen!",
+  "Niveau terminé !",
+  "Nivå slutförd!",
+  "Nivå fullført!",
+  "Niveau gennemført!",
+  "Poziom ukończony!",
+  "Рівень завершено!"
+ ],
+ "New level unlocked": [
+  "Neue Stufe freigeschaltet",
+  "Nouveau niveau débloqué",
+  "Ny nivå upplåst",
+  "Nytt nivå låst opp",
+  "Nyt niveau låst op",
+  "Odblokowano nowy poziom",
+  "Відкрито новий рівень"
+ ],
+ "Journey completed!": [
+  "Reise abgeschlossen!",
+  "Parcours terminé !",
+  "Resan slutförd!",
+  "Reisen fullført!",
+  "Rejsen gennemført!",
+  "Podróż ukończona!",
+  "Шлях завершено!"
+ ],
+ "All five levels mastered": [
+  "Alle fünf Stufen gemeistert",
+  "Les cinq niveaux maîtrisés",
+  "Alla fem nivåer bemästrade",
+  "Alle fem nivåer mestret",
+  "Alle fem niveauer mestret",
+  "Wszystkie pięć poziomów opanowane",
+  "Усі п’ять рівнів опановано"
+ ],
+ "Continue to next level": [
+  "Weiter zur nächsten Stufe",
+  "Passer au niveau suivant",
+  "Fortsätt till nästa nivå",
+  "Fortsett til neste nivå",
+  "Fortsæt til næste niveau",
+  "Przejdź do następnego poziomu",
+  "До наступного рівня"
+ ],
+ "Back to path": [
+  "Zurück zum Pfad",
+  "Retour au parcours",
+  "Tillbaka till vägen",
+  "Tilbake til veien",
+  "Tilbage til vejen",
+  "Wróć do ścieżki",
+  "Повернутися до шляху"
+ ],
+ "Mastered": [
+  "Gemeistert",
+  "Maîtrisé",
+  "Bemästrad",
+  "Mestret",
+  "Mestret",
+  "Opanowano",
+  "Опановано"
+ ],
+ "puzzles": [
+  "Aufgaben",
+  "problèmes",
+  "pussel",
+  "oppgaver",
+  "opgaver",
+  "łamigłówki",
+  "головоломок"
+ ],
+ "TACTICAL CHALLENGES": [
+  "TAKTISCHE AUFGABEN",
+  "DÉFIS TACTIQUES",
+  "TAKTISKA UTMANINGAR",
+  "TAKTISKE UTFORDRINGER",
+  "TAKTISKE UDFORDRINGER",
+  "WYZWANIA TAKTYCZNE",
+  "ТАКТИЧНІ ЗАВДАННЯ"
+ ],
+ "Puzzle practice": [
+  "Aufgabentraining",
+  "Entraînement aux problèmes",
+  "Pusselträning",
+  "Oppgavetrening",
+  "Opgavetræning",
+  "Trening łamigłówek",
+  "Тренування головоломок"
+ ],
+ "Solve independent positions from all nine variants, with a specific goal and increasing tactical complexity.": [
+  "Löse unabhängige Stellungen aus allen neun Varianten mit konkretem Ziel und zunehmender taktischer Schwierigkeit.",
+  "Résolvez des positions indépendantes des neuf variantes, avec un objectif précis et une complexité tactique croissante.",
+  "Lös oberoende ställningar från alla nio varianter med ett särskilt mål och ökande taktisk svårighet.",
+  "Løs uavhengige stillinger fra alle ni varianter med et bestemt mål og økende taktisk vanskelighet.",
+  "Løs uafhængige stillinger fra alle ni varianter med et bestemt mål og stigende taktisk sværhedsgrad.",
+  "Rozwiązuj niezależne pozycje ze wszystkich dziewięciu wariantów z konkretnym celem i rosnącą złożonością taktyczną.",
+  "Розв’язуй незалежні позиції з усіх дев’яти варіантів із конкретною метою та зростаючою тактичною складністю."
+ ],
+ "Start solving": [
+  "Lösen beginnen",
+  "Commencer à résoudre",
+  "Börja lösa",
+  "Begynn å løse",
+  "Begynd at løse",
+  "Zacznij rozwiązywać",
+  "Почати розв’язувати"
+ ],
+ "Keep solving": [
+  "Weiter lösen",
+  "Continuer à résoudre",
+  "Fortsätt lösa",
+  "Fortsett å løse",
+  "Fortsæt med at løse",
+  "Kontynuuj rozwiązywanie",
+  "Продовжити розв’язувати"
+ ],
+ "Review puzzles": [
+  "Aufgaben wiederholen",
+  "Revoir les problèmes",
+  "Repetera pussel",
+  "Repeter oppgaver",
+  "Gentag opgaver",
+  "Powtórz łamigłówki",
+  "Повторити головоломки"
+ ],
+ "Learn tactics": [
+  "Taktik lernen",
+  "Apprendre la tactique",
+  "Lär dig taktik",
+  "Lær taktikk",
+  "Lær taktik",
+  "Ucz się taktyki",
+  "Вивчати тактику"
+ ],
+ "Learn basic patterns step by step in five guided levels. Unlock each level by solving the previous one.": [
+  "Lerne Grundmuster Schritt für Schritt in fünf geführten Stufen. Schalte jede Stufe frei, indem du die vorherige löst.",
+  "Apprenez les motifs de base pas à pas en cinq niveaux guidés. Débloquez chaque niveau en résolvant le précédent.",
+  "Lär dig grundmönster steg för steg på fem guidade nivåer. Lås upp varje nivå genom att lösa föregående.",
+  "Lær grunnmønstre trinn for trinn i fem veiledede nivåer. Lås opp hvert nivå ved å løse forrige.",
+  "Lær grundmønstre trin for trin i fem guidede niveauer. Lås hvert niveau op ved at løse forrige.",
+  "Ucz się podstawowych schematów krok po kroku na pięciu poziomach z przewodnikiem. Odblokuj każdy poziom, rozwiązując poprzedni.",
+  "Вивчай основні схеми крок за кроком на п’яти навчальних рівнях. Відкривай кожен рівень, розв’язавши попередній."
+ ],
+ "Find the best move. Your opponent will respond automatically.": [
+  "Finde den besten Zug. Dein Gegner antwortet automatisch.",
+  "Trouvez le meilleur coup. Votre adversaire répond automatiquement.",
+  "Hitta bästa draget. Motståndaren svarar automatiskt.",
+  "Finn beste trekk. Motstanderen svarer automatisk.",
+  "Find bedste træk. Modstanderen svarer automatisk.",
+  "Znajdź najlepszy ruch. Przeciwnik odpowie automatycznie.",
+  "Знайди найкращий хід. Суперник відповість автоматично."
+ ],
+ "Tactical puzzles": [
+  "Taktikaufgaben",
+  "Problèmes tactiques",
+  "Taktiska pussel",
+  "Taktiske oppgaver",
+  "Taktiske opgaver",
+  "Łamigłówki taktyczne",
+  "Тактичні головоломки"
+ ],
+ "Winning move": [
+  "Gewinnzug",
+  "Coup gagnant",
+  "Vinstdrag",
+  "Vinnertrekk",
+  "Vindertræk",
+  "Zwycięski ruch",
+  "Переможний хід"
+ ],
+ "Forced victory": [
+  "Erzwungener Sieg",
+  "Victoire forcée",
+  "Tvingad vinst",
+  "Tvungen seier",
+  "Tvungen sejr",
+  "Wymuszona wygrana",
+  "Вимушена перемога"
+ ],
+ "Only move avoiding immediate defeat": [
+  "Einziger Zug gegen sofortige Niederlage",
+  "Seul coup évitant une défaite immédiate",
+  "Enda drag som undviker omedelbar förlust",
+  "Eneste trekk som unngår umiddelbart tap",
+  "Eneste træk der undgår øjeblikkeligt nederlag",
+  "Jedyny ruch unikający natychmiastowej porażki",
+  "Єдиний хід, що уникає негайної поразки"
+ ],
+ "Collection completed!": [
+  "Sammlung abgeschlossen!",
+  "Collection terminée !",
+  "Samling slutförd!",
+  "Samling fullført!",
+  "Samling gennemført!",
+  "Kolekcja ukończona!",
+  "Колекцію завершено!"
+ ],
+ "player turns": [
+  "Spielerzüge",
+  "tours du joueur",
+  "spelardrag",
+  "spillertrekk",
+  "spillertræk",
+  "ruchy gracza",
+  "ходи гравця"
+ ],
+ "Both players are connected. Online moves will arrive in the next update.": [
+  "Beide Spieler sind verbunden. Online-Züge kommen mit dem nächsten Update.",
+  "Les deux joueurs sont connectés. Les coups en ligne arriveront à la prochaine mise à jour.",
+  "Båda spelarna är anslutna. Onlinedrag kommer i nästa uppdatering.",
+  "Begge spillere er tilkoblet. Nett-trekk kommer i neste oppdatering.",
+  "Begge spillere er tilsluttet. Online-træk kommer i næste opdatering.",
+  "Obaj gracze są połączeni. Ruchy online pojawią się w następnej aktualizacji.",
+  "Обидва гравці підключені. Онлайн-ходи з’являться в наступному оновленні."
+ ],
+ "Online clocks are coming in the next update.": [
+  "Online-Uhren kommen mit dem nächsten Update.",
+  "Les horloges en ligne arriveront à la prochaine mise à jour.",
+  "Onlineklockor kommer i nästa uppdatering.",
+  "Nettklokker kommer i neste oppdatering.",
+  "Online-ure kommer i næste opdatering.",
+  "Zegary online pojawią się w następnej aktualizacji.",
+  "Онлайн-годинники з’являться в наступному оновленні."
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
