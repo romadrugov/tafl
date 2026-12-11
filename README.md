@@ -473,3 +473,6 @@ All five production ad unit IDs and the actual app ID are recorded in config/adm
 
 ## 0.21.0.1 — Ad module startup (build 134)
 Load ads.js before inline initialization; add smoke-test checks for script order, syntax and ordinary browser startup without Capacitor. No change to test-only ad IDs or placements.
+
+## 0.21.1 — Rewarded undo (build 135)
+One free undo per nonrated AI game, saved with the game. Further undo requests offer an optional test rewarded ad, including the result sheet. Grant after SDK reward and dismissal; cancelling does not change the board. Offline/unavailable ads fall back to normal undo. Local multiplayer, rated and existing timed-game rules stay unchanged. Test IDs only.

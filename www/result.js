@@ -45,6 +45,6 @@ function syncResult(g){
 function initResult(){
  $('resultClose').onclick=closeResult;
  $('resultModal').onclick=ev=>{if(ev.target===$('resultModal'))closeResult()};
- $('resultUndo').onclick=()=>{if(!historyAllowed()||undoIndex()<0)return;closeResult();undoMove()};
+ $('resultUndo').onclick=adsRequestUndo;
  $('matchResult').onclick=openResult;
 }

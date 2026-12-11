@@ -14,9 +14,17 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 @CapacitorPlugin(name="TaflAds")
 public class TaflAds extends Plugin {
  private static final String TEST_BANNER="ca-app-pub-3940256099942544/9214589741";
+ private static final String TEST_REWARDED="ca-app-pub-3940256099942544/5224354917";
+ private RewardedAd undoAd;
+ private boolean undoLoading=false, fullScreen=false, destroyed=false;
+ private long undoLoadedAt=0, undoRetryAt=0;
  private AdView banner;
  private int bannerWidth=0;
  private boolean ready=false, initializing=false, requested=false, loaded=false, failed=false, foreground=true, desired=false;
@@ -41,7 +49,7 @@ public class TaflAds extends Plugin {
   if(banner!=null){if(banner.getParent() instanceof ViewGroup)((ViewGroup)banner.getParent()).removeView(banner);banner.destroy();banner=null;}
   loaded=false;requested=false;failed=false;bannerWidth=0;
  }
- private void updateVisibility(){if(banner!=null)banner.setVisibility(loaded&&foreground&&desired?View.VISIBLE:View.INVISIBLE);}
+ private void updateVisibility(){if(banner!=null)banner.setVisibility(loaded&&foreground&&desired&&!fullScreen?View.VISIBLE:View.INVISIBLE);}
  private void loadIfReady(){
   if(!ready||banner==null||requested||failed||!desired||!foreground)return;
   requested=true;banner.loadAd(new AdRequest.Builder().build());
@@ -70,12 +78,54 @@ public class TaflAds extends Plugin {
     }
     FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(pxW,pxH,Gravity.TOP|Gravity.LEFT);lp.leftMargin=x;lp.topMargin=y;
     banner.setLayoutParams(lp);updateVisibility();
-    if(!ready&&!initializing){initializing=true;MobileAds.initialize(getActivity(),status->getActivity().runOnUiThread(()->{ready=true;initializing=false;loadIfReady();}));}
+    ensureInitialized();
     loadIfReady();call.resolve();
    }catch(Exception e){desired=false;updateVisibility();call.reject("Cannot display test banner");}
   });
  }
+ private void ensureInitialized(){
+  if(destroyed||ready||initializing)return;
+  initializing=true;
+  MobileAds.initialize(getActivity(),status->getActivity().runOnUiThread(()->{
+   if(destroyed)return;
+   ready=true;initializing=false;loadIfReady();loadUndo();
+  }));
+ }
+ private void loadUndo(){
+  if(destroyed||!ready||undoLoading||fullScreen||!foreground)return;
+  long now=android.os.SystemClock.elapsedRealtime();
+  if(undoAd!=null&&now-undoLoadedAt<50*60*1000L)return;
+  undoAd=null;if(now<undoRetryAt)return;undoLoading=true;
+  try{
+   RewardedAd.load(getActivity(),TEST_REWARDED,new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
+    @Override public void onAdLoaded(RewardedAd ad){undoLoading=false;if(destroyed)return;undoAd=ad;undoLoadedAt=android.os.SystemClock.elapsedRealtime();}
+    @Override public void onAdFailedToLoad(LoadAdError error){undoLoading=false;undoAd=null;undoRetryAt=android.os.SystemClock.elapsedRealtime()+30000L;}
+   });
+  }catch(Exception e){undoLoading=false;undoRetryAt=now+30000L;}
+ }
+ private void rewardResult(PluginCall call,String status){JSObject data=new JSObject();data.put("status",status);call.resolve(data);}
+ @PluginMethod public void prepareRewarded(PluginCall call){
+  getActivity().runOnUiThread(()->{try{ensureInitialized();loadUndo();call.resolve();}catch(Exception e){call.reject("Rewarded unavailable");}});
+ }
+ @PluginMethod public void showRewardedUndo(PluginCall call){
+  getActivity().runOnUiThread(()->{
+   if(fullScreen){rewardResult(call,"busy");return;}
+   try{
+    if(destroyed||!foreground||undoAd==null||android.os.SystemClock.elapsedRealtime()-undoLoadedAt>=50*60*1000L){ensureInitialized();loadUndo();rewardResult(call,"unavailable");return;}
+    RewardedAd ad=undoAd;undoAd=null;fullScreen=true;updateVisibility();
+    final boolean[] earned={false},settled={false};
+    java.util.function.Consumer<String> finish=status->{
+     if(settled[0])return;settled[0]=true;fullScreen=false;updateVisibility();rewardResult(call,status);loadUndo();
+    };
+    ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+     @Override public void onAdDismissedFullScreenContent(){finish.accept(earned[0]?"earned":"cancelled");}
+     @Override public void onAdFailedToShowFullScreenContent(AdError error){finish.accept("unavailable");}
+    });
+    try{ad.show(getActivity(),reward->{earned[0]=true;});}catch(Exception e){finish.accept("unavailable");}
+   }catch(Exception e){fullScreen=false;updateVisibility();rewardResult(call,"unavailable");}
+  });
+ }
  @Override protected void handleOnPause(){foreground=false;if(banner!=null){banner.pause();updateVisibility();}}
- @Override protected void handleOnResume(){foreground=true;desired=false;if(banner!=null){banner.resume();updateVisibility();}notifyListeners("bannerResume",new JSObject());}
- @Override protected void handleOnDestroy(){destroyBanner();}
+ @Override protected void handleOnResume(){foreground=true;desired=false;if(banner!=null){banner.resume();updateVisibility();}notifyListeners("bannerResume",new JSObject());loadUndo();}
+ @Override protected void handleOnDestroy(){destroyed=true;undoAd=null;destroyBanner();}
 }

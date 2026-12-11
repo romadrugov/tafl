@@ -29,8 +29,35 @@ async function adsUpdate(){
 }
 function initAds(){
  const bridge=adsBridge();if(!bridge)return;
+ adsWarmUndo();
  adsSlot=document.createElement('div');adsSlot.id='homeAdSlot';adsSlot.hidden=true;adsSlot.setAttribute('aria-hidden','true');$('bottomNav').before(adsSlot);
  const observer=new MutationObserver(()=>adsSchedule());observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-view','class','aria-current']});
  window.addEventListener('resize',adsSchedule);document.addEventListener('visibilitychange',adsSchedule);window.addEventListener('scroll',adsSchedule,true);
  bridge.addListener('bannerUnavailable',()=>{adsFailed=true;adsSchedule()});bridge.addListener('bannerResume',()=>{adsLast='';adsSchedule()});adsSchedule();
+}
+
+const adsUndoCopy={"Undo move?":{"ru":"Отменить ход?","es":"¿Deshacer jugada?"},"Watch an ad to undo your last move.":{"ru":"Посмотри рекламу, чтобы отменить последний ход.","es":"Mirá un anuncio para deshacer tu última jugada."},"Watch ad":{"ru":"Смотреть рекламу","es":"Ver anuncio"}};
+function adsWord(k){return adsUndoCopy[k]?.[lang]||previewText(k)}
+let adsUndoUsed=0,adsUndoPending=false;
+function adsRestoreUndo(value){adsUndoUsed=Number.isSafeInteger(value)&&value>0?1:0}
+function adsUndoNeedsAd(used,kind,hasRating,native,connected){return kind==='ai'&&!hasRating&&native&&connected&&used>=1}
+function adsWarmUndo(){try{const b=adsBridge();if(b?.prepareRewarded)Promise.resolve(b.prepareRewarded()).catch(()=>{})}catch{}}
+function adsRequestUndo(){
+ if(adsUndoPending||!historyAllowed()||undoIndex()<0||$('game').hidden)return;
+ const bridge=adsBridge(),fromResult=!$('resultModal').hidden,owner=gameId,position=hist.at(-1);
+ const stillCurrent=()=>gameId===owner&&hist.at(-1)===position&&!$('game').hidden;
+ const apply=()=>{if(!stillCurrent()||!historyAllowed()||undoIndex()<0)return;if(opponent==='ai')adsUndoUsed=1;if(fromResult)closeResult();undoMove();adsWarmUndo()};
+ if(!adsUndoNeedsAd(adsUndoUsed,opponent,!!matchRating,!!bridge?.showRewardedUndo,navigator.onLine!==false)){apply();return}
+ const paused=!position.win;if(paused&&!pauseMatch())return;
+ showAction(adsWord('Undo move?'),adsWord('Watch an ad to undo your last move.'),[[adsWord('Watch ad'),'primary',async()=>{
+  if(adsUndoPending||!stillCurrent())return;
+  adsUndoPending=true;closeAction(true);
+  let status='unavailable';
+  try{status=(await bridge.showRewardedUndo())?.status||'unavailable'}catch{}
+  finally{adsUndoPending=false}
+  if(!stillCurrent())return;
+  if(paused)resumeMatch();
+  if(status==='earned'||status==='unavailable')apply();
+  else adsWarmUndo();
+ }],[t('cancel'),'',()=>closeAction()]]);
 }

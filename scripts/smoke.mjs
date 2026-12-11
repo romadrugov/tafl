@@ -75,3 +75,16 @@ console.log('Combined games and ranked puzzle streak passed');
 const localeCases=[["","de-DE","de"],[null,"es-AR","es"],[null,"ru-RU","ru"],[null,"fr-CA","fr"],[null,"sv-SE","sv"],[null,"nb-NO","nb"],[null,"no-NO","nb"],[null,"nn-NO","en"],[null,"da-DK","da"],[null,"pl-PL","pl"],[null,"uk-UA","uk"],[null,"ja-JP","en"],["ru","de-DE","ru"],["bad","es-AR","es"],[null,null,"en"]];
 vm.runInNewContext(readFileSync('www/locales-preview.js','utf8')+'\nfor(const [saved,system,expected] of localeCases){if(resolveTaflLocale(saved,system)!==expected)throw Error("Locale selection: "+system)}',{localeCases});
 console.log('Device language selection passed');
+
+// Rewarded undo eligibility and saved quota: isolated browser-independent policy tests.
+{
+ const ads=readFileSync('www/ads.js','utf8');
+ const ac=vm.createContext({window:{},console});
+ vm.runInContext(ads,ac);
+ for(const [used,kind,rated,native,online,expected] of [[0,'ai',false,true,true,false],[1,'ai',false,true,true,true],[1,'local',false,true,true,false],[1,'ai',true,true,true,false],[1,'ai',false,false,true,false],[1,'ai',false,true,false,false]]){
+  assert.equal(vm.runInContext('adsUndoNeedsAd('+[used,kind,rated,native,online].map(JSON.stringify).join(',')+')',ac),expected);
+ }
+ vm.runInContext('adsRestoreUndo(1)',ac);assert.equal(vm.runInContext('adsUndoUsed',ac),1);
+ vm.runInContext('adsRestoreUndo(undefined)',ac);assert.equal(vm.runInContext('adsUndoUsed',ac),0);
+ console.log('Rewarded undo policy and saved quota passed');
+}
