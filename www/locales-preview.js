@@ -2007,6 +2007,204 @@ const TAFL_PREVIEW_WORDS={
   "Slå {target} modstanderbrikker inden for {n} egne træk",
   "Zbij {target} pionków przeciwnika w maks. {n} własnych ruchach",
   "Захопи фігури суперника: {target} за {n} своїх ходи"
+ ],
+ "Select the highlighted piece.": [
+  "Wähle die markierte Figur.",
+  "Sélectionnez la pièce indiquée.",
+  "Välj den markerade pjäsen.",
+  "Velg den markerte brikken.",
+  "Vælg den markerede brik.",
+  "Wybierz zaznaczony pionek.",
+  "Вибери позначену фігуру."
+ ],
+ "Move to the highlighted square.": [
+  "Ziehe auf das markierte Feld.",
+  "Déplacez-la vers la case indiquée.",
+  "Flytta till den markerade rutan.",
+  "Flytt til det markerte feltet.",
+  "Flyt til det markerede felt.",
+  "Przesuń na zaznaczone pole.",
+  "Перемісти на позначену клітину."
+ ],
+ "Choose a piece.": [
+  "Wähle eine Figur.",
+  "Choisissez une pièce.",
+  "Välj en pjäs.",
+  "Velg en brikke.",
+  "Vælg en brik.",
+  "Wybierz pionek.",
+  "Вибери фігуру."
+ ],
+ "That move is not allowed.": [
+  "Dieser Zug ist nicht erlaubt.",
+  "Ce coup n’est pas autorisé.",
+  "Det draget är inte tillåtet.",
+  "Det trekket er ikke tillatt.",
+  "Det træk er ikke tilladt.",
+  "Ten ruch jest niedozwolony.",
+  "Цей хід заборонений."
+ ],
+ "Try the highlighted move.": [
+  "Probiere den markierten Zug.",
+  "Essayez le coup indiqué.",
+  "Prova det markerade draget.",
+  "Prøv det markerte trekket.",
+  "Prøv det markerede træk.",
+  "Spróbuj zaznaczonego ruchu.",
+  "Спробуй позначений хід."
+ ],
+ "Try another move.": [
+  "Probiere einen anderen Zug.",
+  "Essayez un autre coup.",
+  "Prova ett annat drag.",
+  "Prøv et annet trekk.",
+  "Prøv et andet træk.",
+  "Spróbuj innego ruchu.",
+  "Спробуй інший хід."
+ ],
+ "Tutorial completed": [
+  "Tutorial abgeschlossen",
+  "Tutoriel terminé",
+  "Handledning slutförd",
+  "Veiledning fullført",
+  "Vejledning gennemført",
+  "Samouczek ukończony",
+  "Навчання пройдено"
+ ],
+ "Continue with the same piece.": [
+  "Ziehe mit derselben Figur weiter.",
+  "Continuez avec la même pièce.",
+  "Fortsätt med samma pjäs.",
+  "Fortsett med samme brikke.",
+  "Fortsæt med samme brik.",
+  "Kontynuuj tym samym pionkiem.",
+  "Продовжуй тією самою фігурою."
+ ],
+ "Continue tutorial": [
+  "Tutorial fortsetzen",
+  "Continuer le tutoriel",
+  "Fortsätt handledningen",
+  "Fortsett veiledningen",
+  "Fortsæt vejledningen",
+  "Kontynuuj samouczek",
+  "Продовжити навчання"
+ ],
+ "Restart tutorial": [
+  "Tutorial neu starten",
+  "Recommencer le tutoriel",
+  "Starta om handledningen",
+  "Start veiledningen på nytt",
+  "Start vejledningen forfra",
+  "Zacznij samouczek od nowa",
+  "Почати навчання заново"
+ ],
+ "Exit tutorial": [
+  "Tutorial verlassen",
+  "Quitter le tutoriel",
+  "Avsluta handledningen",
+  "Avslutt veiledningen",
+  "Afslut vejledningen",
+  "Wyjdź z samouczka",
+  "Вийти з навчання"
+ ],
+ "Back to games": [
+  "Zurück zu den Spielen",
+  "Retour aux jeux",
+  "Tillbaka till spelen",
+  "Tilbake til spillene",
+  "Tilbage til spillene",
+  "Wróć do gier",
+  "До ігор"
+ ],
+ "1 · The game": [
+  "1 · Das Spiel",
+  "1 · Le jeu",
+  "1 · Spelet",
+  "1 · Spillet",
+  "1 · Spillet",
+  "1 · Gra",
+  "1 · Гра"
+ ],
+ "2 · Movement": [
+  "2 · Bewegung",
+  "2 · Déplacements",
+  "2 · Förflyttning",
+  "2 · Bevegelse",
+  "2 · Bevægelse",
+  "2 · Ruch",
+  "2 · Переміщення"
+ ],
+ "3 · Capture": [
+  "3 · Schlagen",
+  "3 · Capture",
+  "3 · Slag",
+  "3 · Slag",
+  "3 · Slag",
+  "3 · Bicie",
+  "3 · Захоплення"
+ ],
+ "4 · Winning": [
+  "4 · Sieg",
+  "4 · Victoire",
+  "4 · Vinst",
+  "4 · Seier",
+  "4 · Sejr",
+  "4 · Zwycięstwo",
+  "4 · Перемога"
+ ],
+ "5 · Variant rules": [
+  "5 · Variantenregeln",
+  "5 · Règles des variantes",
+  "5 · Variantregler",
+  "5 · Variantregler",
+  "5 · Variantregler",
+  "5 · Zasady wariantów",
+  "5 · Правила варіантів"
+ ],
+ "8 · Practice": [
+  "8 · Übung",
+  "8 · Entraînement",
+  "8 · Övning",
+  "8 · Øvelse",
+  "8 · Øvelse",
+  "8 · Ćwiczenia",
+  "8 · Практика"
+ ],
+ "Captured pieces are removed from the game.": [
+  "Geschlagene Figuren werden entfernt.",
+  "Les pièces capturées sont retirées du jeu.",
+  "Slagna pjäser tas bort från spelet.",
+  "Slåtte brikker fjernes fra spillet.",
+  "Slåede brikker fjernes fra spillet.",
+  "Zbite pionki usuwa się z gry.",
+  "Захоплені фігури знімаються з гри."
+ ],
+ "1 piece removed": [
+  "1 Figur entfernt",
+  "1 pièce retirée",
+  "1 pjäs borttagen",
+  "1 brikke fjernet",
+  "1 brik fjernet",
+  "Usunięto 1 pionek",
+  "Знято 1 фігуру"
+ ],
+ "Pieces removed: ": [
+  "Entfernte Figuren: ",
+  "Pièces retirées : ",
+  "Borttagna pjäser: ",
+  "Fjernede brikker: ",
+  "Fjernede brikker: ",
+  "Usunięte pionki: ",
+  "Зняті фігури: "
+ ],
+ "You can now play a game. Variant rules are available from the question mark.": [
+  "Du kannst jetzt spielen. Die Variantenregeln findest du beim Fragezeichen.",
+  "Vous pouvez maintenant jouer. Les règles des variantes sont accessibles via le point d’interrogation.",
+  "Nu kan du spela. Variantregler finns vid frågetecknet.",
+  "Nå kan du spille. Variantreglene finnes ved spørsmålstegnet.",
+  "Nu kan du spille. Variantreglerne findes ved spørgsmålstegnet.",
+  "Możesz już zagrać. Zasady wariantów znajdziesz pod znakiem zapytania.",
+  "Тепер можна грати. Правила варіантів доступні за знаком питання."
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
