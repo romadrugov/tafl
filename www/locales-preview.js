@@ -4626,6 +4626,1014 @@ const TAFL_PREVIEW_WORDS={
   "Den første soldat er væk. Det markerede andet træk slår endnu en soldat.",
   "Pierwszy żołnierz został usunięty. Zaznaczony drugi ruch zbija kolejnego żołnierza.",
   "Першого солдата знято. Позначений другий хід захоплює ще одного солдата."
+ ],
+ "Nine strategy games. One king.": [
+  "Neun Strategiespiele. Ein König.",
+  "Neuf jeux de stratégie. Un roi.",
+  "Nio strategispel. En kung.",
+  "Ni strategispill. Én konge.",
+  "Ni strategispil. Én konge.",
+  "Dziewięć gier strategicznych. Jeden król.",
+  "Дев’ять стратегічних ігор. Один король."
+ ],
+ "Copy for ChatGPT": [
+  "Für ChatGPT kopieren",
+  "Copier pour ChatGPT",
+  "Kopiera för ChatGPT",
+  "Kopier for ChatGPT",
+  "Kopiér til ChatGPT",
+  "Kopiuj dla ChatGPT",
+  "Копіювати для ChatGPT"
+ ],
+ "Opponent is thinking…": [
+  "Gegner denkt nach…",
+  "L’adversaire réfléchit…",
+  "Motståndaren tänker…",
+  "Motstanderen tenker…",
+  "Modstanderen tænker…",
+  "Przeciwnik myśli…",
+  "Суперник думає…"
+ ],
+ "No moves yet.": [
+  "Noch keine Züge.",
+  "Aucun coup pour le moment.",
+  "Inga drag än.",
+  "Ingen trekk ennå.",
+  "Ingen træk endnu.",
+  "Brak ruchów.",
+  "Ходів ще немає."
+ ],
+ "Save your progress or start over.": [
+  "Speichere deinen Fortschritt oder beginne neu.",
+  "Enregistrez votre progression ou recommencez.",
+  "Spara framstegen eller börja om.",
+  "Lagre fremgangen eller begynn på nytt.",
+  "Gem dine fremskridt eller begynd forfra.",
+  "Zapisz postępy lub zacznij od nowa.",
+  "Збережи прогрес або почни заново."
+ ],
+ "Back to game": [
+  "Zurück zum Spiel",
+  "Revenir à la partie",
+  "Tillbaka till spelet",
+  "Tilbake til spillet",
+  "Tilbage til spillet",
+  "Wróć do gry",
+  "Повернутися до гри"
+ ],
+ "Start over?": [
+  "Neu beginnen?",
+  "Recommencer ?",
+  "Börja om?",
+  "Begynne på nytt?",
+  "Begynde forfra?",
+  "Zacząć od nowa?",
+  "Почати заново?"
+ ],
+ "The current position will be lost.": [
+  "Die aktuelle Stellung geht verloren.",
+  "La position actuelle sera perdue.",
+  "Den nuvarande ställningen försvinner.",
+  "Den nåværende stillingen går tapt.",
+  "Den nuværende stilling går tabt.",
+  "Bieżąca pozycja zostanie utracona.",
+  "Поточну позицію буде втрачено."
+ ],
+ "Start over": [
+  "Neu beginnen",
+  "Recommencer",
+  "Börja om",
+  "Begynn på nytt",
+  "Begynd forfra",
+  "Zacznij od nowa",
+  "Почати заново"
+ ],
+ "Start a new game?": [
+  "Ein neues Spiel starten?",
+  "Commencer une nouvelle partie ?",
+  "Starta ett nytt spel?",
+  "Starte et nytt spill?",
+  "Start et nyt spil?",
+  "Rozpocząć nową grę?",
+  "Почати нову гру?"
+ ],
+ "The saved game will be deleted.": [
+  "Die gespeicherte Partie wird gelöscht.",
+  "La partie sauvegardée sera supprimée.",
+  "Det sparade partiet tas bort.",
+  "Det lagrede partiet slettes.",
+  "Det gemte parti slettes.",
+  "Zapisana partia zostanie usunięta.",
+  "Збережену партію буде видалено."
+ ],
+ "Could not open the game": [
+  "Partie konnte nicht geöffnet werden",
+  "Impossible d’ouvrir la partie",
+  "Kunde inte öppna spelet",
+  "Kunne ikke åpne spillet",
+  "Kunne ikke åbne spillet",
+  "Nie udało się otworzyć gry",
+  "Не вдалося відкрити гру"
+ ],
+ "The saved game is damaged. Delete it to start over.": [
+  "Die gespeicherte Partie ist beschädigt. Lösche sie, um neu zu beginnen.",
+  "La partie sauvegardée est endommagée. Supprimez-la pour recommencer.",
+  "Det sparade partiet är skadat. Ta bort det för att börja om.",
+  "Det lagrede partiet er skadet. Slett det for å begynne på nytt.",
+  "Det gemte parti er beskadiget. Slet det for at begynde forfra.",
+  "Zapisana partia jest uszkodzona. Usuń ją, aby zacząć od nowa.",
+  "Збережену партію пошкоджено. Видали її, щоб почати заново."
+ ],
+ "Delete saved game": [
+  "Gespeicherte Partie löschen",
+  "Supprimer la partie sauvegardée",
+  "Ta bort sparat parti",
+  "Slett lagret parti",
+  "Slet gemt parti",
+  "Usuń zapisaną partię",
+  "Видалити збережену партію"
+ ],
+ "Could not save. Return to the game or exit without saving.": [
+  "Speichern fehlgeschlagen. Kehre zum Spiel zurück oder verlasse es ohne Speichern.",
+  "Enregistrement impossible. Revenez à la partie ou quittez sans enregistrer.",
+  "Kunde inte spara. Återgå till spelet eller avsluta utan att spara.",
+  "Kunne ikke lagre. Gå tilbake til spillet eller avslutt uten å lagre.",
+  "Kunne ikke gemme. Gå tilbage til spillet eller afslut uden at gemme.",
+  "Nie udało się zapisać. Wróć do gry lub wyjdź bez zapisywania.",
+  "Не вдалося зберегти. Повернися до гри або вийди без збереження."
+ ],
+ "Could not delete the saved game.": [
+  "Gespeicherte Partie konnte nicht gelöscht werden.",
+  "Impossible de supprimer la partie sauvegardée.",
+  "Kunde inte ta bort det sparade partiet.",
+  "Kunne ikke slette det lagrede partiet.",
+  "Kunne ikke slette det gemte parti.",
+  "Nie udało się usunąć zapisanej partii.",
+  "Не вдалося видалити збережену партію."
+ ],
+ "History copied.": [
+  "Verlauf kopiert.",
+  "Historique copié.",
+  "Historiken kopierades.",
+  "Historikk kopiert.",
+  "Historik kopieret.",
+  "Skopiowano historię.",
+  "Історію скопійовано."
+ ],
+ "Select and copy the text manually.": [
+  "Wähle und kopiere den Text manuell.",
+  "Sélectionnez et copiez le texte manuellement.",
+  "Markera och kopiera texten manuellt.",
+  "Merk og kopier teksten manuelt.",
+  "Markér og kopiér teksten manuelt.",
+  "Zaznacz i skopiuj tekst ręcznie.",
+  "Виділи й скопіюй текст вручну."
+ ],
+ "Game transcript": [
+  "Partieprotokoll",
+  "Transcription de la partie",
+  "Partiprotokoll",
+  "Partiprotokoll",
+  "Partiprotokol",
+  "Zapis partii",
+  "Текст партії"
+ ],
+ "Tournament rules": [
+  "Turnierregeln",
+  "Règles de tournoi",
+  "Turneringsregler",
+  "Turneringsregler",
+  "Turneringsregler",
+  "Zasady turniejowe",
+  "Турнірні правила"
+ ],
+ "The defenders are surrounded": [
+  "Die Verteidiger sind umzingelt",
+  "Les défenseurs sont encerclés",
+  "Försvararna är omringade",
+  "Forsvarerne er omringet",
+  "Forsvarerne er omringet",
+  "Obrońcy są otoczeni",
+  "Захисників оточено"
+ ],
+ "The king is trapped": [
+  "Der König ist eingeschlossen",
+  "Le roi est piégé",
+  "Kungen är instängd",
+  "Kongen er fanget",
+  "Kongen er fanget",
+  "Król jest uwięziony",
+  "Короля заблоковано"
+ ],
+ "Threefold repetition": [
+  "Dreifache Wiederholung",
+  "Triple répétition",
+  "Trefaldig upprepning",
+  "Tredobbelt gjentakelse",
+  "Trefoldig gentagelse",
+  "Trzykrotne powtórzenie",
+  "Триразове повторення"
+ ],
+ "The opponent has no legal moves": [
+  "Der Gegner hat keine legalen Züge",
+  "L’adversaire n’a aucun coup légal",
+  "Motståndaren har inga lagliga drag",
+  "Motstanderen har ingen lovlige trekk",
+  "Modstanderen har ingen lovlige træk",
+  "Przeciwnik nie ma legalnych ruchów",
+  "У суперника немає дозволених ходів"
+ ],
+ "Game in progress": [
+  "Partie läuft",
+  "Partie en cours",
+  "Parti pågår",
+  "Parti pågår",
+  "Parti i gang",
+  "Partia w toku",
+  "Партія триває"
+ ],
+ "Analyze my game in": [
+  "Analysiere meine Partie in",
+  "Analysez ma partie de",
+  "Analysera mitt parti i",
+  "Analyser partiet mitt i",
+  "Analysér mit parti i",
+  "Przeanalizuj moją partię w",
+  "Проаналізуй мою партію в"
+ ],
+ "playing as": [
+  "als",
+  "en jouant",
+  "som",
+  "som",
+  "som",
+  "grając jako",
+  "за"
+ ],
+ "Board (0 empty, 1 black, 2 white, 3 king)": [
+  "Brett (0 leer, 1 schwarz, 2 weiß, 3 König)",
+  "Plateau (0 vide, 1 noir, 2 blanc, 3 roi)",
+  "Bräde (0 tom, 1 svart, 2 vit, 3 kung)",
+  "Brett (0 tom, 1 svart, 2 hvit, 3 konge)",
+  "Bræt (0 tom, 1 sort, 2 hvid, 3 konge)",
+  "Plansza (0 puste, 1 czarne, 2 białe, 3 król)",
+  "Дошка (0 порожньо, 1 чорні, 2 білі, 3 король)"
+ ],
+ "Next turn": [
+  "Nächster Zug",
+  "Prochain tour",
+  "Nästa tur",
+  "Neste tur",
+  "Næste tur",
+  "Następny ruch",
+  "Наступний хід"
+ ],
+ "captured": [
+  "geschlagen",
+  "capturé",
+  "slaget",
+  "slått",
+  "slået",
+  "zbito",
+  "захоплено"
+ ],
+ "Previous game": [
+  "Vorheriges Spiel",
+  "Partie précédente",
+  "Föregående spel",
+  "Forrige spill",
+  "Forrige spil",
+  "Poprzednia gra",
+  "Попередня гра"
+ ],
+ "A compact Irish duel. Eight attackers against four defenders and their king.": [
+  "Ein kompaktes irisches Duell. Acht Angreifer gegen vier Verteidiger und ihren König.",
+  "Un duel irlandais compact. Huit attaquants contre quatre défenseurs et leur roi.",
+  "En kompakt irländsk duell. Åtta angripare mot fyra försvarare och deras kung.",
+  "En kompakt irsk duell. Åtte angripere mot fire forsvarere og kongen deres.",
+  "En kompakt irsk duel. Otte angribere mod fire forsvarere og deres konge.",
+  "Kompaktowy irlandzki pojedynek. Ośmiu atakujących przeciw czterem obrońcom i królowi.",
+  "Компактна ірландська дуель. Вісім нападників проти чотирьох захисників і короля."
+ ],
+ "The Sámi game recorded in 1732. The king escapes through any edge.": [
+  "Das 1732 dokumentierte samische Spiel. Der König entkommt über einen beliebigen Rand.",
+  "Le jeu sámi documenté en 1732. Le roi s’échappe par n’importe quel bord.",
+  "Det samiska spelet dokumenterat 1732. Kungen flyr till valfri kant.",
+  "Det samiske spillet dokumentert i 1732. Kongen unnslipper via valgfri kant.",
+  "Det samiske spil dokumenteret i 1732. Kongen undslipper via en vilkårlig kant.",
+  "Gra Samów opisana w 1732 roku. Król ucieka przez dowolną krawędź.",
+  "Саамська гра, описана 1732 року. Король тікає через будь-який край."
+ ],
+ "Modern tournament rules with shieldwall captures and a strong king.": [
+  "Moderne Turnierregeln mit Schildwall und starkem König.",
+  "Règles de tournoi modernes avec mur de boucliers et roi fort.",
+  "Moderna turneringsregler med sköldmur och stark kung.",
+  "Moderne turneringsregler med skjoldmur og sterk konge.",
+  "Moderne turneringsregler med skjoldmur og stærk konge.",
+  "Nowoczesne zasady turniejowe z murem tarcz i silnym królem.",
+  "Сучасні турнірні правила зі стіною щитів і сильним королем."
+ ],
+ "Four commanders, a knight, special jumps and optional capture chains.": [
+  "Vier Kommandanten, ein Ritter, besondere Sprünge und freiwillige Schlagketten.",
+  "Quatre commandants, un cavalier, des sauts spéciaux et des chaînes de captures facultatives.",
+  "Fyra befälhavare, en riddare, specialhopp och frivilliga slagkedjor.",
+  "Fire kommandanter, en ridder, spesielle hopp og valgfrie slagkjeder.",
+  "Fire kommandanter, en ridder, særlige hop og valgfrie slagkæder.",
+  "Czterech dowódców, rycerz, specjalne skoki i dobrowolne serie bić.",
+  "Чотири командири, лицар, особливі стрибки та необов’язкові ланцюжки захоплень."
+ ],
+ "Continue capturing or finish your turn": [
+  "Weiterschlagen oder Zug beenden",
+  "Continuer les captures ou terminer le tour",
+  "Fortsätt slå eller avsluta turen",
+  "Fortsett å slå eller avslutt turen",
+  "Fortsæt med at slå eller afslut turen",
+  "Kontynuuj bicie lub zakończ turę",
+  "Продовжуй захоплення або заверши хід"
+ ],
+ "C: commander · N: knight": [
+  "C: Kommandant · N: Ritter",
+  "C : commandant · N : cavalier",
+  "C: befälhavare · N: riddare",
+  "C: kommandant · N: ridder",
+  "C: kommandant · N: ridder",
+  "C: dowódca · N: rycerz",
+  "C: командир · N: лицар"
+ ],
+ "Repetition: White loses": [
+  "Wiederholung: Weiß verliert",
+  "Répétition : les blancs perdent",
+  "Upprepning: vit förlorar",
+  "Gjentakelse: hvit taper",
+  "Gentagelse: hvid taber",
+  "Powtórzenie: białe przegrywają",
+  "Повторення: білі програють"
+ ],
+ "0 empty, 1 black, 2 white, 3 king, 4 commander, 5 knight": [
+  "0 leer, 1 schwarz, 2 weiß, 3 König, 4 Kommandant, 5 Ritter",
+  "0 vide, 1 noir, 2 blanc, 3 roi, 4 commandant, 5 cavalier",
+  "0 tom, 1 svart, 2 vit, 3 kung, 4 befälhavare, 5 riddare",
+  "0 tom, 1 svart, 2 hvit, 3 konge, 4 kommandant, 5 ridder",
+  "0 tom, 1 sort, 2 hvid, 3 konge, 4 kommandant, 5 ridder",
+  "0 puste, 1 czarne, 2 białe, 3 król, 4 dowódca, 5 rycerz",
+  "0 порожньо, 1 чорні, 2 білі, 3 король, 4 командир, 5 лицар"
+ ],
+ "Piece movement, captures and screen transitions": [
+  "Figurenbewegungen, Schläge und Bildschirmübergänge",
+  "Déplacement des pièces, captures et transitions",
+  "Pjäsrörelser, slag och skärmövergångar",
+  "Brikkebevegelser, slag og skjermoverganger",
+  "Brikbevægelser, slag og skærmovergange",
+  "Ruch pionków, bicia i przejścia ekranów",
+  "Рух фігур, захоплення та переходи екранів"
+ ],
+ "Total thinking time per player. No time added after a move.": [
+  "Gesamtbedenkzeit pro Spieler. Kein Zeitbonus nach einem Zug.",
+  "Temps total par joueur. Aucun ajout après un coup.",
+  "Total betänketid per spelare. Ingen tid läggs till efter drag.",
+  "Total tenketid per spiller. Ingen tilleggstid etter trekk.",
+  "Samlet tænketid pr. spiller. Ingen ekstra tid efter et træk.",
+  "Łączny czas na gracza. Bez doliczania czasu po ruchu.",
+  "Загальний час на гравця. Після ходу час не додається."
+ ],
+ "Undo and redo are available after a timed game ends.": [
+  "Rückgängig und Wiederholen sind nach Ende einer Zeitpartie verfügbar.",
+  "Annuler et rétablir sont disponibles après la fin d’une partie chronométrée.",
+  "Ångra och gör om är tillgängliga efter ett tidsparti.",
+  "Angre og gjør om er tilgjengelig etter et tidsparti.",
+  "Fortryd og gentag er tilgængelige efter et tidsparti.",
+  "Cofanie i ponawianie są dostępne po zakończeniu partii na czas.",
+  "Скасування й повторення доступні після завершення партії з часом."
+ ],
+ "The game and both clocks are paused.": [
+  "Partie und beide Uhren sind pausiert.",
+  "La partie et les deux horloges sont en pause.",
+  "Partiet och båda klockorna är pausade.",
+  "Partiet og begge klokkene er satt på pause.",
+  "Partiet og begge ure er sat på pause.",
+  "Partia i oba zegary są wstrzymane.",
+  "Партію й обидва годинники призупинено."
+ ],
+ "Win rate vs AI": [
+  "Siegquote gegen KI",
+  "Taux de victoire contre l’IA",
+  "Vinstprocent mot AI",
+  "Seiersprosent mot KI",
+  "Sejrsprocent mod AI",
+  "Odsetek zwycięstw z AI",
+  "Відсоток перемог проти ШІ"
+ ],
+ "Games by variant": [
+  "Partien nach Variante",
+  "Parties par variante",
+  "Partier per variant",
+  "Partier per variant",
+  "Partier pr. variant",
+  "Partie według wariantu",
+  "Партії за варіантами"
+ ],
+ "Could not save the profile. Check available storage.": [
+  "Profil konnte nicht gespeichert werden. Prüfe den Speicherplatz.",
+  "Impossible d’enregistrer le profil. Vérifiez l’espace disponible.",
+  "Kunde inte spara profilen. Kontrollera lagringsutrymmet.",
+  "Kunne ikke lagre profilen. Sjekk lagringsplassen.",
+  "Kunne ikke gemme profilen. Kontrollér lagerpladsen.",
+  "Nie udało się zapisać profilu. Sprawdź wolne miejsce.",
+  "Не вдалося зберегти профіль. Перевір вільне місце."
+ ],
+ "Ranked solved": [
+  "Gewertet gelöst",
+  "Résolus en classé",
+  "Rankade lösta",
+  "Rangerte løste",
+  "Rangerede løste",
+  "Rozwiązane rankingowe",
+  "Розв’язано рейтингових"
+ ],
+ "Ranked attempts": [
+  "Gewertete Versuche",
+  "Tentatives classées",
+  "Rankade försök",
+  "Rangerte forsøk",
+  "Rangerede forsøg",
+  "Próby rankingowe",
+  "Рейтингові спроби"
+ ],
+ "Total solved": [
+  "Insgesamt gelöst",
+  "Total résolu",
+  "Totalt lösta",
+  "Totalt løst",
+  "I alt løst",
+  "Łącznie rozwiązano",
+  "Усього розв’язано"
+ ],
+ "Current solve streak": [
+  "Aktuelle Lösungsserie",
+  "Série actuelle de résolutions",
+  "Aktuell lösningssvit",
+  "Nåværende løsningsrekke",
+  "Aktuel løsningsstime",
+  "Bieżąca seria rozwiązań",
+  "Поточна серія розв’язань"
+ ],
+ "Puzzle history": [
+  "Aufgabenverlauf",
+  "Historique des problèmes",
+  "Pusselhistorik",
+  "Oppgavehistorikk",
+  "Opgavehistorik",
+  "Historia łamigłówek",
+  "Історія головоломок"
+ ],
+ "Puzzle": [
+  "Aufgabe",
+  "Problème",
+  "Pussel",
+  "Oppgave",
+  "Opgave",
+  "Łamigłówka",
+  "Головоломка"
+ ],
+ "No ranked puzzle results yet": [
+  "Noch keine gewerteten Aufgabenergebnisse",
+  "Aucun résultat classé pour le moment",
+  "Inga rankade pusselresultat än",
+  "Ingen rangerte oppgaveresultater ennå",
+  "Ingen rangerede opgaveresultater endnu",
+  "Brak wyników rankingowych łamigłówek",
+  "Ще немає рейтингових результатів головоломок"
+ ],
+ "Rating by game": [
+  "Wertung nach Spiel",
+  "Classement par jeu",
+  "Rating per spel",
+  "Rating per spill",
+  "Rating pr. spil",
+  "Ranking według gry",
+  "Рейтинг за іграми"
+ ],
+ "Rating progress": [
+  "Wertungsverlauf",
+  "Évolution du classement",
+  "Ratingutveckling",
+  "Ratingutvikling",
+  "Ratingudvikling",
+  "Postęp rankingu",
+  "Динаміка рейтингу"
+ ],
+ "Rating history": [
+  "Wertungshistorie",
+  "Historique du classement",
+  "Ratinghistorik",
+  "Ratinghistorikk",
+  "Ratinghistorik",
+  "Historia rankingu",
+  "Історія рейтингу"
+ ],
+ "Show more": [
+  "Mehr anzeigen",
+  "Afficher plus",
+  "Visa fler",
+  "Vis flere",
+  "Vis flere",
+  "Pokaż więcej",
+  "Показати ще"
+ ],
+ "No rated games": [
+  "Keine gewerteten Partien",
+  "Aucune partie classée",
+  "Inga rankade partier",
+  "Ingen rangerte partier",
+  "Ingen rangerede partier",
+  "Brak gier rankingowych",
+  "Немає рейтингових ігор"
+ ],
+ "Overall": [
+  "Gesamt",
+  "Global",
+  "Totalt",
+  "Totalt",
+  "Samlet",
+  "Ogółem",
+  "Загальний"
+ ],
+ "games": [
+  "Partien",
+  "parties",
+  "partier",
+  "partier",
+  "partier",
+  "partii",
+  "партій"
+ ],
+ "Matched opponent": [
+  "Zugewiesener Gegner",
+  "Adversaire associé",
+  "Matchad motståndare",
+  "Matchet motstander",
+  "Matchet modstander",
+  "Dobrany przeciwnik",
+  "Підібраний суперник"
+ ],
+ "Undo makes this game unrated.": [
+  "Rückgängig macht diese Partie ungewertet.",
+  "Annuler rend cette partie non classée.",
+  "Ångra gör partiet orankat.",
+  "Angre gjør partiet urangert.",
+  "Fortryd gør partiet urangeret.",
+  "Cofnięcie wyłącza ranking tej partii.",
+  "Скасування ходу робить партію нерейтинговою."
+ ],
+ "Time used": [
+  "Verbrauchte Zeit",
+  "Temps utilisé",
+  "Använd tid",
+  "Brukt tid",
+  "Brugt tid",
+  "Wykorzystany czas",
+  "Витрачений час"
+ ],
+ "Local game": [
+  "Lokales Spiel",
+  "Partie locale",
+  "Lokalt spel",
+  "Lokalt spill",
+  "Lokalt spil",
+  "Gra lokalna",
+  "Локальна гра"
+ ],
+ " wins": [
+  " gewinnt",
+  " gagne",
+  " vinner",
+  " vinner",
+  " vinder",
+  " wygrywa",
+  " перемагає"
+ ],
+ "View board": [
+  "Brett ansehen",
+  "Voir le plateau",
+  "Visa brädet",
+  "Vis brettet",
+  "Vis brættet",
+  "Zobacz planszę",
+  "Переглянути дошку"
+ ],
+ "No custom games yet": [
+  "Noch keine eigenen Spiele",
+  "Aucun jeu personnalisé",
+  "Inga anpassade spel än",
+  "Ingen egendefinerte spill ennå",
+  "Ingen brugerdefinerede spil endnu",
+  "Brak własnych gier",
+  "Ще немає власних ігор"
+ ],
+ "Sort by": [
+  "Sortieren nach",
+  "Trier par",
+  "Sortera efter",
+  "Sorter etter",
+  "Sortér efter",
+  "Sortuj według",
+  "Сортувати за"
+ ],
+ "Default": [
+  "Standard",
+  "Par défaut",
+  "Standard",
+  "Standard",
+  "Standard",
+  "Domyślnie",
+  "За замовчуванням"
+ ],
+ "Recently played": [
+  "Zuletzt gespielt",
+  "Joués récemment",
+  "Nyligen spelade",
+  "Nylig spilt",
+  "Senest spillet",
+  "Ostatnio grane",
+  "Нещодавно зіграні"
+ ],
+ "Cards": [
+  "Karten",
+  "Cartes",
+  "Kort",
+  "Kort",
+  "Kort",
+  "Karty",
+  "Картки"
+ ],
+ "Grid": [
+  "Raster",
+  "Grille",
+  "Rutnät",
+  "Rutenett",
+  "Gitter",
+  "Siatka",
+  "Сітка"
+ ],
+ "Done": [
+  "Fertig",
+  "Terminé",
+  "Klart",
+  "Ferdig",
+  "Færdig",
+  "Gotowe",
+  "Готово"
+ ],
+ "No favorites yet": [
+  "Noch keine Favoriten",
+  "Aucun favori",
+  "Inga favoriter än",
+  "Ingen favoritter ennå",
+  "Ingen favoritter endnu",
+  "Brak ulubionych",
+  "Ще немає обраного"
+ ],
+ "No visible games": [
+  "Keine sichtbaren Spiele",
+  "Aucun jeu visible",
+  "Inga synliga spel",
+  "Ingen synlige spill",
+  "Ingen synlige spil",
+  "Brak widocznych gier",
+  "Немає видимих ігор"
+ ],
+ "Show all games": [
+  "Alle Spiele anzeigen",
+  "Afficher tous les jeux",
+  "Visa alla spel",
+  "Vis alle spill",
+  "Vis alle spil",
+  "Pokaż wszystkie gry",
+  "Показати всі ігри"
+ ],
+ "Add to favorites": [
+  "Zu Favoriten hinzufügen",
+  "Ajouter aux favoris",
+  "Lägg till i favoriter",
+  "Legg til i favoritter",
+  "Føj til favoritter",
+  "Dodaj do ulubionych",
+  "Додати до обраного"
+ ],
+ "Remove from favorites": [
+  "Aus Favoriten entfernen",
+  "Retirer des favoris",
+  "Ta bort från favoriter",
+  "Fjern fra favoritter",
+  "Fjern fra favoritter",
+  "Usuń z ulubionych",
+  "Видалити з обраного"
+ ],
+ "Filter games": [
+  "Spiele filtern",
+  "Filtrer les jeux",
+  "Filtrera spel",
+  "Filtrer spill",
+  "Filtrér spil",
+  "Filtruj gry",
+  "Фільтрувати ігри"
+ ],
+ "Manage games": [
+  "Spiele verwalten",
+  "Gérer les jeux",
+  "Hantera spel",
+  "Administrer spill",
+  "Administrer spil",
+  "Zarządzaj grami",
+  "Керувати іграми"
+ ],
+ "Hidden": [
+  "Ausgeblendet",
+  "Masqué",
+  "Dold",
+  "Skjult",
+  "Skjult",
+  "Ukryte",
+  "Приховано"
+ ],
+ "Delete this custom game and its unfinished matches? Completed statistics will stay.": [
+  "Dieses eigene Spiel und seine offenen Partien löschen? Abgeschlossene Statistiken bleiben erhalten.",
+  "Supprimer ce jeu personnalisé et ses parties inachevées ? Les statistiques terminées seront conservées.",
+  "Ta bort detta anpassade spel och dess oavslutade partier? Slutförd statistik bevaras.",
+  "Slette dette egendefinerte spillet og uferdige partier? Fullført statistikk beholdes.",
+  "Slet dette brugerdefinerede spil og dets uafsluttede partier? Afsluttet statistik bevares.",
+  "Usunąć własną grę i jej niedokończone partie? Statystyki zakończonych partii pozostaną.",
+  "Видалити цю власну гру та незавершені партії? Статистика завершених партій залишиться."
+ ],
+ "Replace the current draft with the imported game?": [
+  "Aktuellen Entwurf durch importiertes Spiel ersetzen?",
+  "Remplacer le brouillon actuel par le jeu importé ?",
+  "Ersätta nuvarande utkast med importerat spel?",
+  "Erstatte gjeldende utkast med importert spill?",
+  "Erstat det nuværende udkast med importeret spil?",
+  "Zastąpić bieżący szkic zaimportowaną grą?",
+  "Замінити поточну чернетку імпортованою грою?"
+ ],
+ "Enter a name (1–40 characters).": [
+  "Gib einen Namen ein (1–40 Zeichen).",
+  "Saisissez un nom (1 à 40 caractères).",
+  "Ange ett namn (1–40 tecken).",
+  "Skriv inn et navn (1–40 tegn).",
+  "Indtast et navn (1–40 tegn).",
+  "Wpisz nazwę (1–40 znaków).",
+  "Введи назву (1–40 символів)."
+ ],
+ "Place one king and at least one attacker. The king cannot start on an exit.": [
+  "Platziere einen König und mindestens einen Angreifer. Der König darf nicht auf einem Ausgang starten.",
+  "Placez un roi et au moins un attaquant. Le roi ne peut commencer sur une sortie.",
+  "Placera en kung och minst en angripare. Kungen får inte börja på en utgång.",
+  "Plasser én konge og minst én angriper. Kongen kan ikke starte på en utgang.",
+  "Placér én konge og mindst én angriber. Kongen må ikke starte på en udgang.",
+  "Umieść jednego króla i co najmniej jednego atakującego. Król nie może zaczynać na wyjściu.",
+  "Розмісти одного короля й щонайменше одного нападника. Король не може починати на виході."
+ ],
+ "Incompatible rules or starting position. Check the settings and board.": [
+  "Unvereinbare Regeln oder Ausgangsstellung. Prüfe Einstellungen und Brett.",
+  "Règles ou position initiale incompatibles. Vérifiez les paramètres et le plateau.",
+  "Oförenliga regler eller startposition. Kontrollera inställningar och bräde.",
+  "Uforenlige regler eller startposisjon. Sjekk innstillinger og brett.",
+  "Uforenelige regler eller startposition. Kontrollér indstillinger og bræt.",
+  "Niezgodne zasady lub pozycja początkowa. Sprawdź ustawienia i planszę.",
+  "Несумісні правила або початкова позиція. Перевір налаштування й дошку."
+ ],
+ "Could not save. Check available storage.": [
+  "Speichern fehlgeschlagen. Prüfe den Speicherplatz.",
+  "Enregistrement impossible. Vérifiez l’espace disponible.",
+  "Kunde inte spara. Kontrollera lagringsutrymmet.",
+  "Kunne ikke lagre. Sjekk lagringsplassen.",
+  "Kunne ikke gemme. Kontrollér lagerpladsen.",
+  "Nie udało się zapisać. Sprawdź wolne miejsce.",
+  "Не вдалося зберегти. Перевір вільне місце."
+ ],
+ "Existing saved matches keep their original rules.": [
+  "Vorhandene gespeicherte Partien behalten ihre ursprünglichen Regeln.",
+  "Les parties déjà sauvegardées conservent leurs règles d’origine.",
+  "Befintliga sparade partier behåller sina ursprungliga regler.",
+  "Eksisterende lagrede partier beholder sine opprinnelige regler.",
+  "Eksisterende gemte partier beholder deres oprindelige regler.",
+  "Zapisane partie zachowują pierwotne zasady.",
+  "Наявні збережені партії зберігають початкові правила."
+ ],
+ "A side with no legal move loses.": [
+  "Eine Seite ohne legalen Zug verliert.",
+  "Un camp sans coup légal perd.",
+  "En sida utan lagligt drag förlorar.",
+  "En side uten lovlig trekk taper.",
+  "En side uden lovligt træk taber.",
+  "Strona bez legalnego ruchu przegrywa.",
+  "Сторона без дозволеного ходу програє."
+ ],
+ "The king helps capture soldiers. Empty restricted squares are hostile.": [
+  "Der König hilft beim Schlagen von Soldaten. Leere Sonderfelder sind feindlich.",
+  "Le roi aide à capturer les soldats. Les cases réservées vides sont hostiles.",
+  "Kungen hjälper till att slå soldater. Tomma specialrutor är fientliga.",
+  "Kongen hjelper med å slå soldater. Tomme spesialfelt er fiendtlige.",
+  "Kongen hjælper med at slå soldater. Tomme specialfelter er fjendtlige.",
+  "Król pomaga bić żołnierzy. Puste pola zastrzeżone są wrogie.",
+  "Король допомагає захоплювати солдатів. Порожні особливі клітини ворожі."
+ ],
+ "On the throne, capture the king from four sides; beside it, three.": [
+  "Auf dem Thron wird der König von vier Seiten gefangen, daneben von drei.",
+  "Sur le trône, capturez le roi de quatre côtés ; à côté, de trois.",
+  "På tronen fångas kungen från fyra sidor, intill den från tre.",
+  "På tronen fanges kongen fra fire sider, ved siden av den fra tre.",
+  "På tronen fanges kongen fra fire sider, ved siden af den fra tre.",
+  "Na tronie króla chwyta się z czterech stron, obok z trzech.",
+  "На троні короля захоплюють із чотирьох боків, поруч — із трьох."
+ ],
+ "After a capture, continuing with the same piece is optional; further steps must capture or let the king escape.": [
+  "Nach einem Schlag ist das Weiterspielen mit derselben Figur freiwillig; weitere Schritte müssen schlagen oder den König entkommen lassen.",
+  "Après une capture, continuer avec la même pièce est facultatif ; les coups suivants doivent capturer ou permettre la fuite du roi.",
+  "Efter ett slag är fortsatt spel med samma pjäs frivilligt; fortsatta drag måste slå eller låta kungen fly.",
+  "Etter et slag er det valgfritt å fortsette med samme brikke; videre trekk må slå eller la kongen flykte.",
+  "Efter et slag er det frivilligt at fortsætte med samme brik; yderligere træk skal slå eller lade kongen flygte.",
+  "Po biciu kontynuacja tym samym pionkiem jest dobrowolna; kolejne ruchy muszą bić lub pozwolić królowi uciec.",
+  "Після захоплення продовження тією самою фігурою необов’язкове; подальші ходи мають захоплювати або дозволяти королю втекти."
+ ],
+ "Confirm": [
+  "Bestätigen",
+  "Confirmer",
+  "Bekräfta",
+  "Bekreft",
+  "Bekræft",
+  "Potwierdź",
+  "Підтвердити"
+ ],
+ "After capturing, the same piece may continue with another capture or a king escape.": [
+  "Nach einem Schlag darf dieselbe Figur mit einem weiteren Schlag oder der Königsflucht fortfahren.",
+  "Après une capture, la même pièce peut continuer avec une autre capture ou une fuite du roi.",
+  "Efter ett slag får samma pjäs fortsätta med ett nytt slag eller kungens flykt.",
+  "Etter et slag kan samme brikke fortsette med et nytt slag eller kongens flukt.",
+  "Efter et slag må samme brik fortsætte med et nyt slag eller kongens flugt.",
+  "Po biciu ten sam pionek może kontynuować kolejnym biciem lub ucieczką króla.",
+  "Після захоплення та сама фігура може продовжити новим захопленням або побігом короля."
+ ],
+ "Choose a piece": [
+  "Wähle eine Figur",
+  "Choisissez une pièce",
+  "Välj en pjäs",
+  "Velg en brikke",
+  "Vælg en brik",
+  "Wybierz pionek",
+  "Вибери фігуру"
+ ],
+ "Find the move": [
+  "Finde den Zug",
+  "Trouver le coup",
+  "Hitta draget",
+  "Finn trekket",
+  "Find trækket",
+  "Znajdź ruch",
+  "Знайди хід"
+ ],
+ "Not the solution. Try another move.": [
+  "Nicht die Lösung. Probiere einen anderen Zug.",
+  "Ce n’est pas la solution. Essayez un autre coup.",
+  "Inte lösningen. Prova ett annat drag.",
+  "Ikke løsningen. Prøv et annet trekk.",
+  "Ikke løsningen. Prøv et andet træk.",
+  "To nie rozwiązanie. Spróbuj innego ruchu.",
+  "Це не розв’язок. Спробуй інший хід."
+ ],
+ "Solved without help": [
+  "Ohne Hilfe gelöst",
+  "Résolus sans aide",
+  "Lösta utan hjälp",
+  "Løst uten hjelp",
+  "Løst uden hjælp",
+  "Rozwiązane bez pomocy",
+  "Розв’язано без допомоги"
+ ],
+ "Progress could not be saved.": [
+  "Fortschritt konnte nicht gespeichert werden.",
+  "Impossible d’enregistrer la progression.",
+  "Kunde inte spara framstegen.",
+  "Kunne ikke lagre fremgangen.",
+  "Kunne ikke gemme fremskridtene.",
+  "Nie udało się zapisać postępów.",
+  "Не вдалося зберегти прогрес."
+ ],
+ "Ready": [
+  "Bereit",
+  "Prêt",
+  "Redo",
+  "Klar",
+  "Klar",
+  "Gotowe",
+  "Готово"
+ ],
+ "Adaptive difficulty": [
+  "Adaptive Schwierigkeit",
+  "Difficulté adaptative",
+  "Anpassad svårighetsgrad",
+  "Adaptiv vanskelighetsgrad",
+  "Adaptiv sværhedsgrad",
+  "Adaptacyjna trudność",
+  "Адаптивна складність"
+ ],
+ "Target depth": [
+  "Zieltiefe",
+  "Profondeur cible",
+  "Måldjup",
+  "Måldybde",
+  "Måldybde",
+  "Docelowa głębokość",
+  "Цільова глибина"
+ ],
+ "Your first ranked result will appear here.": [
+  "Dein erstes gewertetes Ergebnis erscheint hier.",
+  "Votre premier résultat classé apparaîtra ici.",
+  "Ditt första rankade resultat visas här.",
+  "Ditt første rangerte resultat vises her.",
+  "Dit første rangerede resultat vises her.",
+  "Tu pojawi się pierwszy wynik rankingowy.",
+  "Тут з’явиться твій перший рейтинговий результат."
+ ],
+ "Solve ranked puzzles to earn your first points.": [
+  "Löse gewertete Aufgaben, um erste Punkte zu erhalten.",
+  "Résolvez des problèmes classés pour gagner vos premiers points.",
+  "Lös rankade pussel för att få dina första poäng.",
+  "Løs rangerte oppgaver for å få dine første poeng.",
+  "Løs rangerede opgaver for at få dine første point.",
+  "Rozwiązuj rankingowe łamigłówki, aby zdobyć pierwsze punkty.",
+  "Розв’язуй рейтингові головоломки, щоб отримати перші бали."
+ ],
+ "Difficulty adjusts as you play.": [
+  "Die Schwierigkeit passt sich beim Spielen an.",
+  "La difficulté s’adapte au fil du jeu.",
+  "Svårighetsgraden anpassas när du spelar.",
+  "Vanskelighetsgraden tilpasses mens du spiller.",
+  "Sværhedsgraden tilpasses mens du spiller.",
+  "Trudność dostosowuje się w trakcie gry.",
+  "Складність змінюється під час гри."
+ ],
+ "Rating over recent ranked results": [
+  "Wertung der letzten gewerteten Ergebnisse",
+  "Classement des derniers résultats classés",
+  "Rating för senaste rankade resultat",
+  "Rating for siste rangerte resultater",
+  "Rating for seneste rangerede resultater",
+  "Ranking ostatnich wyników",
+  "Рейтинг за останніми рейтинговими результатами"
+ ],
+ "Restarted": [
+  "Neu gestartet",
+  "Redémarré",
+  "Omstartat",
+  "Startet på nytt",
+  "Genstartet",
+  "Uruchomiono ponownie",
+  "Перезапущено"
+ ],
+ "Your rating starts at 1000 and changes with each ranked result.": [
+  "Deine Wertung startet bei 1000 und ändert sich mit jedem gewerteten Ergebnis.",
+  "Votre classement commence à 1000 et évolue à chaque résultat classé.",
+  "Din rating börjar på 1000 och ändras med varje rankat resultat.",
+  "Ratingen starter på 1000 og endres med hvert rangerte resultat.",
+  "Din rating starter på 1000 og ændres med hvert rangeret resultat.",
+  "Ranking zaczyna się od 1000 i zmienia po każdym wyniku rankingowym.",
+  "Рейтинг починається з 1000 і змінюється після кожного рейтингового результату."
+ ],
+ "A hint, solution or skip on a ranked attempt counts as a loss. Restarting makes the attempt unrated.": [
+  "Ein Hinweis, die Lösung oder Überspringen zählt bei einem gewerteten Versuch als Niederlage. Neustart macht ihn ungewertet.",
+  "Un indice, une solution ou un passage compte comme une défaite lors d’une tentative classée. Recommencer la rend non classée.",
+  "En ledtråd, lösning eller överhoppning räknas som förlust i rankade försök. Omstart gör försöket orankat.",
+  "Et hint, løsning eller hopp over teller som tap i rangerte forsøk. Omstart gjør forsøket urangert.",
+  "Et tip, løsning eller spring over tæller som nederlag i rangerede forsøg. Genstart gør forsøget urangeret.",
+  "Wskazówka, rozwiązanie lub pominięcie liczy się jako porażka w próbie rankingowej. Restart wyłącza ranking próby.",
+  "Підказка, розв’язок або пропуск рейтингової спроби вважається поразкою. Перезапуск робить спробу нерейтинговою."
+ ],
+ "That move does not achieve the objective. The position has been restored.": [
+  "Dieser Zug erfüllt das Ziel nicht. Die Stellung wurde wiederhergestellt.",
+  "Ce coup n’atteint pas l’objectif. La position a été restaurée.",
+  "Draget uppnår inte målet. Ställningen har återställts.",
+  "Trekket oppnår ikke målet. Stillingen er gjenopprettet.",
+  "Trækket opfylder ikke målet. Stillingen er gendannet.",
+  "Ten ruch nie osiąga celu. Pozycja została przywrócona.",
+  "Цей хід не досягає мети. Позицію відновлено."
+ ],
+ "Restart with hint": [
+  "Mit Hinweis neu starten",
+  "Recommencer avec un indice",
+  "Starta om med ledtråd",
+  "Start på nytt med hint",
+  "Start forfra med tip",
+  "Zacznij od nowa ze wskazówką",
+  "Почати заново з підказкою"
+ ],
+ "Unrated attempt": [
+  "Ungewerteter Versuch",
+  "Tentative non classée",
+  "Orankat försök",
+  "Urangert forsøk",
+  "Urangeret forsøg",
+  "Próba bez rankingu",
+  "Нерейтингова спроба"
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
