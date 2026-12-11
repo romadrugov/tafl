@@ -99,3 +99,12 @@ console.log('Device language selection passed');
  assert.equal(JSON.stringify(got),'[[0,4]]');
  console.log('Undo reverse movement mapping passed');
 }
+
+// Mocked SDK: an earned hint is unique; failed/cancelled ads never reveal.
+{
+ const src=readFileSync('www/ads.js','utf8');
+ const fixture="\nasync function checkHintFlow(status){\n let puzzleSession={p:{id:'procedural-fixture'},procedural:true,ratedEligible:true,ratedSettled:false,assisted:false,freeHintUsed:false,rewardedHintUsed:false,locked:false,finished:false},proceduralStore={ledger:{},restartIds:[]},lang='en',buttons=[],reveals=0,adCalls=0;\n const nodes={puzzlePage:{hidden:false},actionModal:{classList:{add(){}}},closeAction:{hidden:false},actionButtons:{querySelectorAll:()=>buttons.map(()=>({append(){}}))}};\n const $=k=>nodes[k],document={createElement:()=>({})},navigator={onLine:true},window={Capacitor:{isNativePlatform:()=>true,Plugins:{TaflAds:{showRewardedHint:async()=>{adCalls++;return {status}},prepareRewarded:async()=>{}}}}};\n const t=k=>k,previewText=k=>k,puzzleHintMove=()=>[0,1],renderPuzzle=()=>{},closeAction=()=>{},showAction=(title,text,actions)=>{buttons=actions};\n const puzzleReveal=rewarded=>{reveals++;if(rewarded)puzzleSession.rewardedHintUsed=true;else puzzleSession.freeHintUsed=puzzleSession.assisted=true};\n adsAfterReturn=async()=>{};\n adsRequestHint();\n if(buttons.length!==3||nodes.closeAction.hidden!==true)throw Error('Hint choices');\n if(status==='free'){buttons[1][2]();if(!puzzleSession.freeHintUsed||adCalls!==0||reveals!==1)throw Error('Free hint');return}\n if(status==='dialogcancel'){buttons[2][2]();if(reveals||adCalls)throw Error('Cancel');return}\n await buttons[0][2]();\n if(puzzleSession.locked||adsHintPending)throw Error('Hint lock remained');\n if(status==='earned'){if(!puzzleSession.rewardedHintUsed||puzzleSession.freeHintUsed||reveals!==1)throw Error('Reward');adsRequestHint();if(buttons.length!==2)throw Error('Second rewarded hint');buttons[0][2]();if(!puzzleSession.freeHintUsed||adCalls!==1)throw Error('Second free hint')}\n else if(reveals||puzzleSession.rewardedHintUsed||puzzleSession.freeHintUsed)throw Error('Unconfirmed hint');\n}\n";
+ const run=new Function(fixture.replace('async function checkHintFlow(status){','async function checkHintFlow(status){\n'+src)+'\nreturn checkHintFlow')();
+ for(const status of ['earned','cancelled','unavailable','free','dialogcancel'])await run(status);
+ console.log('Rewarded hint selection, reward, cancellation and one-hint quota passed');
+}

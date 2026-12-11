@@ -38,7 +38,7 @@ function rankedSettle(store,id,depth,outcome,eligible=true,difficulty=PUZZLE_STR
  store.ledger[id]={depth,difficulty,outcome,mode,before,delta,after,...(Number.isFinite(date.getTime())?{at:date.getTime(),day}:{})};store.depth=rankedDepth(after);return delta;
 }
 function rankedStats(ledger){
- const entries=Object.values(ledger);let peak=PUZZLE_BASE,streak=0,best=0,solved=0;
+ const entries=Object.values(ledger).filter(v=>v.outcome!=='assisted_free');let peak=PUZZLE_BASE,streak=0,best=0,solved=0;
  for(const v of entries){peak=Math.max(peak,v.after);if(v.outcome==='solved'){solved++;streak++;best=Math.max(best,streak)}else streak=0}
  return {peak,streak,best,solved,count:entries.length,accuracy:entries.length?Math.round(100*solved/entries.length):null};
 }

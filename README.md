@@ -482,3 +482,6 @@ Close the result sheet before the undo prompt and restore it if cancelled. Remov
 
 ## 0.21.2 — Rewarded puzzle hint (build 137)
 One opt-in rewarded hint per ranked puzzle preserves normal Elo; a free hint makes the result zero points, including failure or skip. Historical assisted losses are unchanged. Reward consumption is checkpointed, restarts remain unrated, and a cancelled or unavailable ad never grants a rated hint. Independent native rewarded caches use official test IDs. No live ads.
+
+## 0.21.2.1 — Neutral free hints (build 138)
+Exclude zero-point free-hint attempts from ranked success and ranked streak statistics. Add mocked reward/cancel/unavailable/second-hint regression tests.
