@@ -12,7 +12,8 @@
   "test": {
     "appId": "ca-app-pub-3940256099942544~3347511713",
     "home_banner": "ca-app-pub-3940256099942544/9214589741",
-    "undo_rewarded": "ca-app-pub-3940256099942544/5224354917"
+    "undo_rewarded": "ca-app-pub-3940256099942544/5224354917",
+    "hint_rewarded": "ca-app-pub-3940256099942544/5224354917"
   },
   "policy": {
     "gamesEvery": 1,

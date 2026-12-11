@@ -479,3 +479,6 @@ One free undo per nonrated AI game, saved with the game. Further undo requests o
 
 ## 0.21.1.1 — Rewarded undo polish (build 136)
 Close the result sheet before the undo prompt and restore it if cancelled. Remove the redundant close icon; localize Watch ad to undo. Wait until ad dismissal and game repaint, then visibly animate reversed moves and restored captures. Keep native ad dismissal under SDK control and explicitly disable immersive mode.
+
+## 0.21.2 — Rewarded puzzle hint (build 137)
+One opt-in rewarded hint per ranked puzzle preserves normal Elo; a free hint makes the result zero points, including failure or skip. Historical assisted losses are unchanged. Reward consumption is checkpointed, restarts remain unrated, and a cancelled or unavailable ad never grants a rated hint. Independent native rewarded caches use official test IDs. No live ads.

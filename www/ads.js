@@ -71,3 +71,33 @@ function adsRequestUndo(){
  }],[t('cancel'),'',()=>closeAction()]]);
  $('closeAction').hidden=true;adsUndoCancel=cancel;
 }
+
+const adsHintCopy={"Get a hint":{"ru":"Получить подсказку","es":"Obtener una pista"},"Watch ad to get a hint":{"ru":"Смотреть рекламу за подсказку","es":"Ver anuncio para obtener una pista"},"Keep rating points":{"ru":"Сохранить рейтинговые очки","es":"Conservar puntos"},"Free hint":{"ru":"Бесплатная подсказка","es":"Pista gratis"},"No rating points for this puzzle":{"ru":"0 очков рейтинга за задачу","es":"0 puntos por este problema"},"Ad unavailable. Try again or use a free hint.":{"ru":"Реклама недоступна. Попробуй снова или возьми бесплатную подсказку.","es":"Anuncio no disponible. Reintentá o usá una pista gratis."},"One rewarded hint keeps rating points. A free hint makes the result worth zero points. Failure or skipping without a free hint counts as a loss. Restarting makes the attempt unrated.":{"ru":"Одна подсказка за рекламу сохраняет рейтинг. Бесплатная подсказка даёт ноль очков. Поражение или пропуск без бесплатной подсказки снижают рейтинг. Перезапуск отменяет рейтинг попытки.","es":"Una pista con anuncio conserva la puntuación. Una pista gratis deja el resultado en cero puntos. Fallar o saltar sin pista gratis cuenta como derrota. Reiniciar deja el intento sin puntuación."}};
+function adsHintWord(k){return adsHintCopy[k]?.[lang]||previewText(k)}
+let adsHintPending=false;
+function adsHintEligible(s){return !!(s?.procedural&&s.ratedEligible&&!s.ratedSettled&&!s.assisted&&!s.freeHintUsed&&!s.rewardedHintUsed&&!proceduralStore.restartIds.includes(s.p.id)&&!Object.hasOwn(proceduralStore.ledger,s.p.id))}
+function adsRequestHint(message=''){
+ const s=puzzleSession;if(adsHintPending||!s||s.locked||s.finished||!puzzleHintMove(s))return;
+ if(!s.procedural||!s.ratedEligible||s.ratedSettled||s.freeHintUsed||s.assisted){puzzleReveal();return}
+ const bridge=adsBridge(),canReward=adsHintEligible(s)&&!!bridge?.showRewardedHint&&navigator.onLine!==false;
+ const stillCurrent=()=>puzzleSession===s&&!$('puzzlePage').hidden&&!s.finished;
+ const buttons=[];
+ if(canReward)buttons.push([adsHintWord('Watch ad to get a hint'),'primary',async()=>{
+  if(adsHintPending||!stillCurrent()||!adsHintEligible(s))return;
+  adsHintPending=true;s.locked=true;closeAction(true);renderPuzzle();
+  let status='unavailable';
+  try{status=(await bridge.showRewardedHint())?.status||'unavailable'}catch{}
+  try{await adsAfterReturn()}finally{adsHintPending=false;s.locked=false}
+  if(!stillCurrent())return;
+  if(status==='earned'){puzzleReveal(true)}
+  else{renderPuzzle();if(status==='unavailable'||status==='busy')adsRequestHint('Ad unavailable. Try again or use a free hint.')}
+  adsWarmUndo();
+ }]);
+ buttons.push([adsHintWord('Free hint'),'',()=>{closeAction();if(stillCurrent())puzzleReveal()}],[t('cancel'),'',()=>closeAction()]);
+ showAction(adsHintWord('Get a hint'),typeof message==='string'&&message?adsHintWord(message):'',buttons);
+ $('actionModal').classList.add('adsHintDialog');$('closeAction').hidden=true;
+ const nodes=$('actionButtons').querySelectorAll('button');
+ for(const [i,label] of [[canReward?0:-1,'Keep rating points'],[canReward?1:0,'No rating points for this puzzle']]){
+  if(i<0)continue;const sub=document.createElement('small');sub.textContent=adsHintWord(label);nodes[i].append(sub);
+ }
+}

@@ -34,6 +34,7 @@ function cloudChoose(k,local,remote,initial=false){
  if(remote===null||remote===undefined)return remote;
  if(k==='profile'){if(accountDefaultName(remote.name)&&!accountDefaultName(local.name))return {...remote,name:local.name};return remote}
  if(k==='puzzle-meta'){const out={};for(const [field,max] of [['seen',2000],['categories',12],['motifs',500],['legacyIds',10000],['restartIds',10000]])out[field]=[...new Set([...(remote[field]||[]),...(local[field]||[])])].slice(-max);return out}
+ if(k==='puzzle-active'&&local.p?.id===remote.p?.id){return {...remote,rewardedHintUsed:!!(local.rewardedHintUsed||remote.rewardedHintUsed),freeHintUsed:!!(local.freeHintUsed||remote.freeHintUsed),assisted:!!(local.assisted||remote.assisted)}}
  if(k.startsWith('save:'))return (local.updatedAt||0)>(remote.updatedAt||0)?local:remote;
  if(k.startsWith('result:'))return (local.at||0)>(remote.at||0)?local:remote;
  if(k.startsWith('puzzle-ledger:'))return (local.at||Infinity)<(remote.at||Infinity)?local:remote;

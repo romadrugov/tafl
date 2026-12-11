@@ -13,9 +13,10 @@ const ENDLESS_RESERVE=(()=>{const out=new Map();for(const p of [...EXPANDED_RESE
 const PUZZLE_BASE=1000,PUZZLE_K=40,PUZZLE_RATING_VERSION=2,PUZZLE_MIN=100;
 const PUZZLE_STRENGTH=Object.freeze({2:850,3:1100,4:1350,5:1600});
 // Keep historical restart losses readable; new restarts are never rated.
-const RANK_OUTCOMES=['solved','failed','assisted','skipped','restarted'];
+const RANK_OUTCOMES=['solved','failed','assisted','assisted_free','skipped','restarted'];
 function rankedDepth(rating){return rating<850?2:rating<1200?3:rating<1450?4:5}
 function rankedDelta(rating,difficulty,outcome){
+ if(outcome==='assisted_free')return 0;
  const expected=1/(1+10**((difficulty-rating)/400));
  const change=Math.round(PUZZLE_K*((outcome==='solved'?1:0)-expected));
  return outcome==='solved'?Math.max(1,change):Math.max(PUZZLE_MIN-rating,Math.min(-1,change));
@@ -73,7 +74,7 @@ function proceduralRating(){return rankedScore(proceduralStore.ledger)}
 function settleProcedural(s,outcome){
  if(!s?.procedural||s.ratedSettled)return 0;
  s.ratedSettled=true;const previous=proceduralStore.depth;
- const points=rankedSettle(proceduralStore,s.p.id,s.p.depth,outcome,s.ratedEligible,s.difficulty,s.p.mode);
+ const points=rankedSettle(proceduralStore,s.p.id,s.p.depth,s.freeHintUsed?'assisted_free':outcome,s.ratedEligible,s.difficulty,s.p.mode);
  if(previous!==proceduralStore.depth)proceduralRounds=0;
  s.points=points;s.ratingAfter=proceduralRating();saveProcedural();if(outcome==='solved')renderStreak();return points;
 }
@@ -83,8 +84,8 @@ function validActive(a){
 function checkpointPuzzle(s,pending=null){
  if(!s?.procedural)return;
  if(s.finished){proceduralStore.active=null;saveProcedural();return}
- const {p,g,remaining,solutions,tree,proceduralReview,proceduralAdjusted,ratedEligible,ratedSettled,points,ratingAfter,ratingBefore,difficulty,assisted,offLine,last,cap,hint}=s;
- proceduralStore.active={p,g,remaining,solutions,tree,proceduralReview,proceduralAdjusted,ratedEligible,ratedSettled,points,ratingAfter,ratingBefore,difficulty,assisted,offLine,last,cap,hint,pending};
+ const {p,g,remaining,solutions,tree,proceduralReview,proceduralAdjusted,ratedEligible,ratedSettled,points,ratingAfter,ratingBefore,difficulty,assisted,freeHintUsed,rewardedHintUsed,offLine,last,cap,hint}=s;
+ proceduralStore.active={p,g,remaining,solutions,tree,proceduralReview,proceduralAdjusted,ratedEligible,ratedSettled,points,ratingAfter,ratingBefore,difficulty,assisted,freeHintUsed,rewardedHintUsed,offLine,last,cap,hint,pending};
  saveProcedural();
 }
 function readProcedural(){
@@ -149,12 +150,12 @@ function renderPuzzleHistoryList(list,history,limit){
  const fmt=n=>new Intl.NumberFormat(lang).format(n);list.replaceChildren();
  for(const result of history.slice(-limit).reverse()){
   const row=document.createElement('div'),icon=document.createElement('span'),info=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small'),points=document.createElement('strong');
-  row.className='puzzleHistoryRow';row.dataset.outcome=result.outcome;icon.className='puzzleHistoryIcon';icon.setAttribute('aria-hidden','true');icon.textContent={solved:'✓',failed:'×',assisted:'?',skipped:'›',restarted:'↻'}[result.outcome];
-  title.textContent=result.outcome==='restarted'?eloWord('restarted'):phw(result.outcome==='solved'?'solvedResult':result.outcome);detail.textContent=(variants[result.mode]?.title?variants[result.mode].title+' · ':'')+fmt(result.difficulty)+' · '+pw('depthLabel')(result.depth)+(Number.isFinite(result.at)?' · '+new Date(result.at).toLocaleDateString(lang):'');info.className='puzzleHistoryInfo';info.append(title,detail);
+  row.className='puzzleHistoryRow';row.dataset.outcome=result.outcome;icon.className='puzzleHistoryIcon';icon.setAttribute('aria-hidden','true');icon.textContent={solved:'✓',failed:'×',assisted:'?',assisted_free:'?',skipped:'›',restarted:'↻'}[result.outcome];
+  title.textContent=result.outcome==='restarted'?eloWord('restarted'):phw(result.outcome==='solved'?'solvedResult':result.outcome==='assisted_free'?'assisted':result.outcome);detail.textContent=(variants[result.mode]?.title?variants[result.mode].title+' · ':'')+fmt(result.difficulty)+' · '+pw('depthLabel')(result.depth)+(Number.isFinite(result.at)?' · '+new Date(result.at).toLocaleDateString(lang):'');info.className='puzzleHistoryInfo';info.append(title,detail);
   points.className='puzzleHistoryPoints';points.textContent=ratingSign(result.points)+' · '+result.after;points.dataset.negative=String(result.points<0);row.append(icon,info,points);list.append(row);
  }
 }
-const puzzleEloWords={en:{peak:'Highest rating',streak:'Best streak',resume:'Continue puzzle',difficulty:'Puzzle rating',restarted:'Restarted',unrated:'Practice · unrated',ratingEmpty:'Your rating starts at 1000 and changes with each ranked result.',penalty:'A hint, solution or skip on a ranked attempt counts as a loss. Restarting makes the attempt unrated.'},ru:{peak:'Лучший рейтинг',streak:'Лучшая серия',resume:'Продолжить задачу',difficulty:'Рейтинг задачи',restarted:'Перезапуск',unrated:'Тренировка · без рейтинга',ratingEmpty:'Начальный рейтинг — 1000. Он меняется после каждой рейтинговой попытки.',penalty:'Подсказка, показ решения или пропуск рейтинговой попытки считаются поражением. Перезапуск переводит задачу в режим без рейтинга.'},es:{peak:'Puntuación máxima',streak:'Mejor racha',resume:'Continuar problema',difficulty:'Puntuación del problema',restarted:'Reiniciado',unrated:'Práctica · sin puntuación',ratingEmpty:'Empezás con 1000 puntos. La puntuación cambia con cada resultado.',penalty:'Una pista, solución o salto en un intento clasificado cuentan como derrota. Reiniciar deja el intento sin puntuación.'}};
+const puzzleEloWords={en:{peak:'Highest rating',streak:'Best streak',resume:'Continue puzzle',difficulty:'Puzzle rating',restarted:'Restarted',unrated:'Practice · unrated',ratingEmpty:'Your rating starts at 1000 and changes with each ranked result.',penalty:'One rewarded hint keeps rating points. A free hint makes the result worth zero points. Failure or skipping without a free hint counts as a loss. Restarting makes the attempt unrated.'},ru:{peak:'Лучший рейтинг',streak:'Лучшая серия',resume:'Продолжить задачу',difficulty:'Рейтинг задачи',restarted:'Перезапуск',unrated:'Тренировка · без рейтинга',ratingEmpty:'Начальный рейтинг — 1000. Он меняется после каждой рейтинговой попытки.',penalty:'Одна подсказка за рекламу сохраняет рейтинг. Бесплатная подсказка даёт ноль очков. Поражение или пропуск без бесплатной подсказки снижают рейтинг. Перезапуск отменяет рейтинг попытки.'},es:{peak:'Puntuación máxima',streak:'Mejor racha',resume:'Continuar problema',difficulty:'Puntuación del problema',restarted:'Reiniciado',unrated:'Práctica · sin puntuación',ratingEmpty:'Empezás con 1000 puntos. La puntuación cambia con cada resultado.',penalty:'Una pista con anuncio conserva la puntuación. Una pista gratis deja el resultado en cero puntos. Fallar o saltar sin pista gratis cuenta como derrota. Reiniciar deja el intento sin puntuación.'}};
 const eloWord=k=>(puzzleEloWords[lang]||puzzleEloWords.en)[k];
 function ratingSign(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0'}
 function updateProceduralUI(){
