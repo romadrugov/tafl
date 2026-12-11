@@ -10,7 +10,15 @@ const websiteWords={en:{website:'Official website',delete:'Request account delet
 const websiteWord=k=>(websiteWords[lang]||websiteWords.en)[k];
 function websiteUrl(page){const locale=['ru','es'].includes(lang)?lang+'/':'';const path=page==='delete'?'delete-account/':page==='home'?'':null;if(path===null)throw Error('WEBSITE_PAGE');return 'https://taflclub.com/'+locale+path}
 function websiteLink(page,cls,statusId){const a=document.createElement('a');a.className=cls;a.href=websiteUrl(page);a.target='_blank';a.rel='noopener noreferrer';a.textContent=websiteWord(page==='home'?'website':page);a.addEventListener('click',async ev=>{if(!accountNative())return;ev.preventDefault();try{const browser=accountExternal();if(!browser?.openWebsite)throw Error('WEBSITE_UNAVAILABLE');await browser.openWebsite({page,locale:['en','ru','es'].includes(lang)?lang:'en'})}catch{const status=$(statusId);if(status)status.textContent=websiteWord('failed')}});return a}
-let accountUser=null,accountBusy=false,accountMessage='',accountInitialized=false,accountCheckTask=null;
+let accountUser=null,accountBusy=false,accountMessage='',accountInitialized=false,accountCheckTask=null,accountDeleting=false,accountResetting=false;
+const deletionCopy={"Delete account":{"ru":"Удалить аккаунт","es":"Eliminar cuenta"},"Delete account?":{"ru":"Удалить аккаунт?","es":"¿Eliminar cuenta?"},"Sign in again to verify your identity before deleting your account.":{"ru":"Войди через Google ещё раз, чтобы подтвердить личность перед удалением аккаунта.","es":"Volvé a ingresar con Google para verificar tu identidad antes de eliminar la cuenta."},"Your account, profile, progress, saved games, friends and notifications will be permanently deleted. Online opponents keep anonymous game history. This cannot be undone.":{"ru":"Аккаунт, профиль, прогресс, сохранённые игры, друзья и уведомления будут удалены навсегда. У соперников останется обезличенная история партий. Отменить удаление невозможно.","es":"Tu cuenta, perfil, progreso, partidas guardadas, amigos y notificaciones se eliminarán para siempre. Tus rivales conservarán un historial anónimo. No se puede deshacer."},"Delete permanently":{"ru":"Удалить навсегда","es":"Eliminar definitivamente"},"Could not confirm deletion. Try again or contact support.":{"ru":"Не удалось подтвердить удаление. Попробуй ещё раз или обратись в поддержку.","es":"No se pudo confirmar la eliminación. Intentá de nuevo o contactá con soporte."},"Account deleted":{"ru":"Аккаунт удалён","es":"Cuenta eliminada"},"Deleted player":{"ru":"Удалённый игрок","es":"Jugador eliminado"}};
+function deletionText(key){return deletionCopy[key]?.[lang]||previewText(key)}
+function accountClearDeletedLocal(){if(accountResetting)return;accountResetting=true;accountDeleting=true;pushSignout=true;onlineStopPoll();clearTimeout(cloudTimer);onlineEpoch++;onlineSession=null;accountUser=null;const keep=new Set(['tafl.lang','tafl.theme','tafl.animations','tafl.sound','tafl.haptics','tafl.push.prefs.v1','tafl.push.first.v1']);for(const k of Object.keys(localStorage))if(k.startsWith('tafl.')&&!keep.has(k))localStorage.removeItem(k);sessionStorage.setItem('tafl.deleted.notice','1');location.reload()}
+function accountDeletionNotice(){if(sessionStorage.getItem('tafl.deleted.notice')){sessionStorage.removeItem('tafl.deleted.notice');showAction(deletionText('Account deleted'),'',[[aw('continue'),'primary',()=>closeAction(true)]])}}
+function accountAskDelete(){if(accountBusy||onlineBusy||accountResetting)return;if(accountLinked()){showAction(deletionText('Delete account?'),deletionText('Sign in again to verify your identity before deleting your account.'),[[aw('cancel'),'',()=>closeAction(true)],[aw('continue'),'primary',()=>{closeAction(true);accountBegin('delete')} ]])}else accountConfirmDelete()}
+function accountConfirmDelete(session=null){showAction(deletionText('Delete account?'),deletionText('Your account, profile, progress, saved games, friends and notifications will be permanently deleted. Online opponents keep anonymous game history. This cannot be undone.'),[[aw('cancel'),'',()=>closeAction(true)],[deletionText('Delete permanently'),'danger',()=>{closeAction(true);accountDelete(session)}]])}
+async function accountDelete(session=null){if(accountBusy||accountDeleting||accountResetting)return;accountDeleting=true;accountBusy=true;pushSignout=true;accountMessage='';accountRender();try{if(accountCheckTask)await accountCheckTask;if(cloudTask)await cloudTask;if(onlineAuthTask)await onlineAuthTask;const old=onlineSession||onlineStored();if(old){session=session||await onlineAuth();const r=await onlineFetch('/functions/v1/tafl-delete-account',{confirm:'DELETE_ACCOUNT'},session.access_token);if(!r?.ok)throw Error(r?.error||'DELETE_FAILED')}accountClearDeletedLocal()}catch(e){if(!accountResetting){accountMessage='deleteFailed';pushSignout=false}}finally{accountDeleting=false;accountBusy=false;if(!accountResetting)accountRender()}}
+
 function accountPending(){try{const p=JSON.parse(localStorage.getItem(ACCOUNT_PENDING)||'null');if(p&&Date.now()-p.created<600000)return p;localStorage.removeItem(ACCOUNT_PENDING)}catch{}return null}
 function accountClearPending(){localStorage.removeItem(ACCOUNT_PENDING)}
 function accountLinked(u=accountUser){return !!u&&!u.is_anonymous&&u.identities?.some(i=>i.provider==='google')}
@@ -45,14 +53,14 @@ function accountRender(){
  if(pending){root.append(onlineEl('small',aw('waiting')),button('cancelFlow',()=>{accountClearPending();accountMessage='';accountRender()}))}
  else if(linked)root.append(button('logout',accountAskLogout));
  else{root.append(button('login',accountAskLogin,'primary'));if(!known)root.append(button('refresh',()=>accountRefresh(true)))}
- if(accountMessage)root.append(onlineEl('small',aw(accountMessage)||cw(accountMessage),'accountMessage'));
- if(!pending){const deletion=websiteLink('delete','accountDeletionLink','accountWebsiteStatus');deletion.id='accountDeletionLink';const status=onlineEl('small','','accountMessage');status.id='accountWebsiteStatus';status.setAttribute('role','status');root.append(deletion,status)}
+ if(accountMessage)root.append(onlineEl('small',accountMessage==='deleteFailed'?deletionText('Could not confirm deletion. Try again or contact support.'):aw(accountMessage)||cw(accountMessage),'accountMessage'));
+ if(!pending&&known){const deletion=onlineBtn(deletionText('Delete account'),accountAskDelete,'accountDeletionLink');deletion.id='accountDeletionLink';deletion.disabled=accountBusy||onlineBusy;root.append(deletion)}
 }
 async function accountRefresh(show=false){
  if(accountBusy||accountCheckTask)return;
  const old=onlineSession||onlineStored();if(!old){accountUser=null;accountRender();return}
  if(show){accountMessage='';accountBusy=true;accountRender()}
- accountCheckTask=(async()=>{try{let session=await onlineAuth();try{accountUser=await accountReadUser(session)}catch(e){if(e.status!==401)throw e;session=await onlineAuth(true);accountUser=await accountReadUser(session)}await accountSyncIdentity(session,accountUser);if(accountLinked())await cloudSync(session,accountUser)}catch{if(show)accountMessage='failed'}finally{accountCheckTask=null;if(show)accountBusy=false;accountRender()}})();
+ accountCheckTask=(async()=>{try{let session=await onlineAuth();try{accountUser=await accountReadUser(session)}catch(e){if(e.message==='user_not_found'||e.message==='ACCOUNT_DELETED'){accountClearDeletedLocal();return}if(e.status!==401)throw e;session=await onlineAuth(true);accountUser=await accountReadUser(session)}await accountSyncIdentity(session,accountUser);if(accountLinked())await cloudSync(session,accountUser)}catch{if(show)accountMessage='failed'}finally{accountCheckTask=null;if(show)accountBusy=false;accountRender()}})();
  return accountCheckTask
 }
 function accountAskLogin(){
@@ -68,7 +76,7 @@ async function accountBegin(mode){
   const redirect=await accountRedirect(),{verifier,challenge}=await accountPkce();
   let url,expected=null,mergeTicket=null;
   const q=new URLSearchParams({provider:'google',redirect_to:redirect,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'});
-  if(mode==='link'){
+  if(mode==='delete'){const session=await onlineAuth(),user=await accountReadUser(session);if(!accountLinked(user))throw Error('AUTH_REQUIRED');expected=user.id;url=ONLINE_URL+'/auth/v1/authorize?'+q}else if(mode==='link'){
    const session=await onlineAuth();const user=await accountReadUser(session);if(accountLinked(user)){accountUser=user;await accountSyncIdentity(session,user);return}expected=user.id;
    q.set('skip_http_redirect','true');
    const response=await accountGet('/user/identities/authorize?'+q,session.access_token);url=response?.url;
@@ -92,7 +100,8 @@ async function accountCallback(url){
   if(onlineVisible())closeOnline();if(onlineAuthTask)await onlineAuthTask;
   const data=await onlineFetch('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:pending.verifier});
   const next=accountSession(data),user=await accountReadUser(next);
-  if(!accountLinked(user)||(pending.mode==='link'&&user.id!==pending.expected))throw Error('identity_already_exists');
+  if(!accountLinked(user)||(['link','delete'].includes(pending.mode)&&user.id!==pending.expected))throw Error('identity_already_exists');
+  if(pending.mode==='delete'){onlineSave(next);accountUser=user;accountConfirmDelete(next);return}
   if(pending.mergeTicket){const merged=await cloudRpc('merge_guest',{ticket:pending.mergeTicket},next);if(!merged?.ok)throw Error('MERGE_FAILED')}
   // Commit only after validation. Failed or conflicting links leave the old session intact.
   onlineSave(next);accountUser=user;accountResetOnline();pushAfterAccount();refreshOnlineStreak(true);
@@ -112,6 +121,6 @@ async function accountLogout(){
  }catch{accountMessage='failed'}finally{pushAfterAccount();accountBusy=false;accountRender();onlineRenderProfileId()}
 }
 function initAccount(){
- if(accountInitialized)return;accountInitialized=true;accountRender();
+ if(accountInitialized)return;accountInitialized=true;accountRender();accountDeletionNotice();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onlineStored()&&!accountDeleting)accountRefresh()});
  if(accountNative()&&accountApp()){const app=accountApp();app.addListener('appUrlOpen',d=>accountCallback(d.url));app.getLaunchUrl().then(d=>{if(d?.url)accountCallback(d.url)}).catch(()=>{})}
 }

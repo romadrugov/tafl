@@ -464,3 +464,6 @@ Remove rating header divider, fix About transitions and website icon, fill strea
 
 ## 0.20.12.1 — Friend rename action label (build 131)
 Use the shared localized Save label instead of a missing general dictionary key.
+
+## 0.20.13 — Self-service account deletion (build 132)
+Delete an account from Profile settings. Linked accounts require recent Google sign-in and explicit destructive confirmation. The server verifies the session and hard-deletes the Auth user; the cleanup trigger removes private data, anonymizes retained opponent history and blocks stale tokens. Clear account data locally after success, retaining non-personal appearance/language preferences. Website deletion is implemented separately in tafl-website. Operational logs/backups and offline devices have separate retention/cleanup limitations.

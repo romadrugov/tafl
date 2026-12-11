@@ -155,3 +155,5 @@ body:has(#statsPage:not([hidden])) #actionModal{z-index:71}
 #onlineFriendAlias{width:100%;padding:12px;min-height:44px;border-radius:12px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
 .onlineReplayTools>button{flex:1 1 100%;min-height:44px;width:100%}
 @media(max-width:360px){#onlineContent .onlineFriendCard{grid-template-columns:34px minmax(0,1fr) 40px 40px;gap:6px;padding:8px} .onlineFriendAvatar{width:34px;height:34px} #onlineContent .onlineFriendCard :is(.onlineFriendPlay,.onlineFriendMore){width:40px}}
+
+#profileAccount button.accountDeletionLink{width:100%;border:0;background:transparent;box-shadow:none;text-decoration:none;color:var(--lose);min-height:44px}
