@@ -4239,6 +4239,393 @@ const TAFL_PREVIEW_WORDS={
   "Kopiér testtoken",
   "Kopiuj token testowy",
   "Копіювати тестовий токен"
+ ],
+ "King-only squares": [
+  "Felder nur für den König",
+  "Cases réservées au roi",
+  "Rutor endast för kungen",
+  "Felt bare for kongen",
+  "Felter kun for kongen",
+  "Pola tylko dla króla",
+  "Клітини лише для короля"
+ ],
+ "Ordinary soldiers cannot stop on corners or marked exits, including interior exits. They may pass through an empty restricted square. A soldier placed there at the start may leave, but cannot return.": [
+  "Gewöhnliche Soldaten dürfen nicht auf Ecken oder markierten Ausgängen anhalten, auch nicht auf inneren Ausgängen. Leere Sonderfelder dürfen sie durchqueren. Ein dort gestarteter Soldat darf wegziehen, aber nicht zurückkehren.",
+  "Les soldats ordinaires ne peuvent s’arrêter dans les coins ou sur les sorties marquées, même intérieures. Ils peuvent traverser une case réservée vide. Un soldat placé là au départ peut en sortir, mais pas y revenir.",
+  "Vanliga soldater får inte stanna i hörn eller på markerade utgångar, även inre utgångar. De får passera en tom specialruta. En soldat som börjar där får lämna rutan men inte återvända.",
+  "Vanlige soldater kan ikke stoppe i hjørner eller på markerte utganger, også indre utganger. De kan passere et tomt spesialfelt. En soldat som starter der kan forlate feltet, men ikke vende tilbake.",
+  "Almindelige soldater må ikke standse i hjørner eller på markerede udgange, også indre udgange. De må passere et tomt specialfelt. En soldat der starter der må forlade feltet, men ikke vende tilbage.",
+  "Zwykli żołnierze nie mogą zatrzymywać się w rogach ani na oznaczonych wyjściach, również wewnętrznych. Mogą przechodzić przez puste pole zastrzeżone. Żołnierz ustawiony tam na początku może je opuścić, ale nie wrócić.",
+  "Звичайні солдати не можуть зупинятися в кутах або на позначених виходах, навіть усередині дошки. Можуть проходити через порожню особливу клітину. Солдат, який почав там, може піти, але не повернутися."
+ ],
+ "First capture": [
+  "Erster Schlag",
+  "Première capture",
+  "Första slaget",
+  "Første slag",
+  "Første slag",
+  "Pierwsze bicie",
+  "Перше захоплення"
+ ],
+ "After capturing, the same piece may continue with another capture or a king escape. No officers are needed.": [
+  "Nach einem Schlag darf dieselbe Figur mit einem weiteren Schlag oder der Königsflucht fortfahren. Es sind keine Offiziere nötig.",
+  "Après une capture, la même pièce peut continuer par une autre capture ou une fuite du roi. Aucun officier n’est nécessaire.",
+  "Efter ett slag får samma pjäs fortsätta med ett nytt slag eller kungens flykt. Inga officerare behövs.",
+  "Etter et slag kan samme brikke fortsette med et nytt slag eller kongens flukt. Ingen offiserer trengs.",
+  "Efter et slag må samme brik fortsætte med et nyt slag eller kongens flugt. Ingen officerer kræves.",
+  "Po biciu ten sam pionek może kontynuować kolejnym biciem lub ucieczką króla. Oficerowie nie są potrzebni.",
+  "Після захоплення та сама фігура може продовжити новим захопленням або побігом короля. Офіцери не потрібні."
+ ],
+ "Two captures in one turn": [
+  "Zwei Schläge in einem Zug",
+  "Deux captures en un tour",
+  "Två slag på en tur",
+  "To slag i én tur",
+  "To slag på én tur",
+  "Dwa bicia w jednej turze",
+  "Два захоплення за один хід"
+ ],
+ "Both enemies are removed. Continuing after the first capture is optional.": [
+  "Beide Gegner werden entfernt. Nach dem ersten Schlag weiterzumachen ist freiwillig.",
+  "Les deux ennemis sont retirés. Continuer après la première capture est facultatif.",
+  "Båda fienderna tas bort. Att fortsätta efter första slaget är frivilligt.",
+  "Begge fiender fjernes. Å fortsette etter første slag er valgfritt.",
+  "Begge fjender fjernes. Det er frivilligt at fortsætte efter første slag.",
+  "Obaj wrogowie zostają usunięci. Kontynuacja po pierwszym biciu jest dobrowolna.",
+  "Обох ворогів знято. Продовжувати після першого захоплення необов’язково."
+ ],
+ "Hostile square": [
+  "Feindliches Feld",
+  "Case hostile",
+  "Fientlig ruta",
+  "Fiendtlig felt",
+  "Fjendtligt felt",
+  "Wrogie pole",
+  "Ворожа клітина"
+ ],
+ "An empty restricted square can replace a friendly soldier in a capture.": [
+  "Ein leeres Sonderfeld kann beim Schlagen einen eigenen Soldaten ersetzen.",
+  "Une case réservée vide peut remplacer un soldat allié lors d’une capture.",
+  "En tom specialruta kan ersätta en egen soldat vid slag.",
+  "Et tomt spesialfelt kan erstatte en egen soldat ved slag.",
+  "Et tomt specialfelt kan erstatte en egen soldat ved slag.",
+  "Puste pole zastrzeżone może zastąpić własnego żołnierza przy biciu.",
+  "Порожня особлива клітина може замінити свого солдата під час захоплення."
+ ],
+ "The white soldier between black and the empty corner is removed.": [
+  "Der weiße Soldat zwischen Schwarz und der leeren Ecke wird entfernt.",
+  "Le soldat blanc entre la pièce noire et le coin vide est retiré.",
+  "Den vita soldaten mellan svart och det tomma hörnet tas bort.",
+  "Den hvite soldaten mellom svart og det tomme hjørnet fjernes.",
+  "Den hvide soldat mellem sort og det tomme hjørne fjernes.",
+  "Biały żołnierz między czarnym pionkiem i pustym rogiem zostaje usunięty.",
+  "Білий солдат між чорною фігурою та порожнім кутом знімається."
+ ],
+ "Close the ring": [
+  "Ring schließen",
+  "Fermer le cercle",
+  "Slut ringen",
+  "Lukk ringen",
+  "Luk ringen",
+  "Zamknij pierścień",
+  "Замкни кільце"
+ ],
+ "All defenders including the king must be cut off from every edge. One opening remains.": [
+  "Alle Verteidiger einschließlich des Königs müssen von jedem Rand abgeschnitten sein. Eine Öffnung bleibt.",
+  "Tous les défenseurs, roi compris, doivent être coupés de tous les bords. Il reste une ouverture.",
+  "Alla försvarare inklusive kungen måste skäras av från alla kanter. En öppning återstår.",
+  "Alle forsvarere inkludert kongen må avskjæres fra alle kanter. Én åpning gjenstår.",
+  "Alle forsvarere inklusive kongen skal afskæres fra alle kanter. Én åbning er tilbage.",
+  "Wszyscy obrońcy, w tym król, muszą zostać odcięci od każdej krawędzi. Pozostała jedna luka.",
+  "Усі захисники, зокрема король, мають бути відрізані від кожного краю. Залишився один отвір."
+ ],
+ "Attackers win": [
+  "Angreifer gewinnen",
+  "Victoire des attaquants",
+  "Angriparna vinner",
+  "Angriperne vinner",
+  "Angriberne vinder",
+  "Atakujący wygrywają",
+  "Нападники перемагають"
+ ],
+ "The last opening is closed. No defender has a path to the edge free of attackers. Black wins without capturing the king.": [
+  "Die letzte Öffnung ist geschlossen. Kein Verteidiger hat einen angreiferfreien Weg zum Rand. Schwarz gewinnt ohne Gefangennahme des Königs.",
+  "La dernière ouverture est fermée. Aucun défenseur n’a de chemin vers le bord libre d’attaquants. Les noirs gagnent sans capturer le roi.",
+  "Den sista öppningen är stängd. Ingen försvarare har en väg till kanten fri från angripare. Svart vinner utan att fånga kungen.",
+  "Den siste åpningen er lukket. Ingen forsvarer har en vei til kanten fri for angripere. Svart vinner uten å fange kongen.",
+  "Den sidste åbning er lukket. Ingen forsvarer har en vej til kanten fri for angribere. Sort vinder uden at fange kongen.",
+  "Ostatnia luka została zamknięta. Żaden obrońca nie ma drogi do krawędzi wolnej od atakujących. Czarni wygrywają bez pojmania króla.",
+  "Останній отвір закрито. Жоден захисник не має шляху до краю без нападників. Чорні перемагають без захоплення короля."
+ ],
+ "The lone king": [
+  "Der einsame König",
+  "Le roi isolé",
+  "Den ensamma kungen",
+  "Den enslige kongen",
+  "Den enlige konge",
+  "Samotny król",
+  "Самотній король"
+ ],
+ "With corner exits and a strong king, black can win by blocking a lone king on the edge. Close his last legal move.": [
+  "Bei Eckausgängen und starkem König kann Schwarz gewinnen, indem es einen einsamen König am Rand blockiert. Versperre seinen letzten legalen Zug.",
+  "Avec des sorties aux coins et un roi fort, les noirs peuvent gagner en bloquant un roi isolé au bord. Bloquez son dernier coup légal.",
+  "Med hörnutgångar och stark kung kan svart vinna genom att blockera en ensam kung vid kanten. Blockera hans sista lagliga drag.",
+  "Med hjørneutganger og sterk konge kan svart vinne ved å blokkere en enslig konge ved kanten. Steng hans siste lovlige trekk.",
+  "Med hjørneudgange og stærk konge kan sort vinde ved at blokere en enlig konge ved kanten. Luk hans sidste lovlige træk.",
+  "Przy wyjściach w rogach i silnym królu czarni mogą wygrać, blokując samotnego króla na krawędzi. Zablokuj jego ostatni legalny ruch.",
+  "За кутових виходів і сильного короля чорні можуть перемогти, заблокувавши самотнього короля біля краю. Перекрий його останній дозволений хід."
+ ],
+ "No way out": [
+  "Kein Ausweg",
+  "Pas d’issue",
+  "Ingen utväg",
+  "Ingen utvei",
+  "Ingen udvej",
+  "Bez wyjścia",
+  "Немає виходу"
+ ],
+ "The king has no defenders and no legal moves. Black wins even though the king remains on the board.": [
+  "Der König hat keine Verteidiger und keinen legalen Zug. Schwarz gewinnt, obwohl der König auf dem Brett bleibt.",
+  "Le roi n’a plus de défenseurs ni de coup légal. Les noirs gagnent même si le roi reste sur le plateau.",
+  "Kungen har inga försvarare och inga lagliga drag. Svart vinner trots att kungen är kvar på brädet.",
+  "Kongen har ingen forsvarere og ingen lovlige trekk. Svart vinner selv om kongen blir på brettet.",
+  "Kongen har ingen forsvarere og ingen lovlige træk. Sort vinder selv om kongen bliver på brættet.",
+  "Król nie ma obrońców ani legalnych ruchów. Czarni wygrywają, choć król zostaje na planszy.",
+  "Король не має захисників і дозволених ходів. Чорні перемагають, хоча король залишається на дошці."
+ ],
+ "Trap the row": [
+  "Reihe einklemmen",
+  "Encercler la rangée",
+  "Stäng in raden",
+  "Steng rekken",
+  "Luk rækken",
+  "Zamknij rząd",
+  "Затисни ряд"
+ ],
+ "Block both ends of at least two adjacent enemies at the edge and every inward square. An empty restricted corner can close an end.": [
+  "Blockiere beide Enden von mindestens zwei benachbarten Feinden am Rand sowie jedes innere Nachbarfeld. Eine leere Sonderecke kann ein Ende schließen.",
+  "Bloquez les deux extrémités d’au moins deux ennemis adjacents au bord et chaque case intérieure. Un coin réservé vide peut fermer une extrémité.",
+  "Blockera båda ändarna av minst två intilliggande fiender vid kanten och varje inre ruta. Ett tomt specialhörn kan stänga en ände.",
+  "Blokker begge ender av minst to tilstøtende fiender ved kanten og hvert indre felt. Et tomt spesialhjørne kan stenge en ende.",
+  "Blokér begge ender af mindst to tilstødende fjender ved kanten og hvert indre felt. Et tomt specialhjørne kan lukke en ende.",
+  "Zablokuj oba końce co najmniej dwóch sąsiadujących wrogów przy krawędzi oraz każde pole od wewnątrz. Pusty zastrzeżony róg może zamknąć koniec.",
+  "Перекрий обидва кінці щонайменше двох сусідніх ворогів біля краю й кожну внутрішню клітину. Порожній особливий кут може закрити кінець."
+ ],
+ "Shieldwall capture": [
+  "Schildwall-Schlag",
+  "Capture par mur de boucliers",
+  "Sköldmursslag",
+  "Skjoldmurslag",
+  "Skjoldmursslag",
+  "Bicie murem tarcz",
+  "Захоплення стіною щитів"
+ ],
+ "Both soldiers are removed together. A king in the row is not removed by this rule. Requires restricted corners.": [
+  "Beide Soldaten werden gleichzeitig entfernt. Ein König in der Reihe wird durch diese Regel nicht entfernt. Erfordert beschränkte Ecken.",
+  "Les deux soldats sont retirés ensemble. Un roi dans la rangée n’est pas retiré par cette règle. Nécessite des coins réservés.",
+  "Båda soldaterna tas bort tillsammans. En kung i raden tas inte bort enligt denna regel. Kräver begränsade hörn.",
+  "Begge soldatene fjernes samtidig. En konge i rekken fjernes ikke av denne regelen. Krever begrensede hjørner.",
+  "Begge soldater fjernes samtidig. En konge i rækken fjernes ikke af denne regel. Kræver begrænsede hjørner.",
+  "Obaj żołnierze zostają usunięci razem. Króla w rzędzie nie usuwa się tą zasadą. Wymaga zastrzeżonych rogów.",
+  "Обох солдатів знімають разом. Король у ряду не знімається за цим правилом. Потрібні особливі кути."
+ ],
+ "Build a safe fort": [
+  "Sichere Festung bauen",
+  "Construire un fort sûr",
+  "Bygg en säker fästning",
+  "Bygg et sikkert fort",
+  "Byg en sikker fæstning",
+  "Zbuduj bezpieczny fort",
+  "Побудуй безпечну фортецю"
+ ],
+ "The king is on the edge and has room to move. Close the gap with defenders whose wall cannot be captured.": [
+  "Der König steht am Rand und hat Platz zum Ziehen. Schließe die Lücke mit Verteidigern, deren Mauer nicht eingenommen werden kann.",
+  "Le roi est au bord et dispose d’espace pour bouger. Fermez la brèche avec des défenseurs dont le mur ne peut être capturé.",
+  "Kungen står vid kanten och har utrymme att röra sig. Stäng luckan med försvarare vars mur inte kan slås.",
+  "Kongen står ved kanten og har plass til å bevege seg. Lukk åpningen med forsvarere hvis mur ikke kan erobres.",
+  "Kongen står ved kanten og har plads til at bevæge sig. Luk hullet med forsvarere hvis mur ikke kan erobres.",
+  "Król stoi przy krawędzi i ma miejsce na ruch. Zamknij lukę obrońcami, których muru nie można zbić.",
+  "Король біля краю й має простір для руху. Закрий прогалину захисниками, стіну яких не можна захопити."
+ ],
+ "Defenders win": [
+  "Verteidiger gewinnen",
+  "Victoire des défenseurs",
+  "Försvararna vinner",
+  "Forsvarerne vinner",
+  "Forsvarerne vinder",
+  "Obrońcy wygrywają",
+  "Захисники перемагають"
+ ],
+ "The king can move inside the secure fort. Requires shieldwall, corner exits, a strong king and no officers.": [
+  "Der König kann sich in der sicheren Festung bewegen. Erfordert Schildwall, Eckausgänge, starken König und keine Offiziere.",
+  "Le roi peut se déplacer dans le fort sûr. Nécessite le mur de boucliers, les sorties aux coins, un roi fort et l’absence d’officiers.",
+  "Kungen kan röra sig i den säkra fästningen. Kräver sköldmur, hörnutgångar, stark kung och inga officerare.",
+  "Kongen kan bevege seg i det sikre fortet. Krever skjoldmur, hjørneutganger, sterk konge og ingen offiserer.",
+  "Kongen kan bevæge sig i den sikre fæstning. Kræver skjoldmur, hjørneudgange, stærk konge og ingen officerer.",
+  "Król może poruszać się w bezpiecznym forcie. Wymaga muru tarcz, wyjść w rogach, silnego króla i braku oficerów.",
+  "Король може рухатися всередині безпечної фортеці. Потрібні стіна щитів, кутові виходи, сильний король і відсутність офіцерів."
+ ],
+ "Black commander": [
+  "Schwarzer Kommandant",
+  "Commandant noir",
+  "Svart befälhavare",
+  "Svart kommandant",
+  "Sort kommandant",
+  "Czarny dowódca",
+  "Чорний командир"
+ ],
+ "The axe-marked commander jumps over an ordinary white soldier to a free allowed square.": [
+  "Der mit Axt markierte Kommandant überspringt einen gewöhnlichen weißen Soldaten auf ein freies erlaubtes Feld.",
+  "Le commandant marqué d’une hache saute un soldat blanc ordinaire vers une case libre autorisée.",
+  "Den yxmarkerade befälhavaren hoppar över en vanlig vit soldat till en tillåten tom ruta.",
+  "Den øksemerkede kommandanten hopper over en vanlig hvit soldat til et ledig tillatt felt.",
+  "Den øksemærkede kommandant hopper over en almindelig hvid soldat til et tomt tilladt felt.",
+  "Dowódca oznaczony toporem przeskakuje zwykłego białego żołnierza na wolne dozwolone pole.",
+  "Командир із сокирою перестрибує звичайного білого солдата на вільну дозволену клітину."
+ ],
+ "No capture": [
+  "Kein Schlag",
+  "Pas de capture",
+  "Inget slag",
+  "Ingen slag",
+  "Intet slag",
+  "Bez bicia",
+  "Без захоплення"
+ ],
+ "The jumped-over soldier stays on the board.": [
+  "Der übersprungene Soldat bleibt auf dem Brett.",
+  "Le soldat sauté reste sur le plateau.",
+  "Den överhoppade soldaten blir kvar på brädet.",
+  "Soldaten som ble hoppet over, blir på brettet.",
+  "Den oversprungne soldat bliver på brættet.",
+  "Przeskoczony żołnierz zostaje na planszy.",
+  "Перестрибнутий солдат залишається на дошці."
+ ],
+ "White knight": [
+  "Weißer Ritter",
+  "Cavalier blanc",
+  "Vit riddare",
+  "Hvit ridder",
+  "Hvid ridder",
+  "Biały rycerz",
+  "Білий лицар"
+ ],
+ "The knight with a sword jumps over an ordinary black soldier.": [
+  "Der Ritter mit Schwert überspringt einen gewöhnlichen schwarzen Soldaten.",
+  "Le cavalier à l’épée saute un soldat noir ordinaire.",
+  "Riddaren med svärd hoppar över en vanlig svart soldat.",
+  "Ridderen med sverd hopper over en vanlig svart soldat.",
+  "Ridderen med sværd hopper over en almindelig sort soldat.",
+  "Rycerz z mieczem przeskakuje zwykłego czarnego żołnierza.",
+  "Лицар із мечем перестрибує звичайного чорного солдата."
+ ],
+ "Capturing jump": [
+  "Schlagsprung",
+  "Saut avec capture",
+  "Slaghopp",
+  "Slaghopp",
+  "Slaghop",
+  "Skok z biciem",
+  "Стрибок із захопленням"
+ ],
+ "Unlike a commander, the knight removes the jumped-over soldier.": [
+  "Anders als der Kommandant entfernt der Ritter den übersprungenen Soldaten.",
+  "Contrairement au commandant, le cavalier retire le soldat sauté.",
+  "Till skillnad från befälhavaren tar riddaren bort den överhoppade soldaten.",
+  "I motsetning til kommandanten fjerner ridderen soldaten den hopper over.",
+  "I modsætning til kommandanten fjerner ridderen den oversprungne soldat.",
+  "W przeciwieństwie do dowódcy rycerz usuwa przeskoczonego żołnierza.",
+  "На відміну від командира, лицар знімає перестрибнутого солдата."
+ ],
+ "King jump": [
+  "Königssprung",
+  "Saut du roi",
+  "Kungens hopp",
+  "Kongens hopp",
+  "Kongens hop",
+  "Skok króla",
+  "Стрибок короля"
+ ],
+ "The king can jump an ordinary attacker from or onto a restricted square.": [
+  "Der König kann einen gewöhnlichen Angreifer von einem Sonderfeld oder auf eines überspringen.",
+  "Le roi peut sauter un attaquant ordinaire depuis ou vers une case réservée.",
+  "Kungen kan hoppa över en vanlig angripare från eller till en specialruta.",
+  "Kongen kan hoppe over en vanlig angriper fra eller til et spesialfelt.",
+  "Kongen kan hoppe over en almindelig angriber fra eller til et specialfelt.",
+  "Król może przeskoczyć zwykłego atakującego z pola zastrzeżonego lub na nie.",
+  "Король може перестрибнути звичайного нападника з особливої клітини або на неї."
+ ],
+ "Special jump": [
+  "Sondersprung",
+  "Saut spécial",
+  "Specialhopp",
+  "Spesialhopp",
+  "Specialhop",
+  "Skok specjalny",
+  "Особливий стрибок"
+ ],
+ "Here the empty throne also helps capture the attacker.": [
+  "Hier hilft der leere Thron zusätzlich, den Angreifer zu schlagen.",
+  "Ici, le trône vide aide aussi à capturer l’attaquant.",
+  "Här hjälper den tomma tronen också att slå angriparen.",
+  "Her hjelper den tomme tronen også med å slå angriperen.",
+  "Her hjælper den tomme trone også med at slå angriberen.",
+  "Tutaj pusty tron również pomaga zbić atakującego.",
+  "Тут порожній трон також допомагає захопити нападника."
+ ],
+ "Two commanders": [
+  "Zwei Kommandanten",
+  "Deux commandants",
+  "Två befälhavare",
+  "To kommandanter",
+  "To kommandanter",
+  "Dwóch dowódców",
+  "Два командири"
+ ],
+ "Away from the throne and its neighbors, two commanders can trap the king from opposite sides.": [
+  "Fern vom Thron und seinen Nachbarfeldern können zwei Kommandanten den König von gegenüberliegenden Seiten einklemmen.",
+  "Loin du trône et des cases adjacentes, deux commandants peuvent coincer le roi de part et d’autre.",
+  "Bortom tronen och dess grannrutor kan två befälhavare klämma in kungen från motsatta sidor.",
+  "Borte fra tronen og nabofeltene kan to kommandanter klemme kongen fra motsatte sider.",
+  "Væk fra tronen og nabofelterne kan to kommandanter klemme kongen fra modsatte sider.",
+  "Z dala od tronu i sąsiednich pól dwóch dowódców może zacisnąć króla z przeciwnych stron.",
+  "Далеко від трону й сусідніх клітин два командири можуть затиснути короля з протилежних боків."
+ ],
+ "King captured": [
+  "König gefangen",
+  "Roi capturé",
+  "Kungen fångad",
+  "Kongen fanget",
+  "Kongen fanget",
+  "Król pojmany",
+  "Короля захоплено"
+ ],
+ "A commander and an empty corner can also capture the king. In custom games, placing a commander or knight activates these special rules.": [
+  "Ein Kommandant und eine leere Ecke können den König ebenfalls fangen. In eigenen Spielen aktiviert das Platzieren eines Kommandanten oder Ritters diese Sonderregeln.",
+  "Un commandant et un coin vide peuvent aussi capturer le roi. Dans les jeux personnalisés, placer un commandant ou un cavalier active ces règles spéciales.",
+  "En befälhavare och ett tomt hörn kan också fånga kungen. I anpassade spel aktiveras dessa specialregler när en befälhavare eller riddare placeras.",
+  "En kommandant og et tomt hjørne kan også fange kongen. I egendefinerte spill aktiveres disse spesialreglene ved å plassere en kommandant eller ridder.",
+  "En kommandant og et tomt hjørne kan også fange kongen. I brugerdefinerede spil aktiveres disse specialregler ved at placere en kommandant eller ridder.",
+  "Dowódca i pusty róg również mogą pojmać króla. W grach własnych umieszczenie dowódcy lub rycerza aktywuje te specjalne zasady.",
+  "Командир і порожній кут також можуть захопити короля. У власних іграх розміщення командира або лицаря активує ці особливі правила."
+ ],
+ "Continue with the same piece": [
+  "Mit derselben Figur fortfahren",
+  "Continuer avec la même pièce",
+  "Fortsätt med samma pjäs",
+  "Fortsett med samme brikke",
+  "Fortsæt med samme brik",
+  "Kontynuuj tym samym pionkiem",
+  "Продовжуй тією самою фігурою"
+ ],
+ "The first soldier is gone. The highlighted second move captures another soldier.": [
+  "Der erste Soldat ist entfernt. Der markierte zweite Zug schlägt einen weiteren Soldaten.",
+  "Le premier soldat a disparu. Le deuxième coup indiqué capture un autre soldat.",
+  "Den första soldaten är borta. Det markerade andra draget slår en annan soldat.",
+  "Den første soldaten er borte. Det markerte andre trekket slår en annen soldat.",
+  "Den første soldat er væk. Det markerede andet træk slår endnu en soldat.",
+  "Pierwszy żołnierz został usunięty. Zaznaczony drugi ruch zbija kolejnego żołnierza.",
+  "Першого солдата знято. Позначений другий хід захоплює ще одного солдата."
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
