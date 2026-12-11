@@ -449,3 +449,6 @@ Dedicated CSS for landscape viewports >=900px wide and >=560px high: gallery car
 
 ## 0.20.10.1 — Tablet regression fixture fix (build 126)
 The normal solo game intentionally hides gameActions except during a capture chain. Verify actual player panels and undo/redo controls instead, and wait for the AI to settle before asserting rotation preserves the position. Keep all viewport and overlap checks; no changes to tablet CSS or gameplay.
+
+## 0.20.11 — Device language and localized notifications (build 127)
+Use the device's primary language for new installations when supported, otherwise English. Preserve explicit language settings. All ten supported locales can register for push notifications; all seven push event types are translated. Localize navigation accessibility labels and Android notification channel description. Add locale resolution and browser startup regression checks.

@@ -18,7 +18,7 @@ async function pushRpc(action,payload,session){
 async function pushSync(force=false){
  if(pushSignout||!pushToken||!pushPackage||!onlineStored())return false;
  if(pushSyncTask)return pushSyncTask;
- const token=pushToken,p=pushPrefs(),prefs={games:p.enabled&&p.games,invitations:p.enabled&&p.invitations,friends:p.enabled&&p.friends},pack=pushPackage,locale=TAFL_PREVIEW_LOCALES.includes(lang)?'en':lang;
+ const token=pushToken,p=pushPrefs(),prefs={games:p.enabled&&p.games,invitations:p.enabled&&p.invitations,friends:p.enabled&&p.friends},pack=pushPackage,locale=resolveTaflLocale(lang,'en');
  pushSyncTask=(async()=>{try{
   const session=await onlineAuth();if(pushSignout||pushToken!==token)return false;
   const key=[session.access_token,token,pack,locale,JSON.stringify(prefs)].join('|');
@@ -76,7 +76,7 @@ async function pushRegister(ask=false){
    if(pushRegistered&&onlineStored()){try{await pushUnregister(await onlineAuth())}catch{}finally{pushSignout=false}}
    pushToken='';pushSet(permission.receive==='denied'?'denied':'off');return false
   }
-  await plugin.createChannel({id:'tafl_general',name:'TAFL Club',description:'TAFL Club notifications',importance:4,visibility:0,vibration:true});
+  await plugin.createChannel({id:'tafl_general',name:'TAFL Club',description:'TAFL Club — '+pn('title'),importance:4,visibility:0,vibration:true});
   pushSet('waiting');clearTimeout(pushTimer);pushTimer=setTimeout(()=>{if(pushState==='waiting')pushSet('error')},20000);
   await plugin.register();return true
  }catch{clearTimeout(pushTimer);pushSet('error');return false}finally{pushTask=null}})();return pushTask

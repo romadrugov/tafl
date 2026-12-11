@@ -1,5 +1,8 @@
-// Seven additional locales. Missing translations intentionally use English.
+// Shared translations for the seven additional supported languages.
 const TAFL_PREVIEW_LOCALES=["de","fr","sv","nb","da","pl","uk"];
+const TAFL_SUPPORTED_LOCALES=["en","ru","es",...TAFL_PREVIEW_LOCALES];
+function resolveTaflLocale(saved,system){if(typeof saved==='string'&&TAFL_SUPPORTED_LOCALES.includes(saved))return saved;const primary=String(system||'').trim().toLowerCase().split(/[-_]/)[0];return TAFL_SUPPORTED_LOCALES.includes(primary)?primary:primary==='no'?'nb':'en'}
+
 const TAFL_PREVIEW_WORDS={
  "Settings": [
   "Einstellungen",
@@ -6608,6 +6611,7 @@ const TAFL_PREVIEW_WORDS={
   "Розрахуй вимушену перемогу за будь-якої відповіді."
  ]
 };
+Object.assign(TAFL_PREVIEW_WORDS,{"Main navigation":["Hauptnavigation","Navigation principale","Huvudnavigering","Hovednavigasjon","Hovednavigation","Nawigacja główna","Головна навігація"],"Game variants":["Spielvarianten","Variantes de jeu","Spelvarianter","Spillvarianter","Spilvarianter","Warianty gry","Варіанти гри"]});
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
 function addPreviewLocales(...dictionaries){for(const dict of dictionaries)for(const locale of TAFL_PREVIEW_LOCALES){dict[locale]=Object.fromEntries(Object.entries(dict.en).map(([k,v])=>[k,Array.isArray(v)?v.map(x=>previewText(x,locale)):previewText(v,locale)]))}}
 
