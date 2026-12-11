@@ -435,3 +435,6 @@ CI run 151 reached the OAuth/account test but attempted to access a nonexistent 
 
 ## 0.20.9.3 — Language selector and translation pass (build 122)
 Remove beta markers at the owner's request. Extend shared translations and localize dynamic puzzle objective text, puzzle action labels and legal page titles; detailed tutorial/rule/legal content, push messages, website and Play listing translations still incomplete. Existing locale identifiers and saved preferences unchanged.
+
+## 0.20.9.4 — Tutorial and online localization (build 123)
+All 27 active tutorial lessons translated into seven additional languages via stable lesson IDs, preserving game fixtures. Online room, friends, invitation, editor and notification settings labels expanded. UI tests verify tutorial coverage across languages. Illustrated rule reference, constructor help diagrams, legal text, some remaining UI strings and server-generated push content still require localization. No production backend changes.

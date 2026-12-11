@@ -1,4 +1,4 @@
-// Seven opt-in beta locales. Missing translations intentionally use English.
+// Seven additional locales. Missing translations intentionally use English.
 const TAFL_PREVIEW_LOCALES=["de","fr","sv","nb","da","pl","uk"];
 const TAFL_PREVIEW_WORDS={
  "Settings": [
@@ -2205,6 +2205,1194 @@ const TAFL_PREVIEW_WORDS={
   "Nu kan du spille. Variantreglerne findes ved spørgsmålstegnet.",
   "Możesz już zagrać. Zasady wariantów znajdziesz pod znakiem zapytania.",
   "Тепер можна грати. Правила варіантів доступні за знаком питання."
+ ],
+ "Play with a friend": [
+  "Mit einem Freund spielen",
+  "Jouer avec un ami",
+  "Spela med en vän",
+  "Spill med en venn",
+  "Spil med en ven",
+  "Graj ze znajomym",
+  "Грати з другом"
+ ],
+ "Create a private room or join a friend.": [
+  "Erstelle einen privaten Raum oder tritt einem Freund bei.",
+  "Créez une salle privée ou rejoignez un ami.",
+  "Skapa ett privat rum eller anslut till en vän.",
+  "Opprett et privat rom eller bli med en venn.",
+  "Opret et privat rum eller slut dig til en ven.",
+  "Utwórz prywatny pokój lub dołącz do znajomego.",
+  "Створи приватну кімнату або приєднайся до друга."
+ ],
+ "Online room": [
+  "Online-Raum",
+  "Salle en ligne",
+  "Onlinerum",
+  "Nettrom",
+  "Onlinerum",
+  "Pokój online",
+  "Онлайн-кімната"
+ ],
+ "Enter your friend’s room code": [
+  "Raumcode deines Freundes eingeben",
+  "Saisissez le code de salle de votre ami",
+  "Ange din väns rumskod",
+  "Skriv inn vennens romkode",
+  "Indtast din vens rumkode",
+  "Wpisz kod pokoju znajomego",
+  "Введи код кімнати друга"
+ ],
+ "Invite friend": [
+  "Freund einladen",
+  "Inviter un ami",
+  "Bjud in vän",
+  "Inviter venn",
+  "Invitér ven",
+  "Zaproś znajomego",
+  "Запросити друга"
+ ],
+ "Paste code": [
+  "Code einfügen",
+  "Coller le code",
+  "Klistra in kod",
+  "Lim inn kode",
+  "Indsæt kode",
+  "Wklej kod",
+  "Вставити код"
+ ],
+ "Waiting for a friend…": [
+  "Warte auf einen Freund…",
+  "En attente d’un ami…",
+  "Väntar på en vän…",
+  "Venter på en venn…",
+  "Venter på en ven…",
+  "Oczekiwanie na znajomego…",
+  "Очікування друга…"
+ ],
+ "Friend connected": [
+  "Freund verbunden",
+  "Ami connecté",
+  "Vän ansluten",
+  "Venn tilkoblet",
+  "Ven tilsluttet",
+  "Znajomy połączony",
+  "Друг підключився"
+ ],
+ "invites you to play": [
+  "lädt dich zum Spielen ein",
+  "vous invite à jouer",
+  "bjuder in dig att spela",
+  "inviterer deg til å spille",
+  "inviterer dig til at spille",
+  "zaprasza cię do gry",
+  "запрошує тебе грати"
+ ],
+ "Current room": [
+  "Aktueller Raum",
+  "Salle actuelle",
+  "Aktuellt rum",
+  "Nåværende rom",
+  "Aktuelt rum",
+  "Bieżący pokój",
+  "Поточна кімната"
+ ],
+ "Open room": [
+  "Raum öffnen",
+  "Ouvrir la salle",
+  "Öppna rum",
+  "Åpne rom",
+  "Åbn rum",
+  "Otwórz pokój",
+  "Відкрити кімнату"
+ ],
+ "Could not connect. Try again.": [
+  "Verbindung fehlgeschlagen. Versuche es erneut.",
+  "Connexion impossible. Réessayez.",
+  "Kunde inte ansluta. Försök igen.",
+  "Kunne ikke koble til. Prøv igjen.",
+  "Kunne ikke oprette forbindelse. Prøv igen.",
+  "Nie udało się połączyć. Spróbuj ponownie.",
+  "Не вдалося підключитися. Спробуй знову."
+ ],
+ "Enter a six-character code.": [
+  "Gib einen sechsstelligen Code ein.",
+  "Saisissez un code de six caractères.",
+  "Ange en kod med sex tecken.",
+  "Skriv inn en kode på seks tegn.",
+  "Indtast en kode på seks tegn.",
+  "Wpisz kod składający się z sześciu znaków.",
+  "Введи код із шести символів."
+ ],
+ "Room not available or expired.": [
+  "Raum nicht verfügbar oder abgelaufen.",
+  "Salle indisponible ou expirée.",
+  "Rummet är otillgängligt eller har gått ut.",
+  "Rommet er utilgjengelig eller utløpt.",
+  "Rummet er utilgængeligt eller udløbet.",
+  "Pokój niedostępny lub wygasł.",
+  "Кімната недоступна або термін дії минув."
+ ],
+ "Too many attempts. Try again in a minute.": [
+  "Zu viele Versuche. Versuche es in einer Minute erneut.",
+  "Trop de tentatives. Réessayez dans une minute.",
+  "För många försök. Försök igen om en minut.",
+  "For mange forsøk. Prøv igjen om ett minutt.",
+  "For mange forsøg. Prøv igen om et minut.",
+  "Za dużo prób. Spróbuj za minutę.",
+  "Забагато спроб. Спробуй за хвилину."
+ ],
+ "You already have an active room.": [
+  "Du hast bereits einen aktiven Raum.",
+  "Vous avez déjà une salle active.",
+  "Du har redan ett aktivt rum.",
+  "Du har allerede et aktivt rom.",
+  "Du har allerede et aktivt rum.",
+  "Masz już aktywny pokój.",
+  "У тебе вже є активна кімната."
+ ],
+ "Online sign-in unavailable. Try again later.": [
+  "Online-Anmeldung nicht verfügbar. Versuche es später.",
+  "Connexion en ligne indisponible. Réessayez plus tard.",
+  "Onlineinloggning är inte tillgänglig. Försök senare.",
+  "Nettpålogging er utilgjengelig. Prøv senere.",
+  "Online-login er ikke tilgængeligt. Prøv senere.",
+  "Logowanie online niedostępne. Spróbuj później.",
+  "Онлайн-вхід недоступний. Спробуй пізніше."
+ ],
+ "The room has closed or expired.": [
+  "Der Raum wurde geschlossen oder ist abgelaufen.",
+  "La salle est fermée ou expirée.",
+  "Rummet har stängts eller gått ut.",
+  "Rommet er stengt eller utløpt.",
+  "Rummet er lukket eller udløbet.",
+  "Pokój zamknięto lub wygasł.",
+  "Кімнату закрито або термін дії минув."
+ ],
+ "Code copied": [
+  "Code kopiert",
+  "Code copié",
+  "Kod kopierad",
+  "Kode kopiert",
+  "Kode kopieret",
+  "Skopiowano kod",
+  "Код скопійовано"
+ ],
+ "Copy the code manually.": [
+  "Kopiere den Code manuell.",
+  "Copiez le code manuellement.",
+  "Kopiera koden manuellt.",
+  "Kopier koden manuelt.",
+  "Kopiér koden manuelt.",
+  "Skopiuj kod ręcznie.",
+  "Скопіюй код вручну."
+ ],
+ "Close this room for both players?": [
+  "Raum für beide Spieler schließen?",
+  "Fermer la salle pour les deux joueurs ?",
+  "Stäng rummet för båda spelarna?",
+  "Lukk rommet for begge spillerne?",
+  "Luk rummet for begge spillere?",
+  "Zamknąć pokój dla obu graczy?",
+  "Закрити кімнату для обох гравців?"
+ ],
+ "Waiting rooms expire after 30 minutes.": [
+  "Warteräume laufen nach 30 Minuten ab.",
+  "Les salles d’attente expirent après 30 minutes.",
+  "Väntrum upphör efter 30 minuter.",
+  "Venterom utløper etter 30 minutter.",
+  "Venterum udløber efter 30 minutter.",
+  "Pokoje oczekiwania wygasają po 30 minutach.",
+  "Кімнати очікування закриваються через 30 хвилин."
+ ],
+ "Friend": [
+  "Freund",
+  "Ami",
+  "Vän",
+  "Venn",
+  "Ven",
+  "Znajomy",
+  "Друг"
+ ],
+ "Create room": [
+  "Raum erstellen",
+  "Créer une salle",
+  "Skapa rum",
+  "Opprett rom",
+  "Opret rum",
+  "Utwórz pokój",
+  "Створити кімнату"
+ ],
+ "Private · unrated": [
+  "Privat · ungewertet",
+  "Privé · non classé",
+  "Privat · orankat",
+  "Privat · urangert",
+  "Privat · urangeret",
+  "Prywatna · bez rankingu",
+  "Приватна · без рейтингу"
+ ],
+ "Retry": [
+  "Erneut versuchen",
+  "Réessayer",
+  "Försök igen",
+  "Prøv igjen",
+  "Prøv igen",
+  "Spróbuj ponownie",
+  "Спробувати знову"
+ ],
+ "Online game": [
+  "Online-Partie",
+  "Partie en ligne",
+  "Onlineparti",
+  "Nettparti",
+  "Onlineparti",
+  "Gra online",
+  "Онлайн-гра"
+ ],
+ "Sending move…": [
+  "Zug wird gesendet…",
+  "Envoi du coup…",
+  "Skickar drag…",
+  "Sender trekk…",
+  "Sender træk…",
+  "Wysyłanie ruchu…",
+  "Надсилання ходу…"
+ ],
+ "Resign this game?": [
+  "Diese Partie aufgeben?",
+  "Abandonner cette partie ?",
+  "Ge upp partiet?",
+  "Gi opp partiet?",
+  "Giv op partiet?",
+  "Poddać tę partię?",
+  "Здатися в цій партії?"
+ ],
+ "Leave game": [
+  "Spiel verlassen",
+  "Quitter la partie",
+  "Lämna spelet",
+  "Forlat spillet",
+  "Forlad spillet",
+  "Opuść grę",
+  "Вийти з гри"
+ ],
+ "Game updated. Try the move again.": [
+  "Partie aktualisiert. Versuche den Zug erneut.",
+  "Partie actualisée. Réessayez le coup.",
+  "Partiet uppdaterades. Försök dra igen.",
+  "Partiet er oppdatert. Prøv trekket igjen.",
+  "Partiet er opdateret. Prøv trækket igen.",
+  "Partia zaktualizowana. Powtórz ruch.",
+  "Партію оновлено. Повтори хід."
+ ],
+ "Illegal move.": [
+  "Ungültiger Zug.",
+  "Coup interdit.",
+  "Otillåtet drag.",
+  "Ulovlig trekk.",
+  "Ulovligt træk.",
+  "Niedozwolony ruch.",
+  "Недозволений хід."
+ ],
+ "Opponent resigned or you resigned.": [
+  "Du oder dein Gegner hat aufgegeben.",
+  "Vous ou votre adversaire avez abandonné.",
+  "Du eller motståndaren gav upp.",
+  "Du eller motstanderen ga opp.",
+  "Du eller modstanderen gav op.",
+  "Ty lub przeciwnik poddaliście partię.",
+  "Ти або суперник здалися."
+ ],
+ "Back to online": [
+  "Zurück zu Online",
+  "Retour au jeu en ligne",
+  "Tillbaka till online",
+  "Tilbake til nettspill",
+  "Tilbage til online",
+  "Wróć do trybu online",
+  "До онлайн-ігор"
+ ],
+ "Reconnecting…": [
+  "Verbindung wird wiederhergestellt…",
+  "Reconnexion…",
+  "Återansluter…",
+  "Kobler til på nytt…",
+  "Genopretter forbindelse…",
+  "Ponowne łączenie…",
+  "Повторне підключення…"
+ ],
+ "Back to lobby": [
+  "Zurück zur Lobby",
+  "Retour au salon",
+  "Tillbaka till lobbyn",
+  "Tilbake til lobbyen",
+  "Tilbage til lobbyen",
+  "Wróć do lobby",
+  "До лобі"
+ ],
+ "View result": [
+  "Ergebnis ansehen",
+  "Voir le résultat",
+  "Visa resultat",
+  "Vis resultat",
+  "Vis resultat",
+  "Zobacz wynik",
+  "Переглянути результат"
+ ],
+ "Time ran out": [
+  "Zeit abgelaufen",
+  "Temps écoulé",
+  "Tiden tog slut",
+  "Tiden gikk ut",
+  "Tiden løb ud",
+  "Czas minął",
+  "Час вичерпано"
+ ],
+ "No completed games yet.": [
+  "Noch keine beendeten Partien.",
+  "Aucune partie terminée.",
+  "Inga avslutade partier än.",
+  "Ingen fullførte partier ennå.",
+  "Ingen afsluttede partier endnu.",
+  "Brak ukończonych partii.",
+  "Ще немає завершених ігор."
+ ],
+ "Load more": [
+  "Mehr laden",
+  "Charger plus",
+  "Ladda fler",
+  "Last inn flere",
+  "Indlæs flere",
+  "Wczytaj więcej",
+  "Завантажити ще"
+ ],
+ "Play again": [
+  "Erneut spielen",
+  "Rejouer",
+  "Spela igen",
+  "Spill igjen",
+  "Spil igen",
+  "Zagraj ponownie",
+  "Грати знову"
+ ],
+ "Invitation sent": [
+  "Einladung gesendet",
+  "Invitation envoyée",
+  "Inbjudan skickad",
+  "Invitasjon sendt",
+  "Invitation sendt",
+  "Zaproszenie wysłane",
+  "Запрошення надіслано"
+ ],
+ "invites you to play again": [
+  "lädt dich zu einer weiteren Partie ein",
+  "vous invite à rejouer",
+  "bjuder in dig att spela igen",
+  "inviterer deg til å spille igjen",
+  "inviterer dig til at spille igen",
+  "zaprasza cię do ponownej gry",
+  "запрошує тебе грати знову"
+ ],
+ "Cancel invitation": [
+  "Einladung zurückziehen",
+  "Annuler l’invitation",
+  "Avbryt inbjudan",
+  "Avbryt invitasjon",
+  "Annuller invitation",
+  "Anuluj zaproszenie",
+  "Скасувати запрошення"
+ ],
+ "Invitation declined": [
+  "Einladung abgelehnt",
+  "Invitation refusée",
+  "Inbjudan avböjd",
+  "Invitasjon avslått",
+  "Invitation afslået",
+  "Zaproszenie odrzucone",
+  "Запрошення відхилено"
+ ],
+ "Invitation cancelled": [
+  "Einladung zurückgezogen",
+  "Invitation annulée",
+  "Inbjudan avbruten",
+  "Invitasjon avbrutt",
+  "Invitation annulleret",
+  "Zaproszenie anulowane",
+  "Запрошення скасовано"
+ ],
+ "Invitation expired": [
+  "Einladung abgelaufen",
+  "Invitation expirée",
+  "Inbjudan har gått ut",
+  "Invitasjon utløpt",
+  "Invitation udløbet",
+  "Zaproszenie wygasło",
+  "Термін запрошення минув"
+ ],
+ "Invitation is no longer available.": [
+  "Einladung nicht mehr verfügbar.",
+  "L’invitation n’est plus disponible.",
+  "Inbjudan är inte längre tillgänglig.",
+  "Invitasjonen er ikke lenger tilgjengelig.",
+  "Invitationen er ikke længere tilgængelig.",
+  "Zaproszenie nie jest już dostępne.",
+  "Запрошення більше недоступне."
+ ],
+ "You already have a pending invitation.": [
+  "Du hast bereits eine offene Einladung.",
+  "Vous avez déjà une invitation en attente.",
+  "Du har redan en väntande inbjudan.",
+  "Du har allerede en ventende invitasjon.",
+  "Du har allerede en afventende invitation.",
+  "Masz już oczekujące zaproszenie.",
+  "У тебе вже є запрошення в очікуванні."
+ ],
+ "Replay": [
+  "Wiedergabe",
+  "Rejouer",
+  "Spela upp",
+  "Spill av",
+  "Afspil",
+  "Powtórka",
+  "Повтор"
+ ],
+ "Final position": [
+  "Endstellung",
+  "Position finale",
+  "Slutställning",
+  "Sluttstilling",
+  "Slutstilling",
+  "Pozycja końcowa",
+  "Кінцева позиція"
+ ],
+ "One of the players already has an active game.": [
+  "Einer der Spieler hat bereits eine aktive Partie.",
+  "L’un des joueurs a déjà une partie active.",
+  "En av spelarna har redan ett aktivt parti.",
+  "En av spillerne har allerede et aktivt parti.",
+  "En af spillerne har allerede et aktivt parti.",
+  "Jeden z graczy ma już aktywną partię.",
+  "Один із гравців уже має активну партію."
+ ],
+ "Close room?": [
+  "Raum schließen?",
+  "Fermer la salle ?",
+  "Stäng rum?",
+  "Lukk rom?",
+  "Luk rum?",
+  "Zamknąć pokój?",
+  "Закрити кімнату?"
+ ],
+ "Your friend will no longer be able to join this room.": [
+  "Dein Freund kann diesem Raum nicht mehr beitreten.",
+  "Votre ami ne pourra plus rejoindre cette salle.",
+  "Din vän kan inte längre ansluta till rummet.",
+  "Vennen din kan ikke lenger bli med i rommet.",
+  "Din ven kan ikke længere deltage i rummet.",
+  "Znajomy nie będzie mógł dołączyć do pokoju.",
+  "Друг більше не зможе приєднатися до кімнати."
+ ],
+ "Show ID": [
+  "ID anzeigen",
+  "Afficher l’ID",
+  "Visa ID",
+  "Vis ID",
+  "Vis ID",
+  "Pokaż ID",
+  "Показати ID"
+ ],
+ "Enter player ID": [
+  "Spieler-ID eingeben",
+  "Saisissez l’ID du joueur",
+  "Ange spelar-ID",
+  "Skriv inn spiller-ID",
+  "Indtast spiller-ID",
+  "Wpisz ID gracza",
+  "Введи ID гравця"
+ ],
+ "Send request": [
+  "Anfrage senden",
+  "Envoyer la demande",
+  "Skicka förfrågan",
+  "Send forespørsel",
+  "Send anmodning",
+  "Wyślij zaproszenie",
+  "Надіслати запит"
+ ],
+ "Friend request sent": [
+  "Freundschaftsanfrage gesendet",
+  "Demande d’amitié envoyée",
+  "Vänförfrågan skickad",
+  "Venneforespørsel sendt",
+  "Venneanmodning sendt",
+  "Zaproszenie do znajomych wysłane",
+  "Запит у друзі надіслано"
+ ],
+ "wants to add you as a friend": [
+  "möchte dich als Freund hinzufügen",
+  "souhaite vous ajouter comme ami",
+  "vill lägga till dig som vän",
+  "vil legge deg til som venn",
+  "vil tilføje dig som ven",
+  "chce dodać cię do znajomych",
+  "хоче додати тебе в друзі"
+ ],
+ "Friend request pending": [
+  "Freundschaftsanfrage offen",
+  "Demande d’amitié en attente",
+  "Vänförfrågan väntar",
+  "Venneforespørsel venter",
+  "Venneanmodning afventer",
+  "Oczekujące zaproszenie",
+  "Запит у друзі в очікуванні"
+ ],
+ "No friends yet.": [
+  "Noch keine Freunde.",
+  "Aucun ami pour le moment.",
+  "Inga vänner än.",
+  "Ingen venner ennå.",
+  "Ingen venner endnu.",
+  "Brak znajomych.",
+  "Ще немає друзів."
+ ],
+ "No invitations yet.": [
+  "Noch keine Einladungen.",
+  "Aucune invitation.",
+  "Inga inbjudningar än.",
+  "Ingen invitasjoner ennå.",
+  "Ingen invitationer endnu.",
+  "Brak zaproszeń.",
+  "Ще немає запрошень."
+ ],
+ "Received": [
+  "Erhalten",
+  "Reçues",
+  "Mottagna",
+  "Mottatt",
+  "Modtaget",
+  "Otrzymane",
+  "Отримані"
+ ],
+ "Sent": [
+  "Gesendet",
+  "Envoyées",
+  "Skickade",
+  "Sendt",
+  "Sendt",
+  "Wysłane",
+  "Надіслані"
+ ],
+ "Recent": [
+  "Zuletzt",
+  "Récent",
+  "Senaste",
+  "Nylige",
+  "Seneste",
+  "Ostatnie",
+  "Нещодавні"
+ ],
+ "Invite to play": [
+  "Zum Spielen einladen",
+  "Inviter à jouer",
+  "Bjud in att spela",
+  "Inviter til spill",
+  "Invitér til spil",
+  "Zaproś do gry",
+  "Запросити до гри"
+ ],
+ "Remove friend": [
+  "Freund entfernen",
+  "Supprimer l’ami",
+  "Ta bort vän",
+  "Fjern venn",
+  "Fjern ven",
+  "Usuń znajomego",
+  "Видалити друга"
+ ],
+ "Remove this friend?": [
+  "Diesen Freund entfernen?",
+  "Supprimer cet ami ?",
+  "Ta bort den här vännen?",
+  "Fjerne denne vennen?",
+  "Fjern denne ven?",
+  "Usunąć tego znajomego?",
+  "Видалити цього друга?"
+ ],
+ "Enter a valid player ID.": [
+  "Gib eine gültige Spieler-ID ein.",
+  "Saisissez un ID de joueur valide.",
+  "Ange ett giltigt spelar-ID.",
+  "Skriv inn en gyldig spiller-ID.",
+  "Indtast et gyldigt spiller-ID.",
+  "Wpisz prawidłowe ID gracza.",
+  "Введи дійсний ID гравця."
+ ],
+ "Player not found.": [
+  "Spieler nicht gefunden.",
+  "Joueur introuvable.",
+  "Spelaren hittades inte.",
+  "Fant ikke spilleren.",
+  "Spilleren blev ikke fundet.",
+  "Nie znaleziono gracza.",
+  "Гравця не знайдено."
+ ],
+ "This is your own ID.": [
+  "Das ist deine eigene ID.",
+  "C’est votre propre ID.",
+  "Det är ditt eget ID.",
+  "Dette er din egen ID.",
+  "Dette er dit eget ID.",
+  "To twoje własne ID.",
+  "Це твій власний ID."
+ ],
+ "Friend request is no longer available.": [
+  "Freundschaftsanfrage nicht mehr verfügbar.",
+  "La demande d’amitié n’est plus disponible.",
+  "Vänförfrågan är inte längre tillgänglig.",
+  "Venneforespørselen er ikke lenger tilgjengelig.",
+  "Venneanmodningen er ikke længere tilgængelig.",
+  "Zaproszenie nie jest już dostępne.",
+  "Запит у друзі більше недоступний."
+ ],
+ "Friend list is full.": [
+  "Freundesliste ist voll.",
+  "La liste d’amis est pleine.",
+  "Vänlistan är full.",
+  "Vennelisten er full.",
+  "Vennelisten er fuld.",
+  "Lista znajomych jest pełna.",
+  "Список друзів заповнений."
+ ],
+ "Accepted": [
+  "Angenommen",
+  "Acceptée",
+  "Accepterad",
+  "Godtatt",
+  "Accepteret",
+  "Zaakceptowano",
+  "Прийнято"
+ ],
+ "Could not load ID.": [
+  "ID konnte nicht geladen werden.",
+  "Impossible de charger l’ID.",
+  "Kunde inte läsa in ID.",
+  "Kunne ikke laste ID.",
+  "Kunne ikke indlæse ID.",
+  "Nie udało się wczytać ID.",
+  "Не вдалося завантажити ID."
+ ],
+ "Name or six-digit ID": [
+  "Name oder sechsstellige ID",
+  "Nom ou ID à six chiffres",
+  "Namn eller sexsiffrigt ID",
+  "Navn eller sekssifret ID",
+  "Navn eller sekscifret ID",
+  "Nazwa lub sześciocyfrowe ID",
+  "Ім’я або шестизначний ID"
+ ],
+ "Link Google to add friends.": [
+  "Verbinde Google, um Freunde hinzuzufügen.",
+  "Associez Google pour ajouter des amis.",
+  "Koppla Google för att lägga till vänner.",
+  "Koble til Google for å legge til venner.",
+  "Tilknyt Google for at tilføje venner.",
+  "Połącz Google, aby dodawać znajomych.",
+  "Під’єднай Google, щоб додавати друзів."
+ ],
+ "This player has not linked Google.": [
+  "Dieser Spieler hat Google nicht verbunden.",
+  "Ce joueur n’a pas associé Google.",
+  "Spelaren har inte kopplat Google.",
+  "Spilleren har ikke koblet til Google.",
+  "Spilleren har ikke tilknyttet Google.",
+  "Ten gracz nie połączył Google.",
+  "Цей гравець не під’єднав Google."
+ ],
+ "No matching players.": [
+  "Keine passenden Spieler.",
+  "Aucun joueur correspondant.",
+  "Inga matchande spelare.",
+  "Ingen spillere funnet.",
+  "Ingen matchende spillere.",
+  "Brak pasujących graczy.",
+  "Гравців не знайдено."
+ ],
+ "Link account": [
+  "Konto verbinden",
+  "Associer le compte",
+  "Koppla konto",
+  "Koble til konto",
+  "Tilknyt konto",
+  "Połącz konto",
+  "Під’єднати обліковий запис"
+ ],
+ "Template": [
+  "Vorlage",
+  "Modèle",
+  "Mall",
+  "Mal",
+  "Skabelon",
+  "Szablon",
+  "Шаблон"
+ ],
+ "None": [
+  "Keine",
+  "Aucun",
+  "Ingen",
+  "Ingen",
+  "Ingen",
+  "Brak",
+  "Немає"
+ ],
+ "Initial position": [
+  "Ausgangsstellung",
+  "Position initiale",
+  "Startposition",
+  "Startposisjon",
+  "Startposition",
+  "Pozycja początkowa",
+  "Початкова позиція"
+ ],
+ "Empty": [
+  "Leer",
+  "Vide",
+  "Tom",
+  "Tom",
+  "Tom",
+  "Puste",
+  "Порожньо"
+ ],
+ "Attacker": [
+  "Angreifer",
+  "Attaquant",
+  "Angripare",
+  "Angriper",
+  "Angriber",
+  "Atakujący",
+  "Нападник"
+ ],
+ "Defender": [
+  "Verteidiger",
+  "Défenseur",
+  "Försvarare",
+  "Forsvarer",
+  "Forsvarer",
+  "Obrońca",
+  "Захисник"
+ ],
+ "First move": [
+  "Erster Zug",
+  "Premier coup",
+  "Första draget",
+  "Første trekk",
+  "Første træk",
+  "Pierwszy ruch",
+  "Перший хід"
+ ],
+ "King escape": [
+  "Königsflucht",
+  "Fuite du roi",
+  "Kungens flykt",
+  "Kongens flukt",
+  "Kongens flugt",
+  "Ucieczka króla",
+  "Побіг короля"
+ ],
+ "Any edge": [
+  "Beliebiger Rand",
+  "N’importe quel bord",
+  "Valfri kant",
+  "Valgfri kant",
+  "Vilkårlig kant",
+  "Dowolna krawędź",
+  "Будь-який край"
+ ],
+ "King movement": [
+  "Königsbewegung",
+  "Déplacement du roi",
+  "Kungens drag",
+  "Kongens trekk",
+  "Kongens træk",
+  "Ruch króla",
+  "Рух короля"
+ ],
+ "Any distance": [
+  "Beliebige Entfernung",
+  "Toute distance",
+  "Valfritt avstånd",
+  "Valgfri avstand",
+  "Vilkårlig afstand",
+  "Dowolny dystans",
+  "Будь-яка відстань"
+ ],
+ "One square": [
+  "Ein Feld",
+  "Une case",
+  "En ruta",
+  "Ett felt",
+  "Ét felt",
+  "Jedno pole",
+  "Одна клітина"
+ ],
+ "King capture": [
+  "König fangen",
+  "Capture du roi",
+  "Fånga kungen",
+  "Fang kongen",
+  "Fang kongen",
+  "Pojmanie króla",
+  "Захоплення короля"
+ ],
+ "Two sides": [
+  "Zwei Seiten",
+  "Deux côtés",
+  "Två sidor",
+  "To sider",
+  "To sider",
+  "Dwie strony",
+  "Два боки"
+ ],
+ "Four sides": [
+  "Vier Seiten",
+  "Quatre côtés",
+  "Fyra sidor",
+  "Fire sider",
+  "Fire sider",
+  "Cztery strony",
+  "Чотири боки"
+ ],
+ "Four sides / edge counts": [
+  "Vier Seiten / Rand zählt",
+  "Quatre côtés / bord compris",
+  "Fyra sidor / kanten räknas",
+  "Fire sider / kanten teller",
+  "Fire sider / kanten tæller",
+  "Cztery strony / krawędź się liczy",
+  "Чотири боки / край враховується"
+ ],
+ "Restricted corners": [
+  "Beschränkte Ecken",
+  "Coins réservés",
+  "Begränsade hörn",
+  "Begrensede hjørner",
+  "Begrænsede hjørner",
+  "Zastrzeżone rogi",
+  "Особливі кути"
+ ],
+ "Encirclement victory": [
+  "Sieg durch Umzingelung",
+  "Victoire par encerclement",
+  "Vinst genom omringning",
+  "Seier ved omringing",
+  "Sejr ved omringning",
+  "Zwycięstwo przez okrążenie",
+  "Перемога оточенням"
+ ],
+ "Trapped lone king loses": [
+  "Eingeschlossener einzelner König verliert",
+  "Le roi isolé et bloqué perd",
+  "Instängd ensam kung förlorar",
+  "Innestengt enslig konge taper",
+  "Indespærret enlig konge taber",
+  "Uwięziony samotny król przegrywa",
+  "Заблокований самотній король програє"
+ ],
+ "Shieldwall": [
+  "Schildwall",
+  "Mur de boucliers",
+  "Sköldmur",
+  "Skjoldmur",
+  "Skjoldmur",
+  "Mur tarcz",
+  "Стіна щитів"
+ ],
+ "Exit fort": [
+  "Fluchtfestung",
+  "Fort de sortie",
+  "Flyktfästning",
+  "Fluktfort",
+  "Flugtfæstning",
+  "Fort ucieczkowy",
+  "Вихідна фортеця"
+ ],
+ "Commanders and knights": [
+  "Kommandanten und Ritter",
+  "Commandants et cavaliers",
+  "Befälhavare och riddare",
+  "Kommandanter og riddere",
+  "Kommandanter og riddere",
+  "Dowódcy i rycerze",
+  "Командири й лицарі"
+ ],
+ "Capture chains": [
+  "Schlagketten",
+  "Captures successives",
+  "Slagkedjor",
+  "Slagkjeder",
+  "Slagkæder",
+  "Serie bić",
+  "Ланцюжки захоплень"
+ ],
+ "Repetition outcome": [
+  "Ergebnis bei Wiederholung",
+  "Résultat de la répétition",
+  "Resultat vid upprepning",
+  "Resultat ved gjentakelse",
+  "Resultat ved gentagelse",
+  "Wynik powtórzenia",
+  "Результат повторення"
+ ],
+ "White loses": [
+  "Weiß verliert",
+  "Les blancs perdent",
+  "Vit förlorar",
+  "Hvit taper",
+  "Hvid taber",
+  "Białe przegrywają",
+  "Білі програють"
+ ],
+ "Repetition threshold": [
+  "Wiederholungsgrenze",
+  "Seuil de répétition",
+  "Upprepningsgräns",
+  "Gjentakelsesgrense",
+  "Gentagelsesgrænse",
+  "Próg powtórzeń",
+  "Поріг повторень"
+ ],
+ "Saved": [
+  "Gespeichert",
+  "Enregistré",
+  "Sparat",
+  "Lagret",
+  "Gemt",
+  "Zapisano",
+  "Збережено"
+ ],
+ "Duplicate": [
+  "Duplizieren",
+  "Dupliquer",
+  "Duplicera",
+  "Dupliser",
+  "Duplikér",
+  "Powiel",
+  "Дублювати"
+ ],
+ "Delete game": [
+  "Spiel löschen",
+  "Supprimer le jeu",
+  "Ta bort spel",
+  "Slett spill",
+  "Slet spil",
+  "Usuń grę",
+  "Видалити гру"
+ ],
+ "Discard unsaved changes?": [
+  "Ungespeicherte Änderungen verwerfen?",
+  "Ignorer les modifications non enregistrées ?",
+  "Kasta osparade ändringar?",
+  "Forkaste ulagrede endringer?",
+  "Kassér ikke-gemte ændringer?",
+  "Odrzucić niezapisane zmiany?",
+  "Відхилити незбережені зміни?"
+ ],
+ "Replace the board and settings?": [
+  "Brett und Einstellungen ersetzen?",
+  "Remplacer le plateau et les paramètres ?",
+  "Ersätta bräde och inställningar?",
+  "Erstatte brett og innstillinger?",
+  "Erstat bræt og indstillinger?",
+  "Zastąpić planszę i ustawienia?",
+  "Замінити дошку й налаштування?"
+ ],
+ "Changing the size clears the board. Continue?": [
+  "Größenänderung leert das Brett. Fortfahren?",
+  "Changer la taille vide le plateau. Continuer ?",
+  "Ändrad storlek tömmer brädet. Fortsätt?",
+  "Endret størrelse tømmer brettet. Fortsette?",
+  "Ændring af størrelse rydder brættet. Fortsæt?",
+  "Zmiana rozmiaru czyści planszę. Kontynuować?",
+  "Зміна розміру очищає дошку. Продовжити?"
+ ],
+ "Clear the board?": [
+  "Brett leeren?",
+  "Vider le plateau ?",
+  "Töm brädet?",
+  "Tømme brettet?",
+  "Ryd brættet?",
+  "Wyczyścić planszę?",
+  "Очистити дошку?"
+ ],
+ "Import / export rules": [
+  "Regeln importieren / exportieren",
+  "Importer / exporter les règles",
+  "Importera / exportera regler",
+  "Importer / eksporter regler",
+  "Importér / eksportér regler",
+  "Import / eksport zasad",
+  "Імпорт / експорт правил"
+ ],
+ "Export JSON": [
+  "JSON exportieren",
+  "Exporter le JSON",
+  "Exportera JSON",
+  "Eksporter JSON",
+  "Eksportér JSON",
+  "Eksportuj JSON",
+  "Експорт JSON"
+ ],
+ "Import JSON": [
+  "JSON importieren",
+  "Importer le JSON",
+  "Importera JSON",
+  "Importer JSON",
+  "Importér JSON",
+  "Importuj JSON",
+  "Імпорт JSON"
+ ],
+ "Paste game JSON here": [
+  "Spiel-JSON hier einfügen",
+  "Collez le JSON du jeu ici",
+  "Klistra in spelets JSON här",
+  "Lim inn spillets JSON her",
+  "Indsæt spillets JSON her",
+  "Wklej JSON gry tutaj",
+  "Встав JSON гри сюди"
+ ],
+ "Invalid game JSON.": [
+  "Ungültiges Spiel-JSON.",
+  "JSON de jeu invalide.",
+  "Ogiltig spel-JSON.",
+  "Ugyldig spill-JSON.",
+  "Ugyldig spil-JSON.",
+  "Nieprawidłowy JSON gry.",
+  "Недійсний JSON гри."
+ ],
+ "Copy JSON": [
+  "JSON kopieren",
+  "Copier le JSON",
+  "Kopiera JSON",
+  "Kopier JSON",
+  "Kopiér JSON",
+  "Kopiuj JSON",
+  "Копіювати JSON"
+ ],
+ "Exit": [
+  "Ausgang",
+  "Sortie",
+  "Utgång",
+  "Utgang",
+  "Udgang",
+  "Wyjście",
+  "Вихід"
+ ],
+ "Remove special square": [
+  "Sonderfeld entfernen",
+  "Supprimer la case spéciale",
+  "Ta bort specialruta",
+  "Fjern spesialfelt",
+  "Fjern specialfelt",
+  "Usuń pole specjalne",
+  "Видалити особливу клітину"
+ ],
+ "King-only exits and corners": [
+  "Ausgänge und Ecken nur für den König",
+  "Sorties et coins réservés au roi",
+  "Utgångar och hörn endast för kungen",
+  "Utganger og hjørner kun for kongen",
+  "Udgange og hjørner kun for kongen",
+  "Wyjścia i rogi tylko dla króla",
+  "Виходи й кути лише для короля"
+ ],
+ "Not enabled": [
+  "Nicht aktiviert",
+  "Non activé",
+  "Inte aktiverat",
+  "Ikke aktivert",
+  "Ikke aktiveret",
+  "Nie włączono",
+  "Не увімкнено"
+ ],
+ "Notifications enabled": [
+  "Benachrichtigungen aktiviert",
+  "Notifications activées",
+  "Notiser aktiverade",
+  "Varsler aktivert",
+  "Notifikationer aktiveret",
+  "Powiadomienia włączone",
+  "Сповіщення увімкнено"
+ ],
+ "Registering…": [
+  "Registrierung…",
+  "Enregistrement…",
+  "Registrerar…",
+  "Registrerer…",
+  "Registrerer…",
+  "Rejestracja…",
+  "Реєстрація…"
+ ],
+ "Allow notifications in Android settings.": [
+  "Erlaube Benachrichtigungen in den Android-Einstellungen.",
+  "Autorisez les notifications dans les paramètres Android.",
+  "Tillåt notiser i Androids inställningar.",
+  "Tillat varsler i Android-innstillingene.",
+  "Tillad notifikationer i Android-indstillingerne.",
+  "Zezwól na powiadomienia w ustawieniach Androida.",
+  "Дозволь сповіщення в налаштуваннях Android."
+ ],
+ "Registration failed. Try again.": [
+  "Registrierung fehlgeschlagen. Versuche es erneut.",
+  "Échec de l’enregistrement. Réessayez.",
+  "Registreringen misslyckades. Försök igen.",
+  "Registreringen mislyktes. Prøv igjen.",
+  "Registreringen mislykkedes. Prøv igen.",
+  "Rejestracja nie powiodła się. Spróbuj ponownie.",
+  "Реєстрація не вдалася. Спробуй знову."
+ ],
+ "Notification received": [
+  "Benachrichtigung erhalten",
+  "Notification reçue",
+  "Notis mottagen",
+  "Varsel mottatt",
+  "Notifikation modtaget",
+  "Otrzymano powiadomienie",
+  "Сповіщення отримано"
+ ],
+ "Token copied": [
+  "Token kopiert",
+  "Jeton copié",
+  "Token kopierad",
+  "Token kopiert",
+  "Token kopieret",
+  "Skopiowano token",
+  "Токен скопійовано"
+ ],
+ "Could not copy token": [
+  "Token konnte nicht kopiert werden",
+  "Impossible de copier le jeton",
+  "Kunde inte kopiera token",
+  "Kunne ikke kopiere token",
+  "Kunne ikke kopiere token",
+  "Nie udało się skopiować tokena",
+  "Не вдалося скопіювати токен"
+ ],
+ "Connect to online play to receive game notifications.": [
+  "Verbinde dich mit dem Online-Spiel, um Spielbenachrichtigungen zu erhalten.",
+  "Connectez-vous au jeu en ligne pour recevoir les notifications.",
+  "Anslut till onlinespel för att få spelnotiser.",
+  "Koble til nettspill for å motta spillvarsler.",
+  "Forbind til online-spil for at modtage spilnotifikationer.",
+  "Połącz się z grą online, aby otrzymywać powiadomienia.",
+  "Підключися до онлайн-гри, щоб отримувати сповіщення."
+ ],
+ "Device registration will be retried.": [
+  "Geräteregistrierung wird erneut versucht.",
+  "L’enregistrement de l’appareil sera retenté.",
+  "Enhetsregistreringen försöks igen.",
+  "Enhetsregistreringen prøves på nytt.",
+  "Enhedsregistrering forsøges igen.",
+  "Rejestracja urządzenia zostanie ponowiona.",
+  "Реєстрацію пристрою буде повторено."
  ]
 };
 function previewText(value,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);return i<0||typeof value!=='string'?value:TAFL_PREVIEW_WORDS[value]?.[i]??value}
