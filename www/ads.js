@@ -29,7 +29,7 @@ async function adsUpdate(){
 }
 function initAds(){
  const bridge=adsBridge();if(!bridge)return;
- adsWarmUndo();
+ adsWarmUndo();adsWarmInterstitial();
  adsSlot=document.createElement('div');adsSlot.id='homeAdSlot';adsSlot.hidden=true;adsSlot.setAttribute('aria-hidden','true');$('bottomNav').before(adsSlot);
  const observer=new MutationObserver(()=>adsSchedule());observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-view','class','aria-current']});
  window.addEventListener('resize',adsSchedule);document.addEventListener('visibilitychange',adsSchedule);window.addEventListener('scroll',adsSchedule,true);
@@ -93,11 +93,32 @@ function adsRequestHint(message=''){
   else{renderPuzzle();if(status==='unavailable'||status==='busy')adsRequestHint('Ad unavailable. Try again or use a free hint.')}
   adsWarmUndo();
  }]);
- buttons.push([adsHintWord('Free hint'),'',()=>{closeAction();if(stillCurrent())puzzleReveal()}],[t('cancel'),'',()=>closeAction()]);
+ buttons.push([adsHintWord('Free hint'),'adsFreeHint',()=>{closeAction();if(stillCurrent())puzzleReveal()}],[t('cancel'),'',()=>closeAction()]);
  showAction(adsHintWord('Get a hint'),typeof message==='string'&&message?adsHintWord(message):'',buttons);
  $('actionModal').classList.add('adsHintDialog');$('closeAction').hidden=true;
  const nodes=$('actionButtons').querySelectorAll('button');
  for(const [i,label] of [[canReward?0:-1,'Keep rating points'],[canReward?1:0,'No rating points for this puzzle']]){
   if(i<0)continue;const sub=document.createElement('small');sub.textContent=adsHintWord(label);nodes[i].append(sub);
  }
+}
+
+// Count only completed distinct puzzles. Persist the pacing locally, not in player ratings.
+const ADS_PACING_KEY='tafl.ads.pacing.v1',ADS_PUZZLES_EVERY=5,ADS_COOLDOWN_MS=180000;
+let adsInterstitialPending=false;
+function adsReadPacing(){try{const x=JSON.parse(localStorage.getItem(ADS_PACING_KEY)||'{}');return {count:Math.max(0,Math.min(ADS_PUZZLES_EVERY,Number.isInteger(x.count)?x.count:0)),last:Number.isFinite(x.last)?x.last:0,seen:Array.isArray(x.seen)?x.seen.filter(v=>typeof v==='string').slice(-2000):[]}}catch{return {count:0,last:0,seen:[]}}}
+function adsWritePacing(s){try{localStorage.setItem(ADS_PACING_KEY,JSON.stringify(s))}catch{}}
+function adsCountPuzzle(s){if(!s?.procedural||!s.finished||!s.p?.id)return;const p=adsReadPacing();if(p.seen.includes(s.p.id))return;p.seen.push(s.p.id);p.seen=p.seen.slice(-2000);p.count=Math.min(ADS_PUZZLES_EVERY,p.count+1);adsWritePacing(p)}
+function adsInterstitialDue(placement,p,now){return (placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY)&&(!p.last||now<p.last||now-p.last>=ADS_COOLDOWN_MS)}
+function adsWarmInterstitial(){try{const b=adsBridge();if(b?.prepareInterstitial)Promise.resolve(b.prepareInterstitial()).catch(()=>{})}catch{}}
+function adsBetween(placement,stillCurrent,proceed){
+ if(adsInterstitialPending||adsUndoPending||adsHintPending)return;
+ const bridge=adsBridge(),p=adsReadPacing();
+ if(!bridge?.showInterstitial||navigator.onLine===false||!adsInterstitialDue(placement,p,Date.now())){if(stillCurrent())proceed();adsWarmInterstitial();return}
+ adsInterstitialPending=true;
+ return (async()=>{
+  let result;
+  try{result=await bridge.showInterstitial({placement})}catch{}
+  if(result?.status==='shown'){const current=adsReadPacing();current.last=Date.now();if(placement==='puzzles')current.count=0;adsWritePacing(current);await adsAfterReturn()}
+  adsInterstitialPending=false;if(stillCurrent())proceed();adsWarmInterstitial();
+ })();
 }

@@ -485,3 +485,6 @@ One opt-in rewarded hint per ranked puzzle preserves normal Elo; a free hint mak
 
 ## 0.21.2.1 — Neutral free hints (build 138)
 Exclude zero-point free-hint attempts from ranked success and ranked streak statistics. Add mocked reward/cancel/unavailable/second-hint regression tests.
+
+## 0.21.3 — Interstitial transitions and hint polish (build 139)
+Free hint is a bordered secondary action; hints highlight origin and destination without auto-selecting a piece (a mandatory ongoing capture chain remains selected). Test interstitials preload separately for games and puzzles. Show on the explicit next AI game transition and after five distinct completed endless puzzles, shared 180s cooldown, persistent local pacing; no ads on skips, retries, active play, online/local multiplayer, or unavailable inventory. Continue only after dismissal, or immediately if unavailable. No live ads.

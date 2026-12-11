@@ -108,3 +108,12 @@ console.log('Device language selection passed');
  for(const status of ['earned','cancelled','unavailable','free','dialogcancel'])await run(status);
  console.log('Rewarded hint selection, reward, cancellation and one-hint quota passed');
 }
+
+// Interstitial pacing regression.
+
+{
+ const src=readFileSync('www/ads.js','utf8');
+ // Execute the same module in a lexical scope containing the mock browser dependencies.
+ const check=new Function('assert',`return (async()=>{const mem=new Map();const localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};const navigator={onLine:true};let shown=0,next=0,status='shown';const window={Capacitor:{isNativePlatform:()=>true,Plugins:{TaflAds:{showInterstitial:async()=>{shown++;return {status}},prepareInterstitial:async()=>{}}}}};\n`+src+`\nadsAfterReturn=async()=>{};for(let i=0;i<4;i++)adsCountPuzzle({procedural:true,finished:true,p:{id:'p'+i}});adsCountPuzzle({procedural:true,finished:true,p:{id:'p0'}});assert.equal(adsReadPacing().count,4);await adsBetween('puzzles',()=>true,()=>next++);assert.equal(shown,0);adsCountPuzzle({procedural:true,finished:true,p:{id:'p4'}});await adsBetween('puzzles',()=>true,()=>next++);assert.equal(shown,1);assert.equal(adsReadPacing().count,0);await adsBetween('games',()=>true,()=>next++);assert.equal(shown,1);assert.equal(next,3);const p=adsReadPacing();p.last=Date.now()-180001;adsWritePacing(p);status='unavailable';await adsBetween('games',()=>true,()=>next++);assert.equal(shown,2);assert.equal(next,4);assert.equal(adsReadPacing().last,p.last);navigator.onLine=false;await adsBetween('games',()=>true,()=>next++);assert.equal(shown,2);assert.equal(next,5);})()`);
+ await check(assert);console.log('Interstitial puzzle quota, shared cooldown, duplicate prevention and offline fallback passed');
+}

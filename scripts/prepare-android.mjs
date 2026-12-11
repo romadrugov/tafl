@@ -17,8 +17,8 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 138').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.2.1"'));
-// Phase 0.21.2.1: compile only the test ad implementation. Production requests are not possible.
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 139').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.3"'));
+// Phase 0.21.3: compile only the test ad implementation. Production requests are not possible.
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
 if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
 edit('android/app/build.gradle',s=>s.includes('com.google.android.gms:play-services-ads:')?s:s.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "com.google.android.gms:play-services-ads:25.5.0"'));

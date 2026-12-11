@@ -1,3 +1,5 @@
 #homeAdSlot{flex:0 0 auto;align-self:center;margin:8px auto;max-width:calc(100% - 20px);pointer-events:none}#homeAdSlot[hidden]{display:none!important}
 
 #actionModal.adsHintDialog{z-index:120}#actionModal.adsHintDialog #actionButtons button{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;min-height:52px}#actionModal.adsHintDialog #actionButtons small{display:block;font-size:11px;font-weight:500;opacity:.8}
+
+#actionModal.adsHintDialog #actionButtons button.adsFreeHint{border:1px solid var(--gold2);background:var(--panel2);color:var(--text);border-radius:12px;box-shadow:none}#actionModal.adsHintDialog #actionButtons button.adsFreeHint:active{background:var(--panel);transform:scale(.98)}

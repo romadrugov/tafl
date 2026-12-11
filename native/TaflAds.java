@@ -18,11 +18,17 @@ import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 @CapacitorPlugin(name="TaflAds")
 public class TaflAds extends Plugin {
  private static final String TEST_BANNER="ca-app-pub-3940256099942544/9214589741";
  private static final String TEST_REWARDED="ca-app-pub-3940256099942544/5224354917";
  private final RewardedAd[] rewardedAds=new RewardedAd[2];
+ private static final String TEST_INTERSTITIAL="ca-app-pub-3940256099942544/1033173712";
+ private final InterstitialAd[] interstitialAds=new InterstitialAd[2];
+ private final boolean[] interstitialLoading=new boolean[2];
+ private final long[] interstitialLoadedAt=new long[2], interstitialRetryAt=new long[2];
  private final boolean[] rewardedLoading=new boolean[2];
  private boolean fullScreen=false, destroyed=false;
  private final long[] rewardedLoadedAt=new long[2], rewardedRetryAt=new long[2];
@@ -89,7 +95,7 @@ public class TaflAds extends Plugin {
   initializing=true;
   MobileAds.initialize(getActivity(),status->getActivity().runOnUiThread(()->{
    if(destroyed)return;
-   ready=true;initializing=false;loadIfReady();loadRewarded(0);loadRewarded(1);
+   ready=true;initializing=false;loadIfReady();loadRewarded(0);loadRewarded(1);loadInterstitial(0);loadInterstitial(1);
   }));
  }
  private void loadRewarded(int slot){
@@ -128,7 +134,39 @@ public class TaflAds extends Plugin {
    }catch(Exception e){fullScreen=false;updateVisibility();rewardResult(call,"unavailable");}
   });
  }
+ private void loadInterstitial(int slot){
+  if(destroyed||!ready||interstitialLoading[slot]||fullScreen||!foreground)return;
+  long now=android.os.SystemClock.elapsedRealtime();
+  if(interstitialAds[slot]!=null&&now-interstitialLoadedAt[slot]<50*60*1000L)return;
+  interstitialAds[slot]=null;if(now<interstitialRetryAt[slot])return;interstitialLoading[slot]=true;
+  try{InterstitialAd.load(getActivity(),TEST_INTERSTITIAL,new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
+   @Override public void onAdLoaded(InterstitialAd ad){interstitialLoading[slot]=false;if(destroyed)return;interstitialAds[slot]=ad;interstitialLoadedAt[slot]=android.os.SystemClock.elapsedRealtime();}
+   @Override public void onAdFailedToLoad(LoadAdError error){interstitialLoading[slot]=false;interstitialAds[slot]=null;interstitialRetryAt[slot]=android.os.SystemClock.elapsedRealtime()+30000L;}
+  });}catch(Exception e){interstitialLoading[slot]=false;interstitialRetryAt[slot]=now+30000L;}
+ }
+ @PluginMethod public void prepareInterstitial(PluginCall call){
+  getActivity().runOnUiThread(()->{try{ensureInitialized();loadInterstitial(0);loadInterstitial(1);call.resolve();}catch(Exception e){call.reject("Interstitial unavailable");}});
+ }
+ @PluginMethod public void showInterstitial(PluginCall call){
+  getActivity().runOnUiThread(()->{
+   int slot="puzzles".equals(call.getString("placement"))?1:0;
+   if(fullScreen){rewardResult(call,"busy");return;}
+   try{
+    if(destroyed||!foreground||interstitialAds[slot]==null||android.os.SystemClock.elapsedRealtime()-interstitialLoadedAt[slot]>=50*60*1000L){ensureInitialized();loadInterstitial(slot);rewardResult(call,"unavailable");return;}
+    InterstitialAd ad=interstitialAds[slot];interstitialAds[slot]=null;fullScreen=true;updateVisibility();
+    final boolean[] settled={false};
+    java.util.function.Consumer<String> finish=status->{
+     if(settled[0])return;settled[0]=true;fullScreen=false;updateVisibility();rewardResult(call,status);loadInterstitial(slot);
+    };
+    ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+     @Override public void onAdDismissedFullScreenContent(){finish.accept("shown");}
+     @Override public void onAdFailedToShowFullScreenContent(AdError error){finish.accept("unavailable");}
+    });
+    try{ad.setImmersiveMode(false);ad.show(getActivity());}catch(Exception e){finish.accept("unavailable");}
+   }catch(Exception e){fullScreen=false;updateVisibility();rewardResult(call,"unavailable");}
+  });
+ }
  @Override protected void handleOnPause(){foreground=false;if(banner!=null){banner.pause();updateVisibility();}}
- @Override protected void handleOnResume(){foreground=true;desired=false;if(banner!=null){banner.resume();updateVisibility();}notifyListeners("bannerResume",new JSObject());loadRewarded(0);loadRewarded(1);}
- @Override protected void handleOnDestroy(){destroyed=true;rewardedAds[0]=null;rewardedAds[1]=null;destroyBanner();}
+ @Override protected void handleOnResume(){foreground=true;desired=false;if(banner!=null){banner.resume();updateVisibility();}notifyListeners("bannerResume",new JSObject());loadRewarded(0);loadRewarded(1);loadInterstitial(0);loadInterstitial(1);}
+ @Override protected void handleOnDestroy(){destroyed=true;rewardedAds[0]=null;rewardedAds[1]=null;interstitialAds[0]=null;interstitialAds[1]=null;destroyBanner();}
 }

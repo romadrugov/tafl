@@ -13,7 +13,9 @@
     "appId": "ca-app-pub-3940256099942544~3347511713",
     "home_banner": "ca-app-pub-3940256099942544/9214589741",
     "undo_rewarded": "ca-app-pub-3940256099942544/5224354917",
-    "hint_rewarded": "ca-app-pub-3940256099942544/5224354917"
+    "hint_rewarded": "ca-app-pub-3940256099942544/5224354917",
+    "games_interstitial": "ca-app-pub-3940256099942544/1033173712",
+    "puzzles_interstitial": "ca-app-pub-3940256099942544/1033173712"
   },
   "policy": {
     "gamesEvery": 1,
