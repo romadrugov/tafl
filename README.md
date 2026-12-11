@@ -503,3 +503,6 @@ Manual workflow **Google Play API check** uses GitHub OIDC, the tafl-publishing 
 
 ### Play App Signing — 2026-12-11
 The Play Console Digital Asset Links panel now shows com.taflclub with the same SHA-256 as the existing signed APK: 29:64:BC:41:B5:FE:E2:BB:13:84:0C:49:37:1F:83:33:7F:F5:78:F7:93:34:65:5F:71:65:0A:2B:CF:4F:CE:04. Remove the one-time PEPK export workflow after import; delete the temporary transport-password secret and encrypted artifact via GitHub UI. Preserve normal signing secrets. Upload key certificate and actual Play-installed update still require verification. First internal release is owner-controlled; no production release initiated.
+
+## 0.21.5.1 — First Play internal bundle (build 143)
+Version-only rebuild for the first Google Play internal release after importing the existing app signing key. Version code 142 was already used in Play Console. No gameplay, billing, ads or privacy changes; existing signing identity and test ad configuration retained.
