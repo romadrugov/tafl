@@ -467,3 +467,6 @@ Use the shared localized Save label instead of a missing general dictionary key.
 
 ## 0.20.13 — Self-service account deletion (build 132)
 Delete an account from Profile settings. Linked accounts require recent Google sign-in and explicit destructive confirmation. The server verifies the session and hard-deletes the Auth user; the cleanup trigger removes private data, anonymizes retained opponent history and blocks stale tokens. Clear account data locally after success, retaining non-personal appearance/language preferences. Website deletion is implemented separately in tafl-website. Operational logs/backups and offline devices have separate retention/cleanup limitations.
+
+## 0.21.0 — AdMob test banner (build 133)
+All five production ad unit IDs and the actual app ID are recorded in config/admob.json. Android uses exclusively Google's demo app and adaptive banner ID, with no live request path. The shared home slot moves with the bottom navigation; banners hide on gameplay and modal screens, and unavailable ads collapse their slot. Rewarded and interstitial implementations, UMP and Remove ads follow in separate releases. Real ads stay disabled until consent, store linkage and QA are complete.

@@ -1,0 +1,23 @@
+{
+  "mode": "test",
+  "appId": "ca-app-pub-2460598908007697~4623339814",
+  "publisherId": "pub-2460598908007697",
+  "units": {
+    "home_banner": "ca-app-pub-2460598908007697/7071867196",
+    "undo_rewarded": "ca-app-pub-2460598908007697/7793921922",
+    "hint_rewarded": "ca-app-pub-2460598908007697/7930874487",
+    "games_interstitial": "ca-app-pub-2460598908007697/9486277544",
+    "puzzles_interstitial": "ca-app-pub-2460598908007697/7897863709"
+  },
+  "test": {
+    "appId": "ca-app-pub-3940256099942544~3347511713",
+    "home_banner": "ca-app-pub-3940256099942544/9214589741"
+  },
+  "policy": {
+    "gamesEvery": 1,
+    "puzzlesEvery": 5,
+    "interstitialCooldownSeconds": 180,
+    "freeUndoPerGame": 1,
+    "ratedHintPerPuzzle": 1
+  }
+}

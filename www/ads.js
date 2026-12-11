@@ -1,0 +1,36 @@
+// Test-only Android banner, shared across the three home tabs.
+let adsSlot=null,adsFrame=0,adsMeasureKey='',adsHeight=0,adsBusy=false,adsPending=false,adsLast='',adsFailed=false;
+function adsBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflAds:null}
+function adsVisible(el){return !!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}
+function adsHome(){
+ const nav=$('bottomNav');if(document.hidden||!adsVisible(nav))return false;
+ if([...document.querySelectorAll('.modal,#ruleModal,[role="dialog"][aria-modal="true"]')].some(adsVisible))return false;
+ if(adsVisible($('puzzlePage')))return adsVisible($('puzzleHubView'))&&!adsVisible($('puzzleMatchHeader'));
+ if(adsVisible($('onlinePage')))return $('onlinePage').dataset.view==='hub';
+ return adsVisible($('galleryStage'))&&!adsVisible($('setupStage'))&&!adsVisible($('game'));
+}
+function adsSchedule(){if(adsFrame)return;adsFrame=requestAnimationFrame(()=>{adsFrame=0;adsUpdate()})}
+async function adsUpdate(){
+ const bridge=adsBridge();if(!bridge||!adsSlot)return;
+ if(adsBusy){adsPending=true;return}
+ adsBusy=true;try{
+  const nav=$('bottomNav'),home=adsHome()&&!adsFailed;
+  if(!home){if(!adsSlot.hidden)adsSlot.hidden=true;if(adsLast!=='hidden'){adsLast='hidden';await bridge.placeBanner({visible:false})}return}
+  if(adsSlot.parentElement!==nav.parentElement||adsSlot.nextElementSibling!==nav)nav.before(adsSlot);
+  const width=Math.min(480,Math.floor(nav.getBoundingClientRect().width-20)),viewportWidth=document.documentElement.clientWidth;
+  if(width<200||innerHeight<420){adsSlot.hidden=true;adsLast='hidden';await bridge.placeBanner({visible:false});return}
+  const measureKey=width+':'+viewportWidth+':'+innerHeight;
+  if(adsMeasureKey!==measureKey){const result=await bridge.measureBanner({width,viewportWidth});adsMeasureKey=measureKey;adsHeight=Number(result?.height)||0}
+  if(!adsHome()||adsFailed||!adsHeight){adsSlot.hidden=true;adsLast='hidden';await bridge.placeBanner({visible:false});return}
+  adsSlot.style.width=width+'px';adsSlot.style.height=adsHeight+'px';adsSlot.hidden=false;
+  const rect=adsSlot.getBoundingClientRect();const data={visible:true,x:rect.left,y:rect.top,width:rect.width,height:rect.height,viewportWidth};const key=JSON.stringify(data);
+  if(key!==adsLast){adsLast=key;await bridge.placeBanner(data)}
+ }catch{adsFailed=true;adsSlot.hidden=true;try{await bridge.placeBanner({visible:false})}catch{}}finally{adsBusy=false;if(adsPending){adsPending=false;adsSchedule()}}
+}
+function initAds(){
+ const bridge=adsBridge();if(!bridge)return;
+ adsSlot=document.createElement('div');adsSlot.id='homeAdSlot';adsSlot.hidden=true;adsSlot.setAttribute('aria-hidden','true');$('bottomNav').before(adsSlot);
+ const observer=new MutationObserver(()=>adsSchedule());observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-view','class','aria-current']});
+ window.addEventListener('resize',adsSchedule);document.addEventListener('visibilitychange',adsSchedule);window.addEventListener('scroll',adsSchedule,true);
+ bridge.addListener('bannerUnavailable',()=>{adsFailed=true;adsSchedule()});bridge.addListener('bannerResume',()=>{adsLast='';adsSchedule()});adsSchedule();
+}
