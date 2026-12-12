@@ -23,3 +23,11 @@ export function makeGoogleTokenProvider({email,privateKey,fetchImpl=fetch,clock=
     try{return await inflight;}finally{inflight=null;}
   };
 }
+
+// Accept only the dedicated verifier's downloaded service-account JSON.
+export function parseVerifierCredential(raw){
+  let value;
+  try{value=JSON.parse(raw);}catch{throw Error("invalid verifier credential");}
+  if(value?.type!=="service_account"||value.project_id!=="tafl-publishing"||value.client_email!=="tafl-billing-verifier@tafl-publishing.iam.gserviceaccount.com"||typeof value.private_key!=="string"||!value.private_key.startsWith("-----BEGIN PRIVATE KEY-----"))throw Error("unexpected verifier identity");
+  return {email:value.client_email,privateKey:value.private_key};
+}

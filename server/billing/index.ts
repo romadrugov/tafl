@@ -5,7 +5,7 @@ import {makePlayClient} from "./verify.mjs";
 import {createVault} from "./vault.mjs";
 import {makeStore} from "./store.mjs";
 import {makeHandler,makeSupabaseAuthenticator} from "./endpoint.mjs";
-import {makeGoogleTokenProvider} from "./google-auth.mjs";
+import {makeGoogleTokenProvider,parseVerifierCredential} from "./google-auth.mjs";
 
 const unavailable=()=>Response.json({error:"billing_not_enabled"},{status:503,headers:{"Cache-Control":"no-store"}});
 let handler: ((req:Request)=>Promise<Response>)|null=null;
@@ -22,7 +22,7 @@ function initialize(){
   liveSession:async(userId:string,sessionId:string)=>Boolean((await rows("select exists(select 1 from auth.sessions where id=$1::uuid and user_id=$2::uuid and (not_after is null or not_after>clock_timestamp())) as ok",[sessionId,userId]))[0]?.ok),
  });
  const vault=createVault(env("TAFL_BILLING_VAULT_KEY"));
- const play=makePlayClient({accessToken:makeGoogleTokenProvider({email:env("TAFL_BILLING_GOOGLE_EMAIL"),privateKey:env("TAFL_BILLING_GOOGLE_PRIVATE_KEY")})});
+ const play=makePlayClient({accessToken:makeGoogleTokenProvider(parseVerifierCredential(env("TAFL_BILLING_GOOGLE_CREDENTIALS")))});
  const testUsers=new Set((Deno.env.get("TAFL_BILLING_TEST_USERS")||"").split(",").map(s=>s.trim()).filter(Boolean));
  return makeHandler({
   authenticate,bindingSecret:env("TAFL_BILLING_BINDING_SECRET"),play,
