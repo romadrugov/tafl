@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   build:
+    # Store listing-only commits must not republish an unchanged Android bundle.
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[store-only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
