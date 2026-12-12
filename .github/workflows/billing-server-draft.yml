@@ -93,7 +93,7 @@ jobs:
       - run: node scripts/test-offline-grant.mjs
       - name: Test staged telemetry contract
         if: github.ref == 'refs/heads/telemetry-0.21.9'
-        run: node scripts/test-telemetry.mjs && node scripts/test-streak-reminder.mjs
+        run: node scripts/test-telemetry.mjs && node scripts/test-streak-reminder.mjs && node scripts/test-review.mjs
       - name: Build debug and unsigned release with Maven Central fallback
         run: |
           cd android

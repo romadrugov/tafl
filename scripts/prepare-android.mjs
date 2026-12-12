@@ -86,11 +86,14 @@ public class MainActivity extends BridgeActivity {
   registerPlugin(TaflBilling.class);
   registerPlugin(TaflTelemetry.class);
   registerPlugin(TaflStreakReminder.class);
+  registerPlugin(TaflReview.class);
   super.onCreate(savedInstanceState);
  }
 }
 `);
 cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
+cpSync('native/TaflReview.java',javaDir+'/TaflReview.java');
+edit('android/app/build.gradle',s=>s.includes('com.google.android.play:review:')?s:s.replace(/dependencies\s*\{/,'dependencies {\n    implementation "com.google.android.play:review:2.0.2"'));
 for(const file of ['TaflStreakReceiver.java','TaflStreakReminder.java'])cpSync('native/'+file,javaDir+'/'+file);
 writeFileSync(res+'/drawable/tafl_notification.xml','<vector '+ns+' android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#ffffff" android:pathData="M12,2 C15,7 20,10 20,15 C20,20 16,22 12,22 C8,22 4,20 4,15 C4,10 8,8 8,5 C9,7 10,9 11,9 C13,7 13,5 12,2 Z"/></vector>');
 edit('android/app/src/main/AndroidManifest.xml',s=>{

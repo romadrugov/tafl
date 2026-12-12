@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=p=>readFileSync(p,'utf8');
+const ctx=vm.createContext({});vm.runInContext(read('www/review.js'),ctx);
+const now=1800000000000;
+function eligible(days,last=0){return vm.runInContext('reviewEligible('+JSON.stringify(days)+','+now+','+last+')',ctx)}
+assert.equal(eligible([1,1,2,2]),false);
+assert.equal(eligible([1,1,1,1,1]),false);
+assert.equal(eligible([1,1,2,2,3]),true);
+assert.equal(eligible([1,1,2,2,3],now-89*86400000),false);
+assert.equal(eligible([1,1,2,2,3],now-90*86400000),true);
+assert.equal(eligible([1,1,2,2,3],now+1),false);
+const native=read('native/TaflReview.java');
+assert.match(native,/90L\*86400000L/);
+assert.match(native,/com.android.vending/);
+assert.match(native,/requestReviewFlow/);
+assert.match(native,/launchReviewFlow/);
+assert.match(native,/last_attempt/);
+assert.match(read('android/app/build.gradle'),/com.google.android.play:review:2.0.2/);
+assert.match(read('android/app/src/main/java/com/taflclub/MainActivity.java'),/registerPlugin\(TaflReview.class\)/);
+console.log('In-App Review eligibility, cooldown and native wiring checks passed');
