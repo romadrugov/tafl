@@ -1,0 +1,72 @@
+{
+  "packageName": "com.taflclub",
+  "productId": "remove_ads",
+  "purchaseOptionId": "buy",
+  "defaultUsdCents": 499,
+  "regionalUsdCents": {
+    "PL": 399,
+    "CZ": 399,
+    "SK": 399,
+    "HU": 399,
+    "RO": 399,
+    "BG": 399,
+    "AR": 299,
+    "BR": 299,
+    "MX": 299,
+    "UA": 299,
+    "TR": 299,
+    "IN": 299
+  },
+  "listings": [
+    {
+      "languageCode": "en-US",
+      "title": "Remove ads",
+      "description": "One-time purchase to remove ads from TAFL Club."
+    },
+    {
+      "languageCode": "es-419",
+      "title": "Quitar anuncios",
+      "description": "Compra única para quitar los anuncios de TAFL Club."
+    },
+    {
+      "languageCode": "ru-RU",
+      "title": "Отключить рекламу",
+      "description": "Разовая покупка для отключения рекламы в TAFL Club."
+    },
+    {
+      "languageCode": "de-DE",
+      "title": "Werbung entfernen",
+      "description": "Einmaliger Kauf zum Entfernen der Werbung in TAFL Club."
+    },
+    {
+      "languageCode": "fr-FR",
+      "title": "Supprimer les publicités",
+      "description": "Achat unique pour supprimer les publicités dans TAFL Club."
+    },
+    {
+      "languageCode": "sv-SE",
+      "title": "Ta bort reklam",
+      "description": "Engångsköp för att ta bort reklam i TAFL Club."
+    },
+    {
+      "languageCode": "no-NO",
+      "title": "Fjern reklame",
+      "description": "Engangskjøp for å fjerne reklame i TAFL Club."
+    },
+    {
+      "languageCode": "da-DK",
+      "title": "Fjern reklamer",
+      "description": "Engangskøb for at fjerne reklamer i TAFL Club."
+    },
+    {
+      "languageCode": "pl-PL",
+      "title": "Usuń reklamy",
+      "description": "Jednorazowy zakup usuwający reklamy w TAFL Club."
+    },
+    {
+      "languageCode": "uk",
+      "title": "Вимкнути рекламу",
+      "description": "Одноразова покупка для вимкнення реклами в TAFL Club."
+    }
+  ]
+}

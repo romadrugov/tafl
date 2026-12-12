@@ -33,6 +33,7 @@ jobs:
         run: npm run generate:expanded
       - run: npm run test:expanded
       - run: python3 scripts/test-play-internal.py
+      - run: python3 scripts/test-play-remove-ads.py
       - run: npm test
       - run: npm run test:families
       - run: npm run test:ai
@@ -116,7 +117,7 @@ jobs:
           "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias tafl --ks-pass env:TAFL_KEYSTORE_PASSWORD --key-pass env:TAFL_KEYSTORE_PASSWORD --out "$APK" "$RUNNER_TEMP/tafl-aligned.apk"
           "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee signed/signature.txt
           "$TOOLS/aapt" dump badging "$APK" | sed -n '1p' > signed/package.txt
-          grep -F "name='com.taflclub' versionCode='144' versionName='0.21.6'" signed/package.txt
+          grep -F "name='com.taflclub' versionCode='145' versionName='0.21.7'" signed/package.txt
           cat signed/package.txt
           jarsigner -keystore "$KEYSTORE" -storetype PKCS12 -storepass:env TAFL_KEYSTORE_PASSWORD -keypass:env TAFL_KEYSTORE_PASSWORD -signedjar "$AAB" android/app/build/outputs/bundle/release/app-release.aab tafl
           jarsigner -verify "$AAB"
@@ -133,7 +134,7 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: TAFL-0.21.6-android
+          name: TAFL-0.21.7-android
           path: |
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/apk/release/*.apk
@@ -246,3 +247,9 @@ jobs:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: python3 scripts/publish-play-internal.py
+
+      - name: Create and activate Remove ads (one-time setup)
+        if: needs.build.outputs.version == '0.21.7'
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 scripts/setup-play-remove-ads.py
