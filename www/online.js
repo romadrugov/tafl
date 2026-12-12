@@ -186,6 +186,7 @@ function onlineRebuild(){
  const eng=familyEngine(r.family,r.board_size,2);let state=eng.start();
  for(const m of r.moves||[])state=eng.record(state,m);
  onlineEngine=eng;onlineState=state;onlineGameKey=key;onlineSelection=-1;onlineDraft=[];
+ if(typeof telemetryOnlineStart==='function')telemetryOnlineStart(r,eng,onlineSide());
 }
 function onlineEnterGame(){onlineResetBoard();onlineView='game';onlineRebuild();pushPresence(true)}
 function onlineSide(){return onlineRoom?.is_host?onlineRoom.host_side:3-onlineRoom.host_side}

@@ -25,3 +25,7 @@ Target 0.22.0. Do not promote production automatically.
 - [ ] Final internal QA, then owner explicitly approves production rollout.
 
 Reference: https://firebase.google.com/docs/android/play-data-disclosure ; https://support.google.com/googleplay/android-developer/answer/10787469 ; https://support.google.com/googleplay/android-developer/answer/10144311 .
+
+## Verified publishing constraints (December 12, 2026)
+Google Play short description <=80 characters, full <=4000, name <=30; feature graphic 1024x500. See https://support.google.com/googleplay/android-developer/answer/9859152 and https://support.google.com/googleplay/android-developer/answer/9866151 . Personal accounts created after November 13, 2023 need closed testing with at least 12 continuously opted-in testers for 14 days before production access; verify account-specific dashboard rather than assuming internal testing satisfies this. https://support.google.com/googleplay/android-developer/answer/14151465 .
+Online Analytics: game_start and game_end count client-observed matches, not unique rooms; dedupe is session-local, both players may report events, no room identifier is transmitted. Use server game counts for authoritative unique totals.

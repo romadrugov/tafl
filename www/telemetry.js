@@ -22,12 +22,17 @@ function telemetryPuzzle(s,outcome=null){
  if(outcome!==null)p.outcome=['solved','assisted','failed'].includes(outcome)?outcome:'failed';
  telemetrySend(outcome===null?'puzzle_start':'puzzle_end',p);
 }
-const telemetryOnlineSeen=new Set();
+// Online events describe this client's observed match activity, not unique global matches.
+// Room IDs stay in bounded in-memory dedupe sets; never include them in SDK parameters.
+const telemetryOnlineStarts=new Set(),telemetryOnlineEnds=new Set();
+function telemetryMarkOnline(seen,id){if(seen.has(id))return false;seen.add(id);if(seen.size>256)seen.delete(seen.values().next().value);return true}
+function telemetryOnlineStart(r,e,side){
+ if(!r?.id||r.status!=='paired'||r.winner||![1,2].includes(side)||!telemetryMarkOnline(telemetryOnlineStarts,r.id))return;
+ telemetryGame('game_start',{mode:r.family||r.variant||r.mode,size:e?.n||r.board_size,opponent:'online'});
+}
 function telemetryOnlineEnd(r,e,side){
- if(!r?.id||![1,2,3].includes(r.winner)||![1,2].includes(side)||telemetryOnlineSeen.has(r.id))return;
- telemetryOnlineSeen.add(r.id);
- if(telemetryOnlineSeen.size>256)telemetryOnlineSeen.delete(telemetryOnlineSeen.values().next().value);
- telemetryGame('game_end',{mode:r.variant||r.mode,size:e?.n,opponent:'online',win:r.winner,human:side});
+ if(!r?.id||![1,2,3].includes(r.winner)||![1,2].includes(side)||!telemetryMarkOnline(telemetryOnlineEnds,r.id))return;
+ telemetryGame('game_end',{mode:r.family||r.variant||r.mode,size:e?.n||r.board_size,opponent:'online',win:r.winner,human:side});
 }
 // No messages, URLs, stacks or exception values are sent from WebView.
 window.addEventListener('error',ev=>{
