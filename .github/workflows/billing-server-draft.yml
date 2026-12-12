@@ -52,6 +52,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/vault.test.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/backend-role.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/backend-role.test.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/reconcile.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/reconcile.test.sql
 
   android-billing:
     runs-on: ubuntu-24.04
