@@ -1,5 +1,6 @@
 {
   "productId": "remove_ads",
   "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqeZETkdObGwdag1Igb2QvU8F98eKlxT/5c7SZ5fnNbCcM75UwbwMEgWrClGYcThbNAjBI4rZdWRUfb1Gdc4eVTW2Y/0xTecXHPPfS1MVZLeQc2o8iBqkWWuX+EzSWahAF1pPsfWr8j8fyNESlXKUXFQPVcAdmqrvQ0BX7XjO1nH4F81D5M5RmHJrSXPU1EsYvh8TAKxk5xCb6J0oTLFoRWQ2sRZogRWROlsvSNFYhRX29MoLZreYVUPUuYZwzyS8baiEvpVU07+ukxUkVtsXcuTQMV677wzua+llP62Wpi4W2R3PjBOBRgt/DSuMumCdumgMdeEFCG8Mt47nfkCJ1wIDAQAB",
-  "libraryVersion": "8.3.0"
+  "libraryVersion": "8.3.0",
+  "serverEnabled": false
 }

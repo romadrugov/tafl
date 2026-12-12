@@ -91,7 +91,8 @@ public class MainActivity extends BridgeActivity {
 cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
 const billing=JSON.parse(readFileSync('config/billing.json','utf8'));
 if(billing.productId!=='remove_ads'||!/^[A-Za-z0-9+/=]*$/.test(billing.publicKey))throw Error('Invalid Play Billing config');
-writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey));
+writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)));
+cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');
 writeFileSync(javaDir+'/TaflAuthBrowser.java',`package com.taflclub;
 import android.content.Intent;
 import android.net.Uri;

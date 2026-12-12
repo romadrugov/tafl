@@ -52,3 +52,27 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/vault.test.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/backend-role.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/backend-role.test.sql
+
+  android-billing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android SDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path "*/bin/sdkmanager" -type f | sort -V | tail -1)"
+          (set +o pipefail; yes | "$SDKMANAGER" --licenses >/dev/null)
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - run: npm install --no-audit --no-fund
+      - run: npm run android:prepare
+      - run: node scripts/test-billing-client.mjs
+      - run: cd android && chmod +x gradlew && ./gradlew --no-daemon --max-workers=2 assembleDebug

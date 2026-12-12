@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+const source=read('native/TaflBilling.java'),prepared=read('android/app/src/main/java/com/taflclub/TaflBilling.java'),transport=read('native/TaflBillingServer.java');
+assert.equal(JSON.parse(read('config/billing.json')).serverEnabled,false);
+assert.match(prepared,/SERVER_MODE=false/);
+assert.match(source,/if\(binding.isEmpty\(\)\)\{remember\(p\);acknowledge\(p\);return true;\}/);
+assert.match(source,/if\(SERVER_MODE&&binding.equals\(serverBinding\)\)/);
+assert.match(source,/if\(epoch==serverEpoch\)/);
+assert.match(source,/serverOwned=false;serverReady=false;serverBinding="";serverTokens.clear\(\)/);
+assert.match(source,/flow.setObfuscatedAccountId\(serverBinding\)/);
+assert.match(source,/serverOwned=Boolean.TRUE.equals\(confirmedOwned\)/);
+assert.match(transport,/setInstanceFollowRedirects\(false\)/);
+assert.match(transport,/tafl-billing"/);
+assert.match(read('www/online.js'),/billingSessionChanged\(\)/);
+assert.match(read('www/account.js'),/billingSessionChanged\(\)/);
+console.log('Staged Android billing wiring checks passed; device behavior still requires QA.');

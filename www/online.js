@@ -27,7 +27,7 @@ function onlineVisible(){return !$('onlinePage').hidden}
 function onlineName(){return cleanName(localProfile?.name)||ow('player')}
 function onlineNormalizeCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)}
 function onlineStored(){try{return JSON.parse(localStorage.getItem(ONLINE_SESSION)||'null')}catch{return null}}
-function onlineSave(s){onlineSession=s;try{localStorage.setItem(ONLINE_SESSION,JSON.stringify(s))}catch{}if(typeof pushSessionChanged==='function')pushSessionChanged();return s}
+function onlineSave(s){onlineSession=s;try{localStorage.setItem(ONLINE_SESSION,JSON.stringify(s))}catch{}if(typeof pushSessionChanged==='function')pushSessionChanged();if(typeof billingSessionChanged==='function')billingSessionChanged();return s}
 async function onlineFetch(path,body,token){
  const sent=performance.now(),ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
  try{const r=await fetch(ONLINE_URL+path,{method:'POST',headers:{apikey:ONLINE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),signal:ctl.signal});
