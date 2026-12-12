@@ -49,7 +49,7 @@ function pushRoutePump(){
  if(Date.now()>pushPending.until){pushPending=null;return}
  // Never abandon an active offline game, puzzle or editor without the player choosing to leave.
  if(!$('game').hidden||!$('puzzlePage').hidden||!$('constructorPage').hidden||stage!=='gallery'||accountBusy||onlineBusy||onlineReading){pushRouteTimer=setTimeout(pushRoutePump,500);return}
- if(!$('profileEditModal').hidden||!$('actionModal').hidden||!$('telemetryConsentModal').hidden){pushRouteTimer=setTimeout(pushRoutePump,500);return}
+ if(!$('profileEditModal').hidden||!$('actionModal').hidden){pushRouteTimer=setTimeout(pushRoutePump,500);return}
  if(!$('statsPage').hidden)closeProfile();$('settingsModal').hidden=true;
  if(!onlineVisible()){openOnline();pushRouteTimer=setTimeout(pushRoutePump,500);return}
  const data=pushPending;pushPending=null;
@@ -80,7 +80,7 @@ async function pushRegister(ask=false){
   await plugin.createChannel({id:'tafl_general',name:'TAFL Club',description:'TAFL Club — '+pn('title'),importance:4,visibility:0,vibration:true});
   pushSet('waiting');clearTimeout(pushTimer);pushTimer=setTimeout(()=>{if(pushState==='waiting')pushSet('error')},20000);
   await plugin.register();return true
- }catch{clearTimeout(pushTimer);pushSet('error');return false}finally{pushTask=null;if(typeof telemetryMaybe==='function')telemetryMaybe()}})();return pushTask
+ }catch{clearTimeout(pushTimer);pushSet('error');return false}finally{pushTask=null}})();return pushTask
 }
 function initPush(){
  $('pushMaster').onchange=async()=>{const enabled=$('pushMaster').checked,p=pushPrefs();p.enabled=enabled;for(const k of ['games','invitations','friends','streak'])p[k]=enabled;localStorage.setItem(PUSH_PREFS,JSON.stringify(p));streakReminderUpdate();pushRender();if(enabled&&!pushPermission)await pushRegister(true);else await pushSync(true);pushRender()};

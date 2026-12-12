@@ -7,7 +7,7 @@ Target 0.22.0. Do not promote production automatically.
 - [ ] Device: fresh install/update from 0.21.9, offline and airplane mode, low-memory/background/rotation, phone/tablet portrait and landscape; verify progress/saves survive.
 - [ ] Review localization of full UI, tutorial, legal, system notifications and listing in all 10 locales; automated coverage is not native-language proofreading.
 - [ ] Two-device online QA: Google sign-in, guest merge, invites, reconnect, clocks, rematch, turn notification, sign-out/account deletion using a disposable account.
-- [ ] Device consent: first prompt once, accept/decline, existing false stays false, revocation, QA-only signal absent on production. Verify production event stream, nonfatal/fatal/ANR (QA test only), streak reminder in local time/permissions, Play Review eligibility without forcing rating dialog.
+- [ ] Device telemetry: no startup prompt, existing preferences unchanged, optional settings and revocation, QA-only signal absent on production. Default-off remains until legal basis/region handling and disclosure are reviewed. Verify production event stream, nonfatal/fatal/ANR (QA test only), streak reminder in local time/permissions, Play Review eligibility without forcing rating dialog.
 - [ ] Firebase/GA4 custom dimensions: family, game_mode, board_size, rated, difficulty, outcome. Separate test stream from production reporting. Review data sharing/retention.
 
 ## Play Console (owner actions)
