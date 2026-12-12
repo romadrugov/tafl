@@ -1,5 +1,5 @@
 """Upload approved listing and exact artwork in one Play edit; never write tracks."""
-import hashlib, json, os, pathlib, sys, urllib.request, urllib.error, zipfile
+import hashlib, json, os, pathlib, sys, time, urllib.request, urllib.error, zipfile
 from PIL import Image
 from io import BytesIO
 PKG="com.taflclub"
@@ -71,9 +71,24 @@ def main():
             actual=api("GET",lp)
             assert all(actual.get(k)==v for k,v in payload.items()),(locale,"listing readback mismatch")
             print("Staged and verified",locale,flush=True)
-        api("POST",path+":validate")
-        print("Play validated full edit; committing metadata only with review held.",flush=True)
-        api("POST",path+":commit?changesNotSentForReview=true")
+        # Validation is idempotent. Retry only transient server failures.
+        # Commit performs its own validation, so an unavailable optional
+        # preflight is not equivalent to a rejected edit.
+        for attempt,delay in enumerate((0,5,15,35),1):
+            if delay: time.sleep(delay)
+            try:
+                api("POST",path+":validate")
+                print("Play validated full edit.",flush=True)
+                break
+            except RuntimeError as exc:
+                if not any(f" HTTP {code}:" in str(exc) for code in (429,500,502,503,504)):
+                    raise
+                print(f"Validation attempt {attempt}: transient server error",flush=True)
+        else:
+            print("Preflight unavailable; using commit's own server-side validation, with review held.",flush=True)
+        # Never retry an ambiguous commit blindly. No track changes; hold
+        # review and refuse to interrupt any changes already in review.
+        api("POST",path+":commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW")
         committed=True
         print("COMMITTED: 10 localized listings and 100 images; no track edits. Review remains owner-controlled.",flush=True)
     finally:
