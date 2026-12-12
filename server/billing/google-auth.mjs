@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { createPrivateKey, sign } from "node:crypto";
 export function makeGoogleTokenProvider({email,privateKey,fetchImpl=fetch,clock=()=>Date.now()}){
   if(typeof email!=="string"||!email.endsWith(".iam.gserviceaccount.com"))throw Error("invalid Google identity");

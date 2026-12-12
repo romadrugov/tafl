@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import {accountBinding,tokenDigest,verifyPurchase} from "./verify.mjs";
 export class RequestError extends Error {
   constructor(status,code){super(code);this.status=status;this.code=code;}

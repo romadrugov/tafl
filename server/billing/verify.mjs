@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 // Server-only purchase verification. No browser/client imports.
 import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 

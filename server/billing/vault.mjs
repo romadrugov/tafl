@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import {createCipheriv,createDecipheriv,randomBytes} from "node:crypto";
 import {tokenDigest} from "./verify.mjs";
 const aad=(hash,userId)=>Buffer.from("tafl:play:token:v1:"+hash+":"+userId.toLowerCase(),"utf8");
