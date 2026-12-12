@@ -85,11 +85,19 @@ public class MainActivity extends BridgeActivity {
   registerPlugin(TaflAds.class);
   registerPlugin(TaflBilling.class);
   registerPlugin(TaflTelemetry.class);
+  registerPlugin(TaflStreakReminder.class);
   super.onCreate(savedInstanceState);
  }
 }
 `);
 cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
+for(const file of ['TaflStreakReceiver.java','TaflStreakReminder.java'])cpSync('native/'+file,javaDir+'/'+file);
+writeFileSync(res+'/drawable/tafl_notification.xml','<vector '+ns+' android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#ffffff" android:pathData="M12,2 C15,7 20,10 20,15 C20,20 16,22 12,22 C8,22 4,20 4,15 C4,10 8,8 8,5 C9,7 10,9 11,9 C13,7 13,5 12,2 Z"/></vector>');
+edit('android/app/src/main/AndroidManifest.xml',s=>{
+ if(!s.includes('android:name="android.permission.RECEIVE_BOOT_COMPLETED"'))s=s.replace('<application','<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <application');
+ if(!s.includes('android:name=".TaflStreakReceiver"'))s=s.replace('</application>','<receiver android:name=".TaflStreakReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver></application>');
+ return s;
+});
 const billing=JSON.parse(readFileSync('config/billing.json','utf8'));
 if(billing.productId!=='remove_ads'||!/^[A-Za-z0-9+/=]*$/.test(billing.publicKey))throw Error('Invalid Play Billing config');
 writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)).replace('__TAFL_OFFLINE_PUBLIC_KEY__',billing.offlinePublicKey||''));

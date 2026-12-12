@@ -31,7 +31,7 @@ const streakLocale=()=>({en:'en-US',ru:'ru-RU',es:'es-AR'}[lang]||lang);
 let streakLastDay=null;
 function streakWeek(info){return Array.from({length:7},(_,i)=>{const day=info.today-6+i;return {day,date:new Date(day*STREAK_DAY),played:info.days.has(day),today:day===info.today}})}
 function renderStreak(){
- const info=streakSummary(readResults(),new Date(),Object.values(proceduralStore.ledger),onlineStreakDays());streakLastDay=info.today;
+ const info=streakSummary(readResults(),new Date(),Object.values(proceduralStore.ledger),onlineStreakDays());streakLastDay=info.today;if(typeof streakReminderUpdate==='function')streakReminderUpdate(info);
  const button=$('streakBtn');$('streakNumber').textContent=info.current>999?'999+':info.current;
  button.classList.toggle('streakActive',info.current>0);button.classList.toggle('streakDone',info.done);
  button.setAttribute('aria-label',streakText('title')+': '+info.current);button.title=streakText('title');
