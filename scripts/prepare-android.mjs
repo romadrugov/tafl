@@ -17,7 +17,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 146').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.8"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 147').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.9"'));
 // Phase 0.21.7: compile only the test ad implementation. Production requests are not possible.
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
 if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
@@ -108,9 +108,9 @@ if(billing.offlinePublicKey&&!/^[A-Za-z0-9+/=]+$/.test(billing.offlinePublicKey)
 if(billing.serverEnabled===true&&!billing.offlinePublicKey)throw Error('Server mode requires offline signing public key');
 cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');
 cpSync('native/TaflOfflineGrant.java',javaDir+'/TaflOfflineGrant.java');
-// Telemetry is staged; no collection until a deliberate privacy/console rollout.
+// Optional telemetry in production; initial collection remains disabled until consent.
 const telemetry=JSON.parse(readFileSync('config/telemetry.json','utf8'));
-if(telemetry.collectionEnabled!==false||telemetry.testCollectionEnabled!==true)throw Error('Telemetry production activation requires a separate reviewed release');
+if(telemetry.collectionEnabled!==true||telemetry.testCollectionEnabled!==true)throw Error('Unexpected telemetry rollout configuration');
 if(telemetry.firebaseBom!=='35.3.0'||telemetry.crashlyticsPlugin!=='3.0.8')throw Error('Unexpected telemetry dependency pins');
 edit('android/build.gradle',s=>{
  if(s.includes('com.google.firebase:firebase-crashlytics-gradle:'))return s;
@@ -123,7 +123,7 @@ edit('android/app/build.gradle',s=>{
  if(!s.includes("apply plugin: 'com.google.firebase.crashlytics'"))s+="\napply plugin: 'com.google.firebase.crashlytics'\n";
  return s;
 });
-const telemetryMeta={firebase_analytics_collection_deactivated:'true',firebase_analytics_collection_enabled:'false',firebase_crashlytics_collection_enabled:'false',google_analytics_adid_collection_enabled:'false',google_analytics_default_allow_ad_personalization_signals:'false',google_analytics_default_allow_analytics_storage:'false',google_analytics_default_allow_ad_storage:'false',google_analytics_default_allow_ad_user_data:'false'};
+const telemetryMeta={firebase_analytics_collection_deactivated:'false',firebase_analytics_collection_enabled:'false',firebase_crashlytics_collection_enabled:'false',google_analytics_adid_collection_enabled:'false',google_analytics_default_allow_ad_personalization_signals:'false',google_analytics_default_allow_analytics_storage:'false',google_analytics_default_allow_ad_storage:'false',google_analytics_default_allow_ad_user_data:'false'};
 edit('android/app/src/main/AndroidManifest.xml',s=>{
  for(const [name,value] of Object.entries(telemetryMeta)){
   if(s.includes('android:name="'+name+'"'))throw Error('Duplicate telemetry metadata in generated manifest; regenerate android/');
@@ -131,10 +131,8 @@ edit('android/app/src/main/AndroidManifest.xml',s=>{
  }
  return s;
 });
-// Override only the permanent Analytics deactivation in the isolated debug package.
-// Both collection preferences still default to false until explicitly enabled.
-edit('android/app/src/debug/AndroidManifest.xml',s=>s.replace('</application>','<meta-data android:name="firebase_analytics_collection_deactivated" android:value="false" tools:replace="android:value"/></application>').replace('tools:replace="android:label"/>','tools:replace="android:label"><meta-data android:name="firebase_analytics_collection_deactivated" android:value="false" tools:replace="android:value"/></application>'));
-writeFileSync(javaDir+'/TaflTelemetry.java',readFileSync('native/TaflTelemetry.java','utf8').replace('__TAFL_TELEMETRY_ENABLED__','false').replace('__TAFL_TELEMETRY_TEST_ENABLED__','true'));
+// Both variants start with collection disabled. The QA signal is package-gated.
+writeFileSync(javaDir+'/TaflTelemetry.java',readFileSync('native/TaflTelemetry.java','utf8').replace('__TAFL_TELEMETRY_ENABLED__',String(telemetry.collectionEnabled)).replace('__TAFL_TELEMETRY_TEST_ENABLED__',String(telemetry.testCollectionEnabled)));
 
 writeFileSync(javaDir+'/TaflAuthBrowser.java',`package com.taflclub;
 import android.content.Intent;

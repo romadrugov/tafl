@@ -1,5 +1,5 @@
 {
-  "collectionEnabled": false,
+  "collectionEnabled": true,
   "firebaseBom": "35.3.0",
   "crashlyticsPlugin": "3.0.8",
   "testCollectionEnabled": true

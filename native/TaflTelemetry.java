@@ -41,8 +41,8 @@ public class TaflTelemetry extends Plugin {
   if(!permitted()||value==null||!("analytics".equals(key)||"crashes".equals(key))){call.resolve(preferences());return;}
   try{
    if(prefs().edit().putBoolean(key,value).commit()){
-    if("analytics".equals(key)&&!value)FirebaseAnalytics.getInstance(getContext()).resetAnalyticsData();
     applyPreferences();
+    if("analytics".equals(key)&&!value)FirebaseAnalytics.getInstance(getContext()).resetAnalyticsData();
    }
   }catch(Exception ignored){}
   call.resolve(preferences());

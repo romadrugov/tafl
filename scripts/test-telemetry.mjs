@@ -10,10 +10,10 @@ vm.runInContext("const s={procedural:true,p:{id:'secret-id',mode:'brandubh'},e:{
 assert.equal(calls.length,3);assert.ok(!JSON.stringify(calls).includes('secret-id'));
 vm.runInContext("telemetryOnlineEnd({id:'private-room',variant:'tablut',winner:1},{n:9},2);telemetryOnlineEnd({id:'private-room',variant:'tablut',winner:1},{n:9},2);",context);
 assert.equal(calls.length,4);assert.equal(calls[3].params.outcome,'loss');assert.ok(!JSON.stringify(calls).includes('private-room'));
-assert.equal(JSON.parse(read('config/telemetry.json')).collectionEnabled,false);
-assert.match(read('android/app/src/main/java/com/taflclub/TaflTelemetry.java'),/COLLECTION_ENABLED=false/);
+assert.equal(JSON.parse(read('config/telemetry.json')).collectionEnabled,true);
+assert.match(read('android/app/src/main/java/com/taflclub/TaflTelemetry.java'),/COLLECTION_ENABLED=true/);
 const manifest=read('android/app/src/main/AndroidManifest.xml');
-for(const [name,value] of [['firebase_analytics_collection_deactivated','true'],['firebase_crashlytics_collection_enabled','false'],['google_analytics_adid_collection_enabled','false']])assert.ok(manifest.includes('android:name="'+name+'" android:value="'+value+'"'));
+for(const [name,value] of [['firebase_analytics_collection_deactivated','false'],['firebase_analytics_collection_enabled','false'],['google_analytics_default_allow_analytics_storage','false'],['google_analytics_default_allow_ad_storage','false'],['google_analytics_default_allow_ad_user_data','false'],['firebase_crashlytics_collection_enabled','false'],['google_analytics_adid_collection_enabled','false']])assert.ok(manifest.includes('android:name="'+name+'" android:value="'+value+'"'));
 assert.match(read('android/app/build.gradle'),/firebase-crashlytics/);
 console.log('Telemetry event minimization, dedupe and disabled collection gates verified');
 
@@ -25,4 +25,7 @@ assert.match(native,/getBoolean\("crashes",false\)/);
 assert.match(native,/com\.taflclub\.test/);
 assert.match(native,/setCrashlyticsCollectionEnabled\(false\)/);
 assert.match(native,/AD_PERSONALIZATION,FirebaseAnalytics.ConsentStatus.DENIED/);
-assert.match(read('android/app/src/debug/AndroidManifest.xml'),/firebase_analytics_collection_deactivated" android:value="false"/);
+assert.doesNotMatch(read('android/app/src/debug/AndroidManifest.xml'),/firebase_analytics_collection_enabled" android:value="true"/);
+assert.match(native,/boolean test=TEST_COLLECTION_ENABLED&&"com.taflclub.test".equals/);
+assert.match(read('www/telemetry.js'),/telemetryTest'\)\.hidden=!telemetryState.test/);
+assert.match(read('www/guide.js'),/telemetryPrivacyPolicy/);

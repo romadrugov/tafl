@@ -37,6 +37,7 @@ window.addEventListener('error',ev=>{
 
 // Separate optional consent; native preferences are the source of truth.
 const telemetryCopy={"en":["Usage analytics","Crash reports","Send test signal"],"ru":["Аналитика использования","Отчёты об ошибках","Отправить тестовый сигнал"],"es":["Análisis de uso","Informes de errores","Enviar señal de prueba"],"de":["Nutzungsanalyse","Absturzberichte","Testsignal senden"],"fr":["Statistiques d’utilisation","Rapports de plantage","Envoyer un signal de test"],"sv":["Användningsanalys","Kraschrapporter","Skicka testsignal"],"nb":["Bruksanalyse","Krasjrapporter","Send testsignal"],"da":["Brugsanalyse","Nedbrudsrapporter","Send testsignal"],"pl":["Analiza użycia","Raporty awarii","Wyślij sygnał testowy"],"uk":["Аналітика використання","Звіти про збої","Надіслати тестовий сигнал"]};
+const telemetryDescriptions={"en":["Share optional usage statistics with Google Firebase.","Send diagnostic reports to Google Firebase."],"ru":["Разрешить отправку статистики использования в Google Firebase.","Разрешить отправку диагностических отчётов в Google Firebase."],"es":["Compartir estadísticas opcionales de uso con Google Firebase.","Enviar informes de diagnóstico a Google Firebase."],"de":["Optionale Nutzungsstatistiken an Google Firebase senden.","Diagnoseberichte an Google Firebase senden."],"fr":["Partager des statistiques facultatives avec Google Firebase.","Envoyer des rapports de diagnostic à Google Firebase."],"sv":["Dela frivillig användningsstatistik med Google Firebase.","Skicka diagnostikrapporter till Google Firebase."],"nb":["Del valgfri bruksstatistikk med Google Firebase.","Send diagnoserapporter til Google Firebase."],"da":["Del frivillig brugsstatistik med Google Firebase.","Send diagnostikrapporter til Google Firebase."],"pl":["Udostępniaj opcjonalne statystyki Google Firebase.","Wysyłaj raporty diagnostyczne do Google Firebase."],"uk":["Дозволити надсилання статистики в Google Firebase.","Надсилати діагностичні звіти до Google Firebase."]};
 let telemetryState={available:false,analytics:false,crashes:false},telemetrySettingsBusy=false;
 function telemetryBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins?.TaflTelemetry:null}
 function telemetryRender(){
@@ -44,7 +45,7 @@ function telemetryRender(){
  const labels=telemetryCopy[lang]||telemetryCopy.en;
  root.hidden=!telemetryState.available;
  for(const [i,k] of ['analytics','crashes'].entries()){
-  $('telemetryLabel_'+k).textContent=labels[i];$('telemetryPref_'+k).checked=telemetryState[k]===true;$('telemetryPref_'+k).disabled=telemetrySettingsBusy;
+  $('telemetryLabel_'+k).textContent=labels[i];$('telemetryDescription_'+k).textContent=(telemetryDescriptions[lang]||telemetryDescriptions.en)[i];$('telemetryPref_'+k).checked=telemetryState[k]===true;$('telemetryPref_'+k).disabled=telemetrySettingsBusy;
  }
  $('telemetryTest').textContent=labels[2];
  $('telemetryTest').hidden=!telemetryState.test;
