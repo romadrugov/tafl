@@ -110,7 +110,7 @@ cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');
 cpSync('native/TaflOfflineGrant.java',javaDir+'/TaflOfflineGrant.java');
 // Telemetry is staged; no collection until a deliberate privacy/console rollout.
 const telemetry=JSON.parse(readFileSync('config/telemetry.json','utf8'));
-if(telemetry.collectionEnabled!==false)throw Error('Telemetry activation requires a separate reviewed release');
+if(telemetry.collectionEnabled!==false||telemetry.testCollectionEnabled!==true)throw Error('Telemetry production activation requires a separate reviewed release');
 if(telemetry.firebaseBom!=='35.3.0'||telemetry.crashlyticsPlugin!=='3.0.8')throw Error('Unexpected telemetry dependency pins');
 edit('android/build.gradle',s=>{
  if(s.includes('com.google.firebase:firebase-crashlytics-gradle:'))return s;
@@ -123,7 +123,7 @@ edit('android/app/build.gradle',s=>{
  if(!s.includes("apply plugin: 'com.google.firebase.crashlytics'"))s+="\napply plugin: 'com.google.firebase.crashlytics'\n";
  return s;
 });
-const telemetryMeta={firebase_analytics_collection_deactivated:'true',firebase_analytics_collection_enabled:'false',firebase_crashlytics_collection_enabled:'false',google_analytics_adid_collection_enabled:'false',google_analytics_default_allow_ad_personalization_signals:'false'};
+const telemetryMeta={firebase_analytics_collection_deactivated:'true',firebase_analytics_collection_enabled:'false',firebase_crashlytics_collection_enabled:'false',google_analytics_adid_collection_enabled:'false',google_analytics_default_allow_ad_personalization_signals:'false',google_analytics_default_allow_analytics_storage:'false',google_analytics_default_allow_ad_storage:'false',google_analytics_default_allow_ad_user_data:'false'};
 edit('android/app/src/main/AndroidManifest.xml',s=>{
  for(const [name,value] of Object.entries(telemetryMeta)){
   if(s.includes('android:name="'+name+'"'))throw Error('Duplicate telemetry metadata in generated manifest; regenerate android/');
@@ -131,7 +131,10 @@ edit('android/app/src/main/AndroidManifest.xml',s=>{
  }
  return s;
 });
-writeFileSync(javaDir+'/TaflTelemetry.java',readFileSync('native/TaflTelemetry.java','utf8').replace('__TAFL_TELEMETRY_ENABLED__','false'));
+// Override only the permanent Analytics deactivation in the isolated debug package.
+// Both collection preferences still default to false until explicitly enabled.
+edit('android/app/src/debug/AndroidManifest.xml',s=>s.replace('</application>','<meta-data android:name="firebase_analytics_collection_deactivated" android:value="false" tools:replace="android:value"/></application>').replace('tools:replace="android:label"/>','tools:replace="android:label"><meta-data android:name="firebase_analytics_collection_deactivated" android:value="false" tools:replace="android:value"/></application>'));
+writeFileSync(javaDir+'/TaflTelemetry.java',readFileSync('native/TaflTelemetry.java','utf8').replace('__TAFL_TELEMETRY_ENABLED__','false').replace('__TAFL_TELEMETRY_TEST_ENABLED__','true'));
 
 writeFileSync(javaDir+'/TaflAuthBrowser.java',`package com.taflclub;
 import android.content.Intent;

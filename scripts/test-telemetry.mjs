@@ -16,3 +16,13 @@ const manifest=read('android/app/src/main/AndroidManifest.xml');
 for(const [name,value] of [['firebase_analytics_collection_deactivated','true'],['firebase_crashlytics_collection_enabled','false'],['google_analytics_adid_collection_enabled','false']])assert.ok(manifest.includes('android:name="'+name+'" android:value="'+value+'"'));
 assert.match(read('android/app/build.gradle'),/firebase-crashlytics/);
 console.log('Telemetry event minimization, dedupe and disabled collection gates verified');
+
+assert.equal(JSON.parse(read('config/telemetry.json')).testCollectionEnabled,true);
+const native=read('android/app/src/main/java/com/taflclub/TaflTelemetry.java');
+assert.match(native,/TEST_COLLECTION_ENABLED=true/);
+assert.match(native,/getBoolean\("analytics",false\)/);
+assert.match(native,/getBoolean\("crashes",false\)/);
+assert.match(native,/com\.taflclub\.test/);
+assert.match(native,/setCrashlyticsCollectionEnabled\(false\)/);
+assert.match(native,/AD_PERSONALIZATION,FirebaseAnalytics.ConsentStatus.DENIED/);
+assert.match(read('android/app/src/debug/AndroidManifest.xml'),/firebase_analytics_collection_deactivated" android:value="false"/);

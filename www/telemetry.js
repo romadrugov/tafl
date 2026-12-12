@@ -34,3 +34,29 @@ window.addEventListener('error',ev=>{
  if(typeof ErrorEvent==='undefined'||!(ev instanceof ErrorEvent))return;
  try{const bridge=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins?.TaflTelemetry:null;if(bridge?.webError)Promise.resolve(bridge.webError()).catch(()=>{})}catch{}
 });
+
+// Separate optional consent; native preferences are the source of truth.
+const telemetryCopy={"en":["Usage analytics","Crash reports","Send test signal"],"ru":["Аналитика использования","Отчёты об ошибках","Отправить тестовый сигнал"],"es":["Análisis de uso","Informes de errores","Enviar señal de prueba"],"de":["Nutzungsanalyse","Absturzberichte","Testsignal senden"],"fr":["Statistiques d’utilisation","Rapports de plantage","Envoyer un signal de test"],"sv":["Användningsanalys","Kraschrapporter","Skicka testsignal"],"nb":["Bruksanalyse","Krasjrapporter","Send testsignal"],"da":["Brugsanalyse","Nedbrudsrapporter","Send testsignal"],"pl":["Analiza użycia","Raporty awarii","Wyślij sygnał testowy"],"uk":["Аналітика використання","Звіти про збої","Надіслати тестовий сигнал"]};
+let telemetryState={available:false,analytics:false,crashes:false},telemetrySettingsBusy=false;
+function telemetryBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins?.TaflTelemetry:null}
+function telemetryRender(){
+ const root=$('telemetrySettings');if(!root)return;
+ const labels=telemetryCopy[lang]||telemetryCopy.en;
+ root.hidden=!telemetryState.available;
+ for(const [i,k] of ['analytics','crashes'].entries()){
+  $('telemetryLabel_'+k).textContent=labels[i];$('telemetryPref_'+k).checked=telemetryState[k]===true;$('telemetryPref_'+k).disabled=telemetrySettingsBusy;
+ }
+ $('telemetryTest').textContent=labels[2];
+ $('telemetryTest').hidden=!telemetryState.test;
+ $('telemetryTest').disabled=telemetrySettingsBusy||!telemetryState.analytics&&!telemetryState.crashes;
+}
+async function initTelemetrySettings(){
+ const bridge=telemetryBridge();if(!bridge?.preferences)return;
+ const accept=s=>{if(s)telemetryState=s;telemetryRender()};
+ try{accept(await bridge.preferences())}catch{}
+ for(const k of ['analytics','crashes'])$('telemetryPref_'+k).onchange=async()=>{
+  if(telemetrySettingsBusy)return;const enabled=$('telemetryPref_'+k).checked;telemetrySettingsBusy=true;
+  try{accept(await bridge.setPreference({key:k,enabled}))}catch{}finally{telemetrySettingsBusy=false;telemetryRender()}
+ };
+ $('telemetryTest').onclick=async()=>{if(telemetrySettingsBusy)return;telemetrySettingsBusy=true;telemetryRender();try{accept(await bridge.testSignal())}catch{}finally{telemetrySettingsBusy=false;telemetryRender()}};
+}
