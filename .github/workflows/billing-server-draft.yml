@@ -57,7 +57,7 @@ jobs:
 
   android-billing:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,10 +75,23 @@ jobs:
           (set +o pipefail; yes | "$SDKMANAGER" --licenses >/dev/null)
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - run: npm install --no-audit --no-fund
+      - name: Validate game and UI regressions before integration
+        run: |
+          npm run generate:expanded
+          npm run test:expanded
+          python3 scripts/test-play-internal.py
+          python3 scripts/test-play-remove-ads.py
+          npm test
+          npm run test:families
+          npm run test:ai
+      - name: Locate browser for UI tests
+        run: |
+          if command -v google-chrome >/dev/null; then echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install chromium --with-deps; fi
+      - run: npm run screenshots
       - run: npm run android:prepare
       - run: node scripts/test-billing-client.mjs
       - run: node scripts/test-offline-grant.mjs
-      - name: Build debug with Maven Central fallback
+      - name: Build debug and unsigned release with Maven Central fallback
         run: |
           cd android
           chmod +x gradlew
@@ -109,7 +122,7 @@ jobs:
           set -o pipefail
           args=()
           for attempt in 1 2 3; do
-            if ./gradlew --no-daemon --max-workers=2 "${args[@]}" assembleDebug 2>&1 | tee /tmp/tafl-gradle.log; then
+            if ./gradlew --no-daemon --max-workers=2 "${args[@]}" assembleDebug assembleRelease bundleRelease 2>&1 | tee /tmp/tafl-gradle.log; then
               break
             fi
             if [ "$attempt" -eq 3 ] || ! grep -Eq '429|Too Many Requests' /tmp/tafl-gradle.log; then
