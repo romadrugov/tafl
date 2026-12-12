@@ -6,13 +6,16 @@ Target 0.22.0. Do not promote production automatically.
 - [ ] Run unsigned 0.21.10 preflight, then signed internal build only after success.
 - [ ] Device: fresh install/update from 0.21.9, offline and airplane mode, low-memory/background/rotation, phone/tablet portrait and landscape; verify progress/saves survive.
 - [ ] Review localization of full UI, tutorial, legal, system notifications and listing in all 10 locales; automated coverage is not native-language proofreading.
-- [ ] Two-device online QA: Google sign-in, guest merge, invites, reconnect, clocks, rematch, turn notification, sign-out/account deletion using a disposable account.
+- [x] Owner confirmed two-device online gameplay, including devices in different countries (December 12, 2026).
+- [ ] Remaining specific online edge cases not individually confirmed: Google sign-in, guest merge, reconnect, clocks, rematch, turn notification, sign-out/account deletion using a disposable account.
 - [ ] Device telemetry: no startup prompt, existing preferences unchanged, optional settings and revocation, QA-only signal absent on production. Default-off remains until legal basis/region handling and disclosure are reviewed. Verify production event stream, nonfatal/fatal/ANR (QA test only), streak reminder in local time/permissions, Play Review eligibility without forcing rating dialog.
 - [ ] Firebase/GA4 custom dimensions: family, game_mode, board_size, rated, difficulty, outcome. Separate test stream from production reporting. Review data sharing/retention.
 
 ## Play Console (owner actions)
 - [ ] App content: Data Safety based on actual Firebase, FCM, Supabase, AdMob, Billing, profile and deletion behavior; privacy link https://taflclub.com/privacy/ and account deletion https://taflclub.com/delete-account/.
-- [ ] Content rating, target audience and ads declarations, app access instructions, countries, support email; confirm production access requirements for this developer account.
+- [ ] Content rating, target audience and ads declarations, app access instructions, countries, support email.
+- [x] Owner confirmed personal developer account created after November 13, 2023; closed testing is required.
+- [ ] Start closed testing with at least 12 continuously opted-in real testers for 14 days; recruit 15–20 for buffer, collect real feedback, then apply for production access. Start independently of payment setup; keep live ads and paid products inactive until validated.
 - [ ] Store listings: title, short/full descriptions, feature graphic 1024x500, phone/tablet screenshots, app icon 512x512; validate localized listings. No fake ratings/download counts or premature payment claims.
 - [ ] Check Play pre-launch report and Android vitals; investigate material crashes, ANRs, security/accessibility findings.
 - [ ] Verify Play-installed version upgrade and release signing.

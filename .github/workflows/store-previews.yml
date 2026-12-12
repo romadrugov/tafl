@@ -1,0 +1,53 @@
+name: Google Play store previews
+on:
+  push:
+    branches: [release-prep-0.21.10]
+    paths: ['scripts/store-previews.mjs', 'store/listings.json', '.github/workflows/store-previews.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  previews:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Generate puzzle reserve
+        run: npm run generate:expanded
+      - name: Locate Chrome
+        run: |
+          if command -v google-chrome >/dev/null; then echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install chromium --with-deps; fi
+      - run: node scripts/store-previews.mjs
+      - name: Validate dimensions and color format
+        run: |
+          python -m pip install Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          p=Path('store-preview')
+          locales=[d for d in p.iterdir() if d.is_dir()]
+          assert len(locales)==10
+          for d in locales:
+              for glob,size,count in [('phone/*.png',(1080,1920),6),('tablet/*.png',(2560,1600),2),('feature-graphic.png',(1024,500),1)]:
+                  files=list(d.glob(glob)); assert len(files)==count, (d,glob,files)
+                  for f in files:
+                      with Image.open(f) as im:
+                          assert im.size==size,(f,im.size)
+                          rgb=im.convert('RGB')
+                      rgb.save(f,optimize=True)
+          f=p/'icon-512.png'
+          with Image.open(f) as im:
+              assert im.size==(512,512)
+              rgba=im.convert('RGBA')
+          rgba.save(f,optimize=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TAFL-Play-store-previews
+          path: store-preview/
+          if-no-files-found: error
+          retention-days: 30
