@@ -9,6 +9,7 @@ import org.json.JSONObject;
 final class TaflBillingServer {
  private static final String URL="https://nzwzqodtaizvdvrafdul.supabase.co/functions/v1/tafl-billing";
  private static final String API_KEY="sb_publishable_pFWzlqMccClxqMzHUMr99Q_TU514c0k";
+ static final class HttpError extends IOException { final int status; HttpError(int status){super("billing_unavailable");this.status=status;} }
  static JSONObject request(String access,String action,String token) throws Exception{
   if(access==null||access.length()>8192||!access.matches("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"))throw new IOException("session");
   if(!("status".equals(action)||"binding".equals(action)||"verify".equals(action)))throw new IOException("action");
@@ -20,7 +21,7 @@ final class TaflBillingServer {
    c.setRequestMethod("POST");c.setRequestProperty("Authorization","Bearer "+access);c.setRequestProperty("apikey",API_KEY);c.setRequestProperty("Content-Type","application/json");c.setDoOutput(true);
    byte[] data=payload.toString().getBytes(StandardCharsets.UTF_8);c.setFixedLengthStreamingMode(data.length);
    try(OutputStream out=c.getOutputStream()){out.write(data);}
-   if(c.getResponseCode()!=200)throw new IOException("billing_unavailable");
+   int status=c.getResponseCode();if(status!=200)throw new HttpError(status);
    ByteArrayOutputStream result=new ByteArrayOutputStream();
    try(InputStream in=c.getInputStream()){byte[] buffer=new byte[1024];int n;while((n=in.read(buffer))!=-1){if(result.size()+n>16384)throw new IOException("response");result.write(buffer,0,n);}}
    return new JSONObject(result.toString("UTF-8"));

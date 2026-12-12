@@ -22,6 +22,17 @@ public class TaflBilling extends Plugin {
  private boolean serverChecking=false;
  private boolean serverRetry=false;
  private boolean serverReady=false;
+ private boolean serverAuthRequired=false,serverForeground=true;
+ private int serverFailures=0;
+ private final android.os.Handler retryHandler=new android.os.Handler(android.os.Looper.getMainLooper());
+ private final Runnable retryServer=()->syncServer();
+ private void cancelServerRetry(){retryHandler.removeCallbacks(retryServer);}
+ private void scheduleServerRetry(){
+  cancelServerRetry();
+  if(!SERVER_MODE||destroyed||!serverForeground||serverAccess.isEmpty()||serverAuthRequired)return;
+  int delay=Math.min(300000,5000*(1<<Math.min(serverFailures,6)));
+  retryHandler.postDelayed(retryServer,delay);
+ }
  private final LinkedHashSet<String> serverTokens=new LinkedHashSet<>();
  private static final String PREFS="tafl_play_purchase_v1";
  private BillingClient client;
@@ -65,33 +76,46 @@ public class TaflBilling extends Plugin {
   if(subject.isEmpty()){subject="";access="";}
   if(!subject.equals(serverSubject)){
    serverEpoch++;serverOwned=false;serverReady=false;serverBinding="";serverTokens.clear();serverRetry=false;
-   serverSubject=subject;serverAccess=access;publish();
-  }else serverAccess=access;
+   serverSubject=subject;serverAccess=access;serverFailures=0;serverAuthRequired=false;cancelServerRetry();publish();
+  }else if(!access.equals(serverAccess)){serverAccess=access;serverAuthRequired=false;serverFailures=0;cancelServerRetry();}
   if(!access.isEmpty())syncServer();
  }
  private void syncServer(){
-  if(!SERVER_MODE||destroyed||serverAccess.isEmpty())return;
+  if(!SERVER_MODE||destroyed||!serverForeground||serverAccess.isEmpty()||serverAuthRequired)return;
+  cancelServerRetry();
   if(serverChecking){serverRetry=true;return;}
   serverChecking=true;serverRetry=false;
   final int epoch=serverEpoch;final String access=serverAccess;
   final String priorBinding=serverBinding;
   final ArrayList<String> tokens=new ArrayList<>(serverTokens);
   serverExecutor.execute(()->{
-   String binding=priorBinding;Boolean owned=null;boolean ok=false;
+   String binding=priorBinding;Boolean owned=null;boolean ok=false,authError=false;
+   ArrayList<String> completed=new ArrayList<>();
    try{
     if(binding.isEmpty())binding=TaflBillingServer.request(access,"binding",null).optString("accountBinding");
     if(!binding.matches("[0-9a-f]{64}"))throw new IllegalStateException("binding");
-    for(String token:tokens)TaflBillingServer.request(access,"verify",token);
+    for(String token:tokens){
+     JSONObject verdict=TaflBillingServer.request(access,"verify",token);
+     String state=verdict.optString("state");
+     if("active".equals(state)||"revoked".equals(state)||"denied".equals(state)||"legacy".equals(state))completed.add(token);
+    }
     JSONObject state=TaflBillingServer.request(access,"status",null);
     if(!(state.opt("owned") instanceof Boolean))throw new IllegalStateException("state");
     owned=state.getBoolean("owned");ok=true;
-   }catch(Exception ignored){}
-   final String confirmedBinding=binding;final Boolean confirmedOwned=owned;final boolean success=ok;
+   }catch(TaflBillingServer.HttpError e){authError=e.status==401;}catch(Exception ignored){}
+   final String confirmedBinding=binding;final Boolean confirmedOwned=owned;final boolean success=ok,expired=authError;
    getActivity().runOnUiThread(()->{
     if(destroyed)return;serverChecking=false;
     if(epoch==serverEpoch){
-     if(success){boolean first=serverBinding.isEmpty();serverBinding=confirmedBinding;serverReady=true;serverOwned=Boolean.TRUE.equals(confirmedOwned);serverTokens.removeAll(tokens);publish();if(first)refreshInternal(null,false);}
-     else{serverReady=false;publish();}
+     if(success){
+      boolean first=serverBinding.isEmpty();serverBinding=confirmedBinding;serverReady=true;serverAuthRequired=false;serverFailures=0;
+      serverOwned=Boolean.TRUE.equals(confirmedOwned);serverTokens.removeAll(completed);
+      if(serverOwned)status="owned";publish();if(first)refreshInternal(null,false);
+      if(!serverTokens.isEmpty())scheduleServerRetry();
+     }else{
+      serverReady=false;serverFailures=Math.min(7,serverFailures+1);
+      serverAuthRequired=expired&&access.equals(serverAccess);publish();scheduleServerRetry();
+     }
     }
     // Retry once when a session or receipt changed during the previous request.
     if(serverRetry||epoch!=serverEpoch)syncServer();
@@ -106,7 +130,7 @@ public class TaflBilling extends Plugin {
  private void remember(Purchase p){prefs(getActivity()).edit().putString("receipt",p.getOriginalJson()).putString("signature",p.getSignature()).apply();}
  private void clear(){prefs(getActivity()).edit().clear().apply();}
  private JSObject state(){
-  JSObject s=new JSObject();s.put("owned",owns(getActivity()));s.put("available",configured()&&details!=null&&offer!=null&&(!SERVER_MODE||serverReady));s.put("price",offer==null?"":offer.getFormattedPrice());s.put("busy",busy);s.put("status",status);s.put("serverMode",SERVER_MODE);return s;
+  JSObject s=new JSObject();s.put("owned",owns(getActivity()));s.put("available",configured()&&details!=null&&offer!=null&&(!SERVER_MODE||serverReady));s.put("price",offer==null?"":offer.getFormattedPrice());s.put("busy",busy);s.put("status",status);s.put("serverMode",SERVER_MODE);s.put("serverAuthRequired",SERVER_MODE&&serverAuthRequired);return s;
  }
  private void publish(){if(!destroyed)notifyListeners("billingState",state());}
  private void finish(String value){status=value;refreshing=false;connecting=false;JSObject s=state();for(PluginCall c:waiting)c.resolve(s);waiting.clear();publish();}
@@ -171,6 +195,7 @@ public class TaflBilling extends Plugin {
    if(result.getResponseCode()==BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED)refreshInternal(null,true);
   }catch(Exception e){busy=false;status="error";call.resolve(state());publish();}
  });}
- @Override protected void handleOnResume(){if(!busy)refreshInternal(null,false);if(SERVER_MODE)syncServer();}
- @Override protected void handleOnDestroy(){destroyed=true;serverEpoch++;serverOwned=false;serverAccess="";serverTokens.clear();serverExecutor.shutdownNow();if(client!=null)client.endConnection();waiting.clear();}
+ @Override protected void handleOnResume(){serverForeground=true;if(!busy)refreshInternal(null,false);if(SERVER_MODE)syncServer();}
+ @Override protected void handleOnPause(){serverForeground=false;cancelServerRetry();}
+ @Override protected void handleOnDestroy(){destroyed=true;cancelServerRetry();serverEpoch++;serverOwned=false;serverAccess="";serverTokens.clear();serverExecutor.shutdownNow();if(client!=null)client.endConnection();waiting.clear();}
 }

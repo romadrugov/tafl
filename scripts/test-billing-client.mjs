@@ -15,3 +15,11 @@ assert.match(transport,/tafl-billing"/);
 assert.match(read('www/online.js'),/billingSessionChanged\(\)/);
 assert.match(read('www/account.js'),/billingSessionChanged\(\)/);
 console.log('Staged Android billing wiring checks passed; device behavior still requires QA.');
+
+assert.match(source,/serverAuthRequired=expired&&access.equals\(serverAccess\)/);
+assert.match(source,/cancelServerRetry\(\);serverEpoch\+\+/);
+assert.match(source,/handleOnPause\(\)\{serverForeground=false;cancelServerRetry\(\);\}/);
+assert.match(source,/serverTokens.removeAll\(completed\)/);
+assert.match(read('www/ads.js'),/window.addEventListener\('online',\(\)=>billingRecover\(\)\)/);
+assert.match(read('www/ads.js'),/if\(!current\?\.access_token\|\|!current.refresh_token\)return/);
+assert.match(transport,/throw new HttpError\(status\)/);

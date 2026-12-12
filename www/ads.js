@@ -140,20 +140,41 @@ function adsInitConsent(bridge){
 
 const billingWords={"Remove ads":{"ru":"Убрать рекламу","es":"Quitar anuncios"},"Ads removed":{"ru":"Реклама отключена","es":"Sin anuncios"},"Restore purchases":{"ru":"Восстановить покупки","es":"Restaurar compras"},"One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.":{"ru":"Разовая покупка. Без баннеров и видеорекламы, бесплатная отмена хода и одна рейтинговая подсказка за задачу.","es":"Compra única. Sin banners ni videos, deshacer gratis y una pista con puntuación por problema."},"Purchase unavailable":{"ru":"Покупка недоступна","es":"Compra no disponible"},"Payment pending":{"ru":"Ожидается оплата","es":"Pago pendiente"},"No purchase found":{"ru":"Покупка не найдена","es":"No se encontró ninguna compra"},"Purchase restored":{"ru":"Покупка восстановлена","es":"Compra restaurada"}};
 let billingOwned=false,billingPrice='',billingReady=false,billingPending=false,billingMessage='';
-let billingServerMode=false,billingServerSessionSent=null;
+let billingServerMode=false,billingServerSessionSent=null,billingRecovery=null,billingLastAuthAttempt=0,billingInitialized=false;
+async function billingRecover(force=false){
+ if(!billingServerMode||navigator.onLine===false||document.hidden||accountBusy||accountDeleting||accountResetting||billingRecovery)return;
+ const current=onlineSession||onlineStored();
+ if(!current?.access_token||!current.refresh_token)return; // never create an account merely on reconnect
+ const needsAuth=force||!Number.isFinite(current.expires_at)||current.expires_at<=Date.now()/1000+90;
+ if(needsAuth&&Date.now()-billingLastAuthAttempt<30000)return;
+ if(needsAuth)billingLastAuthAttempt=Date.now();
+ billingRecovery=(async()=>{
+  try{
+   if(needsAuth){
+    const refreshed=await onlineAuth(force);
+    const latest=onlineSession||onlineStored();
+    if(accountBusy||accountDeleting||accountResetting||latest?.access_token!==refreshed?.access_token)return;
+   }
+   billingSessionChanged();
+   const bridge=billingBridge();
+   if(bridge?.serverRefresh)await bridge.serverRefresh();
+  }catch{}
+ })();
+ try{await billingRecovery}finally{billingRecovery=null}
+}
 function billingSessionChanged(){
  if(!billingServerMode)return;
  const bridge=billingBridge(),session=onlineSession||onlineStored();
  const token=typeof session?.access_token==='string'?session.access_token:'';
  if(!bridge?.setServerSession||token===billingServerSessionSent)return;
  billingServerSessionSent=token;
- Promise.resolve(bridge.setServerSession({accessToken:token})).then(billingAccept).catch(()=>{if(billingServerSessionSent===token)billingServerSessionSent=null});
+ Promise.resolve(bridge.setServerSession({accessToken:token})).then(state=>{if(billingServerSessionSent===token)billingAccept(state)}).catch(()=>{if(billingServerSessionSent===token)billingServerSessionSent=null});
 }
 
 function billingWord(k){return billingWords[k]?.[lang]||previewText(k)}
 function billingBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflBilling:null}
 function billingRender(){const b=$('settingsRemoveAds');if(!b)return;b.hidden=!billingBridge();b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=billingOwned?'✓':billingPrice}
-function billingAccept(state){if(!state)return;billingServerMode=state.serverMode===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();billingSessionChanged();if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
+function billingAccept(state){if(!state)return;billingServerMode=state.serverMode===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();billingSessionChanged();if(state.serverAuthRequired===true)billingRecover(true);if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
 function billingDialog(){
  const bridge=billingBridge();if(!bridge||billingPending)return;const buttons=[];
  if(!billingOwned&&billingReady&&billingPrice)buttons.push([billingWord('Remove ads')+' · '+billingPrice,'primary',async()=>{billingPending=true;billingRender();closeAction();try{billingAccept(await bridge.buy())}catch{billingPending=false;billingMessage='error';billingRender()}}]);
@@ -162,4 +183,4 @@ function billingDialog(){
  const desc=billingWord('One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.')+(messages[billingMessage]?'\n\n'+billingWord(messages[billingMessage]):!billingOwned&&!billingReady?'\n\n'+billingWord('Purchase unavailable'):'');
  showAction(billingWord(billingOwned?'Ads removed':'Remove ads'),desc,buttons);$('actionModal').classList.add('billingDialog');$('closeAction').hidden=true;
 }
-function billingInit(){const bridge=billingBridge();if(!bridge)return;const b=$('settingsRemoveAds');if(b)b.onclick=()=>{billingDialog();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}
+function billingInit(){const bridge=billingBridge();if(!bridge||billingInitialized)return;billingInitialized=true;window.addEventListener('online',()=>billingRecover());document.addEventListener('visibilitychange',()=>{if(!document.hidden)billingRecover()});const b=$('settingsRemoveAds');if(b)b.onclick=()=>{billingDialog();billingRecover();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}
