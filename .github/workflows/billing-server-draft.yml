@@ -17,3 +17,34 @@ jobs:
         with:
           node-version: '22'
       - run: node --test server/billing/verify.test.mjs
+
+  ledger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: billing_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d billing_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate ledger in disposable PostgreSQL
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-only-password
+          PGDATABASE: billing_ci
+        run: |
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/ci-bootstrap.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/ledger.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/ledger.test.sql

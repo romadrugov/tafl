@@ -19,3 +19,6 @@ References:
 - https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2
 - https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.products/acknowledge
 - https://supabase.com/docs/guides/functions/auth
+
+## Private ledger draft
+SQL is tested only in disposable PostgreSQL CI. No hosted migration applied. Immutable ownership and test flag; monotonic states; separate test grants; multiple active tokens OR-ed. Revocation is terminal for that token (manual recovery needed if Google corrects an erroneous terminal state). No app role has access. Cascade on account deletion is the proposed draft policy, pending review of recovery and legal retention. No raw token persistence yet; encrypted token storage, dedicated backend role, durable lock adapter, authenticated endpoint and real Google credentials remain integration gates. Do not run ci-bootstrap.sql on Supabase.

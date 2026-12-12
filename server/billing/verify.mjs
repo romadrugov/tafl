@@ -77,11 +77,11 @@ export async function verifyPurchase({ userId, bindingSecret, token, play, store
   const expected = accountBinding(userId,bindingSecret);
   const hash = tokenDigest(token);
   return store.withTokenLock(hash,async()=>{
-    const inspect = async()=>classify(await play.get(token),expected,{allowTest});
+    const inspect = async()=>{ const purchase=await play.get(token); return {...classify(purchase,expected,{allowTest}),isTest:Boolean(purchase?.testPurchaseContext)}; };
     let verdict = await inspect();
     const persist = async(v)=>{
       if (["active","verified_unacknowledged","revoked","pending"].includes(v.state)) {
-        await store.record({tokenHash:hash,userId,productId:PRODUCT,state:v.state});
+        await store.record({tokenHash:hash,userId,productId:PRODUCT,isTest:v.isTest,state:v.state});
       }
     };
     await persist(verdict);

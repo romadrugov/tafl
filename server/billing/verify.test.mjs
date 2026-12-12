@@ -44,3 +44,10 @@ test("fixed package and SKU; URLs encode token and never log it",async()=>{
  ["https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.taflclub/purchases/productsv2/tokens/a%2Fb%3Fc","GET"],
  ["https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.taflclub/purchases/products/remove_ads/tokens/a%2Fb%3Fc:acknowledge","POST"]]);
 });
+
+test("test receipts are explicitly marked in the ledger",async()=>{
+ const f=fixture();const purchase=make();purchase.testPurchaseContext={fopType:"TEST"};
+ f.play.get=async()=>purchase;
+ const result=await verifyPurchase({userId,bindingSecret,token:"test-token",...f,allowTest:true});
+ assert.equal(result.owned,true);assert.equal(f.records[0].isTest,true);
+});
