@@ -32,16 +32,16 @@ export function makeSupabaseAuthenticator({projectUrl,publishableKey,liveSession
     let claims;try{claims=JSON.parse(Buffer.from(header.slice(7).split(".")[1],"base64url").toString("utf8"));}catch{throw new RequestError(401,"unauthorized");}
     if(!uuid.test(user.id||"")||claims.sub!==user.id||!uuid.test(claims.session_id||"")||!Number.isFinite(claims.exp)||claims.exp<=Date.now()/1000||claims.role!=="authenticated")throw new RequestError(401,"unauthorized");
     if(!(await liveSession(user.id,claims.session_id)))throw new RequestError(401,"unauthorized");
-    return {userId:user.id};
+    return {userId:user.id,sessionId:claims.session_id};
   };
 }
 // Auth, rate limiting and test eligibility are server-injected, never client supplied.
-export function makeHandler({authenticate,consumeQuota,bindingSecret,play,storeFor,hasEntitlement,allowTestFor=async()=>false}){
+export function makeHandler({authenticate,consumeQuota,bindingSecret,play,storeFor,hasEntitlement,allowTestFor=async()=>false,offlineGrantFor=null}){
   for(const fn of [authenticate,consumeQuota,storeFor,hasEntitlement,allowTestFor])if(typeof fn!=="function")throw Error("missing backend adapter");
   return async(req)=>{
     try{
       if(req.method!=="POST")throw new RequestError(405,"method_not_allowed");
-      const {userId}=await authenticate(req);
+      const {userId,sessionId}=await authenticate(req);
       if(!uuid.test(userId||""))throw new RequestError(401,"unauthorized");
       const body=await readJson(req);
       const action=body.action;
@@ -52,7 +52,12 @@ export function makeHandler({authenticate,consumeQuota,bindingSecret,play,storeF
       if(action==="binding")return reply(200,{accountBinding:accountBinding(userId,bindingSecret)});
       const allowTest=Boolean(await allowTestFor(userId));
       const owned=async()=>Boolean(await hasEntitlement(userId,false))||(allowTest&&Boolean(await hasEntitlement(userId,true)));
-      if(action==="status")return reply(200,{owned:await owned()});
+      if(action==="status"){
+        const production=Boolean(await hasEntitlement(userId,false));
+        const isOwned=production||(allowTest&&Boolean(await hasEntitlement(userId,true)));
+        const offlineGrant=production&&offlineGrantFor?await offlineGrantFor(userId,sessionId):null;
+        return reply(200,{owned:isOwned,...(offlineGrant?{offlineGrant}:{})});
+      }
       try{tokenDigest(body.purchaseToken);}catch{throw new RequestError(400,"invalid_token");}
       const verdict=await verifyPurchase({userId,bindingSecret,token:body.purchaseToken,play,store:storeFor(body.purchaseToken,userId),allowTest});
       // Effective entitlement is computed from all valid receipts, not the last checked token.

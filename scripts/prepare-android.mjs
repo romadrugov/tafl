@@ -91,8 +91,11 @@ public class MainActivity extends BridgeActivity {
 cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
 const billing=JSON.parse(readFileSync('config/billing.json','utf8'));
 if(billing.productId!=='remove_ads'||!/^[A-Za-z0-9+/=]*$/.test(billing.publicKey))throw Error('Invalid Play Billing config');
-writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)));
+writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)).replace('__TAFL_OFFLINE_PUBLIC_KEY__',billing.offlinePublicKey||''));
+if(billing.offlinePublicKey&&!/^[A-Za-z0-9+/=]+$/.test(billing.offlinePublicKey))throw Error('Invalid offline signing public key');
+if(billing.serverEnabled===true&&!billing.offlinePublicKey)throw Error('Server mode requires offline signing public key');
 cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');
+cpSync('native/TaflOfflineGrant.java',javaDir+'/TaflOfflineGrant.java');
 writeFileSync(javaDir+'/TaflAuthBrowser.java',`package com.taflclub;
 import android.content.Intent;
 import android.net.Uri;

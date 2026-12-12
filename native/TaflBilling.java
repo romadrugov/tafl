@@ -15,7 +15,37 @@ public class TaflBilling extends Plugin {
  private static final String PUBLIC_KEY="__TAFL_PLAY_PUBLIC_KEY__";
  // Disabled in committed configuration until server and device QA pass.
  private static final boolean SERVER_MODE=__TAFL_SERVER_BILLING_ENABLED__;
+ private static final String OFFLINE_PUBLIC_KEY="__TAFL_OFFLINE_PUBLIC_KEY__";
+ private static final String GRANT_PREFS="tafl_billing_offline_v1";
  private static volatile boolean serverOwned=false;
+ private static volatile long serverOwnedWallUntil=0,serverOwnedElapsedUntil=0;
+ private String serverSessionId="";
+ private final Runnable expireGrant=()->publish();
+ private void resetGrant(){
+  serverOwned=false;serverOwnedWallUntil=0;serverOwnedElapsedUntil=0;retryHandler.removeCallbacks(expireGrant);
+ }
+ private SharedPreferences grantPrefs(){return getActivity().getSharedPreferences(GRANT_PREFS,Context.MODE_PRIVATE);}
+ private void applyGrant(String grant,boolean onlineOwned){
+  resetGrant();
+  long now=System.currentTimeMillis()/1000L;
+  long expiry=TaflOfflineGrant.expiry(grant,OFFLINE_PUBLIC_KEY,serverSubject,serverSessionId,now);
+  if(onlineOwned||expiry>now){
+   // Unsigned online/test grants are memory-only and short-lived.
+   long end=expiry>now?expiry:now+900;
+   serverOwnedWallUntil=end*1000L;serverOwnedElapsedUntil=android.os.SystemClock.elapsedRealtime()+(end-now)*1000L;
+   serverOwned=true;
+   retryHandler.postDelayed(expireGrant,(end-now)*1000L+100L);
+  }
+ }
+ private void restoreOffline(){
+  SharedPreferences p=grantPrefs();String grant=p.getString("grant","");
+  long now=System.currentTimeMillis()/1000L;
+  long lastWall=p.getLong("last_wall",0);
+  if(now+60<lastWall){p.edit().clear().apply();return;}
+  applyGrant(grant,false);
+  if(!serverOwned)p.edit().clear().apply();
+ }
+
  private final java.util.concurrent.ExecutorService serverExecutor=java.util.concurrent.Executors.newSingleThreadExecutor();
  private String serverAccess="",serverSubject="",serverBinding="";
  private int serverEpoch=0;
@@ -58,7 +88,7 @@ public class TaflBilling extends Plugin {
  private static boolean localOwns(Context context){
   try{SharedPreferences p=prefs(context);Purchase receipt=new Purchase(p.getString("receipt",""),p.getString("signature",""));return verified(context,receipt)&&bindingOf(receipt).isEmpty();}catch(Exception e){return false;}
  }
- public static boolean owns(Context context){return localOwns(context)||(SERVER_MODE&&serverOwned);}
+ public static boolean owns(Context context){return localOwns(context)||(SERVER_MODE&&serverOwned&&System.currentTimeMillis()<serverOwnedWallUntil&&android.os.SystemClock.elapsedRealtime()<serverOwnedElapsedUntil);}
  private boolean acceptPurchase(Purchase p){
   if(!verified(getActivity(),p))return false;
   String binding=bindingOf(p);
@@ -67,16 +97,20 @@ public class TaflBilling extends Plugin {
   if(SERVER_MODE&&binding.equals(serverBinding)){serverTokens.add(p.getPurchaseToken());syncServer();}
   return false;
  }
- private String subjectOf(String access){
-  try{String[] parts=access.split("\\.");if(parts.length!=3)return "";String s=new JSONObject(new String(Base64.decode(parts[1],Base64.URL_SAFE|Base64.NO_WRAP|Base64.NO_PADDING),java.nio.charset.StandardCharsets.UTF_8)).optString("sub");return s.matches("[0-9a-fA-F-]{36}")?s:"";}catch(Exception e){return "";}
+ private String claimOf(String access,String claim){
+  try{String[] parts=access.split("\\.");if(parts.length!=3)return "";String s=new JSONObject(new String(Base64.decode(parts[1],Base64.URL_SAFE|Base64.NO_WRAP|Base64.NO_PADDING),java.nio.charset.StandardCharsets.UTF_8)).optString(claim);return s.matches(TaflOfflineGrant.UUID)?s:"";}catch(Exception e){return "";}
  }
  private void updateServerSession(String access){
   if(!SERVER_MODE)return;
-  String subject=subjectOf(access);
-  if(subject.isEmpty()){subject="";access="";}
-  if(!subject.equals(serverSubject)){
-   serverEpoch++;serverOwned=false;serverReady=false;serverBinding="";serverTokens.clear();serverRetry=false;
-   serverSubject=subject;serverAccess=access;serverFailures=0;serverAuthRequired=false;cancelServerRetry();publish();
+  String subject=claimOf(access,"sub"),session=claimOf(access,"session_id");
+  if(subject.isEmpty()||session.isEmpty()){subject="";session="";access="";}
+  if(!subject.equals(serverSubject)||!session.equals(serverSessionId)){
+   boolean initial=serverSubject.isEmpty()&&serverSessionId.isEmpty()&&!subject.isEmpty();
+   serverEpoch++;resetGrant();serverReady=false;serverBinding="";serverTokens.clear();serverRetry=false;
+   if(!initial)grantPrefs().edit().clear().apply();
+   serverSubject=subject;serverSessionId=session;serverAccess=access;serverFailures=0;serverAuthRequired=false;cancelServerRetry();
+   if(initial)restoreOffline();
+   publish();
   }else if(!access.equals(serverAccess)){serverAccess=access;serverAuthRequired=false;serverFailures=0;cancelServerRetry();}
   if(!access.isEmpty())syncServer();
  }
@@ -89,7 +123,7 @@ public class TaflBilling extends Plugin {
   final String priorBinding=serverBinding;
   final ArrayList<String> tokens=new ArrayList<>(serverTokens);
   serverExecutor.execute(()->{
-   String binding=priorBinding;Boolean owned=null;boolean ok=false,authError=false;
+   String binding=priorBinding,grant="";Boolean owned=null;boolean ok=false,authError=false;
    ArrayList<String> completed=new ArrayList<>();
    try{
     if(binding.isEmpty())binding=TaflBillingServer.request(access,"binding",null).optString("accountBinding");
@@ -101,20 +135,25 @@ public class TaflBilling extends Plugin {
     }
     JSONObject state=TaflBillingServer.request(access,"status",null);
     if(!(state.opt("owned") instanceof Boolean))throw new IllegalStateException("state");
-    owned=state.getBoolean("owned");ok=true;
+    owned=state.getBoolean("owned");grant=state.optString("offlineGrant","");ok=true;
    }catch(TaflBillingServer.HttpError e){authError=e.status==401;}catch(Exception ignored){}
-   final String confirmedBinding=binding;final Boolean confirmedOwned=owned;final boolean success=ok,expired=authError;
+   final String confirmedBinding=binding,confirmedGrant=grant;final Boolean confirmedOwned=owned;final boolean success=ok,expired=authError;
    getActivity().runOnUiThread(()->{
     if(destroyed)return;serverChecking=false;
     if(epoch==serverEpoch){
      if(success){
       boolean first=serverBinding.isEmpty();serverBinding=confirmedBinding;serverReady=true;serverAuthRequired=false;serverFailures=0;
-      serverOwned=Boolean.TRUE.equals(confirmedOwned);serverTokens.removeAll(completed);
-      if(serverOwned)status="owned";publish();if(first)refreshInternal(null,false);
+      boolean grantOwned=Boolean.TRUE.equals(confirmedOwned);
+      long now=System.currentTimeMillis()/1000L;
+      long signedExpiry=TaflOfflineGrant.expiry(confirmedGrant,OFFLINE_PUBLIC_KEY,serverSubject,serverSessionId,now);
+      if(grantOwned&&signedExpiry>now)grantPrefs().edit().putString("grant",confirmedGrant).putLong("last_wall",now).apply();
+      else grantPrefs().edit().clear().apply();
+      applyGrant(grantOwned?confirmedGrant:"",grantOwned);serverTokens.removeAll(completed);
+      if(owns(getActivity()))status="owned";publish();if(first)refreshInternal(null,false);
       if(!serverTokens.isEmpty())scheduleServerRetry();
      }else{
       serverReady=false;serverFailures=Math.min(7,serverFailures+1);
-      serverAuthRequired=expired&&access.equals(serverAccess);publish();scheduleServerRetry();
+      serverAuthRequired=expired&&access.equals(serverAccess);if(serverAuthRequired){resetGrant();grantPrefs().edit().clear().apply();}publish();scheduleServerRetry();
      }
     }
     // Retry once when a session or receipt changed during the previous request.
@@ -195,7 +234,7 @@ public class TaflBilling extends Plugin {
    if(result.getResponseCode()==BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED)refreshInternal(null,true);
   }catch(Exception e){busy=false;status="error";call.resolve(state());publish();}
  });}
- @Override protected void handleOnResume(){serverForeground=true;if(!busy)refreshInternal(null,false);if(SERVER_MODE)syncServer();}
+ @Override protected void handleOnResume(){serverForeground=true;if(SERVER_MODE)publish();if(!busy)refreshInternal(null,false);if(SERVER_MODE)syncServer();}
  @Override protected void handleOnPause(){serverForeground=false;cancelServerRetry();}
- @Override protected void handleOnDestroy(){destroyed=true;cancelServerRetry();serverEpoch++;serverOwned=false;serverAccess="";serverTokens.clear();serverExecutor.shutdownNow();if(client!=null)client.endConnection();waiting.clear();}
+ @Override protected void handleOnDestroy(){destroyed=true;cancelServerRetry();serverEpoch++;resetGrant();serverAccess="";serverTokens.clear();serverExecutor.shutdownNow();if(client!=null)client.endConnection();waiting.clear();}
 }

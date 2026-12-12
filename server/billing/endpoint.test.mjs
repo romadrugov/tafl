@@ -41,11 +41,18 @@ test("auth checks validated user and live session",async()=>{
  let live=true;
  const auth=makeSupabaseAuthenticator({projectUrl:"https://nzwzqodtaizvdvrafdul.supabase.co",publishableKey:"fixture",liveSession:async(u,s)=>live&&u===user&&s===other,fetchImpl:async()=>Response.json({id:user})});
  const req=new Request("https://example.invalid",{headers:{Authorization:jwt}});
- assert.deepEqual(await auth(req),{userId:user});live=false;await assert.rejects(auth(req),e=>e.status===401);
+ assert.deepEqual(await auth(req),{userId:user,sessionId:other});live=false;await assert.rejects(auth(req),e=>e.status===401);
 });
 test("session store writes only encrypted token; always unlocks",async()=>{
  const events=[],vault=createVault(key);
  const s=makeStore({token,userId:user,vault,checkout:async()=>({query:async(q,p)=>{events.push([q,p]);return {rows:[{ok:true}]};},release:async(opts)=>events.push(["release",opts])})});
  await s.withTokenLock(tokenDigest(token),()=>s.record({tokenHash:tokenDigest(token),userId:user,productId:"remove_ads",isTest:false,state:"active"}));
  assert.equal(events.length,4);assert.ok(!JSON.stringify(events).includes(token));assert.equal(vault.open(events[1][1][5],tokenDigest(token),user),token);assert.deepEqual(events[3],["release",{destroy:false}]);
+});
+
+test("offline assertions only for production entitlement, not test purchases or unowned accounts",async()=>{
+ const options={authenticate:async()=>({userId:user,sessionId:other}),offlineGrantFor:async(u,s)=>{assert.equal(u,user);assert.equal(s,other);return "signed-fixture";}};
+ assert.deepEqual(await (await fixture(options).handler(request({action:"status"}))).json(),{owned:true,offlineGrant:"signed-fixture"});
+ assert.deepEqual(await (await fixture({...options,hasEntitlement:async(_,t)=>t,allowTestFor:async()=>true}).handler(request({action:"status"}))).json(),{owned:true});
+ assert.deepEqual(await (await fixture({...options,hasEntitlement:async()=>false}).handler(request({action:"status"}))).json(),{owned:false});
 });

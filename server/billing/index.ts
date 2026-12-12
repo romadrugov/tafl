@@ -6,6 +6,7 @@ import {createVault} from "./vault.mjs";
 import {makeStore} from "./store.mjs";
 import {makeHandler,makeSupabaseAuthenticator} from "./endpoint.mjs";
 import {makeGoogleTokenProvider,parseVerifierCredential} from "./google-auth.mjs";
+import {makeOfflineSigner} from "./offline-grant.mjs";
 
 const unavailable=()=>Response.json({error:"billing_not_enabled"},{status:503,headers:{"Cache-Control":"no-store"}});
 let handler: ((req:Request)=>Promise<Response>)|null=null;
@@ -23,12 +24,18 @@ function initialize(){
  });
  const vault=createVault(env("TAFL_BILLING_VAULT_KEY"));
  const play=makePlayClient({accessToken:makeGoogleTokenProvider(parseVerifierCredential(env("TAFL_BILLING_GOOGLE_CREDENTIALS")))});
+ const signingPem=Deno.env.get("TAFL_BILLING_OFFLINE_PRIVATE_KEY");
+ const offlineSigner=signingPem?makeOfflineSigner(signingPem):null;
  const testUsers=new Set((Deno.env.get("TAFL_BILLING_TEST_USERS")||"").split(",").map(s=>s.trim()).filter(Boolean));
  return makeHandler({
   authenticate,bindingSecret:env("TAFL_BILLING_BINDING_SECRET"),play,
   consumeQuota:async(userId:string)=>Boolean((await rows("select tafl_billing.consume_quota($1::uuid) as ok",[userId]))[0]?.ok),
   hasEntitlement:async(userId:string,isTest:boolean)=>Boolean((await rows("select tafl_billing.has_remove_ads($1::uuid,$2::boolean) as ok",[userId,isTest]))[0]?.ok),
   allowTestFor:async(userId:string)=>testUsers.has(userId),
+  offlineGrantFor:offlineSigner?async(userId:string,sessionId:string)=>{
+   const latest=(await rows("select floor(extract(epoch from max(verified_at)))::bigint as verified_at from tafl_billing.purchase_ledger where user_id=$1::uuid and product_id='remove_ads' and state='active' and not is_test",[userId]))[0]?.verified_at;
+   return latest==null?null:offlineSigner({userId,sessionId,verifiedAt:Number(latest)});
+  }:null,
   storeFor:(token:string,userId:string)=>makeStore({token,userId,vault,checkout:async()=>{
    const session=await pool.reserve();
    return {query:async(q:string,p:unknown[])=>({rows:await session.unsafe(q,p as never[])}),
