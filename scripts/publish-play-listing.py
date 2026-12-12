@@ -91,6 +91,19 @@ def main():
         api("POST",path+":commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW")
         committed=True
         print("COMMITTED: 10 localized listings and 100 images; no track edits. Review remains owner-controlled.",flush=True)
+        # Independently confirm persisted listing data using a new read edit.
+        check=api("POST",BASE,{})["id"]
+        cp=BASE+"/"+check
+        try:
+            for locale,(listing,groups) in prepared.items():
+                lp=cp+"/listings/"+locale
+                actual=api("GET",lp)
+                assert all(actual.get(k)==v for k,v in {"title":listing["title"],"shortDescription":listing["short"],"fullDescription":listing["full"]}.items()),(locale,"persisted text mismatch")
+                for typ,items in groups.items():
+                    assert len(api("GET",lp+"/"+typ).get("images",[]))==len(items),(locale,typ,"persisted image count mismatch")
+            print("VERIFIED persisted 10 listings and 100 images.",flush=True)
+        finally:
+            api("DELETE",cp)
     finally:
         if not committed:
             try: api("DELETE",path);print("Uncommitted edit discarded.",flush=True)
