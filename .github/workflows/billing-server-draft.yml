@@ -50,3 +50,5 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/ledger.test.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/vault.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/vault.test.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/backend-role.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/backend-role.test.sql
