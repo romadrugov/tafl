@@ -29,3 +29,5 @@ assert.doesNotMatch(read('android/app/src/debug/AndroidManifest.xml'),/firebase_
 assert.match(native,/boolean test=TEST_COLLECTION_ENABLED&&"com.taflclub.test".equals/);
 assert.match(read('www/telemetry.js'),/telemetryTest'\)\.hidden=!telemetryState.test/);
 assert.match(read('www/guide.js'),/telemetryPrivacyPolicy/);
+
+assert.match(native,/void decide\(PluginCall call\)/);assert.match(native,/prefs\(\)\.contains\("analytics"\)\|\|prefs\(\)\.contains\("crashes"\)/);assert.match(native,/applyPreferences\(newCrashConsent\)/);assert.match(native,/if\(crashEnabled\(\)&&!discardCached\)c.sendUnsentReports\(\);else c.deleteUnsentReports\(\)/);const html=read('www/index.html');assert.ok(html.indexOf('id="telemetrySettings"')>html.indexOf('id="privacySettings"'));assert.match(html,/id="telemetryConsentModal" class="modal" hidden/);assert.match(read('www/telemetry.js'),/telemetryState\.decided/);assert.match(read('www/review.js'),/settingsModal/);assert.match(read('www/push.js'),/telemetryConsentModal/);

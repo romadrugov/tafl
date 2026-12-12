@@ -20,8 +20,8 @@ public class TaflTelemetry extends Plugin {
  private android.content.SharedPreferences prefs(){return getContext().getSharedPreferences(PREFS,android.content.Context.MODE_PRIVATE);}
  private boolean analyticsEnabled(){return permitted()&&prefs().getBoolean("analytics",false);}
  private boolean crashEnabled(){return permitted()&&prefs().getBoolean("crashes",false);}
- private JSObject preferences(){JSObject o=new JSObject();o.put("available",permitted());o.put("analytics",analyticsEnabled());o.put("crashes",crashEnabled());o.put("test",TEST_COLLECTION_ENABLED&&"com.taflclub.test".equals(getContext().getPackageName()));return o;}
- private void applyPreferences(){
+ private JSObject preferences(){JSObject o=new JSObject();o.put("available",permitted());o.put("analytics",analyticsEnabled());o.put("crashes",crashEnabled());o.put("test",TEST_COLLECTION_ENABLED&&"com.taflclub.test".equals(getContext().getPackageName()));o.put("decided",prefs().getBoolean("decided",false)||prefs().contains("analytics")||prefs().contains("crashes"));return o;}
+ private void applyPreferences(boolean discardCached){
   FirebaseAnalytics a=FirebaseAnalytics.getInstance(getContext());
   java.util.Map<FirebaseAnalytics.ConsentType,FirebaseAnalytics.ConsentStatus> consent=new java.util.EnumMap<>(FirebaseAnalytics.ConsentType.class);
   consent.put(FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE,analyticsEnabled()?FirebaseAnalytics.ConsentStatus.GRANTED:FirebaseAnalytics.ConsentStatus.DENIED);
@@ -32,18 +32,27 @@ public class TaflTelemetry extends Plugin {
   // Crash reports are queued locally; only opted-in installs submit them.
   FirebaseCrashlytics c=FirebaseCrashlytics.getInstance();
   c.setCrashlyticsCollectionEnabled(false);
-  if(crashEnabled())c.sendUnsentReports();else c.deleteUnsentReports();
+  if(crashEnabled()&&!discardCached)c.sendUnsentReports();else c.deleteUnsentReports();
  }
- @Override public void load(){try{applyPreferences();}catch(Exception ignored){}}
+ @Override public void load(){try{applyPreferences(false);}catch(Exception ignored){}}
  @PluginMethod public void preferences(PluginCall call){call.resolve(preferences());}
  @PluginMethod public void setPreference(PluginCall call){
   String key=call.getString("key","");Boolean value=call.getBoolean("enabled");
   if(!permitted()||value==null||!("analytics".equals(key)||"crashes".equals(key))){call.resolve(preferences());return;}
   try{
-   if(prefs().edit().putBoolean(key,value).commit()){
-    applyPreferences();
+   boolean newCrashConsent="crashes".equals(key)&&value&&!crashEnabled();
+   if(prefs().edit().putBoolean(key,value).putBoolean("decided",true).commit()){
+    applyPreferences(newCrashConsent);
     if("analytics".equals(key)&&!value)FirebaseAnalytics.getInstance(getContext()).resetAnalyticsData();
    }
+  }catch(Exception ignored){}
+  call.resolve(preferences());
+ }
+ @PluginMethod public void decide(PluginCall call){
+  Boolean value=call.getBoolean("enabled");
+  if(!permitted()||value==null||prefs().getBoolean("decided",false)||prefs().contains("analytics")||prefs().contains("crashes")){call.resolve(preferences());return;}
+  try{
+   if(prefs().edit().putBoolean("analytics",value).putBoolean("crashes",value).putBoolean("decided",true).commit())applyPreferences(value);
   }catch(Exception ignored){}
   call.resolve(preferences());
  }

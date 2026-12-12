@@ -587,6 +587,9 @@ const motion=await page.evaluate(()=>{document.documentElement.dataset.motion='o
 assert.deepEqual(motion,{active:'taflAppear',reduced:'none'});
 await page.emulateMedia({reducedMotion:'reduce'});
 console.log('Gallery geometry: 30 viewport/theme/locale combinations and filter motion verified');
+// Privacy settings: native preferences are mocked, no data leaves the test page.
+await page.goto(localeOrigin);await page.locator('.slide').first().waitFor();await page.evaluate(()=>{telemetryState={available:true,analytics:false,crashes:false,decided:false,test:false};telemetryRender()});await page.locator('#settingsBtn').click();assert(await page.locator('#settingsPrivacy').isVisible());assert(await page.locator('#telemetryPref_analytics').isHidden());await page.locator('#settingsPrivacy').click();assert(await page.locator('#telemetryPref_analytics').isVisible());assert(await page.locator('#telemetryTest').isHidden());await page.locator('#closeSettings').click();assert(await page.locator('#telemetryPref_analytics').isHidden());await page.locator('#closeSettings').click();await page.evaluate(()=>{telemetryState={available:false,analytics:false,crashes:false};telemetryRender()});
+
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{lang='ru';applyLanguage();galleryChange(()=>{})});await page.screenshot({path:'previews/gallery-grid.png'});
 await page.locator('#galleryView').click();assert(!(await page.locator('#variants').evaluate(el=>el.classList.contains('galleryGrid'))));
 await page.evaluate(()=>{mode='brandubh';opponent='local';clockChoice=5;(ratedChoice=false,clearSave(mode,opponent),start());stop();render()});

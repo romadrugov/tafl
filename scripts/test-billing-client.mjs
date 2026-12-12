@@ -30,10 +30,10 @@ assert.match(source,/if\(!initial\)grantPrefs\(\).edit\(\).clear\(\).apply\(\)/)
 assert.equal(JSON.parse(read('config/billing.json')).offlinePublicKey,'');
 
 const metadata=JSON.parse(read('package.json'));
-assert.equal(metadata.version,'0.21.9');
-assert.match(read('www/index.html'),/<meta name="tafl-version" content="0\.21\.9">/);
-assert.match(read('scripts/prepare-android.mjs'),/versionCode 147/);
-assert.match(read('.github/workflows/android.yml'),/versionCode='147' versionName='0\.21\.9'/);
+assert.equal(metadata.version,'0.21.10');
+assert.match(read('www/index.html'),/<meta name="tafl-version" content="0\.21\.10">/);
+assert.match(read('scripts/prepare-android.mjs'),/versionCode 148/);
+assert.match(read('.github/workflows/android.yml'),/versionCode='148' versionName='0\.21\.10'/);
 assert.match(read('.github/workflows/android.yml'),/if: needs.build.outputs.version == '0\.21\.7'/);
 assert.equal(JSON.parse(read('config/admob.json')).mode,'test');
 assert.match(source,/if\(!SERVER_MODE\)return/);
