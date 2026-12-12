@@ -95,4 +95,28 @@ def main():
         if not committed:
             try: api("DELETE",path);print("Uncommitted edit discarded.",flush=True)
             except Exception as e: print("Could not discard edit:",str(e),file=sys.stderr)
-if __name__=="__main__": main()
+def permission_probe():
+    # Temporary edits only; do not save changes to the app.
+    listing=json.loads(pathlib.Path("store/listings.json").read_text())["en-US"]
+    for variant in ("unchanged", "english-text-only"):
+        edit=api("POST",BASE,{})["id"]
+        path=BASE+"/"+edit
+        try:
+            existing=api("GET",path+"/listings/en-US")
+            print("Probe",variant,"current title:",existing.get("title"),flush=True)
+            if variant=="english-text-only":
+                payload={"language":"en-US","title":listing["title"],"shortDescription":listing["short"],"fullDescription":listing["full"]}
+                if existing.get("video"): payload["video"]=existing["video"]
+                api("PUT",path+"/listings/en-US",payload)
+            try:
+                api("POST",path+":validate")
+                print("PROBE",variant,"validation succeeded",flush=True)
+            except RuntimeError as e:
+                print("PROBE",variant,"validation failed:",str(e),flush=True)
+        finally:
+            api("DELETE",path)
+            print("Probe discarded, no commit",flush=True)
+
+if __name__=="__main__":
+    if os.environ.get("STORE_PROBE")=="true": permission_probe()
+    else: main()

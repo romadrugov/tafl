@@ -289,4 +289,5 @@ jobs:
       - name: Commit approved store listing only
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          STORE_PROBE: ${{ contains(github.event.head_commit.message, '[store-probe]') }}
         run: python3 scripts/publish-play-listing.py
