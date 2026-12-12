@@ -1,7 +1,7 @@
 name: Billing server draft tests
 on:
   push:
-    branches: [billing-server-0.21.8]
+    branches: [billing-server-0.21.8, telemetry-0.21.9]
   workflow_dispatch:
 permissions:
   contents: read
@@ -91,6 +91,9 @@ jobs:
       - run: npm run android:prepare
       - run: node scripts/test-billing-client.mjs
       - run: node scripts/test-offline-grant.mjs
+      - name: Test staged telemetry contract
+        if: github.ref == 'refs/heads/telemetry-0.21.9'
+        run: node scripts/test-telemetry.mjs
       - name: Build debug and unsigned release with Maven Central fallback
         run: |
           cd android

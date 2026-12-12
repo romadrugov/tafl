@@ -84,6 +84,7 @@ public class MainActivity extends BridgeActivity {
   registerPlugin(TaflAuthBrowser.class);
   registerPlugin(TaflAds.class);
   registerPlugin(TaflBilling.class);
+  registerPlugin(TaflTelemetry.class);
   super.onCreate(savedInstanceState);
  }
 }
@@ -96,6 +97,31 @@ if(billing.offlinePublicKey&&!/^[A-Za-z0-9+/=]+$/.test(billing.offlinePublicKey)
 if(billing.serverEnabled===true&&!billing.offlinePublicKey)throw Error('Server mode requires offline signing public key');
 cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');
 cpSync('native/TaflOfflineGrant.java',javaDir+'/TaflOfflineGrant.java');
+// Telemetry is staged; no collection until a deliberate privacy/console rollout.
+const telemetry=JSON.parse(readFileSync('config/telemetry.json','utf8'));
+if(telemetry.collectionEnabled!==false)throw Error('Telemetry activation requires a separate reviewed release');
+if(telemetry.firebaseBom!=='35.3.0'||telemetry.crashlyticsPlugin!=='3.0.8')throw Error('Unexpected telemetry dependency pins');
+edit('android/build.gradle',s=>{
+ if(s.includes('com.google.firebase:firebase-crashlytics-gradle:'))return s;
+ const anchor=/classpath\s+['"]com\.google\.gms:google-services:[^'"]+['"]/;
+ if(!anchor.test(s))throw Error('Google services classpath missing');
+ return s.replace(anchor,m=>m+"\n        classpath 'com.google.firebase:firebase-crashlytics-gradle:"+telemetry.crashlyticsPlugin+"'");
+});
+edit('android/app/build.gradle',s=>{
+ if(!s.includes('com.google.firebase:firebase-bom:'))s=s.replace(/dependencies\s*\{/,'dependencies {\n    implementation platform("com.google.firebase:firebase-bom:'+telemetry.firebaseBom+'")\n    implementation "com.google.firebase:firebase-analytics"\n    implementation "com.google.firebase:firebase-crashlytics"');
+ if(!s.includes("apply plugin: 'com.google.firebase.crashlytics'"))s+="\napply plugin: 'com.google.firebase.crashlytics'\n";
+ return s;
+});
+const telemetryMeta={firebase_analytics_collection_deactivated:'true',firebase_analytics_collection_enabled:'false',firebase_crashlytics_collection_enabled:'false',google_analytics_adid_collection_enabled:'false',google_analytics_default_allow_ad_personalization_signals:'false'};
+edit('android/app/src/main/AndroidManifest.xml',s=>{
+ for(const [name,value] of Object.entries(telemetryMeta)){
+  if(s.includes('android:name="'+name+'"'))throw Error('Duplicate telemetry metadata in generated manifest; regenerate android/');
+  s=s.replace('</application>','<meta-data android:name="'+name+'" android:value="'+value+'"/></application>');
+ }
+ return s;
+});
+writeFileSync(javaDir+'/TaflTelemetry.java',readFileSync('native/TaflTelemetry.java','utf8').replace('__TAFL_TELEMETRY_ENABLED__','false'));
+
 writeFileSync(javaDir+'/TaflAuthBrowser.java',`package com.taflclub;
 import android.content.Intent;
 import android.net.Uri;

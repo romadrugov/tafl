@@ -294,7 +294,7 @@ function onlineOpenResult(){
 function onlineSyncResult(){
  if(onlineHistoryReturn&&!$('historyModal').hidden){renderHistoryRows(onlineEngine,onlineState,onlineInfo(onlineRoom));return}
  if(!onlineResultContext()||onlineBusy||onlinePending)return;
- if(onlineResultSeen!==onlineRoom.id)onlineOpenResult();
+ if(onlineResultSeen!==onlineRoom.id){if(typeof telemetryOnlineEnd==='function')telemetryOnlineEnd(onlineRoom,onlineEngine,onlineSide());onlineOpenResult();}
  else if(!$('resultModal').hidden)onlineRenderResult();
 }
 function onlineReturnLobby(){
