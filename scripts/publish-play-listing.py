@@ -85,12 +85,14 @@ def main():
                     raise
                 print(f"Validation attempt {attempt}: transient server error",flush=True)
         else:
-            print("Preflight unavailable; using commit's own server-side validation, with review held.",flush=True)
+            print("Preflight unavailable; using commit's own server-side validation.",flush=True)
         # Never retry an ambiguous commit blindly. No track changes; hold
-        # review and refuse to interrupt any changes already in review.
-        api("POST",path+":commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW")
+        # existing review: refuse to interrupt changes already in review.
+        # Google explicitly requires automatic review for this app; omit
+        # changesNotSentForReview rather than passing true or false.
+        api("POST",path+":commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW")
         committed=True
-        print("COMMITTED: 10 localized listings and 100 images; no track edits. Review remains owner-controlled.",flush=True)
+        print("COMMITTED: 10 localized listings and 100 images; no track edits. Google may send metadata for review automatically; no release promoted.",flush=True)
         # Independently confirm persisted listing data using a new read edit.
         check=api("POST",BASE,{})["id"]
         cp=BASE+"/"+check
