@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test server/billing/verify.test.mjs
+      - run: node --test server/billing/*.test.mjs
 
   ledger:
     runs-on: ubuntu-24.04
@@ -48,3 +48,5 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/ci-bootstrap.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/ledger.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/ledger.test.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/vault.sql
+          psql -v ON_ERROR_STOP=1 -f server/billing/sql/vault.test.sql
