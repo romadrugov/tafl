@@ -13,7 +13,7 @@ function reviewMaybe(){
   reviewTimer=null;
   try{
    // Do not interrupt gameplay, setup, puzzles, account flows or other dialogs.
-   if(document.hidden||stage!=='gallery'||!$('game').hidden||!$('puzzlePage').hidden||!$('tutorialPage').hidden||!$('constructorPage').hidden||!$('statsPage').hidden||onlineVisible()||document.querySelector('.modal:not([hidden])')||accountBusy||accountResetting||navigator.onLine===false)return;
+   if(document.hidden||stage!=='gallery'||!$('game').hidden||!$('puzzlePage').hidden||!$('tutorialPage').hidden||!$('constructorPage').hidden||!$('statsPage').hidden||!$('settingsModal').hidden||$('guidePage')?.hidden===false||onlineVisible()||document.querySelector('.modal:not([hidden])')||accountBusy||accountResetting||pushTask||navigator.onLine===false)return;
    const days=readResults().filter(streakQualifies).map(streakResultDay).filter(Number.isInteger);
    // Count completed puzzles, regardless of success; skip abandoned tasks.
    for(const row of Object.values(proceduralStore.ledger))if(row&&['solved','failed','assisted','assisted_free'].includes(row.outcome)&&Number.isInteger(row.day))days.push(row.day);

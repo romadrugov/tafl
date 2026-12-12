@@ -21,7 +21,7 @@ public class TaflTelemetry extends Plugin {
  private boolean analyticsEnabled(){return permitted()&&prefs().getBoolean("analytics",false);}
  private boolean crashEnabled(){return permitted()&&prefs().getBoolean("crashes",false);}
  private JSObject preferences(){JSObject o=new JSObject();o.put("available",permitted());o.put("analytics",analyticsEnabled());o.put("crashes",crashEnabled());o.put("test",TEST_COLLECTION_ENABLED&&"com.taflclub.test".equals(getContext().getPackageName()));return o;}
- private void applyPreferences(){
+ private void applyPreferences(boolean discardCached){
   FirebaseAnalytics a=FirebaseAnalytics.getInstance(getContext());
   java.util.Map<FirebaseAnalytics.ConsentType,FirebaseAnalytics.ConsentStatus> consent=new java.util.EnumMap<>(FirebaseAnalytics.ConsentType.class);
   consent.put(FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE,analyticsEnabled()?FirebaseAnalytics.ConsentStatus.GRANTED:FirebaseAnalytics.ConsentStatus.DENIED);
@@ -32,16 +32,17 @@ public class TaflTelemetry extends Plugin {
   // Crash reports are queued locally; only opted-in installs submit them.
   FirebaseCrashlytics c=FirebaseCrashlytics.getInstance();
   c.setCrashlyticsCollectionEnabled(false);
-  if(crashEnabled())c.sendUnsentReports();else c.deleteUnsentReports();
+  if(crashEnabled()&&!discardCached)c.sendUnsentReports();else c.deleteUnsentReports();
  }
- @Override public void load(){try{applyPreferences();}catch(Exception ignored){}}
+ @Override public void load(){try{applyPreferences(false);}catch(Exception ignored){}}
  @PluginMethod public void preferences(PluginCall call){call.resolve(preferences());}
  @PluginMethod public void setPreference(PluginCall call){
   String key=call.getString("key","");Boolean value=call.getBoolean("enabled");
   if(!permitted()||value==null||!("analytics".equals(key)||"crashes".equals(key))){call.resolve(preferences());return;}
   try{
+   boolean newCrashConsent="crashes".equals(key)&&value&&!crashEnabled();
    if(prefs().edit().putBoolean(key,value).commit()){
-    applyPreferences();
+    applyPreferences(newCrashConsent);
     if("analytics".equals(key)&&!value)FirebaseAnalytics.getInstance(getContext()).resetAnalyticsData();
    }
   }catch(Exception ignored){}

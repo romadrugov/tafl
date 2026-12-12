@@ -29,3 +29,9 @@ assert.doesNotMatch(read('android/app/src/debug/AndroidManifest.xml'),/firebase_
 assert.match(native,/boolean test=TEST_COLLECTION_ENABLED&&"com.taflclub.test".equals/);
 assert.match(read('www/telemetry.js'),/telemetryTest'\)\.hidden=!telemetryState.test/);
 assert.match(read('www/guide.js'),/telemetryPrivacyPolicy/);
+
+assert.match(native,/applyPreferences\(newCrashConsent\)/);assert.match(native,/if\(crashEnabled\(\)&&!discardCached\)c.sendUnsentReports\(\);else c.deleteUnsentReports\(\)/);const html=read('www/index.html');assert.ok(html.indexOf('id="telemetrySettings"')>html.indexOf('id="privacySettings"'));assert.doesNotMatch(html,/telemetryConsentModal/);assert.doesNotMatch(read('www/telemetry.js'),/telemetryMaybe|telemetryDecide/);assert.match(read('www/review.js'),/settingsModal/);
+
+vm.runInContext("telemetryOnlineStart({id:'waiting-room',status:'waiting',family:'brandubh',board_size:7},null,1);telemetryOnlineStart({id:'finished-room',status:'paired',winner:2,family:'brandubh'}, {n:7},1);telemetryOnlineStart({id:'active-room',status:'paired',family:'copenhagen',board_size:11},null,2);telemetryOnlineStart({id:'active-room',status:'paired',family:'copenhagen',board_size:11},null,2);telemetryOnlineEnd({id:'active-room',winner:2,family:'copenhagen',board_size:11},null,2);",context);
+assert.equal(calls.length,6);assert.deepEqual(calls[4],{name:'game_start',params:{family:'copenhagen',board_size:11,game_mode:'online',rated:0}});assert.deepEqual(calls[5],{name:'game_end',params:{family:'copenhagen',board_size:11,game_mode:'online',rated:0,outcome:'win'}});assert.doesNotMatch(JSON.stringify(calls),/active-room|waiting-room|finished-room/);
+assert.match(read('www/online.js'),/telemetryOnlineStart\(r,eng,onlineSide\(\)\)/);

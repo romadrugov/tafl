@@ -22,12 +22,17 @@ function telemetryPuzzle(s,outcome=null){
  if(outcome!==null)p.outcome=['solved','assisted','failed'].includes(outcome)?outcome:'failed';
  telemetrySend(outcome===null?'puzzle_start':'puzzle_end',p);
 }
-const telemetryOnlineSeen=new Set();
+// Online events describe this client's observed match activity, not unique global matches.
+// Room IDs stay in bounded in-memory dedupe sets; never include them in SDK parameters.
+const telemetryOnlineStarts=new Set(),telemetryOnlineEnds=new Set();
+function telemetryMarkOnline(seen,id){if(seen.has(id))return false;seen.add(id);if(seen.size>256)seen.delete(seen.values().next().value);return true}
+function telemetryOnlineStart(r,e,side){
+ if(!r?.id||r.status!=='paired'||r.winner||![1,2].includes(side)||!telemetryMarkOnline(telemetryOnlineStarts,r.id))return;
+ telemetryGame('game_start',{mode:r.family||r.variant||r.mode,size:e?.n||r.board_size,opponent:'online'});
+}
 function telemetryOnlineEnd(r,e,side){
- if(!r?.id||![1,2,3].includes(r.winner)||![1,2].includes(side)||telemetryOnlineSeen.has(r.id))return;
- telemetryOnlineSeen.add(r.id);
- if(telemetryOnlineSeen.size>256)telemetryOnlineSeen.delete(telemetryOnlineSeen.values().next().value);
- telemetryGame('game_end',{mode:r.variant||r.mode,size:e?.n,opponent:'online',win:r.winner,human:side});
+ if(!r?.id||![1,2,3].includes(r.winner)||![1,2].includes(side)||!telemetryMarkOnline(telemetryOnlineEnds,r.id))return;
+ telemetryGame('game_end',{mode:r.family||r.variant||r.mode,size:e?.n||r.board_size,opponent:'online',win:r.winner,human:side});
 }
 // No messages, URLs, stacks or exception values are sent from WebView.
 window.addEventListener('error',ev=>{
@@ -38,12 +43,14 @@ window.addEventListener('error',ev=>{
 // Separate optional consent; native preferences are the source of truth.
 const telemetryCopy={"en":["Usage analytics","Crash reports","Send test signal"],"ru":["Аналитика использования","Отчёты об ошибках","Отправить тестовый сигнал"],"es":["Análisis de uso","Informes de errores","Enviar señal de prueba"],"de":["Nutzungsanalyse","Absturzberichte","Testsignal senden"],"fr":["Statistiques d’utilisation","Rapports de plantage","Envoyer un signal de test"],"sv":["Användningsanalys","Kraschrapporter","Skicka testsignal"],"nb":["Bruksanalyse","Krasjrapporter","Send testsignal"],"da":["Brugsanalyse","Nedbrudsrapporter","Send testsignal"],"pl":["Analiza użycia","Raporty awarii","Wyślij sygnał testowy"],"uk":["Аналітика використання","Звіти про збої","Надіслати тестовий сигнал"]};
 const telemetryDescriptions={"en":["Share optional usage statistics with Google Firebase.","Send diagnostic reports to Google Firebase."],"ru":["Разрешить отправку статистики использования в Google Firebase.","Разрешить отправку диагностических отчётов в Google Firebase."],"es":["Compartir estadísticas opcionales de uso con Google Firebase.","Enviar informes de diagnóstico a Google Firebase."],"de":["Optionale Nutzungsstatistiken an Google Firebase senden.","Diagnoseberichte an Google Firebase senden."],"fr":["Partager des statistiques facultatives avec Google Firebase.","Envoyer des rapports de diagnostic à Google Firebase."],"sv":["Dela frivillig användningsstatistik med Google Firebase.","Skicka diagnostikrapporter till Google Firebase."],"nb":["Del valgfri bruksstatistikk med Google Firebase.","Send diagnoserapporter til Google Firebase."],"da":["Del frivillig brugsstatistik med Google Firebase.","Send diagnostikrapporter til Google Firebase."],"pl":["Udostępniaj opcjonalne statystyki Google Firebase.","Wysyłaj raporty diagnostyczne do Google Firebase."],"uk":["Дозволити надсилання статистики в Google Firebase.","Надсилати діагностичні звіти до Google Firebase."]};
+const telemetryPrivacyCopy={"en":"Privacy","ru":"Конфиденциальность","es":"Privacidad","de":"Datenschutz","fr":"Confidentialité","sv":"Integritet","nb":"Personvern","da":"Privatliv","pl":"Prywatność","uk":"Конфіденційність"};
 let telemetryState={available:false,analytics:false,crashes:false},telemetrySettingsBusy=false;
+function telemetryPrivacyLabel(){return telemetryPrivacyCopy[lang]||telemetryPrivacyCopy.en}
 function telemetryBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins?.TaflTelemetry:null}
 function telemetryRender(){
  const root=$('telemetrySettings');if(!root)return;
  const labels=telemetryCopy[lang]||telemetryCopy.en;
- root.hidden=!telemetryState.available;
+ root.hidden=!telemetryState.available;$('settingsPrivacy').hidden=!telemetryState.available;$('settingsPrivacyLabel').textContent=telemetryPrivacyLabel();
  for(const [i,k] of ['analytics','crashes'].entries()){
   $('telemetryLabel_'+k).textContent=labels[i];$('telemetryDescription_'+k).textContent=(telemetryDescriptions[lang]||telemetryDescriptions.en)[i];$('telemetryPref_'+k).checked=telemetryState[k]===true;$('telemetryPref_'+k).disabled=telemetrySettingsBusy;
  }

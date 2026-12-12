@@ -1,7 +1,7 @@
 name: Billing server draft tests
 on:
   push:
-    branches: [billing-server-0.21.8, telemetry-0.21.9]
+    branches: [billing-server-0.21.8, telemetry-0.21.9, release-prep-0.21.10]
   workflow_dispatch:
 permissions:
   contents: read
@@ -92,7 +92,7 @@ jobs:
       - run: node scripts/test-billing-client.mjs
       - run: node scripts/test-offline-grant.mjs
       - name: Test staged telemetry contract
-        if: github.ref == 'refs/heads/telemetry-0.21.9'
+        if: github.ref == 'refs/heads/telemetry-0.21.9' || github.ref == 'refs/heads/release-prep-0.21.10'
         run: node scripts/test-telemetry.mjs && node scripts/test-streak-reminder.mjs && node scripts/test-review.mjs
       - name: Build debug and unsigned release with Maven Central fallback
         run: |
@@ -139,7 +139,7 @@ jobs:
           done
 
       - name: Upload isolated QA APK
-        if: github.ref == 'refs/heads/telemetry-0.21.9'
+        if: github.ref == 'refs/heads/telemetry-0.21.9' || github.ref == 'refs/heads/release-prep-0.21.10'
         uses: actions/upload-artifact@v4
         with:
           name: TAFL-telemetry-QA-debug
