@@ -409,3 +409,7 @@ html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav{display
 html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav+.settingsNav{border-top:1px solid var(--desktop-border)!important}
 html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav:hover{background:var(--panel2)!important}
 html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsIcon{width:20px;height:20px;flex:0 0 20px}
+
+/* The popover crosses the workspace boundary. Raise its stacking context only while open;
+   native-style dialogs still take precedence and make the navigation inert. */
+html[data-web-desktop=true] #desktopRail[data-account-open=true]:not([inert]):not([hidden]){z-index:60}

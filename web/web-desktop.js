@@ -61,7 +61,7 @@
  profileZone.append(profile,menu);footer.append(utility,profileZone);rail.append(brand,nav,footer);document.body.prepend(rail);
  let collapsed=false;try{collapsed=localStorage.getItem('tafl.web.rail.v3')==='1'}catch{}
  function setCollapsed(on){collapsed=!!on;root.dataset.webCollapsed=String(collapsed);try{localStorage.setItem('tafl.web.rail.v3',collapsed?'1':'0')}catch{}schedule();window.dispatchEvent(new Event('resize'))}
- function toggleMenu(on){menu.hidden=!on;profile.setAttribute('aria-expanded',String(on))}
+ function toggleMenu(on){menu.hidden=!on;profile.setAttribute('aria-expanded',String(on));rail.dataset.accountOpen=String(on)}
  profileZone.addEventListener('pointerenter',()=>{if(active&&safeHub())toggleMenu(true)});
  profileZone.addEventListener('pointerleave',()=>{if(!menu.contains(document.activeElement))toggleMenu(false)});
  profileZone.addEventListener('focusout',ev=>{if(!profileZone.contains(ev.relatedTarget)&&!profileZone.matches(':hover'))toggleMenu(false)});

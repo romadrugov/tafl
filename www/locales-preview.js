@@ -5710,14 +5710,23 @@ const TAFL_PREVIEW_WORDS={
   "Samotny król zablokowany na krawędzi też przegrywa.",
   "Самотній король, заблокований біля краю, також програє."
  ],
- "Four rule families with flexible boards, offline AI and local multiplayer.": [
-  "Vier Regelfamilien mit flexiblen Brettern, Offline-KI und lokalem Mehrspielermodus.",
-  "Quatre familles de règles, plateaux flexibles, IA hors ligne et multijoueur local.",
-  "Fyra regelfamiljer med flexibla bräden, offline-AI och lokalt flerspelarläge.",
-  "Fire regelfamilier med fleksible brett, frakoblet KI og lokalt flerspillerspill.",
-  "Fire regelfamilier med fleksible brætter, offline-AI og lokal flerspiller.",
-  "Cztery rodziny zasad, elastyczne plansze, AI offline i lokalna gra wieloosobowa.",
-  "Чотири сімейства правил, гнучкі дошки, офлайн-ШІ та локальна гра вдвох."
+ "An ancient contest of escape and siege. One king, two unequal armies.": [
+  "Ein uralter Wettstreit um Flucht und Belagerung. Ein König, zwei ungleiche Heere.",
+  "Un ancien duel de fuite et de siège. Un roi, deux armées inégales.",
+  "En uråldrig kamp mellan flykt och belägring. En kung, två ojämnstora arméer.",
+  "En eldgammel kamp mellom flukt og beleiring. En konge, to ulike hærer.",
+  "En ældgammel kamp mellem flugt og belejring. En konge, to ulige hære.",
+  "Pradawny pojedynek ucieczki i oblężenia. Jeden król, dwie nierówne armie.",
+  "Стародавнє протистояння втечі й облоги. Один король, дві нерівні армії."
+ ],
+ "Flexible board sizes, offline AI and local multiplayer.": [
+  "Flexible Brettgrößen, Offline-KI und lokaler Mehrspielermodus.",
+  "Tailles de plateau flexibles, IA hors ligne et multijoueur local.",
+  "Flexibla brädstorlekar, offline-AI och lokalt flerspelarläge.",
+  "Fleksible brettstørrelser, frakoblet KI og lokalt flerspillerspill.",
+  "Fleksible brætstørrelser, offline-AI og lokal flerspiller.",
+  "Różne rozmiary planszy, AI offline i lokalna gra wieloosobowa.",
+  "Гнучкі розміри дошки, офлайн-ШІ та локальна гра вдвох."
  ],
  "The Fetlar variant: a strong king, a larger army and escape through the corners.": [
   "Die Fetlar-Variante: starker König, größere Armee und Flucht über die Ecken.",

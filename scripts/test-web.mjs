@@ -75,6 +75,20 @@ try{
    await page.waitForURL('**/settings');await page.locator('#desktopSettingsPage').waitFor();
    assert.equal(await page.locator('#desktopSettingsPage .desktopSettingsRow').count(),3);
    assert(await page.locator('#closeSettings').isHidden());assert.equal(await page.locator('#desktopSetting_themeSelect').count(),0);assert.equal(await page.locator('.desktopSettingsVersion').count(),0);
+   // Visibility alone does not detect a popover painted behind a full-page settings panel.
+   const assertAccountHit=async()=>{
+    await page.locator('#desktopProfileTrigger').hover();
+    await page.locator('#desktopAccountMenu').waitFor();
+    const hits=await page.locator('#desktopAccountMenu button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+    assert(hits.length===3&&hits.every(Boolean),'profile menu must be above workspace panels '+width);
+   };
+   await assertAccountHit();await page.screenshot({path:'previews/web-desktop/settings-account-'+width+'.png'});
+   await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.waitForURL('**/profile');
+   await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();await page.waitForURL('**/settings');await page.locator('#desktopSettingsPage').waitFor();
+   await page.locator('#desktopCollapse').click();await page.waitForFunction(()=>document.documentElement.dataset.webCollapsed==='true');
+   await assertAccountHit();await page.locator('#desktopAccountMenu [data-route=settings]').click();
+   await page.locator('#desktopCollapse').click();await page.waitForFunction(()=>document.documentElement.dataset.webCollapsed==='false');
+
    assert(await page.locator('#hapticEnabled').isHidden());assert(await page.locator('#tutorialVisible').isHidden());assert(await page.locator('#settingsNotifications').isHidden());
    await page.locator('#desktopThemeToggle').click();assert.notEqual(await page.evaluate(()=>document.documentElement.dataset.theme),switchedTheme);
    await page.locator('#desktopThemeToggle').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),switchedTheme);
@@ -83,7 +97,7 @@ try{
    await page.locator('#desktopSetting_language').selectOption('ru');await page.waitForFunction(()=>document.documentElement.lang==='ru');
    await page.locator('#desktopSetting_language').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');
    await page.screenshot({path:'previews/web-desktop/settings-'+width+'.png'});
-   await page.locator('#desktopSetting_aboutBtn').click();await page.locator('#guidePage').waitFor();assert.equal(await page.locator('#guideTitle').textContent(),'About the project');assert.equal(await page.locator('.desktopProjectIntro h1').textContent(),'Tafl Club');assert.equal(await page.locator('.aboutVersion').count(),0);assert(await page.locator('[data-legal=privacy]').isVisible());await page.screenshot({path:'previews/web-desktop/about-'+width+'.png'});await page.locator('[data-legal=privacy]').click();await page.locator('.legalSection').first().waitFor();await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();await page.locator('#desktopSettingsPage').waitFor();
+   await page.locator('#desktopSetting_aboutBtn').click();await page.locator('#guidePage').waitFor();assert.equal(await page.locator('#guideTitle').textContent(),'About the project');assert.equal(await page.locator('.desktopProjectIntro h1').textContent(),'Tafl Club');assert.equal(await page.locator('.desktopProjectIntro p').textContent(),'An ancient contest of escape and siege. One king, two unequal armies.');await assertAccountHit();await page.mouse.move(width-5,height-5);assert.equal(await page.locator('.aboutVersion').count(),0);assert(await page.locator('[data-legal=privacy]').isVisible());await page.screenshot({path:'previews/web-desktop/about-'+width+'.png'});await page.locator('[data-legal=privacy]').click();await page.locator('.legalSection').first().waitFor();await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();await page.locator('#desktopSettingsPage').waitFor();
    await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopSettingsPage').isHidden());assert(await page.locator('#settingsProfile').isVisible());
    await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');
 
