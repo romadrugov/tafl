@@ -5,6 +5,7 @@ on:
     branches: [puzzle-reserve-600]
     paths:
       - 'scripts/generate-balanced-reserve.mjs'
+      - 'scripts/import-reserve-checkpoint.mjs'
       - '.github/workflows/balanced-reserve.yml'
       - 'www/expanded-reserve.js'
 permissions:
@@ -13,12 +14,58 @@ concurrency:
   group: balanced-reserve-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  generate:
+  restore:
+    if: github.ref == 'refs/heads/puzzle-reserve-600' && github.repository_id == '1473999362'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      ref: ${{ steps.commit.outputs.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: Count the committed reserve
+        id: count
+        run: node scripts/import-reserve-checkpoint.mjs --count >> "$GITHUB_OUTPUT"
+      - name: Restore previously verified checkpoint
+        if: steps.count.outputs.count == '360'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: balanced-reserve-checkpoint
+          run-id: '49124293867'
+          github-token: ${{ github.token }}
+          path: restored
+      - name: Validate and import prior checkpoint
+        if: steps.count.outputs.count == '360'
+        run: |
+          node scripts/import-reserve-checkpoint.mjs restored/expanded-reserve.js 463
+          npm run test:expanded
+      - name: Save restored reserve to working branch
+        id: commit
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- www/expanded-reserve.js; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add www/expanded-reserve.js
+            git commit -m 'Preserve 463 verified puzzles from first generation'
+            git push origin HEAD:refs/heads/puzzle-reserve-600
+          fi
+          echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  generate:
+    needs: restore
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    outputs:
+      verified: ${{ steps.verify.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ needs.restore.outputs.ref }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -27,7 +74,7 @@ jobs:
         id: generate
         continue-on-error: true
         env:
-          TAFL_BALANCED_SECONDS: '4200'
+          TAFL_BALANCED_SECONDS: '10200'
           TAFL_PUZZLE_WORKERS: '4'
           TAFL_PUZZLE_SEED: ${{ github.run_id }}
         run: node scripts/generate-balanced-reserve.mjs
@@ -47,3 +94,36 @@ jobs:
       - name: Require complete quota
         if: steps.generate.outcome != 'success'
         run: exit 1
+  persist:
+    needs: [restore, generate]
+    if: always() && github.ref == 'refs/heads/puzzle-reserve-600' && github.repository_id == '1473999362' && needs.restore.result == 'success' && needs.generate.outputs.verified == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.restore.outputs.ref }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: balanced-reserve-checkpoint
+          path: restored
+      - name: Validate non-regressing checkpoint
+        run: |
+          node scripts/import-reserve-checkpoint.mjs restored/expanded-reserve.js
+          npm run test:expanded
+      - name: Commit verified progress only to the working branch
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- www/expanded-reserve.js; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add www/expanded-reserve.js
+            git commit -m "Save verified puzzle reserve checkpoint from run $GITHUB_RUN_ID"
+            git push origin HEAD:refs/heads/puzzle-reserve-600
+          fi
