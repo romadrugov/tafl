@@ -1,6 +1,6 @@
 // Test-only Android banner, shared across the three home tabs.
 let adsSlot=null,adsFrame=0,adsMeasureKey='',adsHeight=0,adsBusy=false,adsPending=false,adsLast='',adsFailed=false;
-function adsBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflAds:null}
+function adsBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflAds:window.TAFL_WEB?.enabled?window.TAFL_WEB_ADS?.bridge()||null:null}
 function adsVisible(el){return !!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}
 function adsHome(){
  const nav=$('bottomNav');if(document.hidden||!adsVisible(nav))return false;

@@ -1,0 +1,37 @@
+name: Web preview
+on:
+  push:
+    branches: [web-0.21.12]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run test:expanded
+      - name: Locate browser
+        run: |
+          if command -v google-chrome >/dev/null; then echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install chromium --with-deps; fi
+      - run: node scripts/build-web.mjs
+      - run: node scripts/test-web.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: TAFL-web-preview
+          path: dist/web/
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: error

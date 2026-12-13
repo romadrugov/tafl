@@ -19,13 +19,14 @@ function accountAskDelete(){if(accountBusy||onlineBusy||accountResetting)return;
 function accountConfirmDelete(session=null){showAction(deletionText('Delete account?'),deletionText('Your account, profile, progress, saved games, friends and notifications will be permanently deleted. Online opponents keep anonymous game history. This cannot be undone.'),[[aw('cancel'),'',()=>closeAction(true)],[deletionText('Delete permanently'),'danger',()=>{closeAction(true);accountDelete(session)}]])}
 async function accountDelete(session=null){if(accountBusy||accountDeleting||accountResetting)return;accountDeleting=true;accountBusy=true;pushSignout=true;accountMessage='';accountRender();try{if(accountCheckTask)await accountCheckTask;if(cloudTask)await cloudTask;if(onlineAuthTask)await onlineAuthTask;const old=onlineSession||onlineStored();if(old){session=session||await onlineAuth();const r=await onlineFetch('/functions/v1/tafl-delete-account',{confirm:'DELETE_ACCOUNT'},session.access_token);if(!r?.ok)throw Error(r?.error||'DELETE_FAILED')}accountClearDeletedLocal()}catch(e){if(!accountResetting){accountMessage='deleteFailed';pushSignout=false}}finally{accountDeleting=false;accountBusy=false;if(!accountResetting)accountRender()}}
 
-function accountPending(){try{const p=JSON.parse(localStorage.getItem(ACCOUNT_PENDING)||'null');if(p&&Date.now()-p.created<600000)return p;localStorage.removeItem(ACCOUNT_PENDING)}catch{}return null}
-function accountClearPending(){localStorage.removeItem(ACCOUNT_PENDING)}
+function accountPendingStorage(){return window.TAFL_WEB?.enabled&&!accountNative()?sessionStorage:localStorage}
+function accountPending(){try{const storage=accountPendingStorage(),p=JSON.parse(storage.getItem(ACCOUNT_PENDING)||'null');if(p&&Date.now()-p.created<600000)return p;storage.removeItem(ACCOUNT_PENDING)}catch{}return null}
+function accountClearPending(){accountPendingStorage().removeItem(ACCOUNT_PENDING)}
 function accountLinked(u=accountUser){return !!u&&!u.is_anonymous&&u.identities?.some(i=>i.provider==='google')}
 function accountNative(){return !!window.Capacitor?.isNativePlatform?.()}
 function accountApp(){return window.Capacitor?.Plugins?.App}
 function accountExternal(){return window.Capacitor?.Plugins?.TaflAuthBrowser}
-async function accountRedirect(){const id=(await accountApp().getInfo()).id;if(!['com.taflclub','com.taflclub.test'].includes(id))throw Error('native');return id+'://auth-callback'}
+async function accountRedirect(){if(window.TAFL_WEB?.enabled&&!accountNative())return window.TAFL_WEB.redirect();const id=(await accountApp().getInfo()).id;if(!['com.taflclub','com.taflclub.test'].includes(id))throw Error('native');return id+'://auth-callback'}
 function accountBase64(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function accountPkce(){const verifier=accountBase64(crypto.getRandomValues(new Uint8Array(32)));return {verifier,challenge:accountBase64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))}}
 async function accountGet(path,token){
@@ -71,7 +72,7 @@ function accountAskLogin(){
 async function accountBegin(mode){
  if(accountBusy||onlineBusy)return;accountBusy=true;accountMessage='';accountRender();
  try{
-  if(!accountNative()||!accountExternal()||!accountApp())throw Error('native');
+  const web=window.TAFL_WEB?.enabled&&!accountNative();if(!web&&(!accountNative()||!accountExternal()||!accountApp()))throw Error('native');
   if(accountCheckTask)await accountCheckTask;
   if(onlineVisible())closeOnline();
   const redirect=await accountRedirect(),{verifier,challenge}=await accountPkce();
@@ -83,8 +84,8 @@ async function accountBegin(mode){
    const response=await accountGet('/user/identities/authorize?'+q,session.access_token);url=response?.url;
   }else{if(onlineSession||onlineStored()){const session=await onlineAuth(),user=await accountReadUser(session);if(user.is_anonymous){let proof;try{proof=await cloudRpc('merge_ticket',{},session)}catch(e){if(e.message!=='ACCOUNT_MERGED')throw e}if(proof){if(!proof.ticket)throw Error('MERGE_FAILED');mergeTicket=proof.ticket}}else if(!accountLinked(user))throw Error('MERGE_FAILED')}url=ONLINE_URL+'/auth/v1/authorize?'+q}
   const target=new URL(url);if(target.protocol!=='https:'||![new URL(ONLINE_URL).hostname,'accounts.google.com'].includes(target.hostname))throw Error('NETWORK');
-  localStorage.setItem(ACCOUNT_PENDING,JSON.stringify({mode,redirect,verifier,expected,mergeTicket,created:Date.now()}));
-  await accountExternal().open({url:target.href});
+  accountPendingStorage().setItem(ACCOUNT_PENDING,JSON.stringify({mode,redirect,verifier,expected,mergeTicket,created:Date.now()}));
+  if(web)location.assign(target.href);else await accountExternal().open({url:target.href});
  }catch(e){accountClearPending();accountMessage=accountError(e)}finally{accountBusy=false;accountRender()}
 }
 function accountResetOnline(){
@@ -93,7 +94,9 @@ function accountResetOnline(){
 async function accountCallback(url){
  const pending=accountPending();if(!pending||accountBusy||!url)return;
  let target;try{target=new URL(url)}catch{return}
- if(target.protocol+'//'+target.host!==pending.redirect||target.pathname&&target.pathname!=='/')return;
+ const web=window.TAFL_WEB?.enabled&&!accountNative();
+ if(web){if(!window.TAFL_WEB.matchesCallback(target,pending.redirect))return;window.TAFL_WEB.cleanCallback(target)}
+ else if(target.protocol+'//'+target.host!==pending.redirect||target.pathname&&target.pathname!=='/')return;
  accountBusy=true;accountMessage='';accountRender();
  try{
   const error=target.searchParams.get('error_code')||target.searchParams.get('error');if(error)throw Error(error);
@@ -124,4 +127,5 @@ async function accountLogout(){
 function initAccount(){
  if(accountInitialized)return;accountInitialized=true;accountRender();accountDeletionNotice();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onlineStored()&&!accountDeleting)accountRefresh()});
  if(accountNative()&&accountApp()){const app=accountApp();app.addListener('appUrlOpen',d=>accountCallback(d.url));app.getLaunchUrl().then(d=>{if(d?.url)accountCallback(d.url)}).catch(()=>{})}
+ else if(window.TAFL_WEB?.enabled){const url=new URL(location.href);if(window.TAFL_WEB.hasCallback(url)){if(accountPending())accountCallback(url.href);else window.TAFL_WEB.cleanCallback(url)}}
 }

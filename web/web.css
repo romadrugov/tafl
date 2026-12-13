@@ -1,0 +1,14 @@
+/* Browser-only desktop refinements. Keep Android and touch layouts unchanged. */
+html[data-platform=web] { overscroll-behavior:none; }
+html[data-platform=web] button:focus-visible,html[data-platform=web] a:focus-visible,html[data-platform=web] input:focus-visible { outline:2px solid var(--gold2,#c4934b);outline-offset:3px; }
+@media (hover:hover) and (pointer:fine) {
+ html[data-platform=web] button:not(:disabled),html[data-platform=web] a { cursor:pointer; }
+ html[data-platform=web] button:disabled { cursor:default; }
+}
+@media (orientation:landscape) and (min-width:900px) and (hover:hover) and (pointer:fine) {
+ html[data-platform=web] main.localGame .localTop,html[data-platform=web] main.localGame .localBottom { transform:none; }
+}
+@media (min-width:1280px) and (min-height:560px) {
+ html[data-platform=web] main:not(.localGame) { max-width:1320px;margin-inline:auto; }
+ html[data-platform=web] #bottomNav { max-width:680px; }
+}

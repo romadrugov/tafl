@@ -1,0 +1,17 @@
+# TAFL Club Web — staged release
+
+Production URL: https://play.taflclub.com/ (root, not taflclub.com/play/).
+taflclub.com remains the separate marketing site. Build from the same www sources as Android, with browser-only adapters injected into dist/web. No second engine, separate account namespace or multiplayer room pool.
+
+## Preview
+Run npm ci, node scripts/build-web.mjs, node scripts/test-web.mjs. The build emits a static root package and checksum manifest. CI on web-0.21.12 builds an artifact without deploying. Preview robots.txt blocks crawling; remove that block only at public launch.
+Keep all four rule families, local/AI/online modes, tutorial, puzzles, editor, ratings, cloud and localization. Browser-only desktop tweaks preserve the native Android layout. Native-only FCM, Play Billing, Android telemetry and review prompts remain disabled on browser; web replacements are separate tasks.
+
+## Hosting
+Use a dedicated static site with HTTPS and a CNAME for play.taflclub.com. If using GitHub Pages, configure a separate Pages project or deployment from this repository; do not change the existing tafl-website Pages domain. Set DNS only after the hosting target is known and domain ownership verified. Add a Play button to the marketing site after the actual game is reachable. No DNS changes are made by this preview.
+## Google sign-in
+Add exact redirect URL https://play.taflclub.com/ in existing Supabase Auth URL Configuration. Preserve Android app scheme URLs and existing site/account deletion redirects. Keep the existing Google OAuth client and Supabase callback. PKCE verifier and guest merge ticket live in sessionStorage in the initiating browser tab; reject callbacks from other origins or paths, strip auth query params, validate returned user before session commit. Browser refresh-token storage follows the existing client; production security review needed before loading third-party scripts. Test new account, existing Android account, guest merge, sign-out, deletion and interrupted/canceled sign-in. No auth settings or production records changed by this commit.
+## Ads
+Native AdMob remains unchanged. Browser adapter supports H5 Games Ad Placement API interstitial/rewarded placements once a reviewed approved AdSense/H5 provider and certified consent solution are connected. Default is disabled; never fetch ad scripts or reserve blank ad space before configuration. Consent refusal, no fill and dismissal cannot grant a rated hint. Banner/display, browser entitlement verification (server-authoritative), publisher approval, ads.txt, privacy and real ad QA remain launch gates. No invented publisher IDs or live ads. No ads in active online matches. Review third-party script/session isolation and CSP before enabling.
+## Acceptance
+Real Android↔browser match with two independent accounts (both directions, move, invite, clock, disconnect/reconnect, resign, result), shared Google account sync, mobile Chrome/Safari and desktop Chrome/Firefox/Safari, keyboard and touch, short windows and local two-player. Existing API source allows cross-origin game requests; production CORS and auth must still be verified. No public release until validated. Merge the 600-puzzle reserve when ready.
