@@ -33,6 +33,7 @@ jobs:
           name: tournament-${{ matrix.mode }}-${{ matrix.matchup }}
           path: tournament-results/*.json
           if-no-files-found: warn
+          retention-days: 3
   summary:
     if: always()
     needs: tournament

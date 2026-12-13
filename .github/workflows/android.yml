@@ -135,6 +135,7 @@ jobs:
           name: TAFL-${{ steps.signing.outputs.version }}-signed
           path: signed/*
           if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: TAFL-0.21.10-android
@@ -145,6 +146,7 @@ jobs:
             www/shots/*.png
             previews/*.png
           if-no-files-found: error
+          retention-days: 14
 
   # Publish only packages produced by the successful, fully tested build above.
   publish:
