@@ -50,14 +50,14 @@ try{
    await activeNav.evaluate(b=>Promise.all(b.getAnimations().map(a=>a.finished.catch(()=>{}))));
    const beforeHover=await navStyle();await activeNav.hover();assert.deepEqual(await navStyle(),beforeHover,'active navigation must not change on hover');
    await activeNav.evaluate(b=>Promise.all(b.getAnimations().map(a=>a.finished.catch(()=>{}))));assert.deepEqual(await navStyle(),beforeHover,'active navigation must stay unchanged after hover settles');
-   const tools=page.locator('#desktopUtility button');assert.equal(await tools.count(),3);
-   assert.deepEqual(await tools.evaluateAll(bs=>bs.map(b=>b.dataset.route||b.id)),['friends','invitations','desktopCollapse']);
-   const expanded=await tools.evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(expanded[0].x<expanded[1].x&&expanded[1].x<expanded[2].x&&Math.abs(expanded[0].y-expanded[2].y)<2);
+   const tools=page.locator('#desktopUtility button');assert.equal(await tools.count(),4);
+   assert.deepEqual(await tools.evaluateAll(bs=>bs.map(b=>b.dataset.route||b.id)),['friends','invitations','desktopThemeToggle','desktopCollapse']);
+   const expanded=await tools.evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(expanded[0].x<expanded[1].x&&expanded[1].x<expanded[2].x&&expanded[2].x<expanded[3].x&&Math.abs(expanded[0].y-expanded[3].y)<2);
    await page.screenshot({path:'previews/web-desktop/home-'+width+'.png'});
    await page.locator('#desktopCollapse').click();
    await page.waitForFunction(()=>document.documentElement.dataset.webCollapsed==='true');
    assert((await page.locator('#desktopRail').boundingBox()).width<=70);
-   const stacked=await page.locator('#desktopUtility button').evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(stacked[0].y<stacked[1].y&&stacked[1].y<stacked[2].y&&Math.abs(stacked[0].x-stacked[2].x)<2);
+   const stacked=await page.locator('#desktopUtility button').evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(stacked[0].y<stacked[1].y&&stacked[1].y<stacked[2].y&&stacked[2].y<stacked[3].y&&Math.abs(stacked[0].x-stacked[3].x)<2);
    await page.locator('#desktopUtility [data-route=friends]').hover();assert(await page.locator('#desktopAccountMenu').isHidden());
    await page.reload();await page.locator('#desktopGallery .desktopGameCard').first().waitFor();
    assert.equal(await page.evaluate(()=>document.documentElement.dataset.webCollapsed),'true');
@@ -68,6 +68,23 @@ try{
    await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#statsPage').waitFor();await page.waitForURL('**/profile');
    await page.screenshot({path:'previews/web-desktop/profile-'+width+'.png'});
    await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
+   await page.locator('#desktopThemeToggle').click();const switchedTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.theme')),switchedTheme);
+   await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();
+   await page.waitForURL('**/settings');await page.locator('#desktopSettingsPage').waitFor();
+   assert.equal(await page.locator('#desktopSettingsPage .desktopSettingsRow').count(),4);
+   assert(await page.locator('#hapticEnabled').isHidden());assert(await page.locator('#tutorialVisible').isHidden());assert(await page.locator('#settingsNotifications').isHidden());
+   assert.equal(await page.locator('#desktopSetting_themeSelect').inputValue(),switchedTheme);
+   for(const theme of ['light','dark','system']){await page.locator('#desktopSetting_themeSelect').selectOption(theme);assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.theme')),theme);if(theme!=='system')assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),theme)}
+   const motion=page.locator('#desktopSetting_animationEnabled');await motion.setChecked(false);assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.animations')),'off');await motion.setChecked(true);
+   const sound=page.locator('#desktopSetting_soundEnabled');await sound.setChecked(false);assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.sound')),'off');
+   await page.locator('#desktopSetting_language').selectOption('ru');await page.waitForFunction(()=>document.documentElement.lang==='ru');
+   await page.locator('#desktopSetting_language').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');
+   await page.screenshot({path:'previews/web-desktop/settings-'+width+'.png'});
+   await page.locator('#desktopSetting_aboutBtn').click();await page.locator('#guidePage').waitFor();assert(await page.locator('[data-legal=privacy]').isVisible());await page.locator('#guideBack').click();await page.locator('#desktopSettingsPage').waitFor();
+   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopSettingsPage').isHidden());assert(await page.locator('#settingsProfile').isVisible());
+   await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');
+
    await page.locator('#desktopRail [data-route=learn]').click();await page.locator('#desktopLearnStart').waitFor();await page.waitForURL('**/learn');
    await page.screenshot({path:'previews/web-desktop/learn-'+width+'.png'});
    await page.locator('#desktopLearnStart').click();await page.locator('#desktopLessonList .desktopLessonItem').first().waitFor();

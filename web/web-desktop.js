@@ -44,7 +44,10 @@
  const footer=el('div','desktopRailFooter');footer.id='desktopAccountArea';
  const utility=el('nav','desktopUtility');utility.id='desktopUtility';const utilityButtons={},utilityBadges={};
  for(const key of ['friends','invitations']){const b=btn('',()=>{toggleMenu(false);navigate(key)},'desktopUtilityButton');b.dataset.route=key;const count=el('span','desktopUtilityBadge');count.hidden=true;b.append(icon(key),count);utilityButtons[key]=b;utilityBadges[key]=count;utility.append(b)}
- utility.append(collapse);
+ iconPaths.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+ iconPaths.moon='<path d="M20.5 14.4A9 9 0 0 1 9.6 3.5 9 9 0 1 0 20.5 14.4z"/>';
+ const themeButton=btn('',()=>{toggleMenu(false);themePreference=root.dataset.theme==='dark'?'light':'dark';storeAppearance();schedule()},'desktopUtilityButton');themeButton.id='desktopThemeToggle';themeButton.append(icon('moon'));
+ utility.append(themeButton,collapse);
  const profileZone=el('div','desktopProfileZone');
  const profile=btn('',()=>toggleMenu(menu.hidden),'desktopIdentity');profile.id='desktopProfileTrigger';profile.setAttribute('aria-haspopup','true');profile.setAttribute('aria-expanded','false');
  const avatar=el('span','desktopIdentityAvatar'),avatarImage=el('img');avatarImage.alt='';avatarImage.referrerPolicy='no-referrer';avatarImage.hidden=true;avatar.append(icon('profile'),avatarImage);
@@ -70,7 +73,7 @@
  const catalog=el('div','desktopGallery');catalog.id='desktopGallery';gallery.append(catalog);
  const learn=el('section','desktopLearnHome');learn.id='desktopLearnHome';gallery.append(learn);
  const tutorialList=el('aside','desktopLessonList');tutorialList.id='desktopLessonList';by('tutorialPage').querySelector('.tutorialContent').prepend(tutorialList);
- const settingsTabs=el('nav','desktopSettingsTabs');settingsTabs.id='desktopSettingsTabs';by('settingsModal').insertBefore(settingsTabs,by('settingsModal').querySelector('.settingsScroll'));
+ const settingsPage=el('div','desktopSettingsPage');settingsPage.id='desktopSettingsPage';by('settingsMain').prepend(settingsPage);
  const modalIds=['profileEditModal','pickerModal','constructorModal','streakModal','savedGamesModal','galleryManageModal','galleryGameModal','nameModal','historyModal','resultModal','ruleModal','actionModal','puzzleResultModal','puzzleWrongDialog','gallerySortModal'];
  const pages=['statsPage','settingsModal','guidePage','constructorPage','tutorialPage','puzzlePage'];
  const selects=['language','themeSelect','statsVariant','statsSide','statsLevel','statsSize'];
@@ -153,6 +156,7 @@
   const routeGroup=['history','join','families'].includes(current)?'online':current;
   brand.setAttribute('aria-disabled',String(!allowed));brand.tabIndex=allowed?0:-1;utility.setAttribute('aria-label',t('settings'));
   for(const key of routes){const b=buttons[key];setText(b.lastElementChild,label(key));b.title=label(key);b.setAttribute('aria-label',label(key));if(key===routeGroup)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=!allowed}
+  const dark=root.dataset.theme==='dark',themeTarget=t(dark?'themeLight':'themeDark');themeButton.title=t('theme')+' · '+themeTarget;themeButton.setAttribute('aria-label',themeButton.title);themeButton.setAttribute('aria-pressed',String(dark));if(themeButton.dataset.mode!==root.dataset.theme){themeButton.dataset.mode=root.dataset.theme;themeButton.replaceChildren(icon(dark?'sun':'moon'))}
   collapse.title=w(collapsed?5:4);collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!collapsed));
   setText(userName,linked?(localProfile?.name||pt('player')):w(16));profile.title=pt('profile');profile.setAttribute('aria-label',pt('profile'));profile.disabled=!allowed;
   const src=by('profileGoogleAvatar');if(linked&&src&&!src.hidden&&src.getAttribute('src')){if(avatarImage.getAttribute('src')!==src.getAttribute('src'))avatarImage.src=src.getAttribute('src');avatarImage.hidden=false}else{avatarImage.hidden=true;avatarImage.removeAttribute('src')}
@@ -271,14 +275,27 @@
   container.append(shell)
  }
  function renderSettings(){
-  if(!visible('settingsModal'))return;
-  const current=settingsView==='profile'?'account':settingsTab;
-  const sig=JSON.stringify([lang,current,settingsView]);root.dataset.desktopSettings=current;
-  if(sig===settingsSig)return;settingsSig=sig;settingsTabs.replaceChildren();
-  for(const [key,name] of [['appearance',w(15)],['game',w(14)],['account',w(9)],['about',by('aboutBtn').textContent.trim()||t('rules')]]){
-   const b=btn(name,()=>{if(key==='account'){openSettings('profile')}else if(key==='about'){if(settingsView!=='main')openSettings();by('aboutBtn').click()}else{settingsTab=key;if(settingsView!=='main')openSettings();settingsSig='';schedule()}},'desktopSettingsTab');
-   if(current===key)b.setAttribute('aria-current','page');settingsTabs.append(b)
+  if(!visible('settingsModal')||settingsView!=='main')return;
+  const sig=JSON.stringify([lang,!by('settingsAdPrivacy').hidden,!by('settingsRemoveAds').hidden]);
+  if(sig!==settingsSig){
+   const focusId=document.activeElement?.id;settingsSig=sig;settingsPage.replaceChildren();
+   const group=(name)=>{const section=el('section','desktopSettingsGroup');section.append(el('h2','',name));const body=el('div','desktopSettingsRows');section.append(body);settingsPage.append(section);return body};
+   const row=(title,control)=>{const r=el('div','desktopSettingsRow'),label=el('label','desktopSettingsLabel',title);label.htmlFor=control.id;r.append(label,control);return r};
+   const select=(id,title)=>{const src=by(id),s=el('select','desktopSettingsSelect');s.id='desktopSetting_'+id;for(const option of src.options){const o=el('option','',option.textContent);o.value=option.value;s.append(o)}s.value=src.value;s.onchange=()=>{src.value=s.value;src.dispatchEvent(new Event('change',{bubbles:true}));schedule()};return row(title,s)};
+   const toggle=(id,title)=>{const input=el('input','desktopSettingsSwitch');input.type='checkbox';input.id='desktopSetting_'+id;input.setAttribute('role','switch');input.checked=by(id).checked;input.onchange=()=>{by(id).checked=input.checked;by(id).dispatchEvent(new Event('change',{bubbles:true}));schedule()};return row(title,input)};
+   const link=(id,title)=>{const b=btn('',()=>by(id).click(),'desktopSettingsLink');b.id='desktopSetting_'+id;b.append(el('span','',title),el('span','desktopSettingArrow','›'));return b};
+   const appearance=group(w(15));appearance.append(select('language',t('language')),select('themeSelect',t('theme')));
+   const game=group(by('settingsGameGroup').textContent||w(14));game.append(toggle('soundEnabled',t('sound')),toggle('animationEnabled',t('animations')));
+   if(!by('settingsAdPrivacy').hidden||!by('settingsRemoveAds').hidden){const ads=group(by('settingsAccountGroup').textContent);for(const id of ['settingsAdPrivacy','settingsRemoveAds'])if(!by(id).hidden)ads.append(link(id,by(id+'Label').textContent))}
+   const about=group(by('aboutLabel').textContent);about.append(link('aboutBtn',by('aboutLabel').textContent));
+   const version=el('div','desktopSettingsVersion');version.append(el('span','','Tafl Club'),el('span','',by('settingsVersion').textContent));settingsPage.append(version);
+   if(focusId?.startsWith('desktopSetting_'))by(focusId)?.focus({preventScroll:true})
   }
+  for(const id of ['language','themeSelect','soundEnabled','animationEnabled']){
+   const original=by(id),control=by('desktopSetting_'+id);if(!control)continue;
+   if(control.type==='checkbox')control.checked=original.checked;else control.value=original.value
+  }
+  for(const id of ['settingsAdPrivacy','settingsRemoveAds']){const b=by('desktopSetting_'+id);if(b)b.disabled=by(id).disabled}
  }
  function renderProfileTools(){
   let tools=by('desktopProfileTools');if(!tools){tools=el('div','desktopProfileTools');tools.id='desktopProfileTools';by('statsPage').querySelector('.profileIdentity').append(tools)}
@@ -304,7 +321,7 @@
   if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }
  function schedule(){if(active&&!frame)frame=requestAnimationFrame(update)}
- const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsTabs,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
+ const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
  new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current','src']});
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
  mq.addEventListener('change',applyMode);window.addEventListener('resize',schedule);
