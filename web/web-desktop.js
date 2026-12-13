@@ -1,9 +1,8 @@
-// Desktop web presentation only. All game actions still use the shared client.
+// Desktop-only product shell. All rules, moves, storage and account actions use the shared client.
 (()=>{
  'use strict';
  const mq=matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)');
- const root=document.documentElement,main=document.querySelector('main');
- const by=id=>document.getElementById(id),visible=id=>!!by(id)&&!by(id).hidden;
+ const root=document.documentElement,main=document.querySelector('main'),by=id=>document.getElementById(id),visible=id=>!!by(id)&&!by(id).hidden;
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
  const btn=(label,fn,cls='')=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b};
  const iconPaths={
@@ -17,205 +16,208 @@
   settings:'<circle cx="12" cy="12" r="3"/><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/>'
  };
  function icon(name){const wrap=el('span','desktopIcon');wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+iconPaths[name]+'</svg>';return wrap}
+
+ iconPaths.collapse='<path d="M5 4h14v16H5zM10 4v16m5-11-3 3 3 3"/>';
+ iconPaths.friends='<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>';
+ iconPaths.invitations='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>';
+ iconPaths.logout='<path d="M10 4H4v16h6m4-12 4 4-4 4m-6-4h12"/>';
+ const copy={
+ en:['Local game','Online game','Puzzles','Learn','Collapse sidebar','Expand sidebar','New game','Saved games','My games','Account settings','Pending items','Rules','Lessons','Review rules','Game settings','Appearance','Guest','Start learning','Continue lesson','Select a variant'],
+ ru:['Локальная игра','Онлайн игра','Головоломки','Обучение','Свернуть меню','Развернуть меню','Новая игра','Сохранённые партии','Мои игры','Настройки профиля','Требуют внимания','Правила','Уроки','Правила игры','Настройки игры','Внешний вид','Гость','Начать обучение','Продолжить урок','Выберите разновидность'],
+ es:['Juego local','Juego en línea','Problemas','Aprender','Contraer menú','Expandir menú','Nueva partida','Partidas guardadas','Mis juegos','Ajustes de perfil','Pendientes','Reglas','Lecciones','Ver reglas','Ajustes de juego','Apariencia','Invitado','Empezar a aprender','Continuar lección','Elegir variante'],
+ de:['Lokales Spiel','Online-Spiel','Aufgaben','Lernen','Menü einklappen','Menü ausklappen','Neue Partie','Gespeicherte Partien','Meine Spiele','Profileinstellungen','Ausstehend','Regeln','Lektionen','Regeln ansehen','Spieleinstellungen','Darstellung','Gast','Lernen beginnen','Lektion fortsetzen','Variante wählen'],
+ fr:['Partie locale','Partie en ligne','Énigmes','Apprendre','Réduire le menu','Développer le menu','Nouvelle partie','Parties sauvegardées','Mes jeux','Paramètres du profil','En attente','Règles','Leçons','Voir les règles','Paramètres du jeu','Apparence','Invité','Commencer','Reprendre la leçon','Choisir une variante'],
+ it:['Partita locale','Partita online','Problemi','Impara','Comprimi menu','Espandi menu','Nuova partita','Partite salvate','I miei giochi','Impostazioni profilo','In sospeso','Regole','Lezioni','Vedi regole','Impostazioni di gioco','Aspetto','Ospite','Inizia a imparare','Continua lezione','Scegli variante'],
+ pt:['Jogo local','Jogo online','Problemas','Aprender','Recolher menu','Expandir menu','Nova partida','Partidas salvas','Meus jogos','Configurações do perfil','Pendentes','Regras','Lições','Ver regras','Configurações de jogo','Aparência','Convidado','Começar a aprender','Continuar lição','Escolher variante'],
+ pl:['Gra lokalna','Gra online','Zadania','Nauka','Zwiń menu','Rozwiń menu','Nowa partia','Zapisane partie','Moje gry','Ustawienia profilu','Oczekujące','Zasady','Lekcje','Zobacz zasady','Ustawienia gry','Wygląd','Gość','Rozpocznij naukę','Kontynuuj lekcję','Wybierz wariant'],
+ uk:['Локальна гра','Онлайн гра','Головоломки','Навчання','Згорнути меню','Розгорнути меню','Нова гра','Збережені партії','Мої ігри','Налаштування профілю','Потребують уваги','Правила','Уроки','Правила гри','Налаштування гри','Зовнішній вигляд','Гість','Почати навчання','Продовжити урок','Оберіть різновид'],
+ nl:['Lokaal spel','Online spel','Puzzels','Leren','Menu inklappen','Menu uitklappen','Nieuwe partij','Opgeslagen partijen','Mijn spellen','Profielinstellingen','Openstaand','Regels','Lessen','Bekijk regels','Spelinstellingen','Uiterlijk','Gast','Begin met leren','Les voortzetten','Kies een variant']
+ };
+ const w=i=>(copy[lang]||copy.en)[i],routes=['games','online','puzzles','learn'];
+ const paths={games:'/local',online:'/online',puzzles:'/puzzles',learn:'/learn',profile:'/profile',settings:'/settings',account:'/account',friends:'/friends',invitations:'/invitations',history:'/online-history',join:'/join',families:'/online-new'};
+ const reverse=Object.fromEntries(Object.entries(paths).map(([k,v])=>[v,k]));
  const rail=el('aside','desktopRail');rail.id='desktopRail';rail.hidden=true;
  const brand=el('div','desktopBrand'),mark=el('img');mark.src='icon.svg';mark.alt='';brand.append(mark,el('strong','','TAFL Club'));
+ const collapse=btn('',()=>setCollapsed(!collapsed),'desktopCollapse');collapse.id='desktopCollapse';collapse.append(icon('collapse'));brand.append(collapse);
  const nav=el('nav','desktopNav');nav.setAttribute('aria-label','Main navigation');
- const footer=el('div','desktopRailFooter'),profile=el('div','desktopIdentity');
- const avatar=el('span','desktopIdentityAvatar');avatar.append(icon('profile'));
- const userText=el('div','desktopIdentityText'),userName=el('strong'),userRating=el('small');userText.append(userName,userRating);profile.append(avatar,userText);
- const routes=['games','puzzles','library','online','profile','settings'];
- iconPaths.library=iconPaths.learn;
- const wording={en:['Play','Train','Library','My games','New game','Opponent','Continue playing','Saved games','No saved games','Play online','Join by code','Rules & variants','Learn to play','Puzzle training','Choose a game','Your games','Local players','Online games','Recent games'],ru:['Играть','Тренировка','Библиотека','Мои партии','Новая игра','Соперник','Продолжить игру','Сохранённые партии','Нет сохранённых партий','Играть онлайн','Войти по коду','Правила и разновидности','Научиться играть','Тренировка на задачах','Выберите игру','Ваши партии','Игроки','Онлайн-партии','Недавние партии'],es:['Jugar','Entrenar','Biblioteca','Mis partidas','Nueva partida','Rival','Continuar jugando','Partidas guardadas','No hay partidas guardadas','Jugar en línea','Unirse con código','Reglas y variantes','Aprender a jugar','Entrenar con problemas','Elegir juego','Tus partidas','Jugadores locales','Partidas en línea','Partidas recientes'],de:['Spielen','Training','Bibliothek','Meine Partien','Neue Partie','Gegner','Weiterspielen','Gespeicherte Partien','Keine gespeicherten Partien','Online spielen','Mit Code beitreten','Regeln & Varianten','Spielen lernen','Aufgaben','Spiel wählen','Deine Partien','Lokale Spieler','Online-Partien','Letzte Partien'],fr:['Jouer','Entraînement','Bibliothèque','Mes parties','Nouvelle partie','Adversaire','Reprendre','Parties sauvegardées','Aucune partie sauvegardée','Jouer en ligne','Rejoindre par code','Règles et variantes','Apprendre à jouer','Exercices','Choisir un jeu','Vos parties','Joueurs locaux','Parties en ligne','Parties récentes'],it:['Gioca','Allenamento','Biblioteca','Le mie partite','Nuova partita','Avversario','Continua','Partite salvate','Nessuna partita salvata','Gioca online','Entra con codice','Regole e varianti','Impara a giocare','Problemi','Scegli gioco','Le tue partite','Giocatori locali','Partite online','Partite recenti'],pt:['Jogar','Treinar','Biblioteca','Minhas partidas','Nova partida','Adversário','Continuar','Partidas salvas','Nenhuma partida salva','Jogar online','Entrar com código','Regras e variantes','Aprender a jogar','Problemas','Escolher jogo','Suas partidas','Jogadores locais','Partidas online','Partidas recentes'],pl:['Graj','Trening','Biblioteka','Moje partie','Nowa partia','Przeciwnik','Kontynuuj','Zapisane partie','Brak zapisanych partii','Graj online','Dołącz kodem','Zasady i warianty','Naucz się grać','Zadania','Wybierz grę','Twoje partie','Gracze lokalni','Partie online','Ostatnie partie'],uk:['Грати','Тренування','Бібліотека','Мої партії','Нова гра','Суперник','Продовжити гру','Збережені партії','Немає збережених партій','Грати онлайн','Увійти за кодом','Правила й різновиди','Навчитися грати','Тренування на задачах','Оберіть гру','Ваші партії','Локальні гравці','Онлайн-партії','Недавні партії'],nl:['Spelen','Trainen','Bibliotheek','Mijn partijen','Nieuwe partij','Tegenstander','Verder spelen','Opgeslagen partijen','Geen opgeslagen partijen','Online spelen','Deelnemen met code','Regels en varianten','Leren spelen','Puzzels','Kies een spel','Je partijen','Lokale spelers','Online partijen','Recente partijen']};
- const w=i=>(wording[lang]||wording.en)[i];
- const buttons={};for(const key of routes){
-  const b=btn('',()=>navigate(key),'desktopNavButton');b.dataset.route=key;
-  b.append(icon(key),el('span','desktopNavLabel'));
-  buttons[key]=b;(key==='profile'||key==='streak'||key==='settings'?footer:nav).append(b);
+ const buttons={};for(const key of routes){const b=btn('',()=>navigate(key),'desktopNavButton');b.dataset.route=key;b.append(icon(key),el('span','desktopNavLabel'));buttons[key]=b;nav.append(b)}
+ const footer=el('div','desktopRailFooter');footer.id='desktopAccountArea';
+ const profile=btn('',()=>toggleMenu(menu.hidden),'desktopIdentity');profile.id='desktopProfileTrigger';profile.setAttribute('aria-haspopup','true');profile.setAttribute('aria-expanded','false');
+ const avatar=el('span','desktopIdentityAvatar'),avatarImage=el('img');avatarImage.alt='';avatarImage.referrerPolicy='no-referrer';avatarImage.hidden=true;avatar.append(icon('profile'),avatarImage);
+ const userName=el('strong','desktopUserName'),badge=el('span','desktopAttention');badge.hidden=true;const chevron=el('span','desktopProfileChevron','›');
+ profile.append(avatar,userName,badge,chevron);
+ const menu=el('div','desktopAccountMenu');menu.id='desktopAccountMenu';menu.hidden=true;
+ const menuRows={};
+ for(const [key,glyph,action] of [['profile','profile',()=>navigate('profile')],['account','settings',()=>navigate('account')],['friends','friends',()=>navigate('friends')],['invitations','invitations',()=>navigate('invitations')],['settings','settings',()=>navigate('settings')],['auth','logout',()=>{if(!safeHub())return;toggleMenu(false);clearSecondary();goHome();homeSection='games';openSettings('profile');accountLinked()?accountAskLogout():accountAskLogin();schedule()}]]){
+  const b=btn('',()=>{toggleMenu(false);action()},'desktopAccountItem');b.dataset.route=key;b.append(icon(glyph),el('span','desktopAccountLabel'),el('span','desktopAccountCount'));menuRows[key]=b;menu.append(b)
  }
- footer.prepend(profile);rail.append(brand,nav,footer);brand.tabIndex=0;brand.setAttribute('role','button');brand.onclick=()=>navigate('games');brand.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();navigate('games')}};
- document.body.prepend(rail);
- const heading=el('header','desktopGalleryHeading');heading.id='desktopGalleryHeading';
- const title=el('h1');heading.append(title);
- const catalog=el('div','desktopGallery');catalog.id='desktopGallery';
- const gallery=by('galleryStage');gallery.prepend(heading);gallery.append(catalog);
- const playHome=el('div','desktopPlayHome');playHome.id='desktopPlayHome';gallery.append(playHome);
- const trainingHeader=el('header','desktopTrainingHeader');trainingHeader.id='desktopTrainingHeader';by('puzzleHubView').prepend(trainingHeader);
- const trainingLesson=el('section','desktopTrainingLesson');trainingLesson.id='desktopTrainingLesson';by('puzzleHubView').append(trainingLesson);
- let homeSection='games',homeSig='',trainSig='',returnTraining=false;
- const choice={family:'brandubh',size:7,kind:'ai',side:0,rated:true,difficulty:1,clock:0};
- const modalIds=['profileEditModal','pickerModal','constructorModal','streakModal','savedGamesModal','galleryManageModal','galleryGameModal','nameModal','historyModal','resultModal','ruleModal','actionModal','puzzleResultModal','gallerySortModal'];
+ footer.append(profile,menu);rail.append(brand,nav,footer);document.body.prepend(rail);
+ let collapsed=false;try{collapsed=localStorage.getItem('tafl.web.rail.v3')==='1'}catch{}
+ function setCollapsed(on){collapsed=!!on;root.dataset.webCollapsed=String(collapsed);try{localStorage.setItem('tafl.web.rail.v3',collapsed?'1':'0')}catch{}schedule();window.dispatchEvent(new Event('resize'))}
+ function toggleMenu(on){menu.hidden=!on;profile.setAttribute('aria-expanded',String(on))}
+ footer.addEventListener('pointerenter',()=>{if(active&&safeHub())toggleMenu(true)});
+ footer.addEventListener('pointerleave',()=>{if(!menu.contains(document.activeElement))toggleMenu(false)});
+ footer.addEventListener('focusout',ev=>{if(!footer.contains(ev.relatedTarget)&&!footer.matches(':hover'))toggleMenu(false)});
+ document.addEventListener('pointerdown',ev=>{if(!footer.contains(ev.target))toggleMenu(false)});
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!menu.hidden){ev.stopImmediatePropagation();toggleMenu(false);profile.focus()}},true);
+ const gallery=by('galleryStage'),heading=el('header','desktopGalleryHeading');heading.id='desktopGalleryHeading';
+ const title=el('h1');heading.append(title);gallery.prepend(heading);
+ const saved=el('section','desktopSavedSection');saved.id='desktopSavedSection';gallery.insertBefore(saved,gallery.querySelector('.galleryToolbar')||gallery.firstChild?.nextSibling||null);
+ const catalog=el('div','desktopGallery');catalog.id='desktopGallery';gallery.append(catalog);
+ const learn=el('section','desktopLearnHome');learn.id='desktopLearnHome';gallery.append(learn);
+ const tutorialList=el('aside','desktopLessonList');tutorialList.id='desktopLessonList';by('tutorialPage').querySelector('.tutorialContent').prepend(tutorialList);
+ const settingsTabs=el('nav','desktopSettingsTabs');settingsTabs.id='desktopSettingsTabs';by('settingsModal').insertBefore(settingsTabs,by('settingsModal').querySelector('.settingsScroll'));
+ const modalIds=['profileEditModal','pickerModal','constructorModal','streakModal','savedGamesModal','galleryManageModal','galleryGameModal','nameModal','historyModal','resultModal','ruleModal','actionModal','puzzleResultModal','puzzleWrongDialog','gallerySortModal'];
  const pages=['statsPage','settingsModal','guidePage','constructorPage','tutorialPage','puzzlePage'];
  const selects=['language','themeSelect','statsVariant','statsSide','statsLevel','statsSize'];
- let frame=0,signature='',active=false;
- function label(key){
-  switch(key){
-   case 'games':return w(0);
-   case 'online':return w(3);
-   case 'puzzles':return w(1);
-   case 'library':return w(2);
-   case 'learn':return tw('title');
-   case 'editor':return ct('create');
-   case 'profile':return pt('profile');
-   case 'streak':return by('streakCurrentLabel').textContent||({ru:'Серия',es:'Racha'}[lang]||previewText('Streak'));
-   case 'settings':return t('settings');
-  }
- }
+ let active=false,frame=0,homeSection='games',signature='',savedSig='',learnSig='',lessonSig='',settingsSig='',settingsTab='appearance',initialRoute=null,routeReady=false,replaceRoute=false,historyDeferred=false;
+ let badgeState={id:null,friends:0,invites:0},badgeBusy=false;
+ const setText=(node,value)=>{if(node.textContent!==String(value))node.textContent=String(value)};
+ function label(key){return ({games:w(0),online:w(1),puzzles:w(2),learn:w(3),profile:pt('profile'),settings:t('settings'),account:w(9),friends:ow('friends'),invitations:ow('invitations'),auth:aw(accountLinked()?'logout':'login')})[key]||key}
  function section(){
-  if(visible('guidePage'))return 'guide';
-  if(visible('constructorPage'))return 'library';
-  if(visible('tutorialPage'))return 'puzzles';
-  if(visible('settingsModal'))return 'settings';
+  if(visible('game'))return 'games';
+  if(visible('constructorPage'))return 'games';
+  if(visible('tutorialPage'))return 'learn';
+  if(visible('guidePage'))return visible('settingsModal')?'settings':homeSection;
+  if(visible('settingsModal'))return settingsView==='profile'?'account':'settings';
   if(visible('statsPage'))return 'profile';
   if(visible('puzzlePage'))return 'puzzles';
-  if(onlineVisible())return 'online';
+  if(onlineVisible())return ({friends:'friends',addFriend:'friends',invitations:'invitations',history:'history',archiveGame:'history',join:'join',preview:'join',families:'families'})[onlineView]||'online';
   return homeSection;
  }
  function safeHub(){
   if(modalIds.some(visible)||visible('guidePage')||visible('tutorialPage')||visible('constructorPage')||visible('game')||stage!=='gallery'||accountBusy||onlineBusy)return false;
-  if(visible('puzzlePage')&&(puzzleArea!=='hub'||puzzleSession))return false;
+  if(visible('puzzlePage')&&puzzleSession&&(puzzleSession.locked||!puzzleSession.procedural))return false;
   if(onlineVisible()&&['game','room'].includes(onlineView))return false;
-  return true;
+  return true
  }
  function clearSecondary(){
   if(visible('settingsModal')){by('settingsModal').hidden=true;settingsView='main';settingsReturnProfile=null}
-  if(visible('statsPage'))closeProfile();
+  if(visible('statsPage'))closeProfile()
  }
  function goHome(){if(visible('puzzlePage'))closePuzzles();if(onlineVisible())closeOnline()}
  function navigate(key){
-  if(!active||!safeHub())return;
-  const current=section();if(current===key&&!(key==='online'&&onlineView!=='hub'))return;
-  clearSecondary();
-  if(key==='online'){if(!onlineVisible())openOnline();else if(onlineView!=='hub')onlineShow('hub')}
-  else if(key==='puzzles'){if(onlineVisible())closeOnline();if(!visible('puzzlePage'))openPuzzles()}
-  else{goHome();if(key==='profile')showStats();else if(key==='settings')openSettings();else if(key==='games'||key==='library'){homeSection=key;signature='';homeSig='';}}
-  schedule();
+  if(!active||!safeHub())return false;
+  const current=section();if(current===key&&!(key==='online'&&onlineView!=='hub'))return true;
+  toggleMenu(false);clearSecondary();
+  if(['online','friends','invitations','history','join','families'].includes(key)){
+   if(visible('puzzlePage'))closePuzzles();if(!onlineVisible())openOnline();
+   if(key==='history'){if(onlineBusy){historyDeferred=true;onlineShow('history')}else onlineLoadArchive(false)}
+   else{if(key==='join')onlineCode='';if(key==='families')onlineFriendTarget=null;onlineShow(key==='online'?'hub':key)}
+  }else if(key==='puzzles'){
+   if(onlineVisible())closeOnline();if(!visible('puzzlePage')){openPuzzles();startProcedural()}
+  }else{
+   goHome();if(key==='profile')showStats();else if(key==='settings'||key==='account'){settingsTab='appearance';openSettings(key==='account'?'profile':'main')}
+   else{homeSection=key==='learn'?'learn':'games';signature='';savedSig='';learnSig='';}
+  }
+  schedule();return true
  }
+ function syncRoute(){
+  if(!routeReady||accountBusy||!active)return;
+  const dest=paths[section()]||paths.games,u=new URL(location.href);if(u.pathname===dest){replaceRoute=false;return}
+  u.pathname=dest;
+  // Preserve unrelated query parameters. OAuth always returns to the canonical root.
+  if(window.TAFL_WEB.hasCallback(u))return;
+  history[replaceRoute?'replaceState':'pushState']({taflDesktop:true},'',u.pathname+u.search+u.hash);replaceRoute=false
+ }
+ function restoreRoute(){
+  if(!active||!safeHub()||accountBusy)return;
+  const key=initialRoute;if(key===null)return;initialRoute=null;
+  replaceRoute=true;if(key!=='games')navigate(key);routeReady=true;syncRoute()
+ }
+ window.addEventListener('popstate',()=>{if(!active)return;const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
  function applyMode(){
-  active=mq.matches;root.dataset.webDesktop=active?'true':'false';rail.hidden=!active;
+  const before=active;active=mq.matches;root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
   for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
-  if(active){signature='';schedule()}
-  requestAnimationFrame(()=>{try{syncBottomNav();if(visible('game'))syncLocalSeatWidth()}catch{}});
+  if(active){signature='';savedSig='';if(!before&&!routeReady)initialRoute=reverse[location.pathname]||'games';schedule()}
+  else toggleMenu(false);
+  requestAnimationFrame(()=>{try{syncBottomNav();if(visible('game'))syncLocalSeatWidth()}catch{}})
  }
- const setText=(node,value)=>{if(node.textContent!==String(value))node.textContent=String(value)};
+ function counts(data){return {friends:(data.friends||[]).filter(f=>f.incoming&&f.status==='pending').length,invites:(data.invites||[]).filter(i=>i.incoming&&i.status==='pending').length}}
+ async function refreshBadge(){
+  if(!active||document.hidden||badgeBusy||accountBusy||onlineBusy||onlineVisible()||!accountLinked())return;
+  const id=accountUser?.id;badgeBusy=true;
+  try{const data=await onlineRpc('state');if(accountUser?.id===id&&accountLinked()&&!onlineVisible()){badgeState={id,...counts(data||{})};schedule()}}catch{}finally{badgeBusy=false}
+ }
+ setInterval(refreshBadge,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBadge()});
+ let badgeOwner=null;
  function renderRail(){
-  const current=section(),allowed=safeHub();root.dataset.webHome=homeSection;root.dataset.webMatch=visible('game')||onlineVisible()&&onlineView==='game'?'true':'false';
-  const navLabel=by('bottomNav').getAttribute('aria-label')||'Main navigation';if(nav.getAttribute('aria-label')!==navLabel)nav.setAttribute('aria-label',navLabel);
-  rail.inert=modalIds.some(visible);
-  for(const key of routes){const b=buttons[key];setText(b.lastElementChild,label(key));if(key===current){if(b.getAttribute('aria-current')!=='page')b.setAttribute('aria-current','page')}else if(b.hasAttribute('aria-current'))b.removeAttribute('aria-current');b.disabled=!allowed}
-  setText(userName,localProfile?.name||pt('profile'));setText(userRating,by('profileRatingNumber').textContent);root.dataset.webSection=current;
- }
- function buildCard(k,saves){
-  const card=el('article','desktopGameCard');card.dataset.game=k;
-  const tutorial=k==='tutorial';
-  const board=el('div','desktopGamePreview');
-  const p=tutorial?by('variants').querySelector('[data-variant="tutorial"] .preview')?.cloneNode(true):preview(k);
-  if(p){p.setAttribute('aria-hidden','true');board.append(p)}
-  const info=el('div','desktopGameInfo'),head=el('div','desktopGameHead'),text=el('div','desktopGameText');
-  text.append(el('h2','',tutorial?tw('title'):variants[k].title));
-  if(!tutorial)text.append(el('p','',sub(k)));
-  else if(tutorialProgress.done)text.append(el('p','',tw('learned')));
-  head.append(text);
-  if(!tutorial){
-   const tools=el('div','desktopGameTools'),star=favoriteButton(k);star.classList.add('desktopIconButton');
-   const rules=btn('?',()=>openRules(k),'desktopIconButton');rules.title=t('rules');rules.setAttribute('aria-label',t('rules')+' '+variants[k].title);tools.append(star,rules);head.append(tools)
-  }
-  const actions=el('div','desktopGameActions');
-  if(tutorial)actions.append(btn(tutorialProgress.started?tn('resume'):tw(tutorialProgress.done?'again':'start'),openTutorial,'primary'));
-  else{
-   if(saves)actions.append(btn(t('continue')+' · '+saves,()=>continueSaved(k),'primary'));
-   actions.append(btn(t('new'),()=>{if(isCustom(k)){setup(k);return}choice.family=k;choice.size=FAMILY_DEFAULT[k];choice.kind='ai';homeSection='games';homeSig='';schedule()},saves?'':'primary'));
-   if(isCustom(k))actions.append(btn(ct('edit'),()=>openConstructor(k)));
-  }
-  info.append(head,actions);card.append(board,info);return card;
- }
- function renderCatalog(){
-  if(!visible('galleryStage')||!visible('menu')||visible('puzzlePage'))return;
-  const keys=visibleGames(),counts=keys.map(k=>savedGames(k).length);
-  const sig=JSON.stringify([lang,galleryPrefs.filter,keys.map(k=>[k,variants[k]?.title,counts[keys.indexOf(k)]]),galleryPrefs.favorites,tutorialProgress.started,tutorialProgress.done]);
-  setText(title,w(11));if(sig===signature)return;signature=sig;catalog.replaceChildren();
-  for(let i=0;i<keys.length;i++)catalog.append(buildCard(keys[i],counts[i]));
-  if(!keys.length){const empty=el('div','desktopEmpty');empty.append(el('p','',gt(galleryPrefs.filter==='my'?'emptyMy':galleryPrefs.filter==='favorites'?'empty':'emptyAll')),btn(galleryPrefs.filter==='my'?ct('create'):gt('all'),()=>galleryPrefs.filter==='my'?openConstructor():selectGalleryFilter('all'),'primary'));catalog.append(empty)}
- }
- function nativeSelect(caption,id,options,value,onChange){
-  const field=el('label','desktopField');field.htmlFor=id;field.append(el('span','',caption));
-  const s=el('select');s.id=id;
-  for(const [v,name] of options){const o=el('option','',name);o.value=String(v);s.append(o)}
-  s.value=String(value);s.onchange=()=>{onChange(s.value);homeSig='';renderPlayHome();by(id)?.focus({preventScroll:true})};field.append(s);return field
+  const current=section(),allowed=safeHub(),linked=accountLinked(),owner=linked?accountUser?.id:null;
+  root.dataset.webHome=homeSection;root.dataset.webSection=current;root.dataset.webMatch=String(visible('game')||onlineVisible()&&onlineView==='game');
+  rail.inert=modalIds.some(visible);if(!allowed)toggleMenu(false);
+  const routeGroup=['friends','invitations','history','join','families'].includes(current)?'online':current;
+  for(const key of routes){const b=buttons[key];setText(b.lastElementChild,label(key));b.title=label(key);b.setAttribute('aria-label',label(key));if(key===routeGroup)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=!allowed}
+  collapse.title=w(collapsed?5:4);collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!collapsed));
+  setText(userName,linked?(localProfile?.name||pt('player')):w(16));profile.title=pt('profile');profile.setAttribute('aria-label',pt('profile'));profile.disabled=!allowed;
+  const src=by('profileGoogleAvatar');if(linked&&src&&!src.hidden&&src.getAttribute('src')){if(avatarImage.getAttribute('src')!==src.getAttribute('src'))avatarImage.src=src.getAttribute('src');avatarImage.hidden=false}else{avatarImage.hidden=true;avatarImage.removeAttribute('src')}
+  if(owner!==badgeOwner){badgeOwner=owner;badgeState={id:owner,friends:0,invites:0};if(owner)refreshBadge()}
+  if(linked&&onlineVisible())badgeState={id:owner,...counts({friends:onlineFriends,invites:onlineInvites})};
+  const total=linked?badgeState.friends+badgeState.invites:0;badge.hidden=!total;setText(badge,total>99?'99+':total);badge.title=w(10)+': '+total;
+  for(const [key,b] of Object.entries(menuRows)){setText(b.querySelector('.desktopAccountLabel'),label(key));b.disabled=!allowed;const n=key==='friends'?badgeState.friends:key==='invitations'?badgeState.invites:0;setText(b.lastElementChild,linked&&n?n:'');}
  }
  function savedRow(d){
   const row=el('article','desktopSavedRow'),p=el('div','desktopSavedText'),n=d.boardSize??variants[d.mode]?.n;
   p.append(el('strong','',variants[d.mode]?.title||d.mode),el('small','',[n?n+'×'+n:'',d.opponent==='local'?t('vsLocal'):aiName(d.rating?.bot??BOT_RATINGS[d.level]),d.moves.length+' '+t('moves')].filter(Boolean).join(' · ')));
-  const b=btn(t('continue'),()=>{if(!safeHub())return;clearSecondary();goHome();resume(d.mode,d.opponent,d.gameId)},'desktopTextAction');row.append(p,b);return row
+  row.append(p,btn(t('continue'),()=>{if(safeHub())resume(d.mode,d.opponent,d.gameId)},'desktopTextAction'));return row
  }
- function openOnlineView(view){
-  if(!safeHub())return;clearSecondary();goHome();openOnline();
-  if(view==='history')onlineLoadArchive(false);
-  else if(view==='join'){onlineCode='';onlineShow('join')}
-  else if(view)onlineShow(view);schedule()
+ function buildCard(k){
+  const card=el('article','desktopGameCard');card.dataset.game=k;
+  const board=el('div','desktopGamePreview'),p=preview(k);p.setAttribute('aria-hidden','true');board.append(p);
+  const head=el('div','desktopGameHead'),name=el('div','desktopGameText');name.append(el('h2','',variants[k].title),el('p','',sub(k)));
+  const tools=el('div','desktopGameTools'),star=favoriteButton(k);star.classList.add('desktopIconButton');
+  const rules=btn('?',()=>openRules(k),'desktopIconButton');rules.title=t('rules');rules.setAttribute('aria-label',t('rules')+' '+variants[k].title);tools.append(star,rules);head.append(name,tools);
+  const actions=el('div','desktopGameActions');actions.append(btn(t('new'),()=>setup(k),'primary'));
+  if(isCustom(k))actions.append(btn(ct('edit'),()=>openConstructor(k),'desktopTextAction'));
+  card.append(board,head,actions);return card
  }
- function begin(advanced=false){
-  if(!safeHub()||!FAMILY_MODES.includes(choice.family))return;
-  const c={...choice};clearSecondary();goHome();
-  if(c.kind==='online'){onlineFriendTarget=null;onlinePickFamily(c.family)}else setup(c.family);
-  setupFamily=c.family;setupSize=c.size;opponent=c.kind;randomSide=c.side===0;human=c.side||2;clockChoice=c.clock;level=c.difficulty;ratedChoice=c.kind==='ai'&&c.rated;
-  updateMenu();by('setupPreview').replaceChildren(preview(mode,setupEngine()));
-  if(!advanced){if(c.kind==='online')onlineCreateFromSetup();else start()}
+ function renderLocal(){
+  if(!visible('galleryStage')||!visible('menu')||visible('puzzlePage')||homeSection!=='games')return;
+  setText(title,w(0));const saves=savedGames(),sig=JSON.stringify([lang,saves.map(d=>[d.gameId,d.updatedAt,d.moves.length])]);
+  saved.hidden=!saves.length;if(sig!==savedSig){savedSig=sig;saved.replaceChildren(el('h2','desktopSectionTitle',w(7)));const list=el('div','desktopSavedGrid');for(const d of saves)list.append(savedRow(d));saved.append(list)}
+  const keys=visibleGames(),next=JSON.stringify([lang,galleryPrefs.filter,keys.map(k=>[k,variants[k]?.title]),galleryPrefs.favorites]);
+  if(next===signature)return;signature=next;catalog.replaceChildren();
+  for(const k of keys)catalog.append(buildCard(k));
+  if(!keys.length){const empty=el('div','desktopEmpty');empty.append(el('p','',gt(galleryPrefs.filter==='my'?'emptyMy':galleryPrefs.filter==='favorites'?'empty':'emptyAll')),btn(galleryPrefs.filter==='my'?ct('create'):gt('all'),()=>galleryPrefs.filter==='my'?openConstructor():selectGalleryFilter('all'),'primary'));catalog.append(empty)}
  }
- function renderPlayHome(){
-  if(!visible('galleryStage')||!visible('menu')||visible('puzzlePage'))return;
-  const saves=savedGames(),sig=JSON.stringify([lang,choice,saves.slice(0,3).map(d=>[d.gameId,d.updatedAt,d.moves.length]),tutorialProgress.started,tutorialProgress.done]);
-  if(sig===homeSig)return;homeSig=sig;playHome.replaceChildren();
-  const hero=el('header','desktopPlayTitle');hero.append(el('h1','',w(0)));playHome.append(hero);
-  const layout=el('div','desktopPlayLayout'),composer=el('section','desktopComposer'),right=el('aside','desktopPlayAside');
-  const left=el('div','desktopComposeBoard'),board=preview(choice.family,familyEngine(choice.family,choice.size,2));board.setAttribute('aria-hidden','true');
-  left.append(board,el('h2','',variants[choice.family].title),el('p','',sub(choice.family)),btn(t('rules'),()=>openRules(choice.family),'desktopTextAction'));
-  const controls=el('div','desktopComposeControls');controls.append(el('h2','',w(4)));
-  const opponentBar=el('div','desktopOpponentBar');opponentBar.setAttribute('role','group');opponentBar.setAttribute('aria-label',w(5));
-  for(const [v,name] of [['ai',setupWords().ai],['online',ow('nav')],['local',t('vsLocal')]]){
-   const b=btn(name,()=>{choice.kind=v;homeSig='';renderPlayHome();playHome.querySelector('[data-kind="'+v+'"]')?.focus({preventScroll:true})});b.dataset.kind=v;b.setAttribute('aria-pressed',String(choice.kind===v));opponentBar.append(b)
-  }
-  controls.append(opponentBar);
-  const fields=el('div','desktopComposeFields');
-  fields.append(nativeSelect(t('variant'),'desktopFamily',FAMILY_MODES.map(k=>[k,variants[k].title]),choice.family,v=>{choice.family=v;choice.size=FAMILY_DEFAULT[v]}),
-  nativeSelect(familyWord('size'),'desktopSize',familySizes(choice.family).map(n=>[n,n+'×'+n]),choice.size,v=>choice.size=Number(v)));
-  if(choice.kind!=='local')fields.append(nativeSelect(t('side'),'desktopSide',[[0,offlineWord('random')],[2,t('defend')],[1,t('attack')]],choice.side,v=>choice.side=Number(v)));
-  fields.append(nativeSelect(t('timeControl'),'desktopClock',clockOptions.map(n=>[n,n?n+' '+t('clockMinutes'):t('clockOff')]),choice.clock,v=>choice.clock=Number(v)));
-  if(choice.kind==='ai'){
-   const rated=el('label','desktopRatedRow'),check=el('input');check.type='checkbox';check.checked=choice.rated;check.id='desktopRated';check.onchange=()=>{choice.rated=check.checked;homeSig='';renderPlayHome();by('desktopRated')?.focus({preventScroll:true})};rated.append(el('span','',rat('rated')),check);fields.append(rated);
-   if(!choice.rated)fields.append(nativeSelect(t('difficulty'),'desktopDifficulty',[0,1,2,3].map(n=>[n,difficulty(n)]),choice.difficulty,v=>choice.difficulty=Number(v)))
-  }
-  controls.append(fields);
-  const actions=el('div','desktopComposeActions'),startButton=btn(choice.kind==='online'?ow('createRoom'):t('start'),()=>begin(false),'primary');startButton.id='desktopStart';actions.append(startButton);
-  if(choice.kind==='local')actions.append(btn(w(16),()=>begin(true),'desktopTextAction'));
-  if(choice.kind==='online')actions.append(btn(w(10),()=>openOnlineView('join'),'desktopTextAction'));
-  controls.append(actions);composer.append(left,controls);
-  const continuing=el('section','desktopAsidePanel');continuing.append(el('h2','',w(6)));
-  if(saves.length)for(const d of saves.slice(0,3))continuing.append(savedRow(d));else continuing.append(el('p','desktopMuted',w(8)));
-  continuing.append(btn(w(3),()=>navigate('online'),'desktopTextAction'));
-  const train=el('section','desktopAsidePanel desktopTrainShortcut');train.append(el('h2','',w(1)),btn(pz('title'),()=>navigate('puzzles'),'desktopTextAction'),btn(w(12),()=>{if(!safeHub())return;clearSecondary();goHome();returnTraining=true;openTutorial();schedule()},'desktopTextAction'));
-  right.append(continuing,train);layout.append(composer,right);playHome.append(layout)
+ function renderLearn(){
+  if(homeSection!=='learn'||!visible('galleryStage')||!visible('menu'))return;
+  const sig=JSON.stringify([lang,tutorialProgress]);if(sig===learnSig)return;learnSig=sig;learn.replaceChildren();
+  const course=el('section','desktopCourse'),copy=el('div');copy.append(el('h1','',w(3)),el('h2','',w(12)));
+  const list=tutorialLessons(),index=Math.max(0,list.findIndex(l=>l.id===tutorialProgress.next));copy.append(el('p','desktopMuted',tutorialProgress.done?tw('learned'):String(index+1)+' / '+list.length));
+  const action=btn(tutorialProgress.started?w(18):w(17),()=>{if(safeHub())openTutorial()},'primary');action.id='desktopLearnStart';course.append(copy,action);learn.append(course);
+  const rules=el('section','desktopRulesGrid');rules.append(el('h2','desktopSectionTitle',w(11)));
+  for(const k of FAMILY_MODES){const row=btn('',()=>openRules(k),'desktopRuleCard'),pic=preview(k),body=el('div');body.append(el('strong','',variants[k].title),el('small','',sub(k)));pic.setAttribute('aria-hidden','true');row.append(pic,body,el('span','','›'));rules.append(row)}learn.append(rules)
  }
- function renderTraining(){
-  const sig=JSON.stringify([lang,tutorialProgress.started,tutorialProgress.done]);if(trainSig===sig)return;trainSig=sig;
-  trainingHeader.replaceChildren(el('h1','',w(1)));
-  trainingLesson.replaceChildren();
-  const body=el('div');body.append(el('h2','',w(12)),el('p','desktopMuted',tw('title')));
-  trainingLesson.append(body,btn(tutorialProgress.started?tn('resume'):tw(tutorialProgress.done?'again':'start'),()=>{if(!safeHub())return;closePuzzles();returnTraining=true;openTutorial();schedule()},'primary'));
+ function renderLessonList(){
+  if(!visible('tutorialPage')||tutorialHelpSession||!tutorialSession)return;
+  const s=tutorialSession,list=tutorialLessons(),sig=JSON.stringify([lang,s.index,s.complete,s.locked,tutorialProgress.done]);if(sig===lessonSig)return;lessonSig=sig;tutorialList.replaceChildren(el('h3','',w(12)));
+  // Do not infer completed individual lessons: the shared course stores a cursor, not a per-lesson ledger.
+  for(const [i,l] of list.entries()){const b=btn(String(i+1)+'. '+tutorialLocalizedCopy(l)[0],()=>{if(!tutorialSession?.locked)navigateTutorial(i)},'desktopLessonItem');b.disabled=!!s.locked||(!tutorialProgress.done&&i>s.index);if(i===s.index)b.setAttribute('aria-current','step');tutorialList.append(b)}
  }
- function renderGamesHub(){
+ function renderOnlineHub(){
   if(!onlineVisible()||onlineView!=='hub')return;
-  const container=by('onlineContent');if(!container)return;
-  let panel=by('desktopSavedHub');const saves=savedGames(),sig=JSON.stringify([lang,saves.map(d=>[d.gameId,d.updatedAt,d.moves.length])]);
-  if(panel?.dataset.signature===sig)return;
-  if(!panel){panel=el('section','desktopSavedHub');panel.id='desktopSavedHub';container.append(panel)}
-  panel.dataset.signature=sig;panel.replaceChildren(el('h2','',w(7)));
-  if(saves.length)for(const d of saves)panel.append(savedRow(d));else panel.append(el('p','desktopMuted',w(8)));
-  if(saves.length)panel.append(btn(offlineWord('saved'),()=>{if(!safeHub())return;goHome();homeSection='library';schedule()},'desktopTextAction'));
+  const container=by('onlineContent');if(by('desktopOnlineFriends'))return;
+  const panel=el('section','desktopOnlineFriends');panel.id='desktopOnlineFriends';
+  const h=el('header','desktopOnlineFriendsHead');h.append(el('h2','desktopSectionTitle',ow('friends')),btn(ow('friends'),()=>navigate('friends'),'desktopTextAction'));panel.append(h);
+  const accepted=onlineFriends.filter(f=>f.status==='accepted').sort((a,b)=>Number(b.player.online)-Number(a.player.online));
+  if(!accepted.length)panel.append(el('p','desktopMuted',ow('noFriends')));
+  for(const f of accepted.slice(0,6)){const row=el('div','desktopFriendRow'),info=el('div');info.append(el('strong','',onlineFriendName(f)),el('small','',ow(f.player.online?'onlineNow':'offlineNow')));row.append(onlineFriendAvatar(f),info,btn(ow('playFriend'),()=>{onlineFriendTarget=f;onlineShow('families')},'desktopTextAction'));panel.append(row)}
+  container.append(panel)
+ }
+ function renderSettings(){
+  if(!visible('settingsModal'))return;
+  const current=settingsView==='profile'?'account':settingsTab;
+  const sig=JSON.stringify([lang,current,settingsView]);root.dataset.desktopSettings=current;
+  if(sig===settingsSig)return;settingsSig=sig;settingsTabs.replaceChildren();
+  for(const [key,name] of [['appearance',w(15)],['game',w(14)],['account',w(9)],['about',by('aboutBtn').textContent.trim()||t('rules')]]){
+   const b=btn(name,()=>{if(key==='account'){openSettings('profile')}else if(key==='about'){if(settingsView!=='main')openSettings();by('aboutBtn').click()}else{settingsTab=key;if(settingsView!=='main')openSettings();settingsSig='';schedule()}},'desktopSettingsTab');
+   if(current===key)b.setAttribute('aria-current','page');settingsTabs.append(b)
+  }
  }
  function renderProfileTools(){
   let tools=by('desktopProfileTools');if(!tools){tools=el('div','desktopProfileTools');tools.id='desktopProfileTools';by('statsPage').querySelector('.profileIdentity').append(tools)}
-  if(tools.dataset.lang===lang)return;tools.dataset.lang=lang;tools.replaceChildren(btn(label('streak'),()=>by('streakBtn').click(),'desktopTextAction'));
+  if(tools.dataset.lang===lang)return;tools.dataset.lang=lang;tools.replaceChildren(btn(by('streakCurrentLabel').textContent||previewText('Streak'),()=>by('streakBtn').click(),'desktopTextAction'))
  }
  function moveLog(container,id,eng,g){
   if(!container||!eng||!g)return;
@@ -228,15 +230,18 @@
   for(const [i,l] of g.log.entries()){const row=el('div','desktopLogRow');row.append(el('span','desktopLogNumber',String(i+1)+'.'),el('i','desktopLogPiece '+(l.s===1?'black':'white')),el('span','desktopLogNotation',l.m.map(eng.name).join('–')),el('small','desktopLogCapture',l.cap?'×'+l.cap:''));list.append(row)}
   list.scrollTop=list.scrollHeight;
  }
+
  function update(){
-  frame=0;if(!active)return;if(returnTraining&&!visible('tutorialPage')&&safeHub()&&!visible('puzzlePage')){returnTraining=false;goHome();openPuzzles()}renderRail();renderCatalog();renderPlayHome();renderTraining();renderGamesHub();renderProfileTools();
+  frame=0;if(!active)return;restoreRoute();
+  if(historyDeferred&&onlineVisible()&&onlineView==='history'&&!onlineBusy){historyDeferred=false;onlineLoadArchive(false)}
+  renderRail();renderLocal();renderLearn();renderLessonList();renderOnlineHub();renderSettings();renderProfileTools();syncRoute();
   if(visible('game'))moveLog(by('game'),'desktopGameLog',e,hist.at(-1));
-  if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState);
+  if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }
  function schedule(){if(active&&!frame)frame=requestAnimationFrame(update)}
- const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopGameLog,#desktopOnlineLog,#desktopPlayHome,#desktopTrainingHeader,#desktopTrainingLesson,#desktopSavedHub,#desktopProfileTools';
- new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current']});
+ const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineFriends,#desktopSettingsTabs,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
+ new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current','src']});
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
  mq.addEventListener('change',applyMode);window.addEventListener('resize',schedule);
- applyMode();
+ applyMode()
 })();

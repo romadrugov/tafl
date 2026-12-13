@@ -5,7 +5,7 @@
  function redirect(){
   const url=new URL(location.href),local=['localhost','127.0.0.1','[::1]'].includes(url.hostname);
   if(url.origin!=='https://play.taflclub.com'&&!local)throw Error('native');
-  if(!['/','/index.html'].includes(url.pathname))throw Error('native');
+  if(!['/','/index.html','/local','/online','/puzzles','/learn','/profile','/settings','/account','/friends','/invitations','/online-history','/join','/online-new'].includes(url.pathname))throw Error('native');
   return url.origin+'/';
  }
  function matchesCallback(url,expected){

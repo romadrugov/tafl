@@ -14,6 +14,9 @@ assert(html.includes('</head>'));
 html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
 html=html.replace('</body>','<script src="web-desktop.js"></script></body>');
 await writeFile(join(out,'index.html'),html);
+// Exact SPA routes; asset names and unknown paths are not redirected.
+const routes=['local','online','puzzles','learn','profile','settings','account','friends','invitations','online-history','join','online-new'];
+await writeFile(join(out,'_redirects'),routes.flatMap(p=>['/'+p+' /index.html 200','/'+p+'/ /'+p+' 301']).join('\n')+'\n');
 await writeFile(join(out,'CNAME'),'play.taflclub.com\n');
 await writeFile(join(out,'.nojekyll'),'');
 await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
