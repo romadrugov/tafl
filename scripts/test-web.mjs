@@ -12,6 +12,45 @@ for(const file of await readdir(root)){if(!/\.(html|js|css|svg)$/.test(file))con
 let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});
+ // Hold back the final shell script to reproduce a slow cold reload. No mobile layout
+ // may become visible before the desktop route is ready, even with saved dark/collapsed state.
+ for(const [path,width,height] of [['/settings',1366,768],['/online',1024,600],['/',390,844]]){
+  const context=await browser.newContext({viewport:{width,height},locale:'en-US'});
+  await context.route('https://**/*',r=>r.abort());
+  await context.addInitScript(()=>{localStorage.setItem('tafl.theme','dark');localStorage.setItem('tafl.web.rail.v3','1')});
+  const page=await context.newPage();let release,seen;
+  const blocked=new Promise(r=>{seen=r}),gate=new Promise(r=>{release=r});
+  await page.route('**/web-desktop.js',async r=>{seen();await gate;await r.continue()});
+  try{
+   await page.goto(origin+path,{waitUntil:'commit'});await blocked;
+   await page.waitForFunction(()=>document.body&&document.getElementById('bottomNav'));
+   const before=await page.evaluate(()=>({boot:document.documentElement.dataset.webBoot,mode:document.documentElement.dataset.webDesktop,collapsed:document.documentElement.dataset.webCollapsed,theme:document.documentElement.dataset.theme,opacity:getComputedStyle(document.body).opacity,bottom:getComputedStyle(document.getElementById('bottomNav')).display}));
+   assert.equal(before.theme,'dark');
+   if(width>=1000){assert.equal(before.boot,'desktop');assert.equal(before.mode,'true');assert.equal(before.collapsed,'true');assert.equal(before.opacity,'0');assert.equal(before.bottom,'none')}
+   else{assert.equal(before.boot,undefined);assert.equal(before.opacity,'1')}
+  }finally{release()}
+  await page.waitForLoadState('domcontentloaded');
+  if(width>=1000){
+   await page.locator(path==='/settings'?'#desktopSettingsPage':'#desktopOnlineLobby').waitFor();
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.webBoot),undefined);
+   assert.equal(await page.evaluate(()=>getComputedStyle(document.body).opacity),'1');
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.webCollapsed),'true');
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
+   assert(await page.locator('#bottomNav').isHidden());
+  }else{await page.locator('#bottomNav').waitFor();assert(await page.locator('#desktopRail').isHidden())}
+  await context.close();
+ }
+ // A failed desktop script must not strand the user behind the startup gate.
+ {
+  const page=await browser.newPage({viewport:{width:1366,height:768}});
+  await page.route('https://**/*',r=>r.abort());await page.route('**/web-desktop.js',r=>r.abort());
+  await page.goto(origin+'/');await page.waitForLoadState('domcontentloaded');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.webBoot),undefined);
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).opacity),'1');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.webDesktop),'false');
+  await page.close();
+ }
+
  for(const [width,height] of [[390,844],[844,390],[1024,600],[1366,768],[1920,1080]]){
   const context=await browser.newContext({viewport:{width,height},locale:'en-US'});
   await context.route('https://**/*',r=>r.abort());

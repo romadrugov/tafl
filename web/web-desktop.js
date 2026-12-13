@@ -138,8 +138,12 @@
   const before=active;active=mq.matches;root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
   for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active;const label=document.querySelector('label[for="'+(active?id+'Picker':id)+'"]');if(label)label.htmlFor=active?id:id+'Picker'}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
-  if(active){signature='';savedSig='';if(!before&&!routeReady)initialRoute=reverse[location.pathname]||'games';schedule()}
-  else toggleMenu(false);
+  if(active){
+   signature='';savedSig='';if(!before&&!routeReady)initialRoute=reverse[location.pathname]||'games';
+   // On initial desktop navigation the document is gated by the early head script.
+   // Build the correct route, rail and content in this task, before the first visible frame.
+   if(root.dataset.webBoot==='desktop'){update();delete root.dataset.webBoot}else schedule()
+  }else{toggleMenu(false);delete root.dataset.webBoot}
   requestAnimationFrame(()=>{try{syncBottomNav();if(visible('game'))syncLocalSeatWidth()}catch{}})
  }
  function counts(data){return {friends:(data.friends||[]).filter(f=>f.incoming&&f.status==='pending').length,invites:(data.invites||[]).filter(i=>i.incoming&&i.status==='pending').length}}
