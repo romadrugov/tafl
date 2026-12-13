@@ -1,5 +1,5 @@
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -7,14 +7,15 @@ const root=resolve('dist/web'),types={'.html':'text/html','.js':'text/javascript
 const server=createServer(async(req,res)=>{try{let path=new URL(req.url,'http://localhost').pathname;if(path.endsWith('/'))path+='index.html';const file=resolve(root,'.'+path);if(!file.startsWith(root+sep))throw Error('path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
+await mkdir('previews/web-desktop',{recursive:true});
 let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});
- for(const [width,height] of [[390,844],[844,390],[1366,768],[1920,1080]]){
+ for(const [width,height] of [[390,844],[844,390],[1024,600],[1366,768],[1920,1080]]){
   const context=await browser.newContext({viewport:{width,height},locale:'en-US'});
   await context.route('https://**/*',r=>r.abort());
-  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto(origin+'/');await page.locator('.slide').first().waitFor();
+  const page=await context.newPage(),errors=[];const desktop=width>=1000;page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   assert.equal(await page.evaluate(()=>window.TAFL_WEB.enabled),true);
   assert.equal(await page.evaluate(()=>accountRedirect()),origin+'/');
   assert.equal(await page.evaluate(async()=>{const p=await accountPkce();return p.verifier.length===43&&p.challenge.length===43}),true);
@@ -24,12 +25,43 @@ try{
   assert.equal(await page.evaluate(()=>window.TAFL_WEB.matchesCallback(new URL('https://example.com/?code=fixture'),location.origin+'/')),false);
   assert.equal(await page.evaluate(()=>adsBridge()===null),true,'Ads must be disabled by default');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal overflow '+width);
-  await page.locator('#settingsBtn').click();await page.locator('#settingsProfile').click();await page.locator('#profileAccount').waitFor();
+  await page.locator(desktop?'#desktopRail [data-route=settings]':'#settingsBtn').click();await page.locator('#settingsProfile').click();await page.locator('#profileAccount').waitFor();
   assert(await page.locator('#profileAccount button').first().isVisible());
-  await page.reload();await page.locator('.slide').first().waitFor();
-  await page.locator('#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
+  await page.reload();await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'puzzles overflow '+width);
-  await page.goto(origin+'/?code=stale&keep=1');await page.locator('.slide').first().waitFor();
+  if(desktop){
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.webDesktop),'true');
+   assert(await page.locator('#desktopRail').isVisible());
+   assert(await page.locator('#bottomNav').isHidden());
+   await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
+   await page.locator('#desktopRail [data-route=games]').click();
+   await page.locator('#desktopGallery .desktopGameCard[data-game=brandubh]').waitFor();
+   assert(await page.locator('#variants').isHidden());
+   await page.screenshot({path:'previews/web-desktop/home-'+width+'.png'});
+   await page.locator('#desktopGallery [data-game=brandubh] .desktopGameActions .primary').click();
+   await page.locator('#setupStage').waitFor();
+   await page.screenshot({path:'previews/web-desktop/setup-'+width+'.png'});
+   await page.locator('#opponents [data-value=local]').click();
+   await page.locator('#play').click();await page.locator('#desktopGameLog').waitFor();
+   const move=await page.evaluate(()=>{const g=hist.at(-1);return e.moves(g.b,g.turn)[0].map(e.name)});
+   for(const square of move)await page.locator('#board .sq[aria-label="'+square+'"]').click();
+   await page.locator('#desktopGameLog .desktopLogRow').first().waitFor();
+   const fit=await page.evaluate(()=>{const a=$('board').getBoundingClientRect(),r=$('desktopRail').getBoundingClientRect(),l=$('desktopGameLog').getBoundingClientRect();return a.width>=180&&a.left>=r.right-1&&a.right<=innerWidth+1&&a.bottom<=innerHeight+1&&l.left>=a.right-2});
+   assert(fit,'match board must fit alongside sidebar and notation '+width);
+   await page.screenshot({path:'previews/web-desktop/game-'+width+'.png'});
+   // The desktop layer must not remove mobile controls when the viewport changes.
+   await page.setViewportSize({width:390,height:844});
+   await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');
+   assert(await page.locator('#desktopRail').isHidden());
+   assert(await page.locator('#desktopGameLog').isHidden());
+   await page.setViewportSize({width,height});
+   await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');
+  }else{
+   assert(await page.locator('#desktopRail').isHidden());
+   assert(await page.locator('#bottomNav').isVisible());
+  }
+  await page.goto(origin+'/?code=stale&keep=1');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   assert.equal(new URL(page.url()).searchParams.has('code'),false);
   assert.equal(new URL(page.url()).searchParams.get('keep'),'1');
   assert.deepEqual(errors,[],'browser exceptions '+width+'x'+height);

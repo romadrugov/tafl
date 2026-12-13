@@ -8,10 +8,11 @@ const allowed=new Set(['.html','.js','.css','.svg','.png','.webp','.ico','.woff2
 const files=(await readdir(source,{withFileTypes:true})).filter(x=>x.isFile()&&allowed.has(extname(x.name))).map(x=>x.name).sort();
 assert(files.includes('index.html')&&files.includes('account.js')&&files.includes('online.js')&&files.includes('expanded-reserve.js'));
 for(const f of files)await copyFile(join(source,f),join(out,f));
-for(const f of ['web-platform.js','web-ads.js','web.css'])await copyFile(join('web',f),join(out,f));
+for(const f of ['web-platform.js','web-ads.js','web-desktop.js','web.css'])await copyFile(join('web',f),join(out,f));
 let html=await readFile(join(out,'index.html'),'utf8');
 assert(html.includes('</head>'));
 html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
+html=html.replace('</body>','<script src="web-desktop.js"></script></body>');
 await writeFile(join(out,'index.html'),html);
 await writeFile(join(out,'CNAME'),'play.taflclub.com\n');
 await writeFile(join(out,'.nojekyll'),'');
