@@ -37,28 +37,32 @@
  const paths={games:'/local',online:'/online',puzzles:'/puzzles',learn:'/learn',profile:'/profile',settings:'/settings',account:'/account',friends:'/friends',invitations:'/invitations',history:'/online-history',join:'/join',families:'/online-new'};
  const reverse=Object.fromEntries(Object.entries(paths).map(([k,v])=>[v,k]));
  const rail=el('aside','desktopRail');rail.id='desktopRail';rail.hidden=true;
- const brand=el('div','desktopBrand'),mark=el('img');mark.src='icon.svg';mark.alt='';brand.append(mark,el('strong','','TAFL Club'));
- const collapse=btn('',()=>setCollapsed(!collapsed),'desktopCollapse');collapse.id='desktopCollapse';collapse.append(icon('collapse'));brand.append(collapse);
+ const brand=el('a','desktopBrand'),mark=el('img');brand.id='desktopBrandLink';brand.href=paths.games;brand.setAttribute('aria-label','Tafl Club');mark.src='icon.svg';mark.alt='';brand.append(mark,el('strong','','Tafl Club'));brand.onclick=ev=>{if(ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();navigate('games')};
+ const collapse=btn('',()=>{toggleMenu(false);setCollapsed(!collapsed)},'desktopCollapse desktopUtilityButton');collapse.id='desktopCollapse';collapse.append(icon('collapse'));
  const nav=el('nav','desktopNav');nav.setAttribute('aria-label','Main navigation');
  const buttons={};for(const key of routes){const b=btn('',()=>navigate(key),'desktopNavButton');b.dataset.route=key;b.append(icon(key),el('span','desktopNavLabel'));buttons[key]=b;nav.append(b)}
  const footer=el('div','desktopRailFooter');footer.id='desktopAccountArea';
+ const utility=el('nav','desktopUtility');utility.id='desktopUtility';const utilityButtons={},utilityBadges={};
+ for(const key of ['friends','invitations']){const b=btn('',()=>{toggleMenu(false);navigate(key)},'desktopUtilityButton');b.dataset.route=key;const count=el('span','desktopUtilityBadge');count.hidden=true;b.append(icon(key),count);utilityButtons[key]=b;utilityBadges[key]=count;utility.append(b)}
+ utility.append(collapse);
+ const profileZone=el('div','desktopProfileZone');
  const profile=btn('',()=>toggleMenu(menu.hidden),'desktopIdentity');profile.id='desktopProfileTrigger';profile.setAttribute('aria-haspopup','true');profile.setAttribute('aria-expanded','false');
  const avatar=el('span','desktopIdentityAvatar'),avatarImage=el('img');avatarImage.alt='';avatarImage.referrerPolicy='no-referrer';avatarImage.hidden=true;avatar.append(icon('profile'),avatarImage);
- const userName=el('strong','desktopUserName'),badge=el('span','desktopAttention');badge.hidden=true;const chevron=el('span','desktopProfileChevron','›');
- profile.append(avatar,userName,badge,chevron);
+ const userName=el('strong','desktopUserName'),chevron=el('span','desktopProfileChevron','›');
+ profile.append(avatar,userName,chevron);
  const menu=el('div','desktopAccountMenu');menu.id='desktopAccountMenu';menu.hidden=true;
  const menuRows={};
- for(const [key,glyph,action] of [['profile','profile',()=>navigate('profile')],['account','settings',()=>navigate('account')],['friends','friends',()=>navigate('friends')],['invitations','invitations',()=>navigate('invitations')],['settings','settings',()=>navigate('settings')],['auth','logout',()=>{if(!safeHub())return;toggleMenu(false);clearSecondary();goHome();homeSection='games';openSettings('profile');accountLinked()?accountAskLogout():accountAskLogin();schedule()}]]){
-  const b=btn('',()=>{toggleMenu(false);action()},'desktopAccountItem');b.dataset.route=key;b.append(icon(glyph),el('span','desktopAccountLabel'),el('span','desktopAccountCount'));menuRows[key]=b;menu.append(b)
+ for(const [key,glyph,action] of [['profile','profile',()=>navigate('profile')],['settings','settings',()=>navigate('settings')],['auth','logout',()=>{if(!safeHub())return;toggleMenu(false);clearSecondary();goHome();homeSection='games';openSettings('profile');accountLinked()?accountAskLogout():accountAskLogin();schedule()}]]){
+  const b=btn('',()=>{toggleMenu(false);action()},'desktopAccountItem');b.dataset.route=key;b.append(icon(glyph),el('span','desktopAccountLabel'));menuRows[key]=b;menu.append(b)
  }
- footer.append(profile,menu);rail.append(brand,nav,footer);document.body.prepend(rail);
+ profileZone.append(profile,menu);footer.append(utility,profileZone);rail.append(brand,nav,footer);document.body.prepend(rail);
  let collapsed=false;try{collapsed=localStorage.getItem('tafl.web.rail.v3')==='1'}catch{}
  function setCollapsed(on){collapsed=!!on;root.dataset.webCollapsed=String(collapsed);try{localStorage.setItem('tafl.web.rail.v3',collapsed?'1':'0')}catch{}schedule();window.dispatchEvent(new Event('resize'))}
  function toggleMenu(on){menu.hidden=!on;profile.setAttribute('aria-expanded',String(on))}
- footer.addEventListener('pointerenter',()=>{if(active&&safeHub())toggleMenu(true)});
- footer.addEventListener('pointerleave',()=>{if(!menu.contains(document.activeElement))toggleMenu(false)});
- footer.addEventListener('focusout',ev=>{if(!footer.contains(ev.relatedTarget)&&!footer.matches(':hover'))toggleMenu(false)});
- document.addEventListener('pointerdown',ev=>{if(!footer.contains(ev.target))toggleMenu(false)});
+ profileZone.addEventListener('pointerenter',()=>{if(active&&safeHub())toggleMenu(true)});
+ profileZone.addEventListener('pointerleave',()=>{if(!menu.contains(document.activeElement))toggleMenu(false)});
+ profileZone.addEventListener('focusout',ev=>{if(!profileZone.contains(ev.relatedTarget)&&!profileZone.matches(':hover'))toggleMenu(false)});
+ document.addEventListener('pointerdown',ev=>{if(!profileZone.contains(ev.target))toggleMenu(false)});
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!menu.hidden){ev.stopImmediatePropagation();toggleMenu(false);profile.focus()}},true);
  const gallery=by('galleryStage'),heading=el('header','desktopGalleryHeading');heading.id='desktopGalleryHeading';
  const title=el('h1');heading.append(title);gallery.prepend(heading);
@@ -146,15 +150,16 @@
   const current=section(),allowed=safeHub(),linked=accountLinked(),owner=linked?accountUser?.id:null;
   root.dataset.webHome=homeSection;root.dataset.webSection=current;root.dataset.webMatch=String(visible('game')||onlineVisible()&&onlineView==='game');
   rail.inert=modalIds.some(visible);if(!allowed)toggleMenu(false);
-  const routeGroup=['friends','invitations','history','join','families'].includes(current)?'online':current;
+  const routeGroup=['history','join','families'].includes(current)?'online':current;
+  brand.setAttribute('aria-disabled',String(!allowed));brand.tabIndex=allowed?0:-1;utility.setAttribute('aria-label',t('settings'));
   for(const key of routes){const b=buttons[key];setText(b.lastElementChild,label(key));b.title=label(key);b.setAttribute('aria-label',label(key));if(key===routeGroup)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=!allowed}
   collapse.title=w(collapsed?5:4);collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!collapsed));
   setText(userName,linked?(localProfile?.name||pt('player')):w(16));profile.title=pt('profile');profile.setAttribute('aria-label',pt('profile'));profile.disabled=!allowed;
   const src=by('profileGoogleAvatar');if(linked&&src&&!src.hidden&&src.getAttribute('src')){if(avatarImage.getAttribute('src')!==src.getAttribute('src'))avatarImage.src=src.getAttribute('src');avatarImage.hidden=false}else{avatarImage.hidden=true;avatarImage.removeAttribute('src')}
   if(owner!==badgeOwner){badgeOwner=owner;badgeState={id:owner,friends:0,invites:0};if(owner)refreshBadge()}
   if(linked&&onlineVisible())badgeState={id:owner,...counts({friends:onlineFriends,invites:onlineInvites})};
-  const total=linked?badgeState.friends+badgeState.invites:0;badge.hidden=!total;setText(badge,total>99?'99+':total);badge.title=w(10)+': '+total;
-  for(const [key,b] of Object.entries(menuRows)){setText(b.querySelector('.desktopAccountLabel'),label(key));b.disabled=!allowed;const n=key==='friends'?badgeState.friends:key==='invitations'?badgeState.invites:0;setText(b.lastElementChild,linked&&n?n:'');}
+  for(const [key,b] of Object.entries(utilityButtons)){const n=linked?(key==='friends'?badgeState.friends:badgeState.invites):0,count=utilityBadges[key];b.title=label(key);b.setAttribute('aria-label',label(key)+(n?' · '+n:''));b.disabled=!allowed;if(current===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');count.hidden=!n;setText(count,n>99?'99+':n)}
+  for(const [key,b] of Object.entries(menuRows)){setText(b.querySelector('.desktopAccountLabel'),label(key));b.disabled=!allowed;}
  }
  function savedRow(d){
   const row=el('article','desktopSavedRow'),p=el('div','desktopSavedText'),n=d.boardSize??variants[d.mode]?.n;

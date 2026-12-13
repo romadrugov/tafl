@@ -310,3 +310,42 @@ html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>.onlineErr
 html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>button{align-self:flex-start;min-height:34px;border-radius:6px;padding:5px 12px}
 @media(max-width:1250px){html[data-web-desktop=true] .desktopLobbyColumns{grid-template-columns:minmax(0,1fr) minmax(220px,260px);gap:12px}.desktopLobbyRoom{flex-wrap:wrap}.desktopLobbyRoomMeta{flex:1;justify-content:space-between}}
 @media(max-width:1100px){html[data-web-desktop=true] .desktopLobbyColumns{grid-template-columns:minmax(0,1fr) minmax(210px,240px);gap:10px}.desktopLobbySectionHead{padding:10px 12px}.desktopLobbyRoom{padding:12px}.desktopLobbyFriend{padding:10px}}
+
+/* Desktop navigation refinement: brand link, three footer tools, separate account popover. */
+html[data-web-desktop=true] #desktopRail .desktopBrand{
+ color:var(--text);text-decoration:none;cursor:pointer;min-height:34px;align-self:stretch;
+}
+html[data-web-desktop=true] #desktopRail .desktopBrand strong{text-transform:none}
+html[data-web-desktop=true] #desktopRail .desktopBrand[aria-disabled=true]{cursor:default}
+html[data-web-desktop=true] #desktopRail .desktopBrand:focus-visible{outline-offset:3px;border-radius:5px}
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page],
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page]:not(:disabled):hover{
+ background:color-mix(in srgb,var(--gold) 17%,var(--panel))!important;
+ color:var(--text)!important;box-shadow:inset 3px 0 0 var(--gold2,var(--gold))!important;
+ filter:none!important;border-color:transparent!important;font-weight:700!important;
+}
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page]{cursor:default}
+html[data-web-desktop=true] #desktopRail .desktopRailFooter{display:flex;flex-direction:column;gap:6px}
+html[data-web-desktop=true] #desktopRail .desktopUtility{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0 4px}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton{
+ position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:36px;min-height:36px;margin:0;padding:6px;
+ border:1px solid transparent!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;border-radius:6px;
+}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton .desktopIcon{width:20px;height:20px;flex:0 0 20px}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton:not(:disabled):hover{background:var(--panel2)!important;color:var(--text)!important;filter:none!important}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton[aria-current=page],
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton[aria-current=page]:not(:disabled):hover{
+ background:color-mix(in srgb,var(--gold) 17%,var(--panel))!important;color:var(--text)!important;filter:none!important
+}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton:disabled{opacity:.48}
+.desktopUtilityBadge:not([hidden]){
+ position:absolute;top:1px;right:3px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;
+ border-radius:8px;background:var(--gold2,#bc955b);color:#231f17;font-size:9px;font-weight:700;line-height:1;
+}
+.desktopProfileZone{position:relative;min-width:0}
+html[data-web-desktop=true] #desktopRail #desktopAccountMenu{bottom:0}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopBrand{align-items:center;justify-content:center;min-height:34px}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopUtility{grid-template-columns:1fr;gap:4px;padding:0}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopUtilityButton{height:36px;min-height:36px;transform:none}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail #desktopCollapse .desktopIcon{transform:scaleX(-1)}
+@media(max-height:550px){html[data-web-desktop=true] #desktopRail .desktopUtilityButton{height:30px;min-height:30px}}

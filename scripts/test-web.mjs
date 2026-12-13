@@ -25,7 +25,7 @@ try{
   assert.equal(await page.evaluate(()=>window.TAFL_WEB.matchesCallback(new URL('https://example.com/?code=fixture'),location.origin+'/')),false);
   assert.equal(await page.evaluate(()=>adsBridge()===null),true,'Ads must be disabled by default');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal overflow '+width);
-  if(desktop){await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=account]').click()}else{await page.locator('#settingsBtn').click();await page.locator('#settingsProfile').click()}await page.locator('#profileAccount').waitFor();
+  if(desktop){await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#profileQuickEdit').click()}else{await page.locator('#settingsBtn').click();await page.locator('#settingsProfile').click()}await page.locator('#profileAccount').waitFor();
   assert(await page.locator('#profileAccount button').first().isVisible());
   await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
@@ -43,17 +43,29 @@ try{
    await page.waitForURL('**/local');
    assert(await page.locator('#variants').isHidden());
    assert.equal(await page.locator('#desktopRail .desktopNavButton').count(),4);
+   assert.equal(await page.locator('#desktopBrandLink').textContent(),'Tafl Club');
+   assert.equal(await page.locator('#desktopBrandLink').getAttribute('href'),'/local');
+   const activeNav=page.locator('#desktopRail [data-route=games]');await page.mouse.move(width-5,height-5);
+   const navStyle=()=>activeNav.evaluate(b=>{const c=getComputedStyle(b);return [c.backgroundColor,c.color,c.boxShadow,c.filter,c.borderColor]});
+   const beforeHover=await navStyle();await activeNav.hover();assert.deepEqual(await navStyle(),beforeHover,'active navigation must not change on hover');
+   const tools=page.locator('#desktopUtility button');assert.equal(await tools.count(),3);
+   assert.deepEqual(await tools.evaluateAll(bs=>bs.map(b=>b.dataset.route||b.id)),['friends','invitations','desktopCollapse']);
+   const expanded=await tools.evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(expanded[0].x<expanded[1].x&&expanded[1].x<expanded[2].x&&Math.abs(expanded[0].y-expanded[2].y)<2);
    await page.screenshot({path:'previews/web-desktop/home-'+width+'.png'});
    await page.locator('#desktopCollapse').click();
    await page.waitForFunction(()=>document.documentElement.dataset.webCollapsed==='true');
    assert((await page.locator('#desktopRail').boundingBox()).width<=70);
+   const stacked=await page.locator('#desktopUtility button').evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(stacked[0].y<stacked[1].y&&stacked[1].y<stacked[2].y&&Math.abs(stacked[0].x-stacked[2].x)<2);
+   await page.locator('#desktopUtility [data-route=friends]').hover();assert(await page.locator('#desktopAccountMenu').isHidden());
    await page.reload();await page.locator('#desktopGallery .desktopGameCard').first().waitFor();
    assert.equal(await page.evaluate(()=>document.documentElement.dataset.webCollapsed),'true');
    await page.locator('#desktopCollapse').click();
    await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu').waitFor();
+   assert.deepEqual(await page.locator('#desktopAccountMenu button').evaluateAll(bs=>bs.map(b=>b.dataset.route)),['profile','settings','auth']);
    await page.screenshot({path:'previews/web-desktop/account-'+width+'.png'});
    await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#statsPage').waitFor();await page.waitForURL('**/profile');
    await page.screenshot({path:'previews/web-desktop/profile-'+width+'.png'});
+   await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
    await page.locator('#desktopRail [data-route=learn]').click();await page.locator('#desktopLearnStart').waitFor();await page.waitForURL('**/learn');
    await page.screenshot({path:'previews/web-desktop/learn-'+width+'.png'});
    await page.locator('#desktopLearnStart').click();await page.locator('#desktopLessonList .desktopLessonItem').first().waitFor();
@@ -90,9 +102,10 @@ try{
 
    // Inject only a local fixture for the attention badge: no real account or network writes.
    await page.evaluate(()=>{accountUser={id:'test-user',is_anonymous:false,identities:[{provider:'google'}]};onlineFriends=[{id:'fixture-request',incoming:true,status:'pending',player:{name:'Fixture'}}];onlineInvites=[];renderOnline()});
-   await page.locator('#desktopProfileTrigger .desktopAttention').waitFor();
-   assert.equal(await page.locator('#desktopProfileTrigger .desktopAttention').textContent(),'1');
-   await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=friends]').click();
+   await page.locator('#desktopUtility [data-route=friends] .desktopUtilityBadge').waitFor();
+   assert.equal(await page.locator('#desktopUtility [data-route=friends] .desktopUtilityBadge').textContent(),'1');
+   assert(await page.locator('#desktopUtility [data-route=invitations] .desktopUtilityBadge').isHidden());
+   await page.locator('#desktopUtility [data-route=friends]').click();
    await page.waitForURL('**/friends');await page.locator('.onlineFriendsList').waitFor();
    await page.goto(origin+'/learn');await page.locator('#desktopLearnStart').waitFor();
 
