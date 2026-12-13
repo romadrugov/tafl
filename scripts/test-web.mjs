@@ -47,7 +47,9 @@ try{
    assert.equal(await page.locator('#desktopBrandLink').getAttribute('href'),'/local');
    const activeNav=page.locator('#desktopRail [data-route=games]');await page.mouse.move(width-5,height-5);
    const navStyle=()=>activeNav.evaluate(b=>{const c=getComputedStyle(b);return [c.backgroundColor,c.color,c.boxShadow,c.filter,c.borderColor]});
+   await activeNav.evaluate(b=>Promise.all(b.getAnimations().map(a=>a.finished.catch(()=>{}))));
    const beforeHover=await navStyle();await activeNav.hover();assert.deepEqual(await navStyle(),beforeHover,'active navigation must not change on hover');
+   await activeNav.evaluate(b=>Promise.all(b.getAnimations().map(a=>a.finished.catch(()=>{}))));assert.deepEqual(await navStyle(),beforeHover,'active navigation must stay unchanged after hover settles');
    const tools=page.locator('#desktopUtility button');assert.equal(await tools.count(),3);
    assert.deepEqual(await tools.evaluateAll(bs=>bs.map(b=>b.dataset.route||b.id)),['friends','invitations','desktopCollapse']);
    const expanded=await tools.evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(expanded[0].x<expanded[1].x&&expanded[1].x<expanded[2].x&&Math.abs(expanded[0].y-expanded[2].y)<2);
