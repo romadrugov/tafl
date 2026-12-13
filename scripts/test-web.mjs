@@ -59,10 +59,35 @@ try{
    await page.locator('#desktopLearnStart').click();await page.locator('#desktopLessonList .desktopLessonItem').first().waitFor();
    await page.screenshot({path:'previews/web-desktop/lesson-'+width+'.png'});
    await page.locator('#tutorialBack').click();
-   await page.goto(origin+'/online');await page.locator('.onlineActiveSection').waitFor();
+   await page.goto(origin+'/online');await page.locator('#desktopOnlineLobby').waitFor();
    await page.waitForFunction(()=>!onlineBusy);
    assert(await page.locator('#desktopSavedSection').isHidden());
+   // Mock successful state read and reproduce the screenshot scenario: a friend, no active games.
+   await page.evaluate(()=>{onlineError='';onlineNotice='';onlineBusy=false;onlineRooms=[];onlineFriends=[{id:'accepted-fixture',status:'accepted',player:{name:'Long player name for layout',online:false}}];onlineInvites=[];renderOnline()});
+   await page.locator('#desktopOnlineLobby .desktopLobbyFriend').waitFor();
+   const assertLobbyFit=async()=>{
+    const fit=await page.evaluate(()=>{const g=document.querySelector('.desktopLobbyGames').getBoundingClientRect(),f=document.querySelector('.desktopLobbyFriends').getBoundingClientRect(),h=document.querySelector('.desktopLobbyHeader').getBoundingClientRect();return g.right<=f.left+1&&g.top>=h.bottom-1&&f.top>=h.bottom-1&&f.right<=innerWidth+1&&g.width>160&&f.width>180});
+    assert(fit,'online lobby panels must never overlap '+width)
+   };
+   await assertLobbyFit();
+   assert((await page.locator('.desktopLobbyGames').boundingBox()).height<260,'empty lobby should be compact');
    await page.screenshot({path:'previews/web-desktop/online-'+width+'.png'});
+   await page.evaluate(()=>{onlineRooms=[{id:'fixture-room-1',family:'brandubh',board_size:7,clock_minutes:5,status:'paired',is_host:true,host_side:1,host_name:'Fixture',guest_name:'Another player',move_count:2,moves:[]},{id:'fixture-room-2',family:'copenhagen',board_size:11,clock_minutes:0,status:'waiting',is_host:true,host_side:2,host_name:'Fixture',move_count:0,moves:[]}];onlineInvites=[{id:'fixture-invite',incoming:true,status:'pending'}];renderOnline()});
+   await page.locator('.desktopLobbyRoom').first().waitFor();assert.equal(await page.locator('.desktopLobbyRoom').count(),2);
+   await assertLobbyFit();assert(await page.locator('.desktopLobbyInbox').isVisible());
+   await page.screenshot({path:'previews/web-desktop/online-active-'+width+'.png'});
+   await page.locator('#desktopCollapse').click();await page.waitForFunction(()=>document.documentElement.dataset.webCollapsed==='true');await assertLobbyFit();
+   await page.locator('#desktopCollapse').click();await page.waitForFunction(()=>document.documentElement.dataset.webCollapsed==='false');
+   // Check navigation without making a server-side room or invitation.
+   await page.locator('.desktopLobbyActions .desktopLobbyPrimary').click();await page.locator('.onlineFamily').first().waitFor();
+   await page.locator('#onlineBack').click();await page.locator('#desktopOnlineLobby').waitFor();
+   await page.locator('.desktopLobbyActions .desktopLobbyButton').first().click();await page.locator('#onlineCode').waitFor();
+   await page.locator('#onlineBack').click();await page.locator('#desktopOnlineLobby').waitFor();
+   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');
+   assert(await page.locator('#desktopOnlineLobby').isHidden());assert(await page.locator('.onlineLobbyActions').isVisible());
+   await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');
+   await page.waitForFunction(()=>!onlineBusy);
+
    // Inject only a local fixture for the attention badge: no real account or network writes.
    await page.evaluate(()=>{accountUser={id:'test-user',is_anonymous:false,identities:[{provider:'google'}]};onlineFriends=[{id:'fixture-request',incoming:true,status:'pending',player:{name:'Fixture'}}];onlineInvites=[];renderOnline()});
    await page.locator('#desktopProfileTrigger .desktopAttention').waitFor();

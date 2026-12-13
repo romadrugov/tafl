@@ -197,13 +197,73 @@
  }
  function renderOnlineHub(){
   if(!onlineVisible()||onlineView!=='hub')return;
-  const container=by('onlineContent');if(by('desktopOnlineFriends'))return;
-  const panel=el('section','desktopOnlineFriends');panel.id='desktopOnlineFriends';
-  const h=el('header','desktopOnlineFriendsHead');h.append(el('h2','desktopSectionTitle',ow('friends')),btn(ow('friends'),()=>navigate('friends'),'desktopTextAction'));panel.append(h);
-  const accepted=onlineFriends.filter(f=>f.status==='accepted').sort((a,b)=>Number(b.player.online)-Number(a.player.online));
-  if(!accepted.length)panel.append(el('p','desktopMuted',ow('noFriends')));
-  for(const f of accepted.slice(0,6)){const row=el('div','desktopFriendRow'),info=el('div');info.append(el('strong','',onlineFriendName(f)),el('small','',ow(f.player.online?'onlineNow':'offlineNow')));row.append(onlineFriendAvatar(f),info,btn(ow('playFriend'),()=>{onlineFriendTarget=f;onlineShow('families')},'desktopTextAction'));panel.append(row)}
-  container.append(panel)
+  const container=by('onlineContent');if(by('desktopOnlineLobby'))return;
+  // The desktop shell is independent of the mobile lobby's flex/grid layout.
+  // Shared renderOnline owns state and removes this shell on every state refresh.
+  const shell=el('div','desktopOnlineLobby');shell.id='desktopOnlineLobby';
+  const action=(label,fn,cls='desktopLobbyButton',glyph=null)=>{
+   const b=btn('',()=>{if(!onlineBusy)fn()},cls);b.disabled=onlineBusy;
+   if(glyph)b.append(icon(glyph));b.append(el('span','',label));return b
+  };
+  const create=()=>{onlineFriendTarget=null;onlineShow('families')};
+  const join=()=>{onlineCode='';onlineShow('join')};
+  const head=el('header','desktopLobbyHeader'),heading=el('div','desktopLobbyHeading'),actions=el('div','desktopLobbyActions');
+  heading.append(el('h1','',w(1)));actions.append(action(ow('join'),join,'desktopLobbyButton'),action(ow('create'),create,'desktopLobbyButton desktopLobbyPrimary'));
+  head.append(heading,actions);shell.append(head);
+  const columns=el('div','desktopLobbyColumns'),games=el('section','desktopLobbyGames'),aside=el('aside','desktopLobbyAside');
+  const pending=onlineInvites.filter(i=>i.incoming&&i.status==='pending').length+onlineFriends.filter(f=>f.incoming&&f.status==='pending').length;
+  if(pending){
+   const strip=action(ow('invitations')+' · '+pending,()=>onlineShow('invitations'),'desktopLobbyInbox','invitations');
+   strip.append(el('span','desktopLobbyArrow','›'));shell.append(strip)
+  }
+  const gameHead=el('header','desktopLobbySectionHead'),gameTitle=el('div','desktopLobbySectionTitle');
+  gameTitle.append(el('h2','',ow('activeGames')));
+  const rooms=onlineRooms.filter(r=>!r.winner);
+  if(rooms.length)gameTitle.append(el('span','desktopLobbyCount',String(rooms.length)));
+  gameHead.append(gameTitle,action(ow('history'),()=>onlineLoadArchive(false),'desktopLobbyLink'));
+  games.append(gameHead);
+  const roomList=el('div','desktopLobbyRoomList');
+  const isTurn=r=>r.status==='paired'&&1+(r.move_count??(r.moves||[]).length)%2===onlineRoomSide(r);
+  const ordered=rooms.slice().sort((a,b)=>Number(isTurn(b))-Number(isTurn(a)));
+  for(const r of ordered){
+   const row=el('article','desktopLobbyRoom');row.dataset.room=r.id;
+   const identity=el('div','desktopLobbyRoomIdentity'),meta=el('div','desktopLobbyRoomMeta'),side=onlineSideIcon(onlineRoomSide(r));
+   const name=el('div','desktopLobbyRoomName');
+   name.append(el('strong','',r.status==='paired'?onlineOpponent(r):variants[r.family]?.title||r.family),el('small','',onlineInfo(r)));
+   identity.append(side,name);
+   const status=el('span','desktopLobbyStatus'+(isTurn(r)?' yourTurn':''),onlineTurnLabel(r));
+   meta.append(status,action(r.status==='paired'?ow('play'):ow('resume'),()=>onlineOpenRoom(r),'desktopLobbyButton'+(isTurn(r)?' desktopLobbyPrimary':'')));
+   row.append(identity,meta);roomList.append(row)
+  }
+  if(!rooms.length){
+   const empty=el('div','desktopLobbyEmpty');empty.append(icon('games'),el('strong','',onlineBusy?ow('loading'):onlineError?ow(onlineError):ow('noActiveGames')));
+   if(onlineBusy)empty.setAttribute('role','status');
+   roomList.append(empty)
+  }
+  games.append(roomList);
+  const friends=el('section','desktopLobbyFriends');friends.id='desktopOnlineFriends';
+  const friendsHead=el('header','desktopLobbySectionHead'),friendsTitle=el('div','desktopLobbySectionTitle');
+  friendsTitle.append(el('h2','',ow('friends')));
+  const accepted=onlineFriends.filter(f=>f.status==='accepted').sort((a,b)=>Number(b.player.online)-Number(a.player.online)||onlineFriendName(a).localeCompare(onlineFriendName(b)));
+  if(accepted.length)friendsTitle.append(el('span','desktopLobbyCount',String(accepted.length)));
+  friendsHead.append(friendsTitle,action(ow('addFriend'),()=>{onlineFriendCode='';onlineFriendResults=null;onlineShow('addFriend')},'desktopLobbyLink'));friends.append(friendsHead);
+  const list=el('div','desktopLobbyFriendList');
+  for(const f of accepted.slice(0,6)){
+   const row=el('div','desktopLobbyFriend'),info=el('div','desktopLobbyFriendInfo'),presence=el('small','desktopLobbyPresence'+(f.player.online?' connected':''),ow(f.player.online?'onlineNow':'offlineNow'));
+   info.append(el('strong','',onlineFriendName(f)),presence);
+   const play=action(ow('playFriend'),()=>{onlineFriendTarget=f;onlineShow('families')},'desktopLobbyButton');
+   row.append(onlineFriendAvatar(f),info,play);list.append(row)
+  }
+  if(!accepted.length)list.append(el('p','desktopLobbyFriendEmpty',onlineBusy?ow('loading'):onlineError?ow(onlineError):ow('noFriends')));
+  friends.append(list);
+  if(accepted.length>6)friends.append(action(ow('friends')+' · '+accepted.length,()=>onlineShow('friends'),'desktopLobbyLink desktopLobbyAllFriends'));
+  aside.append(friends);
+  // Keep secondary pages reachable without duplicate large mobile tiles.
+  const links=el('div','desktopLobbyUtilities');
+  links.append(action(ow('invitations')+(pending?' · '+pending:''),()=>onlineShow('invitations'),'desktopLobbyUtility','invitations'));
+  links.append(action(ow('friends'),()=>onlineShow('friends'),'desktopLobbyUtility','friends'));
+  aside.append(links);columns.append(games,aside);shell.append(columns);
+  container.append(shell)
  }
  function renderSettings(){
   if(!visible('settingsModal'))return;
@@ -239,7 +299,7 @@
   if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }
  function schedule(){if(active&&!frame)frame=requestAnimationFrame(update)}
- const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineFriends,#desktopSettingsTabs,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
+ const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsTabs,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
  new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current','src']});
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
  mq.addEventListener('change',applyMode);window.addEventListener('resize',schedule);
