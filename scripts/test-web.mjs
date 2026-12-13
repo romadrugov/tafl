@@ -65,7 +65,7 @@ try{
   assert.equal(await page.evaluate(()=>window.TAFL_WEB.matchesCallback(new URL('https://example.com/?code=fixture'),location.origin+'/')),false);
   assert.equal(await page.evaluate(()=>adsBridge()===null),true,'Ads must be disabled by default');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal overflow '+width);
-  if(desktop){await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#profileQuickEdit').click()}else{await page.locator('#settingsBtn').click();await page.locator('#settingsProfile').click()}await page.locator('#profileAccount').waitFor();
+  if(desktop){await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#desktopProfileEdit').click()}else{await page.locator('#settingsBtn').click();await page.locator('#settingsProfile').click()}await page.locator('#profileAccount').waitFor();
   assert(await page.locator('#profileAccount button').first().isVisible());
   await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
@@ -106,7 +106,25 @@ try{
    assert.deepEqual(await page.locator('#desktopAccountMenu button').evaluateAll(bs=>bs.map(b=>b.dataset.route)),['profile','settings','auth']);
    await page.screenshot({path:'previews/web-desktop/account-'+width+'.png'});
    await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#statsPage').waitFor();await page.waitForURL('**/profile');
-   await page.screenshot({path:'previews/web-desktop/profile-'+width+'.png'});
+   await page.locator('#desktopProfilePage').waitFor();
+   assert(await page.locator('#statsBack').isHidden());assert(await page.locator('#profileOverview').isHidden());
+   assert.equal(await page.locator('.desktopProfileScore').count(),2);assert.equal(await page.locator('.desktopProfileDay').count(),28);
+      await page.screenshot({path:'previews/web-desktop/profile-'+width+'.png'});
+   await page.locator('[data-score=games]').click();await page.locator('#dpVariant').waitFor();
+   assert(await page.locator('.desktopProfileTableWrap').isVisible());await page.screenshot({path:'previews/web-desktop/profile-games-empty-'+width+'.png'});
+   // Local data fixtures only; shared rating calculation must match the desktop display.
+   await page.evaluate(()=>{const now=Date.now(),fixture=Array.from({length:15},(_,i)=>{const id='desktop-test-'+i,mode=i%2?'tablut':'brandubh',boardSize=i%2?9:7;return {id,mode,boardSize,opponent:'ai',human:1,level:0,win:i%3?1:2,moves:10,at:now-i*86400000,day:streakLocalDay(new Date(now-i*86400000)),rating:makeMatchRating(id,mode,'ai',1,0,true,600,boardSize)}});localStorage.setItem(RESULTS,JSON.stringify(fixture));renderProfile()});
+   await page.locator('.desktopProfilePlot svg').waitFor();assert.equal(await page.locator('.desktopProfileTable tbody tr').count(),12);
+   await page.locator('.desktopProfileMore').click();await page.waitForFunction(()=>document.querySelectorAll('.desktopProfileTable tbody tr').length===15);
+   await page.locator('#dpVariant').selectOption('brandubh');await page.waitForFunction(()=>document.querySelectorAll('.desktopProfileTable tbody tr').length===8);
+   const expected=await page.evaluate(()=>ratingSummary(readResults(),'brandubh').value);assert.equal(await page.locator('.desktopProfileDetailTop .desktopProfileMetric strong').first().textContent(),String(expected));
+   const plot=page.locator('.desktopProfilePlot');await plot.focus();await page.keyboard.press('Home');const initial=await page.locator('.desktopProfileChartReadout strong').textContent();await page.keyboard.press('End');assert.notEqual(await page.locator('.desktopProfileChartReadout strong').textContent(),initial);
+   await page.locator('#desktopProfileRange_all').click();await page.screenshot({path:'previews/web-desktop/profile-games-'+width+'.png'});
+   await page.locator('#desktopProfileTab_puzzles').click();await page.locator('.desktopProfileDetailTop').waitFor();await page.screenshot({path:'previews/web-desktop/profile-puzzles-'+width+'.png'});
+   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopProfilePage').isHidden());assert(await page.locator('#profileQuickEdit').isVisible());
+   await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');await page.locator('#desktopProfilePage').waitFor();
+   await page.evaluate(()=>{localStorage.removeItem(RESULTS);renderProfile()});
+
    await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
    await page.locator('#desktopThemeToggle').click();const switchedTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
    assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.theme')),switchedTheme);

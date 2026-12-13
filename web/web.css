@@ -413,3 +413,64 @@ html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsIcon{width:
 /* The popover crosses the workspace boundary. Raise its stacking context only while open;
    native-style dialogs still take precedence and make the navigation inert. */
 html[data-web-desktop=true] #desktopRail[data-account-open=true]:not([inert]):not([hidden]){z-index:60}
+
+/* Desktop profile: a single scroll surface with compact identity, real charts and tables. */
+#desktopProfilePage{display:none}
+html[data-web-desktop=true] #statsPage:not([hidden]){padding:24px clamp(18px,3vw,46px);overflow:hidden}
+html[data-web-desktop=true] #statsPage>:not(#desktopProfilePage){display:none!important}
+html[data-web-desktop=true] #desktopProfilePage{display:block;flex:1;min-height:0;width:min(100%,1120px);margin-inline:auto;overflow:auto;padding:0 2px 24px;scrollbar-width:thin}
+.desktopProfileIdentity{display:flex;align-items:center;gap:16px;padding:4px 0 20px}
+.desktopProfileAvatar{width:68px;height:68px;flex:0 0 68px;border-radius:50%;background:var(--panel2);border:1px solid var(--desktop-border);display:grid;place-items:center;position:relative;overflow:hidden;color:var(--gold2)}
+.desktopProfileAvatar .desktopIcon,.desktopProfileAvatar .desktopIcon svg{width:34px;height:34px}
+.desktopProfileAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--panel)}
+.desktopProfileName{flex:1;min-width:0}.desktopProfileName h1{font-size:26px;line-height:1.2;margin:0 0 5px;overflow-wrap:anywhere;letter-spacing:-.5px}
+html[data-web-desktop=true] #desktopProfilePage button:is(.desktopProfileButton,.desktopProfileLink,.desktopProfileId,.desktopProfileMore,.desktopProfileTab,.desktopProfileVariant){background:transparent!important;color:var(--text)!important;border:1px solid var(--desktop-border)!important;border-radius:6px;box-shadow:none!important;font:550 13px/1.3 system-ui,sans-serif!important;padding:7px 12px;min-height:32px}
+html[data-web-desktop=true] #desktopProfilePage button:not(:disabled):hover{background:var(--panel2)!important;filter:none!important}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileId{font-size:11px!important;padding:2px 0;min-height:20px;border:0!important;color:var(--muted)!important}
+.desktopProfileNav{display:flex;gap:14px;border-bottom:1px solid var(--desktop-border);margin-bottom:18px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab{border:0!important;border-bottom:2px solid transparent!important;border-radius:0;min-height:40px;padding:9px 12px;color:var(--muted)!important}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab[aria-current=page]{border-bottom-color:var(--gold2)!important;color:var(--text)!important;font-weight:700!important;background:transparent!important}
+.desktopProfileContent{display:flex;flex-direction:column;gap:16px}
+.desktopProfileScores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileScore{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:17px 20px;background:var(--panel)!important;border:1px solid var(--desktop-border)!important;border-radius:9px;color:var(--text)!important;text-align:left;box-shadow:none!important;min-width:0}
+.desktopProfileScoreTitle{font-size:13px;color:var(--muted)}
+.desktopProfileScoreValue{display:flex;align-items:baseline;gap:10px}.desktopProfileScoreValue strong{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.desktopProfileScore small{font-size:12px;color:var(--muted)}.desktopProfileScoreArrow{position:absolute;right:18px;top:18px;color:var(--muted);font-size:22px}
+.desktopProfileCard{min-width:0;border:1px solid var(--desktop-border);border-radius:9px;background:var(--panel);padding:15px;display:flex;flex-direction:column;gap:12px}
+.desktopProfileCardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.desktopProfileCardHead h2{font-size:15px;font-weight:650;line-height:1.35;margin:0}
+.desktopProfileMuted{font-size:12px;color:var(--muted)}
+.desktopProfileMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:8px}
+.desktopProfileMetric{min-width:0;padding:8px 10px;background:var(--bg);border-radius:6px;display:flex;flex-direction:column;gap:5px}
+.desktopProfileMetric small{color:var(--muted);font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.desktopProfileMetric strong{font-size:20px;font-variant-numeric:tabular-nums;line-height:1.25}
+.desktopProfileActivity{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);align-items:center;gap:16px}
+.desktopProfileDays{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.desktopProfileDay{aspect-ratio:1;min-width:0;display:grid;place-items:center;border:1px solid var(--desktop-border);border-radius:4px;color:var(--muted);font-size:10px;background:var(--bg);font-variant-numeric:tabular-nums}
+.desktopProfileDay.played{background:color-mix(in srgb,var(--win) 22%,var(--panel));color:var(--win);font-weight:700}.desktopProfileDay.today{outline:2px solid var(--gold2);outline-offset:-2px}
+.desktopProfileDetailTop{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:14px;align-items:stretch}
+.desktopProfileDetailTop>.desktopProfileCard:first-child .desktopProfileMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.desktopProfileRanges{display:flex;gap:4px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileRanges button{padding:5px 9px;min-height:28px;font-size:11px!important}
+html[data-web-desktop=true] #desktopProfilePage button[aria-pressed=true]{background:var(--panel2)!important;border-color:var(--gold2)!important}
+.desktopProfilePlot{min-width:0;display:flex;flex-direction:column;gap:8px}
+.desktopProfilePlot svg{display:block;width:100%;height:auto;max-height:260px;overflow:visible;touch-action:pan-y}
+.desktopProfileChartReadout{display:flex;align-items:baseline;gap:9px;min-height:25px}.desktopProfileChartReadout strong{font-size:20px;font-variant-numeric:tabular-nums}.desktopProfileChartReadout small{color:var(--muted);font-size:11px}
+.desktopProfileTick{font-size:11px;fill:var(--muted)}.desktopProfileCrosshair{stroke:var(--muted);stroke-dasharray:3 4;opacity:.6;vector-effect:non-scaling-stroke}
+.desktopProfileVariants{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileVariant{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;text-align:left}.desktopProfileVariant strong{font-size:12px;overflow-wrap:anywhere}.desktopProfileVariant span{font-variant-numeric:tabular-nums}
+.desktopProfileFilters{display:flex;flex-wrap:wrap;align-items:end;gap:9px}
+.desktopProfileFilter{flex:1 1 105px;min-width:0;display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:11px}
+html[data-web-desktop=true] #desktopProfilePage select:not([hidden]){width:100%;max-width:none;height:33px;font-size:12px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileLink{border:0!important;color:var(--muted)!important;font-size:12px!important;padding:4px 5px}
+.desktopProfileTableWrap{overflow-x:auto;min-width:0}
+.desktopProfileTable{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+.desktopProfileTable th{color:var(--muted);font-size:11px;font-weight:550;padding:9px 8px;border-bottom:1px solid var(--desktop-border);white-space:normal}
+.desktopProfileTable td{padding:11px 8px;border-bottom:1px solid var(--desktop-border);vertical-align:middle;overflow-wrap:anywhere}
+.desktopProfileTable tr:last-child td{border-bottom:0}.desktopProfileTable tbody tr:hover{background:var(--panel2)}
+.desktopProfileTable td:last-child{white-space:nowrap;color:var(--muted);font-size:11px}
+.desktopProfileGameTitle{display:flex;flex-direction:column;gap:2px}.desktopProfileGameTitle small{color:var(--muted);font-size:11px}
+.desktopProfileEmpty{color:var(--muted);font-size:13px;text-align:center;padding:28px 8px;margin:0}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileMore{align-self:center}
+@media(max-width:1150px){.desktopProfileDetailTop{grid-template-columns:minmax(190px,1fr) minmax(0,1.6fr)}.desktopProfileActivity{grid-template-columns:1fr}.desktopProfileDays{grid-template-columns:repeat(14,minmax(0,1fr));max-width:540px}.desktopProfileCard{padding:12px}}
+@media(max-height:650px){html[data-web-desktop=true] #statsPage:not([hidden]){padding-block:14px}.desktopProfileIdentity{padding-bottom:12px}.desktopProfileAvatar{width:52px;height:52px;flex-basis:52px}}
