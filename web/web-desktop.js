@@ -78,7 +78,7 @@
   if(visible('game'))return 'games';
   if(visible('constructorPage'))return 'games';
   if(visible('tutorialPage'))return 'learn';
-  if(visible('guidePage'))return visible('settingsModal')?'settings':homeSection;
+  if(visible('guidePage'))return by('guidePage').classList.contains('guideFromSettings')?'settings':homeSection;
   if(visible('settingsModal'))return settingsView==='profile'?'account':'settings';
   if(visible('statsPage'))return 'profile';
   if(visible('puzzlePage'))return 'puzzles';
@@ -128,7 +128,7 @@
  window.addEventListener('popstate',()=>{if(!active)return;const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
  function applyMode(){
   const before=active;active=mq.matches;root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
-  for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active}
+  for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active;const label=document.querySelector('label[for="'+(active?id+'Picker':id)+'"]');if(label)label.htmlFor=active?id:id+'Picker'}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
   if(active){signature='';savedSig='';if(!before&&!routeReady)initialRoute=reverse[location.pathname]||'games';schedule()}
   else toggleMenu(false);

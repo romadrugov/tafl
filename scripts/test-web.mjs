@@ -59,6 +59,18 @@ try{
    await page.locator('#desktopLearnStart').click();await page.locator('#desktopLessonList .desktopLessonItem').first().waitFor();
    await page.screenshot({path:'previews/web-desktop/lesson-'+width+'.png'});
    await page.locator('#tutorialBack').click();
+   await page.goto(origin+'/online');await page.locator('.onlineActiveSection').waitFor();
+   await page.waitForFunction(()=>!onlineBusy);
+   assert(await page.locator('#desktopSavedSection').isHidden());
+   await page.screenshot({path:'previews/web-desktop/online-'+width+'.png'});
+   // Inject only a local fixture for the attention badge: no real account or network writes.
+   await page.evaluate(()=>{accountUser={id:'test-user',is_anonymous:false,identities:[{provider:'google'}]};onlineFriends=[{id:'fixture-request',incoming:true,status:'pending',player:{name:'Fixture'}}];onlineInvites=[];renderOnline()});
+   await page.locator('#desktopProfileTrigger .desktopAttention').waitFor();
+   assert.equal(await page.locator('#desktopProfileTrigger .desktopAttention').textContent(),'1');
+   await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=friends]').click();
+   await page.waitForURL('**/friends');await page.locator('.onlineFriendsList').waitFor();
+   await page.goto(origin+'/learn');await page.locator('#desktopLearnStart').waitFor();
+
    await page.goto(origin+'/local');await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
    await page.locator('#desktopGallery [data-game=brandubh] .desktopGameActions .primary').click();
    await page.locator('#setupStage').waitFor();

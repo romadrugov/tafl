@@ -232,3 +232,25 @@ html[data-web-desktop=true] #settingsMain label[for=hapticEnabled],html[data-web
 html[data-web-desktop=true] #settingsMain .settingsAboutCard,html[data-web-desktop=true] #settingsVersion{display:none}
 html[data-web-desktop=true] #desktopProfileTools{display:flex}
 @media(max-height:650px){html[data-web-desktop=true] #desktopRail:not([hidden]){gap:14px;padding-block:12px}html[data-web-desktop=true] .desktopNavButton{min-height:36px}html[data-web-desktop=true] main{padding-block:14px!important}}
+
+/* Keep shared mobile button resets out of the desktop navigation. */
+html[data-web-desktop=true] #desktopRail :is(.desktopNavButton,.desktopAccountItem,.desktopIdentity,.desktopCollapse){
+ background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:var(--text)!important;
+}
+html[data-web-desktop=true] #desktopRail .desktopNavButton{font-weight:550!important}
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page]{
+ background:color-mix(in srgb,var(--gold) 17%,var(--panel))!important;
+ box-shadow:inset 3px 0 0 var(--gold2,var(--gold))!important;font-weight:700!important;
+}
+html[data-web-desktop=true] #desktopRail :is(.desktopNavButton,.desktopAccountItem,.desktopIdentity,.desktopCollapse):not(:disabled):hover,
+html[data-web-desktop=true] #desktopRail .desktopIdentity[aria-expanded=true]{background:var(--panel2)!important}
+html[data-web-desktop=true] #desktopRail .desktopIdentity{border-top-color:var(--desktop-border)!important}
+html[data-web-desktop=true] #desktopRail .desktopAccountItem:last-child{border-top-color:var(--desktop-border)!important}
+html[data-web-desktop=true] #desktopRail .desktopAccountItem{font-weight:500!important}
+html[data-web-desktop=true] :is(#desktopGallery,#desktopLearnHome,#setupActions) button.primary{background:var(--gold)!important;color:#292217!important;box-shadow:none!important}
+html[data-web-desktop=true] #desktopGallery .desktopGamePreview{background:transparent;padding:6px 0}
+html[data-web-desktop=true] .desktopLessonItem{background:transparent!important;border:0!important;box-shadow:none!important;font-weight:450!important}
+html[data-web-desktop=true] .desktopLessonItem[aria-current=step]{background:var(--panel2)!important;font-weight:650!important}
+html[data-web-desktop=true] .desktopSettingsTab{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-web-desktop=true] .desktopSettingsTab[aria-current=page]{background:var(--panel2)!important}
+
