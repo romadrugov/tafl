@@ -1,7 +1,7 @@
 name: Web preview
 on:
   push:
-    branches: [web-0.21.12, web-desktop-redesign]
+    branches: [web-0.21.12, web-desktop-redesign, web-experience-v2]
   workflow_dispatch:
 permissions:
   contents: read

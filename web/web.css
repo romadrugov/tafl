@@ -150,3 +150,86 @@ html[data-web-desktop=true] #guidePage .guideRuleList{grid-template-columns:repe
 html[data-web-desktop=true] #guidePage .guideCard{padding:14px}
 @media(min-width:1000px) and (max-width:1199px){html[data-web-desktop=true]{--desktop-rail:188px}html[data-web-desktop=true] .desktopGameCard{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:11px;min-height:140px}.desktopGamePreview{width:88px}html[data-web-desktop=true] #desktopGallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}}
 @media(max-height:640px){html[data-web-desktop=true] #desktopRail{gap:12px;padding-block:14px}html[data-web-desktop=true] .desktopNavButton{min-height:33px;padding-block:5px}html[data-web-desktop=true] main{padding-block:12px!important}html[data-web-desktop=true] :is(#puzzlePage,#statsPage,#settingsModal,#guidePage,#constructorPage,#tutorialPage){padding-block:12px}}
+
+/* V2 product architecture: a compact top workspace, action-first play composer,
+   separate reference library and combined saved/online game collection. */
+#desktopPlayHome,#desktopTrainingHeader,#desktopTrainingLesson,#desktopSavedHub,#desktopProfileTools{display:none}
+html[data-web-desktop=true]{--desktop-rail:0px;--desktop-top:64px;--workspace:1180px;--desktop-gap:20px}
+html[data-web-desktop=true] #desktopRail:not([hidden]){
+ inset:0 0 auto;position:fixed;width:100%;height:var(--desktop-top);flex-direction:row;align-items:center;
+ gap:24px;padding:0 clamp(18px,3vw,42px);border-right:0;border-bottom:1px solid var(--desktop-border);
+ z-index:16;box-sizing:border-box;
+}
+html[data-web-desktop=true] .desktopBrand{padding:0;flex-shrink:0;cursor:pointer;gap:9px}
+html[data-web-desktop=true] .desktopBrand img{width:30px;height:30px}
+html[data-web-desktop=true] .desktopBrand strong{font-size:17px}
+html[data-web-desktop=true] .desktopNav{display:flex;align-items:center;gap:5px;height:100%}
+html[data-web-desktop=true] .desktopNavButton{width:auto;min-height:34px;gap:7px;padding:7px 11px;white-space:nowrap;font-size:13px}
+html[data-web-desktop=true] .desktopNavButton .desktopIcon{width:16px;height:16px;flex-basis:16px}
+html[data-web-desktop=true] .desktopNavButton .desktopIcon svg{width:16px;height:16px}
+html[data-web-desktop=true] .desktopRailFooter{margin:0 0 0 auto;display:flex;align-items:center;gap:5px}
+html[data-web-desktop=true] .desktopIdentity{padding:0 10px;border:0;max-width:142px}
+html[data-web-desktop=true] .desktopIdentityAvatar{width:28px;height:28px}
+html[data-web-desktop=true] .desktopRailFooter .desktopNavButton .desktopNavLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-web-desktop=true] .desktopRailFooter .desktopNavButton{padding:8px}
+html[data-web-desktop=true] main,html[data-web-desktop=true] main:not(.localGame),html[data-web-desktop=true] main.inGame.localGame{
+ margin:var(--desktop-top) 0 0!important;width:100%!important;height:calc(100dvh - var(--desktop-top));padding:22px clamp(16px,3vw,36px)!important
+}
+html[data-web-desktop=true] :is(#puzzlePage,#statsPage,#settingsModal,#guidePage,#constructorPage,#tutorialPage){
+ top:var(--desktop-top);left:0;right:0;bottom:0;padding:22px clamp(16px,3vw,36px)
+}
+html[data-web-desktop=true] main #menu,html[data-web-desktop=true] main #onlinePage{width:min(100%,var(--workspace))}
+html[data-web-desktop=true][data-web-home=games] #desktopGalleryHeading,
+html[data-web-desktop=true][data-web-home=games] #desktopGallery,
+html[data-web-desktop=true][data-web-home=games] #galleryStage .galleryToolbar{display:none!important}
+html[data-web-desktop=true][data-web-home=games] #desktopPlayHome{display:flex;flex-direction:column;gap:22px;min-width:0;padding-bottom:16px}
+.desktopPlayTitle h1,.desktopTrainingHeader h1{font-size:28px;font-weight:720;letter-spacing:-.65px;margin:0;line-height:1.2}
+.desktopPlayLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);gap:20px;align-items:start}
+.desktopComposer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:24px;align-items:start;background:var(--desktop-surface);border:1px solid var(--desktop-border);border-radius:12px;padding:22px}
+.desktopComposeBoard{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:6px}
+.desktopComposeBoard .preview{width:100%;max-width:340px;margin:0 0 9px;border-width:3px;box-shadow:none;aspect-ratio:1}
+.desktopComposeBoard h2,.desktopComposeControls h2,.desktopAsidePanel h2,.desktopTrainingLesson h2,.desktopSavedHub h2{margin:0;font-size:17px;line-height:1.3;font-weight:700;letter-spacing:-.2px}
+.desktopComposeBoard p,.desktopMuted{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.desktopComposeControls{display:flex;flex-direction:column;gap:16px;min-width:0}
+.desktopOpponentBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--desktop-border);border-radius:8px;background:var(--desktop-bg)}
+html[data-web-desktop=true] .desktopOpponentBar button{padding:8px 4px;border:1px solid transparent;min-height:34px;background:transparent;color:var(--muted);border-radius:5px;line-height:1.2;font-size:12px;font-weight:650;overflow-wrap:anywhere;box-shadow:none}
+html[data-web-desktop=true] .desktopOpponentBar button[aria-pressed=true]{border-color:var(--desktop-border);background:var(--desktop-hover);color:var(--text)}
+.desktopComposeFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.desktopField{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12px;color:var(--muted);font-weight:600}
+html[data-web-desktop=true] .desktopField select{display:block;width:100%;min-width:0;height:38px;appearance:auto;padding:6px 8px;font-size:13px;border:1px solid var(--desktop-border);border-radius:6px;background:var(--desktop-hover);color:var(--text)}
+.desktopRatedRow{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:8px;font-size:13px}
+.desktopRatedRow input{width:17px;height:17px;accent-color:var(--gold2)}
+.desktopComposeActions{display:flex;flex-direction:column;gap:7px;margin-top:3px}
+html[data-web-desktop=true] #desktopStart{min-height:42px;padding:10px 14px;border-radius:7px;font-size:14px;line-height:1.2}
+.desktopPlayAside{display:grid;gap:14px}
+.desktopAsidePanel{display:flex;flex-direction:column;gap:11px;background:var(--desktop-surface);border:1px solid var(--desktop-border);border-radius:10px;padding:16px}
+html[data-web-desktop=true] .desktopTextAction{background:transparent;border:1px solid var(--desktop-border);color:var(--text);box-shadow:none;border-radius:6px;min-height:32px;padding:6px 10px;font-size:12px;line-height:1.3}
+.desktopComposeBoard .desktopTextAction{margin-top:4px}
+.desktopSavedRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--desktop-border)}
+.desktopSavedText{display:flex;flex-direction:column;gap:3px;min-width:0}.desktopSavedText strong{font-size:13px;overflow-wrap:anywhere}.desktopSavedText small{font-size:11px;color:var(--muted)}
+.desktopSavedRow button{flex-shrink:0}
+html[data-web-desktop=true][data-web-home=library] #desktopGallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+html[data-web-desktop=true] #desktopTrainingHeader{display:block}
+html[data-web-desktop=true] #desktopTrainingLesson{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px;background:var(--desktop-surface);border:1px solid var(--desktop-border);border-radius:10px}
+html[data-web-desktop=true] #desktopTrainingLesson p{margin-top:4px}
+html[data-web-desktop=true] #desktopTrainingLesson button{min-height:36px;padding:8px 16px;white-space:normal}
+html[data-web-desktop=true] #puzzleHubView{width:min(100%,var(--workspace));gap:18px}
+html[data-web-desktop=true] #puzzleHubView .puzzleHomeScroll{flex:0 1 auto;overflow:visible}
+html[data-web-desktop=true] #puzzleHubView .puzzleHomeAction{align-self:flex-start}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent{grid-template-rows:auto minmax(0,1fr);overflow:auto;align-content:start}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent .onlineActiveSection{grid-row:1;min-height:165px;max-height:360px;align-self:stretch}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent .onlineLobbyActions{grid-row:1}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #desktopSavedHub{display:flex;flex-direction:column;gap:8px;grid-column:1/-1;grid-row:2;align-self:start;overflow:auto;background:var(--desktop-surface);border:1px solid var(--desktop-border);border-radius:10px;padding:16px}
+html[data-web-desktop=true] #desktopSavedHub .desktopTextAction{align-self:flex-start}
+html[data-web-desktop=true] #desktopProfileTools{display:flex;gap:8px}
+html[data-web-desktop=true] main.inGame #game,html[data-web-desktop=true] main.inGame.resultGame #game{width:min(100%,1100px);--match-board-width:min(100%,640px,max(180px,calc(100dvh - var(--desktop-top) - 86px)))}
+html[data-web-desktop=true] #onlinePage[data-view=game] #onlineContent{--online-board-width:min(100%,640px,max(180px,calc(100dvh - var(--desktop-top) - 120px)))}
+html[data-web-desktop=true] #puzzlePlayView #puzzleBoard,html[data-web-desktop=true] #tutorialPage #tutorialBoard{width:min(100%,580px,100cqh,max(180px,calc(100dvh - var(--desktop-top) - 140px)))}
+@media(min-width:1000px) and (max-width:1199px){
+ html[data-web-desktop=true]{--desktop-rail:0px;--desktop-top:58px}
+ html[data-web-desktop=true] #desktopRail:not([hidden]){gap:14px;padding-inline:18px}
+ html[data-web-desktop=true] .desktopIdentity{display:none}
+ html[data-web-desktop=true] .desktopPlayLayout{grid-template-columns:minmax(0,1fr) 230px;gap:14px}
+ html[data-web-desktop=true] .desktopComposer{padding:16px;gap:16px}
+}
+@media(max-height:650px){html[data-web-desktop=true] #desktopRail:not([hidden]){padding-block:0;gap:14px}html[data-web-desktop=true] main{padding-block:14px!important}html[data-web-desktop=true] #desktopPlayHome{gap:14px}.desktopComposer{padding:16px;gap:16px}.desktopComposeControls{gap:12px}.desktopPlayTitle h1{font-size:24px}}

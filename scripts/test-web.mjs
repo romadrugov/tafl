@@ -15,7 +15,7 @@ try{
   const context=await browser.newContext({viewport:{width,height},locale:'en-US'});
   await context.route('https://**/*',r=>r.abort());
   const page=await context.newPage(),errors=[];const desktop=width>=1000;page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.goto(origin+'/');await page.locator(desktop?'#desktopStart':'.slide').first().waitFor();
   assert.equal(await page.evaluate(()=>window.TAFL_WEB.enabled),true);
   assert.equal(await page.evaluate(()=>accountRedirect()),origin+'/');
   assert.equal(await page.evaluate(async()=>{const p=await accountPkce();return p.verifier.length===43&&p.challenge.length===43}),true);
@@ -27,7 +27,7 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal overflow '+width);
   await page.locator(desktop?'#desktopRail [data-route=settings]':'#settingsBtn').click();await page.locator('#settingsProfile').click();await page.locator('#profileAccount').waitFor();
   assert(await page.locator('#profileAccount button').first().isVisible());
-  await page.reload();await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.reload();await page.locator(desktop?'#desktopStart':'.slide').first().waitFor();
   await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'puzzles overflow '+width);
   if(desktop){
@@ -36,18 +36,25 @@ try{
    assert(await page.locator('#bottomNav').isHidden());
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.locator('#desktopRail [data-route=games]').click();
-   await page.locator('#desktopGallery .desktopGameCard[data-game=brandubh]').waitFor();
+   await page.locator('#desktopStart').waitFor();
    assert(await page.locator('#variants').isHidden());
+   assert(await page.locator('#desktopGallery').isHidden());
    await page.screenshot({path:'previews/web-desktop/home-'+width+'.png'});
-   await page.locator('#desktopGallery [data-game=brandubh] .desktopGameActions .primary').click();
-   await page.locator('#setupStage').waitFor();
-   await page.screenshot({path:'previews/web-desktop/setup-'+width+'.png'});
-   await page.locator('#opponents [data-value=local]').click();
-   await page.locator('#play').click();await page.locator('#desktopGameLog').waitFor();
+   await page.locator('#desktopRail [data-route=library]').click();
+   await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
+   assert.equal(await page.locator('#desktopGallery [data-game=tutorial]').count(),0);
+   await page.screenshot({path:'previews/web-desktop/library-'+width+'.png'});
+   await page.locator('#desktopRail [data-route=games]').click();
+   await page.locator('#desktopPlayHome [data-kind=local]').click();
+   await page.locator('#desktopFamily').selectOption('tablut');
+   await page.locator('#desktopSize').selectOption('7');
+   await page.locator('#desktopClock').selectOption('5');
+   await page.locator('#desktopStart').click();await page.locator('#desktopGameLog').waitFor();
+   assert.equal(await page.evaluate(()=>opponent),'local');assert.equal(await page.evaluate(()=>e.n),7);assert.equal(await page.evaluate(()=>clockLimit),5);
    const move=await page.evaluate(()=>{const g=hist.at(-1);return e.moves(g.b,g.turn)[0].map(e.name)});
    for(const square of move)await page.locator('#board .sq[aria-label="'+square+'"]').click();
    await page.locator('#desktopGameLog .desktopLogRow').first().waitFor();
-   const fit=await page.evaluate(()=>{const a=$('board').getBoundingClientRect(),r=$('desktopRail').getBoundingClientRect(),l=$('desktopGameLog').getBoundingClientRect();return a.width>=180&&a.left>=r.right-1&&a.right<=innerWidth+1&&a.bottom<=innerHeight+1&&l.left>=a.right-2});
+   const fit=await page.evaluate(()=>{const a=$('board').getBoundingClientRect(),r=$('desktopRail').getBoundingClientRect(),l=$('desktopGameLog').getBoundingClientRect();return a.width>=180&&a.top>=r.bottom-1&&a.right<=innerWidth+1&&a.bottom<=innerHeight+1&&l.left>=a.right-2});
    assert(fit,'match board must fit alongside sidebar and notation '+width);
    await page.screenshot({path:'previews/web-desktop/game-'+width+'.png'});
    // The desktop layer must not remove mobile controls when the viewport changes.
@@ -61,7 +68,7 @@ try{
    assert(await page.locator('#desktopRail').isHidden());
    assert(await page.locator('#bottomNav').isVisible());
   }
-  await page.goto(origin+'/?code=stale&keep=1');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.goto(origin+'/?code=stale&keep=1');await page.locator(desktop?'#desktopStart':'.slide').first().waitFor();
   assert.equal(new URL(page.url()).searchParams.has('code'),false);
   assert.equal(new URL(page.url()).searchParams.get('keep'),'1');
   assert.deepEqual(errors,[],'browser exceptions '+width+'x'+height);
