@@ -15,22 +15,23 @@ jobs:
       version: ${{ steps.signing.outputs.version }}
       signed: ${{ steps.signing.outputs.signed }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - uses: actions/setup-java@v4
+          cache: npm
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - name: Prepare preinstalled Android SDK
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path "*/bin/sdkmanager" -type f | sort -V | tail -1)"
           test -x "$SDKMANAGER"
           (set +o pipefail; yes | "$SDKMANAGER" --licenses >/dev/null)
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - name: Generate verified diverse reserve
         run: npm run generate:expanded
       - run: npm run test:expanded
@@ -130,12 +131,13 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Upload signed production packages
         if: steps.signing.outputs.signed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TAFL-${{ steps.signing.outputs.version }}-signed
           path: signed/*
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
         with:
           name: TAFL-0.21.10-android
           path: |
@@ -145,6 +147,7 @@ jobs:
             www/shots/*.png
             previews/*.png
           if-no-files-found: error
+          retention-days: 14
 
   # Publish only packages produced by the successful, fully tested build above.
   publish:
@@ -158,7 +161,7 @@ jobs:
       group: tafl-release-${{ needs.build.outputs.version }}
       cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: TAFL-${{ needs.build.outputs.version }}-signed
           path: signed
@@ -216,10 +219,10 @@ jobs:
       group: tafl-google-play-internal
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: TAFL-${{ needs.build.outputs.version }}-signed
           path: signed
@@ -270,7 +273,7 @@ jobs:
       group: tafl-google-play-internal
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: python3 -m pip install Pillow
