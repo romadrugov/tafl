@@ -786,12 +786,12 @@ console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, pers
   await ds.screenshot({path:'previews/design-statistics-'+theme+'.png'});await ds.locator('#statsBack').click();
   await ds.locator('#puzzleOpen').click();const p=await ds.locator('.puzzleHomeMetrics>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.deepEqual(p,metrics);await ds.screenshot({path:'previews/design-puzzles-'+theme+'.png'});await ds.locator('#navGames').click();
  }
- // Archive is conditional, not a second game visibility manager.
+ // Retired games remain in storage for compatibility, but are no longer exposed in the UI.
  await ds.evaluate(()=>{menu();for(const d of savedGames())deleteSaved(d.gameId);refreshSave()});
  await ds.locator('#settingsBtn').click();assert(await ds.locator('#galleryManageBtn').isHidden());await ds.locator('#closeSettings').click();
  await ds.evaluate(()=>{mode='magpie';opponent='local';ratedChoice=false;start();stop();persist();menu()});
  const legacy=await ds.evaluate(()=>readSave('magpie','local').gameId);
- await ds.locator('#settingsBtn').click();assert.equal(await ds.locator('#galleryManageBtn').textContent(),'Archived saved games');await ds.locator('#galleryManageBtn').click();assert.equal(await ds.locator('#galleryManageList input').count(),0);await ds.locator('#galleryManageList .archiveGame').click();await ds.locator('#savedGamesList .savedGameOpen').click();assert(await ds.evaluate(id=>mode==='magpie'&&gameId===id,legacy));await ds.evaluate(()=>{stop();menu()});
+ await ds.locator('#settingsBtn').click();assert(await ds.locator('#galleryManageBtn').isHidden());await ds.locator('#closeSettings').click();assert(await ds.evaluate(id=>readSave('magpie','local')?.gameId===id&&!currentGameMode('magpie')&&!statsGameOptions().some(([k])=>k==='magpie'),legacy));await ds.evaluate(()=>{resume('magpie','local');openSavedGames('magpie')});assert(await ds.locator('#game').isHidden());assert(await ds.locator('#savedGamesModal').isHidden());
  const lessonInfo=await ds.evaluate(()=>({n:tutorialLessons().length,reading:tutorialLessons().filter(l=>l.read).length,families:[...new Set(tutorialLessons().map(l=>l.variant))].sort()}));assert.deepEqual(lessonInfo,{n:27,reading:5,families:['berserk','brandubh','copenhagen','tablut']});
  await ds.evaluate(()=>{tutorialProgress.started=true;tutorialProgress.next='magpie';openTutorial()});assert.equal(await ds.evaluate(()=>tutorialLessons()[tutorialSession.index].id),'shield');await ds.evaluate(()=>closeTutorial());
  assert.deepEqual(errors,[]);await ds.close();
