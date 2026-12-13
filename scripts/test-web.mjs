@@ -1,5 +1,5 @@
 import {createServer} from 'node:http';
-import {readFile,mkdir} from 'node:fs/promises';
+import {readFile,mkdir,readdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ const server=createServer(async(req,res)=>{try{let path=new URL(req.url,'http://
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 await mkdir('previews/web-desktop',{recursive:true});
+for(const file of await readdir(root)){if(!/\.(html|js|css|svg)$/.test(file))continue;assert(!/\bTAFL(?: |%20|&nbsp;)(?:Club|CLUB)\b|\bTafl(?: |%20|&nbsp;)CLUB\b/.test(await readFile(resolve(root,file),'utf8')),'Noncanonical web brand in '+file)}
 let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});
@@ -72,16 +73,17 @@ try{
    assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.theme')),switchedTheme);
    await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();
    await page.waitForURL('**/settings');await page.locator('#desktopSettingsPage').waitFor();
-   assert.equal(await page.locator('#desktopSettingsPage .desktopSettingsRow').count(),4);
+   assert.equal(await page.locator('#desktopSettingsPage .desktopSettingsRow').count(),3);
+   assert(await page.locator('#closeSettings').isHidden());assert.equal(await page.locator('#desktopSetting_themeSelect').count(),0);assert.equal(await page.locator('.desktopSettingsVersion').count(),0);
    assert(await page.locator('#hapticEnabled').isHidden());assert(await page.locator('#tutorialVisible').isHidden());assert(await page.locator('#settingsNotifications').isHidden());
-   assert.equal(await page.locator('#desktopSetting_themeSelect').inputValue(),switchedTheme);
-   for(const theme of ['light','dark','system']){await page.locator('#desktopSetting_themeSelect').selectOption(theme);assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.theme')),theme);if(theme!=='system')assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),theme)}
-   const motion=page.locator('#desktopSetting_animationEnabled');await motion.setChecked(false);assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.animations')),'off');await motion.setChecked(true);
+   await page.locator('#desktopThemeToggle').click();assert.notEqual(await page.evaluate(()=>document.documentElement.dataset.theme),switchedTheme);
+   await page.locator('#desktopThemeToggle').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),switchedTheme);
+   const motion=page.locator('#desktopSetting_animationEnabled');const checkSwitch=async(checked)=>{await motion.setChecked(checked);await motion.evaluate(b=>Promise.all(b.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));const g=await motion.evaluate(b=>{const p=getComputedStyle(b,'::before'),r=b.getBoundingClientRect();return {width:r.width,height:r.height,left:parseFloat(p.left),top:parseFloat(p.top),knob:parseFloat(p.width),transform:p.transform}});assert(g.width===40&&g.height===22&&g.left===(checked?20:2)&&g.top===2&&g.knob===16&&g.transform==='none'&&g.left+g.knob<g.width,'switch geometry '+JSON.stringify(g))};await checkSwitch(false);assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.animations')),'off');await checkSwitch(true);
    const sound=page.locator('#desktopSetting_soundEnabled');await sound.setChecked(false);assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.sound')),'off');
    await page.locator('#desktopSetting_language').selectOption('ru');await page.waitForFunction(()=>document.documentElement.lang==='ru');
    await page.locator('#desktopSetting_language').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');
    await page.screenshot({path:'previews/web-desktop/settings-'+width+'.png'});
-   await page.locator('#desktopSetting_aboutBtn').click();await page.locator('#guidePage').waitFor();assert(await page.locator('[data-legal=privacy]').isVisible());await page.locator('#guideBack').click();await page.locator('#desktopSettingsPage').waitFor();
+   await page.locator('#desktopSetting_aboutBtn').click();await page.locator('#guidePage').waitFor();assert.equal(await page.locator('#guideTitle').textContent(),'About the project');assert.equal(await page.locator('.desktopProjectIntro h1').textContent(),'Tafl Club');assert.equal(await page.locator('.aboutVersion').count(),0);assert(await page.locator('[data-legal=privacy]').isVisible());await page.screenshot({path:'previews/web-desktop/about-'+width+'.png'});await page.locator('[data-legal=privacy]').click();await page.locator('.legalSection').first().waitFor();await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();await page.locator('#desktopSettingsPage').waitFor();
    await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopSettingsPage').isHidden());assert(await page.locator('#settingsProfile').isVisible());
    await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');
 

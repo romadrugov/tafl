@@ -14,6 +14,8 @@ assert(html.includes('</head>'));
 html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
 html=html.replace('</body>','<script src="web-desktop.js"></script></body>');
 await writeFile(join(out,'index.html'),html);
+// Normalize the public web brand in every shipped text asset, including localized strings.
+for(const file of await readdir(out)){if(!/\.(html|js|css|svg)$/.test(file))continue;const p=join(out,file),s=await readFile(p,'utf8'),normalized=s.replace(/\bTAFL( |%20|&nbsp;)(?:Club|CLUB)\b/g,'Tafl$1Club').replace(/\bTafl( |%20|&nbsp;)CLUB\b/g,'Tafl$1Club');if(normalized!==s)await writeFile(p,normalized)}
 // Exact SPA routes; asset names and unknown paths are not redirected.
 const routes=['local','online','puzzles','learn','profile','settings','account','friends','invitations','online-history','join','online-new'];
 await writeFile(join(out,'_redirects'),routes.flatMap(p=>['/'+p+' /index.html 200','/'+p+'/ /'+p+' 301']).join('\n')+'\n');

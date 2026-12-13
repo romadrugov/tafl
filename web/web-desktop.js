@@ -93,19 +93,20 @@
   return homeSection;
  }
  function safeHub(){
-  if(modalIds.some(visible)||visible('guidePage')||visible('tutorialPage')||visible('constructorPage')||visible('game')||stage!=='gallery'||accountBusy||onlineBusy)return false;
+  if(modalIds.some(visible)||(visible('guidePage')&&!by('guidePage').classList.contains('guideFromSettings'))||visible('tutorialPage')||visible('constructorPage')||visible('game')||stage!=='gallery'||accountBusy||onlineBusy)return false;
   if(visible('puzzlePage')&&puzzleSession&&(puzzleSession.locked||!puzzleSession.procedural))return false;
   if(onlineVisible()&&['game','room'].includes(onlineView))return false;
   return true
  }
  function clearSecondary(){
+  if(visible('guidePage')&&by('guidePage').classList.contains('guideFromSettings')){by('guideBack').click();if(visible('guidePage'))by('guideBack').click()}
   if(visible('settingsModal')){by('settingsModal').hidden=true;settingsView='main';settingsReturnProfile=null}
   if(visible('statsPage'))closeProfile()
  }
  function goHome(){if(visible('puzzlePage'))closePuzzles();if(onlineVisible())closeOnline()}
  function navigate(key){
   if(!active||!safeHub())return false;
-  const current=section();if(current===key&&!(key==='online'&&onlineView!=='hub'))return true;
+  const current=section();if(current===key&&!visible('guidePage')&&!(key==='online'&&onlineView!=='hub'))return true;
   toggleMenu(false);clearSecondary();
   if(['online','friends','invitations','history','join','families'].includes(key)){
    if(visible('puzzlePage'))closePuzzles();if(!onlineVisible())openOnline();
@@ -151,7 +152,7 @@
  let badgeOwner=null;
  function renderRail(){
   const current=section(),allowed=safeHub(),linked=accountLinked(),owner=linked?accountUser?.id:null;
-  root.dataset.webHome=homeSection;root.dataset.webSection=current;root.dataset.webMatch=String(visible('game')||onlineVisible()&&onlineView==='game');
+  root.dataset.desktopSettingsView=settingsView;root.dataset.webHome=homeSection;root.dataset.webSection=current;root.dataset.webMatch=String(visible('game')||onlineVisible()&&onlineView==='game');
   rail.inert=modalIds.some(visible);if(!allowed)toggleMenu(false);
   const routeGroup=['history','join','families'].includes(current)?'online':current;
   brand.setAttribute('aria-disabled',String(!allowed));brand.tabIndex=allowed?0:-1;utility.setAttribute('aria-label',t('settings'));
@@ -274,6 +275,7 @@
   aside.append(links);columns.append(games,aside);shell.append(columns);
   container.append(shell)
  }
+ const projectLabel=()=>({en:'About the project',ru:'О проекте',es:'Sobre el proyecto',de:'Über das Projekt',fr:'À propos du projet',sv:'Om projektet',nb:'Om prosjektet',da:'Om projektet',pl:'O projekcie',uk:'Про проєкт'})[lang]||'About the project';
  function renderSettings(){
   if(!visible('settingsModal')||settingsView!=='main')return;
   const sig=JSON.stringify([lang,!by('settingsAdPrivacy').hidden,!by('settingsRemoveAds').hidden]);
@@ -284,14 +286,13 @@
    const select=(id,title)=>{const src=by(id),s=el('select','desktopSettingsSelect');s.id='desktopSetting_'+id;for(const option of src.options){const o=el('option','',option.textContent);o.value=option.value;s.append(o)}s.value=src.value;s.onchange=()=>{src.value=s.value;src.dispatchEvent(new Event('change',{bubbles:true}));schedule()};return row(title,s)};
    const toggle=(id,title)=>{const input=el('input','desktopSettingsSwitch');input.type='checkbox';input.id='desktopSetting_'+id;input.setAttribute('role','switch');input.checked=by(id).checked;input.onchange=()=>{by(id).checked=input.checked;by(id).dispatchEvent(new Event('change',{bubbles:true}));schedule()};return row(title,input)};
    const link=(id,title)=>{const b=btn('',()=>by(id).click(),'desktopSettingsLink');b.id='desktopSetting_'+id;b.append(el('span','',title),el('span','desktopSettingArrow','›'));return b};
-   const appearance=group(w(15));appearance.append(select('language',t('language')),select('themeSelect',t('theme')));
+   const appearance=group(w(15));appearance.append(select('language',t('language')));
    const game=group(by('settingsGameGroup').textContent||w(14));game.append(toggle('soundEnabled',t('sound')),toggle('animationEnabled',t('animations')));
    if(!by('settingsAdPrivacy').hidden||!by('settingsRemoveAds').hidden){const ads=group(by('settingsAccountGroup').textContent);for(const id of ['settingsAdPrivacy','settingsRemoveAds'])if(!by(id).hidden)ads.append(link(id,by(id+'Label').textContent))}
-   const about=group(by('aboutLabel').textContent);about.append(link('aboutBtn',by('aboutLabel').textContent));
-   const version=el('div','desktopSettingsVersion');version.append(el('span','','Tafl Club'),el('span','',by('settingsVersion').textContent));settingsPage.append(version);
+   const about=group(({en:'Information',ru:'Информация',es:'Información',de:'Information',fr:'Informations',sv:'Information',nb:'Informasjon',da:'Information',pl:'Informacje',uk:'Інформація'})[lang]||'Information');about.append(link('aboutBtn',projectLabel()));
    if(focusId?.startsWith('desktopSetting_'))by(focusId)?.focus({preventScroll:true})
   }
-  for(const id of ['language','themeSelect','soundEnabled','animationEnabled']){
+  for(const id of ['language','soundEnabled','animationEnabled']){
    const original=by(id),control=by('desktopSetting_'+id);if(!control)continue;
    if(control.type==='checkbox')control.checked=original.checked;else control.value=original.value
   }

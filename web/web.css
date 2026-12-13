@@ -381,3 +381,31 @@ html[data-web-desktop=true] #desktopRail .desktopIdentity{border-top-color:trans
 html[data-web-desktop=true] #desktopRail .desktopUtility{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopUtility{grid-template-columns:1fr}
 @media(max-height:650px){html[data-web-desktop=true] #settingsModal:not([hidden]){padding-block:16px;gap:10px}html[data-web-desktop=true] #desktopSettingsPage{gap:18px}.desktopSettingsRow{min-height:48px;padding-block:7px}html[data-web-desktop=true] #desktopRail .desktopProfileZone{padding-top:7px}}
+
+/* Desktop settings: no mobile back button on the main page, no inherited switch offset. */
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead #closeSettings{display:none!important}
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead{display:block}
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead::after{display:none}
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead h2{text-align:left}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]{
+ appearance:none!important;box-sizing:border-box!important;position:relative!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:22px!important;min-height:22px!important;
+ margin:0!important;padding:0!important;border-radius:11px!important;border:1px solid var(--line)!important;background:var(--panel2)!important;box-shadow:none!important;transform:none!important;cursor:pointer;
+}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]::before{
+ content:'';position:absolute!important;box-sizing:border-box!important;top:2px!important;left:2px!important;right:auto!important;bottom:auto!important;width:16px!important;height:16px!important;
+ border:0!important;border-radius:50%!important;background:var(--muted)!important;transform:none!important;box-shadow:none!important;transition:left 120ms ease!important;
+}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]:checked{background:var(--gold2)!important;border-color:var(--gold2)!important}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]:checked::before{left:20px!important;background:#fff!important;transform:none!important}
+html[data-web-desktop=true] #desktopSettingsPage input.desktopSettingsSwitch:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+html[data-web-desktop=true] #guidePage.guideFromSettings .guideScroll{width:min(100%,760px);max-width:760px;padding:0 0 24px}
+html[data-web-desktop=true] #guidePage.guideFromSettings .guideHead{width:min(100%,760px);margin-inline:auto}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:20px 0;border-bottom:1px solid var(--desktop-border)}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro img{width:54px;height:54px;border-radius:10px;flex:0 0 54px}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro h1{font-size:23px;margin:0 0 5px;font-weight:700;letter-spacing:-.4px;text-transform:none}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro p{font-size:14px;line-height:1.5;color:var(--muted);margin:0}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks{padding:0;overflow:hidden;border-radius:9px}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 16px;font-size:14px;font-weight:500;text-decoration:none;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0;color:var(--text)!important}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav+.settingsNav{border-top:1px solid var(--desktop-border)!important}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav:hover{background:var(--panel2)!important}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsIcon{width:20px;height:20px;flex:0 0 20px}

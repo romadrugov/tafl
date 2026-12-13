@@ -7,13 +7,15 @@ ru:{about:'О приложении',how:'Как играть',intro:'Древн�
 };
 addPreviewLocales(copy);
 const L=()=>copy[lang]||copy.en;
+const desktopProject=()=>document.documentElement.dataset.webDesktop==='true';
+const projectTitle=()=>({en:'About the project',ru:'О проекте',es:'Sobre el proyecto',de:'Über das Projekt',fr:'À propos du projet',sv:'Om projektet',nb:'Om prosjektet',da:'Om projektet',pl:'O projekcie',uk:'Про проєкт'})[lang]||'About the project';
 const el=(tag,cls,txt)=>{let x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
 const page=el('section');page.id='guidePage';page.hidden=true;page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');page.innerHTML='<div class="guideHead"><button id="guideBack">‹</button><h2 id="guideTitle"></h2></div><div class="guideScroll" id="guideScroll"></div>';document.body.append(page);
 let source=null,kind='about',selected='tablut',fromAbout=false;
 const scroll=$('guideScroll');
 function labels(){ $('aboutLabel').textContent=L().about;$('howToPlay').textContent=t('rules');$('guideBack').setAttribute('aria-label',L().return);}
 function sec(title){let s=el('section','guideSection');s.append(el('h3','',title));scroll.append(s);return s}
-function show(){page.classList.toggle('guideFromSettings',source==='settings');page.hidden=false;scroll.scrollTop=0;scroll.style.animation='none';void scroll.offsetWidth;scroll.style.animation='';$('guideTitle').textContent=kind==='about'?L().about:kind==='privacy'||kind==='terms'?previewText(legalCopy().titles[kind]):t('rules');}
+function show(){page.classList.toggle('guideFromSettings',source==='settings');page.hidden=false;scroll.scrollTop=0;scroll.style.animation='none';void scroll.offsetWidth;scroll.style.animation='';$('guideTitle').textContent=kind==='about'?(desktopProject()?projectTitle():L().about):kind==='privacy'||kind==='terms'?previewText(legalCopy().titles[kind]):t('rules');}
 const guideLocales={en:{before:'Before',after:'After',moves:'Move',captured:'Captured'},ru:{before:'До хода',after:'После хода',moves:'Ход',captured:'Захват'},es:{before:'Antes',after:'Después',moves:'Jugada',captured:'Captura'}};
 addPreviewLocales(guideLocales);
 const gl=()=>guideLocales[lang]||guideLocales.en;
@@ -375,8 +377,8 @@ function feedbackLink(){
 }
 function about(){
  kind='about';scroll.classList.remove('ruleReference');scroll.replaceChildren();
- const hero=el('div','aboutBrand');const logo=el('img');logo.src='icon.svg';logo.alt='';hero.append(logo,el('h1','','TAFL Club'),el('span','aboutVersion',previewText(aboutLabels().version)+' '+document.querySelector('meta[name="tafl-version"]').content));scroll.append(hero);
- const links=el('div','settingsGroupCard aboutLinks');
+ const hero=el('div',desktopProject()?'desktopProjectIntro':'aboutBrand');const logo=el('img');logo.src='icon.svg';logo.alt='';if(desktopProject()){const body=el('div');body.append(el('h1','','Tafl Club'),el('p','',L().intro));hero.append(logo,body)}else hero.append(logo,el('h1','','TAFL Club'),el('span','aboutVersion',previewText(aboutLabels().version)+' '+document.querySelector('meta[name="tafl-version"]').content));scroll.append(hero);
+ const links=el('div','settingsGroupCard aboutLinks'+(desktopProject()?' desktopProjectLinks':''));
  for(const id of ['privacy','terms']){const b=el('button','settingsNav legalNav');b.type='button';b.dataset.legal=id;b.innerHTML=aboutIcons[id];b.append(el('span','settingsNavLabel',previewText(legalCopy().titles[id])),el('span','settingsChevron','›'));b.onclick=()=>legalPage(id);links.append(b)}
  const website=websiteLink('home','settingsNav aboutWebsite','aboutFeedbackStatus');website.id='aboutWebsite';const icon=el('span');icon.innerHTML='<svg class="settingsIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18"/></svg>';const websiteText=el('span','aboutFeedbackText');websiteText.append(el('strong','',websiteWord('website')),el('small','','taflclub.com'));website.replaceChildren(icon.firstElementChild,websiteText,el('span','settingsChevron','›'));links.append(website,feedbackLink());scroll.append(links);const status=el('p','aboutFeedbackStatus');status.id='aboutFeedbackStatus';status.setAttribute('role','status');scroll.append(status);show()
 }
