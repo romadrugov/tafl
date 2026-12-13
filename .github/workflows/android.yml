@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,7 +31,7 @@ jobs:
           test -x "$SDKMANAGER"
           (set +o pipefail; yes | "$SDKMANAGER" --licenses >/dev/null)
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - name: Generate verified diverse reserve
         run: npm run generate:expanded
       - run: npm run test:expanded
