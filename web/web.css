@@ -474,3 +474,12 @@ html[data-web-desktop=true] #desktopProfilePage .desktopProfileLink{border:0!imp
 html[data-web-desktop=true] #desktopProfilePage .desktopProfileMore{align-self:center}
 @media(max-width:1150px){.desktopProfileDetailTop{grid-template-columns:minmax(190px,1fr) minmax(0,1.6fr)}.desktopProfileActivity{grid-template-columns:1fr}.desktopProfileDays{grid-template-columns:repeat(14,minmax(0,1fr));max-width:540px}.desktopProfileCard{padding:12px}}
 @media(max-height:650px){html[data-web-desktop=true] #statsPage:not([hidden]){padding-block:14px}.desktopProfileIdentity{padding-bottom:12px}.desktopProfileAvatar{width:52px;height:52px;flex-basis:52px}}
+
+/* Compact profile segmented switch and directly actionable player ID. */
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileNav{display:inline-flex;width:fit-content;max-width:100%;gap:3px;margin:0 0 18px;padding:3px;border:1px solid var(--desktop-border);border-radius:8px;background:var(--panel2)}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab{min-width:100px;min-height:33px;border:1px solid transparent!important;border-radius:5px!important;background:transparent!important;color:var(--muted)!important;padding:6px 13px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab[aria-pressed=true]{background:var(--panel)!important;color:var(--text)!important;border-color:var(--desktop-border)!important;box-shadow:0 1px 3px #0002!important;font-weight:700!important}
+.desktopProfileIdLine{display:flex;align-items:center;gap:8px;min-width:0}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileId{display:inline-flex;align-items:center;gap:5px}
+.desktopProfileId .desktopIcon,.desktopProfileId .desktopIcon svg{width:13px;height:13px;flex-basis:13px}
+.desktopProfileCopyStatus{font-size:11px;color:var(--muted)}

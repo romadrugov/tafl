@@ -48,7 +48,7 @@ function renderProfile(){
  const isPuzzle=profileRatingKind==='puzzles',metrics=$('profileMetrics');
  fillProgressMetrics(metrics,isPuzzle?puzzleMetricRows():[[pt('games'),summary.games],[pt('winRate'),summary.winRate===null?'—':summary.winRate+'%'],[rat('ratedGames'),rating.count],[rat('peak'),rating.peak]]);
  $('profileVariantsTitle').hidden=isPuzzle;$('profileVariants').hidden=isPuzzle;$('profileHistoryFilter').hidden=isPuzzle;
- if(isPuzzle){renderProfileChart({entries:puzzles,value:proceduralRating()},true);$('profileHistoryTitle').textContent=progressCopy('puzzleHistory');renderPuzzleHistoryList($('profileRatingHistory'),puzzles,profilePuzzleLimit);if(!puzzles.length)$('profileRatingHistory').textContent=progressCopy('noPuzzles');$('profileHistoryMore').hidden=puzzles.length<=profilePuzzleLimit;$('profileHistoryMore').textContent=pp('more')}
+ if(isPuzzle){renderProfileChart({entries:puzzles,value:proceduralRating()},true);$('profileHistoryTitle').textContent=progressCopy('puzzleHistory');const visiblePuzzles=puzzles.filter(r=>currentGameMode(r.mode));renderPuzzleHistoryList($('profileRatingHistory'),visiblePuzzles,profilePuzzleLimit);if(!visiblePuzzles.length)$('profileRatingHistory').textContent=progressCopy('noPuzzles');$('profileHistoryMore').hidden=visiblePuzzles.length<=profilePuzzleLimit;$('profileHistoryMore').textContent=pp('more')}
  else renderProfileRatings(rows,rating);
 }
 function syncProgressMode(id,kind){
@@ -63,7 +63,7 @@ function puzzleMetricRows(){
 }
 function renderPuzzleStatistics(){
  syncProgressMode('profileStatsModes',profileStatsKind);const active=profileStatsKind==='puzzles';$('statsGamePanel').hidden=active;$('statsPuzzlePanel').hidden=!active;if(!active)return false;
- const history=puzzleHistory(proceduralStore.ledger);fillProgressMetrics($('statsPuzzleMetrics'),puzzleMetricRows());$('statsPuzzleHistoryTitle').textContent=progressCopy('puzzleHistory');renderPuzzleHistoryList($('statsPuzzleHistory'),history,statsPuzzleLimit);
+ const history=puzzleHistory(proceduralStore.ledger).filter(r=>currentGameMode(r.mode));fillProgressMetrics($('statsPuzzleMetrics'),puzzleMetricRows());$('statsPuzzleHistoryTitle').textContent=progressCopy('puzzleHistory');renderPuzzleHistoryList($('statsPuzzleHistory'),history,statsPuzzleLimit);
  if(!history.length)$('statsPuzzleHistory').textContent=progressCopy('noPuzzles');$('statsPuzzleMore').hidden=history.length<=statsPuzzleLimit;$('statsPuzzleMore').textContent=pp('more');return true;
 }
 
@@ -112,29 +112,29 @@ function renderProfileChart(rating,isPuzzle=false){
 }
 function renderProfileRatings(rows,rating){
  renderProfileChart(rating);const summaries=ratingByVariant(rows),list=$('profileVariants');$('profileVariantsTitle').textContent=pp('variants');list.replaceChildren();
- for(const k of builtinModes.filter(k=>FAMILY_MODES.includes(k)||summaries[k]?.count)){
+ for(const k of FAMILY_MODES){
   const s=summaries[k],row=document.createElement('button'),info=document.createElement('span'),name=document.createElement('strong'),games=document.createElement('small'),value=document.createElement('strong');
   row.type='button';row.className='profileVariantRow';row.dataset.ratingVariant=k;name.textContent=variants[k].title;games.textContent=TAFL_PREVIEW_LOCALES.includes(lang)?previewCount(s.count,'game',lang):new Intl.NumberFormat(lang).format(s.count)+' '+(lang==='ru'?(s.count%10===1&&s.count%100!==11?'партия':s.count%10>=2&&s.count%10<=4&&!(s.count%100>=12&&s.count%100<=14)?'партии':'партий'):s.count===1?(lang==='es'?'partida':'game'):pp('played'));info.append(name,games);value.textContent=s.count?s.value:'—';row.append(info,value);row.onclick=()=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(rows,rating,summaries);$('profileHistoryTitle').scrollIntoView({block:'start',behavior:'auto'})};list.append(row);
  }
  renderProfileHistory(rows,rating,summaries);
 }
 function renderProfileHistory(rows,rating=ratingSummary(rows),summaries=ratingByVariant(rows)){
- const filter=profileHistoryVariant,summary=filter==='all'?rating:summaries[filter]||rating;
+ const filter=FAMILY_MODES.includes(profileHistoryVariant)?profileHistoryVariant:'all',summary=filter==='all'?rating:summaries[filter]||rating,visibleEntries=summary.entries.filter(e=>currentGameMode(e.mode));
  $('profileHistoryTitle').textContent=pp('history');$('profileHistoryFilterValue').textContent=filter==='all'?pp('overall'):variants[filter].title;
  const root=$('profileRatingHistory');root.replaceChildren();
- if(!summary.count){const empty=document.createElement('p');empty.className='profileHistoryEmpty';empty.textContent=pp('none');root.append(empty)}
- for(const entry of summary.entries.slice(-profileHistoryLimit).reverse()){
+ if(!visibleEntries.length){const empty=document.createElement('p');empty.className='profileHistoryEmpty';empty.textContent=pp('none');root.append(empty)}
+ for(const entry of visibleEntries.slice(-profileHistoryLimit).reverse()){
   const row=document.createElement('div'),info=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small'),right=document.createElement('div'),value=document.createElement('strong'),delta=document.createElement('small');
   row.className='profileHistoryRow';row.dataset.gameId=entry.id;name.textContent=variants[entry.mode].title+' · '+entry.boardSize+'×'+entry.boardSize;detail.textContent=t(entry.human===1?'attack':'defend')+' · '+(entry.strength===undefined?difficulty(entry.level):t('ai')+' '+entry.bot)+' · '+t(entry.win===3?'draw':entry.win===entry.human?'won':'lost')+(Number.isFinite(entry.at)?' · '+new Date(entry.at).toLocaleDateString(lang):'');
   info.append(name,detail);value.textContent=entry.after;delta.textContent=ratingDelta(entry.delta);delta.className=entry.delta>0?'statWin':entry.delta<0?'statLoss':'statDraw';right.className='profileHistoryValue';right.append(value,delta);row.append(info,right);root.append(row);
  }
- $('profileHistoryMore').hidden=summary.count<=profileHistoryLimit;$('profileHistoryMore').textContent=pp('more');
+ $('profileHistoryMore').hidden=visibleEntries.length<=profileHistoryLimit;$('profileHistoryMore').textContent=pp('more');
 }
 function initProfileRatings(){
  for(const b of $('profileRatingModes').children)b.onclick=()=>{if(profileRatingKind===b.dataset.kind)return;profileRatingKind=b.dataset.kind;profilePuzzleLimit=12;renderProfile();animatePanel($('profileMetrics'))};
  for(const b of $('profileStatsModes').children)b.onclick=()=>{if(profileStatsKind===b.dataset.kind)return;profileStatsKind=b.dataset.kind;statsPuzzleLimit=12;renderStats();animatePanel($(profileStatsKind==='puzzles'?'statsPuzzlePanel':'statsGamePanel'))};
  $('statsPuzzleMore').onclick=()=>{statsPuzzleLimit+=12;renderStats()};
  for(const b of $('profileChartRanges').children)b.onclick=()=>{profileChartRange=b.dataset.range;renderProfile()};
- $('profileHistoryFilter').onclick=()=>openChoicePicker(pp('history'),$('profileHistoryFilter'),[{value:'all',label:pp('overall')},...builtinModes.filter(k=>FAMILY_MODES.includes(k)||ratingSummary(readResults(),k).count).map(k=>({value:k,label:variants[k].title}))],profileHistoryVariant,k=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(readResults())});
+ $('profileHistoryFilter').onclick=()=>openChoicePicker(pp('history'),$('profileHistoryFilter'),[{value:'all',label:pp('overall')},...FAMILY_MODES.map(k=>({value:k,label:variants[k].title}))],profileHistoryVariant,k=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(readResults())});
  $('profileHistoryMore').onclick=()=>{if(profileRatingKind==='puzzles'){profilePuzzleLimit+=12;renderProfile()}else{profileHistoryLimit+=12;renderProfileHistory(readResults())}};
 }

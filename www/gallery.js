@@ -24,7 +24,7 @@ const gt=k=>(galleryCopy[lang]||galleryCopy.en)[k];
 const galleryStar='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2.7 2.9 6 6.6.9-4.8 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.8-4.6 6.6-.9Z"/></svg>';
 const galleryGridIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
 const galleryCardsIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M3 6v12M21 6v12"/></svg>';
-function visibleGames(){const catalog=galleryPrefs.filter==='favorites'?[...modes,...builtinModes.filter(k=>!FAMILY_MODES.includes(k)&&galleryPrefs.favorites.includes(k))]:modes;return catalog.filter(k=>galleryPrefs.filter==='my'?isCustom(k):(galleryPrefs.filter!=='favorites'||galleryPrefs.favorites.includes(k)))}
+function visibleGames(){const catalog=modes.filter(currentGameMode);return catalog.filter(k=>galleryPrefs.filter==='my'?isCustom(k):(galleryPrefs.filter!=='favorites'||galleryPrefs.favorites.includes(k)))}
 function saveGalleryPrefs(){try{localStorage.setItem(galleryKey,JSON.stringify(galleryPrefs))}catch{}}
 function rememberPlayed(k){galleryPrefs.recent[k]=Date.now();saveGalleryPrefs()}
 function galleryChange(change,anchor=galleryModes()[slideIndex]){
@@ -55,7 +55,7 @@ function galleryEmpty(){
  const node=document.createElement('div');node.className='galleryEmpty';const label=document.createElement('p');label.textContent=gt(galleryPrefs.filter==='my'?'emptyMy':galleryPrefs.filter==='favorites'?'empty':'emptyAll');
  const button=document.createElement('button');button.type='button';button.className=galleryPrefs.filter==='my'?'primary':'';button.textContent=galleryPrefs.filter==='my'?ct('create'):gt(galleryPrefs.filter==='favorites'?'all':'all');button.onclick=()=>galleryPrefs.filter==='my'?openConstructor():galleryChange(()=>{galleryPrefs.filter='all'});node.append(label,button);box.append(node);
 }
-function archivedSavedFamilies(){return builtinModes.filter(k=>!FAMILY_MODES.includes(k)&&savedGames(k).length)}
+function archivedSavedFamilies(){return []}
 function refreshArchiveButton(){const b=$('galleryManageBtn');b.hidden=!archivedSavedFamilies().length;b.textContent=familyWord('archive')}
 function renderGalleryManage(){
  const box=$('galleryManageList');box.replaceChildren();
@@ -97,7 +97,7 @@ let galleryGame=null;
 function closeGalleryGame(){ $('galleryGameModal').hidden=true;galleryGame=null;}
 let savedFamily=null;
 function closeSavedGames(){$('savedGamesModal').hidden=true;savedFamily=null}
-function openSavedGames(k){savedFamily=k;$('savedGamesTitle').textContent=offlineWord('saved')+' · '+(variants[k]?.title||k);$('savedGamesClose').setAttribute('aria-label',t('close'));$('savedGamesModal').hidden=false;renderSavedGames()}
+function openSavedGames(k){if(!currentGameMode(k))return;savedFamily=k;$('savedGamesTitle').textContent=offlineWord('saved')+' · '+(variants[k]?.title||k);$('savedGamesClose').setAttribute('aria-label',t('close'));$('savedGamesModal').hidden=false;renderSavedGames()}
 function renderSavedGames(){
  const root=$('savedGamesList'),k=savedFamily;root.replaceChildren();const rows=savedGames(k);
  if(!rows.length){root.textContent=offlineWord('empty');return}

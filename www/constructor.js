@@ -35,7 +35,7 @@ function syncCustomCatalog(){
  for(const q of Object.values(customGames)){variants[q.id]={title:q.title,n:q.config.boardSize,sub:'customVariant'};modes.push(q.id)}
 }
 function gameEngine(k,revision=2){return Engine(isCustom(k)?customGames[k]?.config:k,revision)}
-function statsGameOptions(){const map=new Map([...modes,...builtinModes.filter(k=>readResults().some(r=>r.mode===k))].map(k=>[k,variants[k].title]));for(const row of readResults())if(!map.has(row.mode)&&row.variantTitle)map.set(row.mode,row.variantTitle);return [...map]}
+function statsGameOptions(){const map=new Map(modes.filter(currentGameMode).map(k=>[k,variants[k].title]));for(const row of readResults())if(currentGameMode(row.mode)&&!map.has(row.mode)&&row.variantTitle)map.set(row.mode,row.variantTitle);return [...map]}
 function saveCustomRows(rows){localStorage.setItem(CUSTOM_KEY,JSON.stringify(rows));if(typeof cloudSchedule==='function')cloudSchedule()}
 function putCustomGame(title,config,id=null){
  const row=customNormalize({id:id||'custom-'+newGameId().toLowerCase(),title,config});
@@ -130,7 +130,7 @@ function constructorRender(){
  $('constructorTitle').textContent=ct(q.id?'edit':'create');$('constructorBack').setAttribute('aria-label',t('back'));$('constructorSave').textContent=ct('save');$('constructorBoardTitle').textContent=ct('board');$('constructorClear').textContent=ct('clear');
  const fields=$('constructorFields');fields.replaceChildren();
  const label=constructorEl('label','constructorField'),input=constructorEl('input');input.id='constructorName';input.type='text';input.maxLength=40;input.autocomplete='off';input.value=q.title;input.oninput=()=>{q.title=input.value;constructorCheck()};label.append(constructorEl('span','',ct('name')),input);fields.append(label);
- const template=constructorSelect(fields,'template',['',...builtinModes],q.template||'',k=>{if(k===(q.template||''))return;const apply=()=>{q.template=k;q.config=k?editableConfig(Engine(k).config):blankConfig();constructorRender()};if(constructorHasBoard(q.config)||constructorRuleFieldsChanged(q.config))constructorConfirm('reset',apply,{trigger:template});else apply()},k=>k?variants[k].title:ct('choose'));
+ const template=constructorSelect(fields,'template',['',...FAMILY_MODES],q.template||'',k=>{if(k===(q.template||''))return;const apply=()=>{q.template=k;q.config=k?editableConfig(Engine(k).config):blankConfig();constructorRender()};if(constructorHasBoard(q.config)||constructorRuleFieldsChanged(q.config))constructorConfirm('reset',apply,{trigger:template});else apply()},k=>k?variants[k].title:ct('choose'));
  constructorSize(fields,c,q);
  constructorBoardRender();
  const rules=$('constructorRules');rules.replaceChildren(constructorEl('h3','',ct('rules')));
