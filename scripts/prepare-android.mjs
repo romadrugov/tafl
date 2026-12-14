@@ -17,7 +17,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 148').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.10"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 149').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.11"'));
 // Phase 0.21.7: compile only the test ad implementation. Production requests are not possible.
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
 if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
@@ -103,7 +103,7 @@ edit('android/app/src/main/AndroidManifest.xml',s=>{
 });
 const billing=JSON.parse(readFileSync('config/billing.json','utf8'));
 if(billing.productId!=='remove_ads'||!/^[A-Za-z0-9+/=]*$/.test(billing.publicKey))throw Error('Invalid Play Billing config');
-writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)).replace('__TAFL_OFFLINE_PUBLIC_KEY__',billing.offlinePublicKey||''));
+writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)).replace('__TAFL_OFFLINE_PUBLIC_KEY__',billing.offlinePublicKey||'').replace('__TAFL_QA_PREMIUM_ENABLED__',String(admob.mode==='test'&&billing.qaPremiumEnabled===true)));
 if(billing.offlinePublicKey&&!/^[A-Za-z0-9+/=]+$/.test(billing.offlinePublicKey))throw Error('Invalid offline signing public key');
 if(billing.serverEnabled===true&&!billing.offlinePublicKey)throw Error('Server mode requires offline signing public key');
 cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');
