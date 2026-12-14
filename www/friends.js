@@ -47,6 +47,13 @@ function onlineRenderHubLinks(root){
  root.append(row)
 }
 function onlineFriendName(f){return f.alias||f.player.name}
+// A missing score (older server response) is not a real 0:0.
+function onlineFriendScore(f){
+ const s=f?.score;if(f?.status!=='accepted'||!s||![s.wins,s.losses,s.draws].every(n=>Number.isSafeInteger(n)&&n>=0))return null;
+ const fmt=n=>new Intl.NumberFormat(lang).format(n),label=({en:'Your wins : friend’s wins',ru:'Твои победы : победы друга',es:'Tus victorias : victorias de tu amigo',de:'Deine Siege : Siege des Freundes',fr:'Tes victoires : victoires de ton ami',sv:'Dina vinster : vännens vinster',nb:'Dine seire : vennens seire',da:'Dine sejre : vennens sejre',pl:'Twoje wygrane : wygrane znajomego',uk:'Твої перемоги : перемоги друга'})[lang]||'Your wins : friend’s wins';
+ const node=onlineEl('span',fmt(s.wins)+':'+fmt(s.losses),'onlineFriendScore');node.title=label;node.setAttribute('aria-label',label+' · '+node.textContent);return node
+}
+function onlineFriendMeta(f,presence){const row=onlineEl('div',undefined,'onlineFriendMeta');row.append(presence);const score=onlineFriendScore(f);if(score)row.append(score);return row}
 function onlineFriendAvatar(f){const wrap=onlineEl('span',undefined,'onlineFriendAvatar'),img=onlineEl('img');img.alt='';img.hidden=true;img.referrerPolicy='no-referrer';wrap.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>';wrap.append(img);let src=f.player.avatar||'';if(src){try{const data=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src)&&src.length<=240000;if(!data){const u=new URL(src);if(u.protocol!=='https:'||!(u.hostname==='googleusercontent.com'||u.hostname.endsWith('.googleusercontent.com')))src=''}if(src)avatarPaint(img,src)}catch{}}return wrap}
 function onlineRenameFriend(f){const input=onlineEl('input');input.id='onlineFriendAlias';input.maxLength=32;input.value=onlineFriendName(f);input.autocomplete='off';input.setAttribute('aria-label',ow('friendName'));input.placeholder=f.player.name;const save=()=>{const alias=input.value.trim();closeAction(true);onlineRun('friend_rename',{friend_id:f.id,alias:alias===f.player.name?'':alias},onlineRememberFriend)};showAction(ow('renameFriend'),'',[[ct('save'),'primary',save]]);$('actionButtons').prepend(input);input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();save()}};input.focus();input.select()}
 function onlineRenderFriends(root){
@@ -55,7 +62,7 @@ function onlineRenderFriends(root){
  if(!friends.length)list.append(onlineEl('p',ow('noFriends'),'onlineNotice'));
  for(const f of friends){
   const card=onlineEl('div',undefined,'onlineCard onlineFriendCard'),identity=onlineEl('div',undefined,'onlineFriendIdentity'),presence=onlineEl('small',ow(f.player.online?'onlineNow':'offlineNow'),f.player.online?'onlinePresence active':'onlinePresence');
-  identity.append(onlineEl('strong',onlineFriendName(f)),presence);
+  identity.append(onlineEl('strong',onlineFriendName(f)),onlineFriendMeta(f,presence));
   const play=onlineBtn('',()=>{onlineFriendTarget=f;onlineShow('families')},'primary onlineFriendPlay');play.innerHTML=onlineGlyph('play');play.setAttribute('aria-label',ow('playFriend'));play.title=ow('playFriend');
   const more=onlineBtn('',()=>showAction(onlineFriendName(f),'',[[ow('renameFriend'),'',()=>onlineRenameFriend(f)],[ow('removeFriend'),'danger',()=>{showAction(ow('removeFriend'),ow('removeConfirm'),[[ow('removeFriend'),'danger',()=>{closeAction(true);onlineFriendResponse(f,'remove')} ]])}]]),'onlineFriendMore');
   more.innerHTML=onlineGlyph('more');more.setAttribute('aria-label',ow('friendOptions'));card.append(onlineFriendAvatar(f),identity,play,more);list.append(card)
