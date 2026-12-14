@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     # Store listing-only commits must not republish an unchanged Android bundle.
-    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[store-only]')
+    if: github.event_name != 'push' || (!contains(github.event.head_commit.message, '[store-only]') && !contains(github.event.head_commit.message, '[play-closed-149]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
@@ -262,6 +262,63 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: python3 scripts/setup-play-remove-ads.py
+
+  # Owner-requested closed testing upload: reuse the exact already verified build.
+  # This explicit one-time marker never triggers on ordinary code commits.
+  play_closed_149:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && contains(github.event.head_commit.message, '[play-closed-149]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    concurrency:
+      group: tafl-google-play-internal
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Test closed track publisher
+        run: python3 scripts/test-play-closed.py
+      - name: Verify original successful run and signed artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/romadrugov/tafl/actions/runs/49186376801 | jq -e '.conclusion=="success" and .head_sha=="b8a60bd6b1a30c5eada2d8f1bb65c263c1533cf1"'
+          gh api repos/romadrugov/tafl/actions/artifacts/16706906979 | jq -e '.name=="TAFL-0.21.11-signed" and .expired==false and .workflow_run.id==49186376801 and .digest=="sha256:e7428bbec7375c9a1d6d5ebc34b41a49afa81a0e6255778b5944d4c2dbf3016e"'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: TAFL-0.21.11-signed
+          path: signed
+          run-id: 49186376801
+          github-token: ${{ github.token }}
+      - name: Verify exact signed AAB and metadata
+        run: |
+          set -euo pipefail
+          cd signed
+          sha256sum -c SHA256SUMS.txt
+          test -s TAFL-0.21.11.aab
+          grep -F "name='com.taflclub' versionCode='149' versionName='0.21.11'" package.txt
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Upload and commit build 149 to existing closed Alpha track only
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          VERSION: '0.21.11'
+        run: python3 scripts/publish-play-closed.py
 
   # The existing trusted workflow identity is also used for owner-approved
   # metadata-only changes. No bundle, track, product or rollout writes.
