@@ -40,8 +40,8 @@ assert.match(source,/if\(!SERVER_MODE\)return/);
 assert.match(source,/return localOwns\(context\)\|\|\(SERVER_MODE&&serverOwned/);
 
 assert.match(prepared,/QA_TEST_BUILD=true/);
-assert.match(source,/if\(!QA_TEST_BUILD\)return false/);
-assert.match(source,/return !"com\.android\.vending"\.equals\(installer\)/);
+assert.match(source,/private static boolean qaAllowed\(Context context\)\{return QA_TEST_BUILD;\}/);
+assert.doesNotMatch(source,/getInstallerPackageName|com\.android\.vending/);
 assert.match(source,/if\(!qaAllowed\(getActivity\(\)\)\|\|busy\)/);
 assert.match(source,/return realOwns\(context\)\|\|qaOwned\(context\)/);
 assert.match(source,/getSharedPreferences\(QA_PREFS,Context.MODE_PRIVATE\)/);
@@ -63,4 +63,4 @@ press();handlers.pointercancel();assert.equal(callbacks.size,0);
 press();await hold();assert.equal(toggles,1);assert.equal(version.textContent,'Test premium enabled');handlers.pointerup();
 press();await hold();assert.equal(toggles,2);assert.equal(version.textContent,'Test premium disabled');
 context.billingTestAllowed=false;press();assert.equal([...callbacks.values()].filter(v=>v.ms===800).length,0);
-console.log('QA premium gesture timing, cancellation and native build/installer guards verified.');
+console.log('QA premium gesture timing, cancellation and native build flag verified.');

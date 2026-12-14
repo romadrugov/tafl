@@ -91,16 +91,10 @@ public class TaflBilling extends Plugin {
   try{SharedPreferences p=prefs(context);Purchase receipt=new Purchase(p.getString("receipt",""),p.getString("signature",""));return verified(context,receipt)&&bindingOf(receipt).isEmpty();}catch(Exception e){return false;}
  }
  private static boolean realOwns(Context context){return localOwns(context)||(SERVER_MODE&&serverOwned&&System.currentTimeMillis()<serverOwnedWallUntil&&android.os.SystemClock.elapsedRealtime()<serverOwnedElapsedUntil);}
- // The QA override is device-local, never a receipt or server grant. Play installations cannot enable it.
- @SuppressWarnings("deprecation")
- private static boolean qaAllowed(Context context){
-  if(!QA_TEST_BUILD)return false;
-  try{
-   if((context.getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0)return true;
-   String installer=context.getPackageManager().getInstallerPackageName(context.getPackageName());
-   return !"com.android.vending".equals(installer);
-  }catch(Exception e){return false;}
- }
+ // Temporary closed-testing feature. The build flag, not the installation source,
+ // controls access; it must be disabled before public distribution.
+ // This override never writes a purchase receipt or a server entitlement.
+ private static boolean qaAllowed(Context context){return QA_TEST_BUILD;}
  private static SharedPreferences qaPrefs(Context context){return context.getSharedPreferences(QA_PREFS,Context.MODE_PRIVATE);}
  private static boolean qaOwned(Context context){return qaAllowed(context)&&qaPrefs(context).getBoolean("enabled",false);}
  public static boolean owns(Context context){return realOwns(context)||qaOwned(context);}
