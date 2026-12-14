@@ -15,6 +15,13 @@ do $$ begin if public.tafl_friends_action('state')->'friends'->0->>'incoming' is
 select set_config('tafl.test.inv',public.tafl_friends_action('direct_invite',jsonb_build_object('friend_id',current_setting('tafl.test.rel'),'family','tablut','board_size',9,'side',2,'clock_minutes',10))->>'id',true);
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
 do $$ declare p jsonb;begin if public.tafl_friends_action('state')->'invites'->0->>'kind' is distinct from 'direct' then raise exception 'direct invite missing';end if;p:=public.tafl_friends_action('direct_accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv')));if p->>'host_side' is distinct from '2' or p->>'black_ms' is distinct from '600000' or p->>'family' is distinct from 'tablut' then raise exception 'accept failed %',p;end if;if public.tafl_friends_action('direct_accept',jsonb_build_object('invite_id',current_setting('tafl.test.inv')))->>'id' is distinct from p->>'id' then raise exception 'duplicate';end if;end $$;
+-- An active room contributes zero. Completed results are mirrored for the two participants.
+do $ begin if public.tafl_friends_action('state')->'friends'->0->'score' is distinct from '{"wins":0,"losses":0,"draws":0}'::jsonb then raise exception 'active room counted';end if;end $;
+reset role;
+update tafl_private.rooms set winner=2,finish_reason='resign',turn_started_at=null where host_id='11111111-1111-4111-8111-111111111111' and guest_id='22222222-2222-4222-8222-222222222222';
+set local role authenticated;
+do $ begin if public.tafl_friends_action('state')->'friends'->0->'score' is distinct from '{"wins":0,"losses":1,"draws":0}'::jsonb then raise exception 'guest score incorrect';end if;end $;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-do $$ begin if public.tafl_friends_action('friend_remove',jsonb_build_object('friend_id',current_setting('tafl.test.rel')))->>'status' is distinct from 'removed' then raise exception 'remove failed';end if;end $$;
+do $ begin if public.tafl_friends_action('state')->'friends'->0->'score' is distinct from '{"wins":1,"losses":0,"draws":0}'::jsonb then raise exception 'host score incorrect';end if;end $;
+do $ begin if public.tafl_friends_action('friend_remove',jsonb_build_object('friend_id',current_setting('tafl.test.rel')))->>'status' is distinct from 'removed' then raise exception 'remove failed';end if;end $$;
 reset role;rollback;select 'friend identity, permissions, mutual friendship, direct timed game, duplicate acceptance and removal passed' as result;

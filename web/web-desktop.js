@@ -266,7 +266,7 @@
   const list=el('div','desktopLobbyFriendList');
   for(const f of accepted.slice(0,6)){
    const row=el('div','desktopLobbyFriend'),info=el('div','desktopLobbyFriendInfo'),presence=el('small','desktopLobbyPresence'+(f.player.online?' connected':''),ow(f.player.online?'onlineNow':'offlineNow'));
-   info.append(el('strong','',onlineFriendName(f)),presence);
+   info.append(el('strong','',onlineFriendName(f)),onlineFriendMeta(f,presence));
    const play=action(ow('playFriend'),()=>{onlineFriendTarget=f;onlineShow('families')},'desktopLobbyButton');
    row.append(onlineFriendAvatar(f),info,play);list.append(row)
   }

@@ -168,8 +168,8 @@ try{
    await page.waitForFunction(()=>!onlineBusy);
    assert(await page.locator('#desktopSavedSection').isHidden());
    // Mock successful state read and reproduce the screenshot scenario: a friend, no active games.
-   await page.evaluate(()=>{onlineError='';onlineNotice='';onlineBusy=false;onlineRooms=[];onlineFriends=[{id:'accepted-fixture',status:'accepted',player:{name:'Long player name for layout',online:false}}];onlineInvites=[];renderOnline()});
-   await page.locator('#desktopOnlineLobby .desktopLobbyFriend').waitFor();
+   await page.evaluate(()=>{onlineError='';onlineNotice='';onlineBusy=false;onlineRooms=[];onlineFriends=[{id:'accepted-fixture',status:'accepted',score:{wins:5,losses:3,draws:1},player:{name:'Long player name for layout',online:false}}];onlineInvites=[];renderOnline()});
+   await page.locator('#desktopOnlineLobby .desktopLobbyFriend').waitFor();assert.equal(await page.locator('#desktopOnlineLobby .onlineFriendScore').textContent(),'5:3');
    const assertLobbyFit=async()=>{
     const fit=await page.evaluate(()=>{const g=document.querySelector('.desktopLobbyGames').getBoundingClientRect(),f=document.querySelector('.desktopLobbyFriends').getBoundingClientRect(),h=document.querySelector('.desktopLobbyHeader').getBoundingClientRect();return g.right<=f.left+1&&g.top>=h.bottom-1&&f.top>=h.bottom-1&&f.right<=innerWidth+1&&g.width>160&&f.width>180});
     assert(fit,'online lobby panels must never overlap '+width)
@@ -227,6 +227,12 @@ try{
    assert(await page.locator('#desktopRail').isHidden());
    assert(await page.locator('#bottomNav').isVisible());
   }
+  // The full list uses the same score on desktop and mobile; unknown and pending scores are not fabricated.
+  await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.evaluate(()=>openOnline());await page.waitForFunction(()=>!onlineBusy);
+  await page.evaluate(()=>{onlineError='';onlineNotice='';onlineFriends=[{id:'score-a',status:'accepted',score:{wins:7,losses:2,draws:1},player:{name:'A',online:true}},{id:'score-b',status:'accepted',score:{wins:0,losses:0,draws:0},player:{name:'B',online:false}},{id:'score-c',status:'accepted',player:{name:'C',online:false}},{id:'score-d',status:'pending',score:{wins:9,losses:9,draws:0},player:{name:'D',online:false}}];onlineView='friends';renderOnline()});
+  await page.locator('.onlineFriendCard').first().waitFor();assert.deepEqual(await page.locator('.onlineFriendCard .onlineFriendScore').allTextContents(),['7:2','0:0']);assert.equal(await page.locator('.onlineFriendCard').count(),3);
+  await page.screenshot({path:'previews/web-desktop/friend-score-'+width+'.png'});
   await page.goto(origin+'/?code=stale&keep=1');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   assert.equal(new URL(page.url()).searchParams.has('code'),false);
   assert.equal(new URL(page.url()).searchParams.get('keep'),'1');
