@@ -30,11 +30,14 @@ assert.match(source,/if\(!initial\)grantPrefs\(\).edit\(\).clear\(\).apply\(\)/)
 assert.equal(JSON.parse(read('config/billing.json')).offlinePublicKey,'');
 
 const metadata=JSON.parse(read('package.json'));
-assert.equal(metadata.version,'0.21.15');
-assert.match(read('www/index.html'),/<meta name="tafl-version" content="0\.21\.15">/);
-assert.match(read('scripts/prepare-android.mjs'),/versionCode 153/);
-assert.match(read('.github/workflows/android.yml'),/versionCode='153' versionName='0\.21\.15'/);
-assert.match(read('.github/workflows/android.yml'),/if: needs.build.outputs.version == '0\.21\.7'/);
+assert.match(metadata.version,/^\d+\.\d+\.\d+(?:\.\d+)?$/);
+assert(Number.isInteger(metadata.androidVersionCode)&&metadata.androidVersionCode>0);
+assert(read('www/index.html').includes('<meta name="tafl-version" content="'+metadata.version+'">'));
+const gradle=read('android/app/build.gradle');
+assert.equal(Number(gradle.match(/versionCode\s+(\d+)/)?.[1]),metadata.androidVersionCode);
+assert.equal(gradle.match(/versionName\s+["']([^"']+)["']/)?.[1],metadata.version);
+assert.match(read('.github/workflows/android-build.yml'),/androidVersionCode/);
+assert.doesNotMatch(read('.github/workflows/android-build.yml'),/androidpublisher|setup-play-remove-ads\.py\s*$/m);
 assert.equal(JSON.parse(read('config/admob.json')).mode,'test');
 assert.match(source,/if\(!SERVER_MODE\)return/);
 assert.match(source,/return localOwns\(context\)\|\|\(SERVER_MODE&&serverOwned/);
@@ -51,7 +54,7 @@ assert.match(read('www/guide.js'),/billingBindTestPremium\(version\)/);
 const {runInNewContext}=await import('node:vm');
 const script=read('www/ads.js'),gesture=script.slice(script.indexOf('function billingBindTestPremium(version)'));
 let allowed=true,enabled=false,toggles=0,seq=0;
-const callbacks=new Map(),handlers={},version={dataset:{},textContent:'Version 0.21.15',isConnected:true,setAttribute(){},addEventListener(name,fn){handlers[name]=fn}};
+const callbacks=new Map(),handlers={},version={dataset:{},textContent:'Version '+metadata.version,isConnected:true,setAttribute(){},addEventListener(name,fn){handlers[name]=fn}};
 const bridge={async toggleTestPremium(){toggles++;enabled=!enabled;return {qaEnabled:enabled,realOwned:false}}};
 const context={version,lang:'en',billingTestAllowed:true,billingBridge:()=>bridge,billingAccept:()=>{},setTimeout(fn,ms){const id=++seq;callbacks.set(id,{fn,ms});return id},clearTimeout(id){callbacks.delete(id)}};
 runInNewContext(gesture+'\nbillingBindTestPremium(version);',context);

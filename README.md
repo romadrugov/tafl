@@ -8,7 +8,10 @@ Offline collection of Brandubh, Tablut, Hnefatafl (Fetlar-inspired) and Copenhag
 - `www/icon.svg`: launcher/web icon artwork.
 - `capacitor.config.json`: Capacitor 8; application ID `com.taflclub`.
 - `scripts/prepare-android.mjs`: generates the native Android project, copies web assets, adds system-bar safe areas and sets version 0.9.4 / code 24.
-- `.github/workflows/android.yml`: builds debug APK, unsigned release APK and AAB on pushes to main or manual dispatch.
+- `.github/workflows/android-build.yml`: builds, tests, signs and publishes GitHub APK pre-releases on main or manual dispatch. No Google Play writes.
+- `.github/workflows/android.yml`: manual Google Play operations only; select a successful build run and exact version and confirm any write. Existing Cloud OIDC workflow path is retained.
+- Billing Tests runs server and PostgreSQL tests when billing paths change; AI Benchmark runs on demand.
+- Android version and version code are defined in `package.json`; keep the web meta version in sync.
 
 The generated `android/` and `dist/` directories are not committed; regenerate them from source. For future native plugins, install dependencies and extend the preparation script or commit the generated native project deliberately.
 
@@ -40,7 +43,7 @@ No redistribution or modification license has been selected. Public visibility d
 
 ## Illustrated guide
 
-The app has a localized About page, in-game illustrated rules and a pre-game How to play button. `npm run screenshots` generates real UI screenshots and tests the guide (install Playwright Chromium first). Run before preparing a release build.
+The app has a localized About page, in-game illustrated rules and a pre-game How to play button. `npm run test:ui` runs browser regression tests without routine screenshots; `npm run screenshots` runs the same checks with preview capture (install Playwright Chromium first). UI failures save diagnostic screenshots.
 
 ## AI 0.8.0
 
@@ -499,7 +502,7 @@ Release APK still uses real geography and test ad unit IDs. Only the debuggable 
 Hide puzzle background preparation text. Add native Google Play Billing 8.3.0 non-consumable remove_ads product with store-localized price, purchase/restore, pending state and client-side signed receipt verification, offline cache and recheck on launch/resume. Disable all ad placements for owners, including native request gate; one rating-preserving hint and free nonrated AI undo remain available. Public key deliberately unset in config/billing.json until supplied from Play Console; no purchase can be initiated until configured. Before live release verify using license testers and preferably secure server-side purchase verification and acknowledgement. Test ads remain active for nonowners.
 
 ## Google Play publishing infrastructure
-Manual workflow **Google Play API check** uses GitHub OIDC, the tafl-publishing WIF provider and scoped TAFL publisher service account. Only main/workflow_dispatch; no JSON service account keys. The check issues a short-lived Android Publisher OAuth token and makes a GET request to the com.taflclub reviews endpoint. It never prints tokens or reviews, uploads bundles, edits store data or accesses Povee. Before first AAB upload, package registration may be absent; an HTTP error after successful authentication is distinct from WIF failure. First upload and Play App Signing must be configured manually; retain the existing signing identity if seamless updates from existing APKs are required. No automatic Play release workflow enabled yet.
+Manual **Google Play Publishing** operation `check` uses GitHub OIDC, the tafl-publishing WIF provider and scoped TAFL publisher service account. Only main/workflow_dispatch; no JSON service account keys. The check issues a short-lived Android Publisher OAuth token and makes a GET request to the com.taflclub reviews endpoint. It never prints tokens or reviews, uploads bundles, edits store data or accesses Povee. Before first AAB upload, package registration may be absent; an HTTP error after successful authentication is distinct from WIF failure. First upload and Play App Signing must be configured manually; retain the existing signing identity if seamless updates from existing APKs are required. No automatic Play release workflow enabled yet.
 
 ### Play App Signing — 2026-12-11
 The Play Console Digital Asset Links panel now shows com.taflclub with the same SHA-256 as the existing signed APK: 29:64:BC:41:B5:FE:E2:BB:13:84:0C:49:37:1F:83:33:7F:F5:78:F7:93:34:65:5F:71:65:0A:2B:CF:4F:CE:04. Remove the one-time PEPK export workflow after import; delete the temporary transport-password secret and encrypted artifact via GitHub UI. Preserve normal signing secrets. Upload key certificate and actual Play-installed update still require verification. First internal release is owner-controlled; no production release initiated.

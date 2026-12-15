@@ -8,14 +8,15 @@
     "android:debug": "npm run android:prepare && cd android && ./gradlew assembleDebug",
     "android:release": "npm run android:prepare && cd android && ./gradlew assembleRelease bundleRelease",
     "test": "node scripts/smoke.mjs && node scripts/rules-audit.mjs && node scripts/config-test.mjs && node scripts/puzzle-test.mjs && node scripts/procedural-test.mjs",
-    "screenshots": "node scripts/screenshots.mjs",
+    "screenshots": "node scripts/screenshots.mjs --screenshots",
     "test:families": "node scripts/family-balance.mjs",
     "test:ai": "node scripts/ai-test.mjs",
     "benchmark:ai": "node scripts/ai-benchmark.mjs",
     "generate:puzzles": "node scripts/generate-puzzles.mjs",
     "generate:expanded": "node scripts/expand-puzzles.mjs",
     "test:expanded": "node scripts/expansion-test.mjs",
-    "benchmark:puzzles": "node scripts/procedural-benchmark.mjs"
+    "benchmark:puzzles": "node scripts/procedural-benchmark.mjs",
+    "test:ui": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.0.0",
@@ -30,5 +31,6 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "androidVersionCode": 153
 }
