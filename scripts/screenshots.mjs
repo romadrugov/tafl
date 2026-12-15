@@ -725,7 +725,7 @@ await pp.locator('#streakBtn').click();assert(await pp.locator('#streakModal').i
 await pp.locator('#statsBtn').click();assert(await pp.locator('#statsPage').isVisible());await pp.locator('#statsBack').click();assert(await pp.locator('#puzzleHubView').isVisible());
 for(const [width,height] of [[320,600],[790,390],[390,790]]){await pp.setViewportSize({width,height});const fit=await pp.evaluate(()=>{const r=$('proceduralStart').getBoundingClientRect(),n=$('bottomNav').getBoundingClientRect(),h=$('brandHeader').getBoundingClientRect();return r.bottom<=n.top+1&&h.top>=0&&r.top>=h.bottom&&document.documentElement.scrollWidth<=innerWidth+1});assert(fit,'Puzzle home should fit '+width+'x'+height)}
 assert.equal(await pp.locator('#puzzleRatingEmpty').count(),0);assert.equal(await pp.locator('.puzzleRecentSection,#puzzleRecentList,#puzzleHistoryMore').count(),0);assert.equal(await pp.locator('#puzzleAdaptiveNote').count(),0);
-assert.equal(await pp.evaluate(()=>proceduralRating()),1000);assert.equal(await pp.locator('#proceduralDepthValue').textContent(),await pp.evaluate(()=>new Intl.NumberFormat(lang).format(1000)));
+assert.equal(await pp.evaluate(()=>proceduralRating()),1000);assert.equal(await pp.locator('#proceduralDepthValue').count(),0);assert(await pp.locator('#proceduralCount').isVisible());
 const puzzleLedger=await pp.evaluate(()=>JSON.stringify(readResults()));const initialElo=await pp.evaluate(()=>ratingSummary(readResults()).value);
 const playPuzzle=async move=>{for(const i of move)await pp.locator('#puzzleBoard .sq').nth(i).click();if(await pp.locator('#puzzleFinish').isVisible()&&await pp.locator('#puzzleFinish').isEnabled())await pp.locator('#puzzleFinish').click();await pp.waitForFunction(()=>puzzleSession&&!puzzleSession.locked)};
 await capture(pp,{path:'previews/puzzles-hub.png'});
@@ -759,7 +759,7 @@ await pp.locator('#puzzleBack').click();
 await pp.evaluate(()=>{stopProcedural();proceduralStore.active=null;proceduralStore.seen=ENDLESS_RESERVE.map(p=>p.key);proceduralStore.queue=[];saveProcedural();renderPuzzleHub()});
 await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.proceduralReview));const reviewRating=await pp.evaluate(()=>proceduralRating());await pp.locator('#puzzleNext').click();assert.equal(await pp.evaluate(()=>proceduralRating()),reviewRating);
 await pp.locator('#puzzleBack').click();assert(await pp.evaluate(()=>!proceduralWorker&&!proceduralActive));
-for(const locale of ['ru','es','en']){await pp.evaluate(l=>{lang=l;applyLanguage()},locale);assert(await pp.locator('#proceduralRatingLabel').textContent());assert(await pp.locator('#navPuzzlesLabel').textContent())}
+for(const locale of ['ru','es','en']){await pp.evaluate(l=>{lang=l;applyLanguage()},locale);assert(await pp.locator('#puzzleSolvedLabel').textContent());assert(await pp.locator('#navPuzzlesLabel').textContent())}
 assert.equal(await pp.evaluate(()=>JSON.stringify(readResults())),puzzleLedger);assert.equal(await pp.evaluate(()=>ratingSummary(readResults()).value),initialElo);
 await pp.locator('#navGames').click();assert(await pp.locator('#puzzlePage').isHidden());assert(await pp.locator('main > #brandHeader').isVisible());
 assert.deepEqual(puzzleErrors,[]);await pp.close();
