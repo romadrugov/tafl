@@ -3,6 +3,7 @@ let adsSlot=null,adsFrame=0,adsMeasureKey='',adsHeight=0,adsBusy=false,adsPendin
 function adsBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflAds:null}
 function adsVisible(el){return !!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}
 function adsHome(){
+ if(document.documentElement.dataset.startup)return false;
  const nav=$('bottomNav');if(document.hidden||!adsVisible(nav))return false;
  if([...document.querySelectorAll('.modal,#ruleModal,[role="dialog"][aria-modal="true"]')].some(adsVisible))return false;
  if(adsVisible($('puzzlePage')))return adsVisible($('puzzleHubView'))&&!adsVisible($('puzzleMatchHeader'));

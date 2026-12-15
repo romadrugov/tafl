@@ -30,7 +30,7 @@ function startupFinish(){
  clearTimeout(startupPendingTimer);startupActive=false;try{localStorage.setItem(STARTUP_KEY,'done')}catch{}
  $('startupActions').hidden=true;delete document.documentElement.dataset.startup;applyAppearance();
  for(const node of document.body.children)if(node.dataset?.startupInert==='1'){node.inert=false;delete node.dataset.startupInert}
- startupServices()
+ startupServices();adsSchedule();pushRoutePump()
 }
 function startupSync(){
  if(!startupReady||!startupActive)return;
@@ -47,13 +47,25 @@ function startupBack(){
  if(!accountBusy&&accountPending()){accountClearPending();accountMessage='';accountRender()}
  return true
 }
-function startupStart(){
- startupReady=true;
- if(!startupActive){if(document.documentElement.dataset.startup){delete document.documentElement.dataset.startup;applyAppearance()}startupServices();return}
+function startupShowWelcome(){
  for(const node of document.body.children)if(node.id!=='startupScreen'&&!['SCRIPT','STYLE','LINK'].includes(node.tagName)&&!node.inert){node.inert=true;node.dataset.startupInert='1'}
  $('startupGoogle').onclick=()=>{if(!accountBusy&&!accountPending())accountBegin('login')};
  $('startupGuest').onclick=()=>{if(accountBusy)return;accountClearPending();accountMessage='';startupFinish()};
  $('startupCancel').onclick=()=>{if(accountBusy)return;accountClearPending();accountMessage='';accountRender()};
+ $('startupActions').hidden=false;document.documentElement.dataset.startup='welcome';applyAppearance();adsSchedule();startupSync()
+}
+function startupStart(){
+ startupReady=true;
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)startupSync()});
- $('startupActions').hidden=false;document.documentElement.dataset.startup='welcome';startupSync()
+ if(!startupActive){if(document.documentElement.dataset.startup){delete document.documentElement.dataset.startup;applyAppearance()}startupServices();return}
+ startupShowWelcome()
+}
+function startupAfterLogout(){
+ if(!startupReady||!accountNative()||accountLinked())return;
+ startupActive=true;try{localStorage.setItem(STARTUP_KEY,'pending')}catch{}
+ // Leave settings behind; do not route notifications belonging to the previous account.
+ pushPending=null;clearTimeout(pushRouteTimer);
+ settingsReturnProfile=null;settingsView='main';$('settingsModal').hidden=true;$('settingsMain').hidden=false;$('profileSettings').hidden=true;$('pushSettings').hidden=true;$('privacySettings').hidden=true;
+ if(!$('statsPage').hidden)closeProfile();
+ startupShowWelcome()
 }

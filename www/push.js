@@ -47,6 +47,7 @@ function pushQueueRoute(data){
 function pushRoutePump(){
  clearTimeout(pushRouteTimer);if(!pushPending)return;
  if(Date.now()>pushPending.until){pushPending=null;return}
+ if(typeof startupActive!=='undefined'&&startupActive){pushRouteTimer=setTimeout(pushRoutePump,500);return}
  // Never abandon an active offline game, puzzle or editor without the player choosing to leave.
  if(!$('game').hidden||!$('puzzlePage').hidden||!$('constructorPage').hidden||stage!=='gallery'||accountBusy||onlineBusy||onlineReading){pushRouteTimer=setTimeout(pushRoutePump,500);return}
  if(!$('profileEditModal').hidden||!$('actionModal').hidden){pushRouteTimer=setTimeout(pushRoutePump,500);return}

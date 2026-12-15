@@ -116,11 +116,11 @@ async function accountCallback(url){
 function accountAskLogout(){showAction(aw('logoutTitle'),previewText({en:'Progress will be synced before signing out.',ru:'Перед выходом прогресс будет синхронизирован.',es:'Tu progreso se sincronizará antes de cerrar sesión.'}[lang]||'Progress will be synced before signing out.'),[[aw('cancel'),'',()=>closeAction(true)],[aw('logout'),'danger',()=>{closeAction(true);accountLogout()}]])}
 async function accountLogout(){
  if(accountBusy||onlineBusy||!accountLinked())return;
- accountBusy=true;accountMessage='';accountRender();
+ let signedOut=false;accountBusy=true;accountMessage='';accountRender();
  try{if(onlineVisible())closeOnline();if(onlineAuthTask)await onlineAuthTask;
  const session=onlineSession||onlineStored();if(session){if(!cloudSafe()||!await cloudSync(session,accountUser,true))throw Error('CLOUD_FAILED');await pushUnregister(session);const r=await fetch(ONLINE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:ONLINE_KEY,Authorization:'Bearer '+session.access_token}});if(!r.ok&&r.status!==401)throw Error('NETWORK')}
- localStorage.removeItem(ONLINE_SESSION);onlineSession=null;accountUser=null;accountClearPending();accountResetOnline();clearOnlineStreak();cloudClearLocal()
- }catch{accountMessage='failed'}finally{pushAfterAccount();accountBusy=false;accountRender();onlineRenderProfileId()}
+ localStorage.removeItem(ONLINE_SESSION);onlineSession=null;accountUser=null;accountClearPending();accountResetOnline();clearOnlineStreak();cloudClearLocal();signedOut=true
+ }catch{accountMessage='failed'}finally{pushAfterAccount();accountBusy=false;accountRender();onlineRenderProfileId();if(signedOut&&typeof startupAfterLogout==='function')startupAfterLogout()}
 }
 function initAccount(){
  if(accountInitialized)return;accountInitialized=true;accountRender();accountDeletionNotice();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onlineStored()&&!accountDeleting)accountRefresh()});

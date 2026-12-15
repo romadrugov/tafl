@@ -884,8 +884,10 @@ assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup an
  // Simulate upgrading from a previous version: a stored profile without onboarding state must not be interrupted.
  await p.evaluate(()=>localStorage.removeItem(STARTUP_KEY));await p.reload();await p.locator('.slide').first().waitFor();assert(await p.locator('#startupScreen').isHidden());assert.equal(await p.evaluate(()=>localStorage.getItem(STARTUP_KEY)),'done');assert.deepEqual(errors,[]);
  // A successful PKCE exchange must enter the game and preserve the restored identity.
+ let failLogout=true;
  await p.route('https://nzwzqodtaizvdvrafdul.supabase.co/**',async route=>{
   const url=new URL(route.request().url()),user={id:'startup-test-user',is_anonymous:false,email:'startup@example.invalid',user_metadata:{full_name:'First player'},identities:[{provider:'google'}]};
+  if(url.pathname.endsWith('/logout'))return route.fulfill(failLogout?{status:500,json:{error:'test failure'}}:{status:204,body:''});
   if(url.pathname.endsWith('/token'))return route.fulfill({json:{access_token:'startup-token',refresh_token:'startup-refresh',expires_in:3600,user}});
   if(url.pathname.endsWith('/user'))return route.fulfill({json:user});
   if(url.pathname.endsWith('/tafl_account_action'))return route.fulfill({json:{entries:{},conflicts:[]}});
@@ -894,8 +896,14 @@ assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup an
  await p.evaluate(()=>localStorage.clear());await p.reload();await p.locator('#startupGoogle').waitFor();await p.locator('#startupGoogle').click();await p.locator('#startupCancel').waitFor();
  await p.evaluate(()=>accountCallback('com.taflclub.test://auth-callback?code=mock-startup-code'));
  await p.locator('#startupScreen').waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>accountLinked()&&onlineStored()?.access_token==='startup-token'&&localStorage.getItem(STARTUP_KEY)==='done'),true);assert.deepEqual(errors,[]);
+ // A failed logout must keep the current session; successful logout returns to welcome.
+ await p.locator('#settingsBtn').click();await p.locator('#settingsProfile').click();
+ await p.evaluate(()=>accountLogout());assert.equal(await p.evaluate(()=>accountLinked()&&!!onlineStored()),true);assert(await p.locator('#startupScreen').isHidden());
+ failLogout=false;await p.locator('#profileAccount').getByRole('button',{name:'Sign out',exact:true}).click();await p.locator('#actionButtons').getByRole('button',{name:'Sign out',exact:true}).click();
+ await p.locator('#startupGoogle').waitFor();assert.equal(await p.evaluate(()=>!accountLinked()&&!onlineStored()&&localStorage.getItem(STARTUP_KEY)==='pending'),true);assert(await p.locator('main').evaluate(el=>el.inert));
+ await p.reload();await p.locator('#startupGoogle').waitFor();await p.locator('#startupGuest').click();await p.locator('#startupScreen').waitFor({state:'hidden'});assert(await p.locator('#settingsModal').isHidden());assert(await p.locator('.slide').first().isVisible());assert.deepEqual(errors,[]);
  await context.close();
- console.log('Native startup: first run, Google launch/cancel/success, callback failure, process death, guest, upgrade and reload passed');
+ console.log('Native startup: first run, Google launch/cancel/success, callback failure, process death, guest, upgrade, reload and sign-out passed');
 }
 }finally{if(browser)await browser.close();server.close()}
 
