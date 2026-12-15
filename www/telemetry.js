@@ -45,12 +45,12 @@ const telemetryCopy={"en":["Usage analytics","Crash reports","Send test signal"]
 const telemetryDescriptions={"en":["Share optional usage statistics with Google Firebase.","Send diagnostic reports to Google Firebase."],"ru":["Разрешить отправку статистики использования в Google Firebase.","Разрешить отправку диагностических отчётов в Google Firebase."],"es":["Compartir estadísticas opcionales de uso con Google Firebase.","Enviar informes de diagnóstico a Google Firebase."],"de":["Optionale Nutzungsstatistiken an Google Firebase senden.","Diagnoseberichte an Google Firebase senden."],"fr":["Partager des statistiques facultatives avec Google Firebase.","Envoyer des rapports de diagnostic à Google Firebase."],"sv":["Dela frivillig användningsstatistik med Google Firebase.","Skicka diagnostikrapporter till Google Firebase."],"nb":["Del valgfri bruksstatistikk med Google Firebase.","Send diagnoserapporter til Google Firebase."],"da":["Del frivillig brugsstatistik med Google Firebase.","Send diagnostikrapporter til Google Firebase."],"pl":["Udostępniaj opcjonalne statystyki Google Firebase.","Wysyłaj raporty diagnostyczne do Google Firebase."],"uk":["Дозволити надсилання статистики в Google Firebase.","Надсилати діагностичні звіти до Google Firebase."]};
 const telemetryPrivacyCopy={"en":"Privacy","ru":"Конфиденциальность","es":"Privacidad","de":"Datenschutz","fr":"Confidentialité","sv":"Integritet","nb":"Personvern","da":"Privatliv","pl":"Prywatność","uk":"Конфіденційність"};
 let telemetryState={available:false,analytics:false,crashes:false},telemetrySettingsBusy=false;
-function telemetryPrivacyLabel(){return telemetryPrivacyCopy[lang]||telemetryPrivacyCopy.en}
+function telemetryPrivacyLabel(){return typeof profileNew==='function'?profileNew(11):telemetryPrivacyCopy[lang]||telemetryPrivacyCopy.en}
 function telemetryBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins?.TaflTelemetry:null}
 function telemetryRender(){
  const root=$('telemetrySettings');if(!root)return;
  const labels=telemetryCopy[lang]||telemetryCopy.en;
- root.hidden=!telemetryState.available;$('settingsPrivacy').hidden=!telemetryState.available;$('settingsPrivacyLabel').textContent=telemetryPrivacyLabel();
+ root.hidden=!telemetryState.available;$('settingsPrivacy').hidden=!telemetryState.available&&!(typeof accountGuestDataAvailable==='function'&&accountGuestDataAvailable());$('settingsPrivacyLabel').textContent=telemetryPrivacyLabel();
  for(const [i,k] of ['analytics','crashes'].entries()){
   $('telemetryLabel_'+k).textContent=labels[i];$('telemetryDescription_'+k).textContent=(telemetryDescriptions[lang]||telemetryDescriptions.en)[i];$('telemetryPref_'+k).checked=telemetryState[k]===true;$('telemetryPref_'+k).disabled=telemetrySettingsBusy;
  }

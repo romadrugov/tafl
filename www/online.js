@@ -24,7 +24,7 @@ let onlineEngine=null,onlineState=null,onlineSelection=-1,onlineDraft=[],onlineG
 let onlineClockTimer=null,onlineClockRefreshAt=0,onlineRooms=[];
 let onlineInvites=[],onlineArchive=[],onlineArchiveMore=false,onlineArchiveRoom=null,onlineReplay=[],onlineReplayPly=0,onlineArchiveEngine=null;
 function onlineVisible(){return !$('onlinePage').hidden}
-function onlineName(){return cleanName(localProfile?.name)||ow('player')}
+function onlineName(){return accountLinked()?(cleanName(localProfile?.name)||accountGoogleName()||ow('player')):profileDisplayName()}
 function onlineNormalizeCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)}
 function onlineStored(){try{return JSON.parse(localStorage.getItem(ONLINE_SESSION)||'null')}catch{return null}}
 function onlineSave(s){onlineSession=s;try{localStorage.setItem(ONLINE_SESSION,JSON.stringify(s))}catch{}if(typeof pushSessionChanged==='function')pushSessionChanged();if(typeof billingSessionChanged==='function')billingSessionChanged();return s}
@@ -91,8 +91,8 @@ function openOnline(){
  if(!$('puzzlePage').hidden)closePuzzles();
  $('menu').hidden=true;$('onlinePage').hidden=false;$('brandHeader').hidden=false;onlineShow('hub');onlineRefresh();animatePanel($('onlinePage'));
 }
-function closeOnline(){onlineStopPoll();onlineStopClock();onlineResetBoard();onlineFriendTarget=null;$('onlinePage').hidden=true;$('menu').hidden=false;onlineView='hub';syncBottomNav();pushPresence()}
-function onlineBack(){if(onlineBusy&&['room','game'].includes(onlineView))return;if(!$('actionModal').hidden){closeAction(true);return}if(onlineView==='hub')closeOnline();else if(onlineView==='archiveGame'){onlineArchiveRoom=null;onlineReplay=[];onlineShow('history')}else if(onlineView==='history'||onlineView==='friends'||onlineView==='invitations')onlineShow('hub');else if(onlineView==='addFriend'){onlineShow('friends')}else if(onlineView==='families'&&onlineFriendTarget){onlineFriendTarget=null;onlineShow('friends')}else if(onlineView==='game'){if(!$('actionModal').hidden){closeAction(true);return}onlineResetBoard();onlineRoom=null;onlineShow('hub')}else if(onlineView==='room'){onlineRoom=null;onlineShow('hub')}else onlineShow(onlineView==='preview'?'join':'hub')}
+function closeOnline(){profileOnlineReturn=null;onlineStopPoll();onlineStopClock();onlineResetBoard();onlineFriendTarget=null;$('onlinePage').hidden=true;$('menu').hidden=false;onlineView='hub';syncBottomNav();pushPresence()}
+function onlineBack(){if(onlineBusy&&['room','game'].includes(onlineView))return;if(!$('actionModal').hidden){closeAction(true);return}if(onlineView==='hub')closeOnline();else if(onlineView==='archiveGame'){onlineArchiveRoom=null;onlineReplay=[];onlineShow('history')}else if(onlineView==='history'){if(!returnFromProfileOnlineArchive())onlineShow('hub')}else if(onlineView==='friends'||onlineView==='invitations')onlineShow('hub');else if(onlineView==='addFriend'){onlineShow('friends')}else if(onlineView==='families'&&onlineFriendTarget){onlineFriendTarget=null;onlineShow('friends')}else if(onlineView==='game'){if(!$('actionModal').hidden){closeAction(true);return}onlineResetBoard();onlineRoom=null;onlineShow('hub')}else if(onlineView==='room'){onlineRoom=null;onlineShow('hub')}else onlineShow(onlineView==='preview'?'join':'hub')}
 function onlinePickFamily(k){const target=onlineFriendTarget;closeOnline();onlineFriendTarget=target;onlineSetupOrigin=true;setup(k);opponent='online';randomSide=true;clockChoice=0;updateMenu()}
 function onlineSetupBack(){const from=onlineSetupOrigin;onlineSetupOrigin=false;showStage('gallery');if(from){openOnline();onlineShow('families')}}
 async function onlineCreateFromSetup(){
@@ -358,7 +358,7 @@ function onlineRenderInvites(root){
 function onlineLoadArchive(more=false){
  if(onlineBusy)return;
  if(!more){onlineArchive=[];onlineArchiveMore=false;onlineView='history'}
- onlineRun('history',{offset:more?onlineArchive.length:0},data=>{
+ return onlineRun('history',{offset:more?onlineArchive.length:0},data=>{
   onlineArchive=[...onlineArchive,...(data.items||[]).filter(r=>!onlineArchive.some(x=>x.id===r.id))];onlineArchiveMore=!!data.more
  })
 }

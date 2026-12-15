@@ -1,7 +1,20 @@
-name: Billing server draft tests
+name: Billing Tests
 on:
   push:
-    branches: [billing-server-0.21.8, telemetry-0.21.9, release-prep-0.21.10]
+    branches: [main]
+    paths:
+      - 'server/billing/**'
+      - 'native/TaflBilling*.java'
+      - 'native/TaflOfflineGrant.java'
+      - 'config/billing.json'
+      - '.github/workflows/billing-server-draft.yml'
+  pull_request:
+    paths:
+      - 'server/billing/**'
+      - 'native/TaflBilling*.java'
+      - 'native/TaflOfflineGrant.java'
+      - 'config/billing.json'
+      - '.github/workflows/billing-server-draft.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -59,95 +72,3 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/reconcile.sql
           psql -v ON_ERROR_STOP=1 -f server/billing/sql/reconcile.test.sql
 
-  android-billing:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-          cache: npm
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
-      - name: Android SDK
-        run: |
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path "*/bin/sdkmanager" -type f | sort -V | tail -1)"
-          (set +o pipefail; yes | "$SDKMANAGER" --licenses >/dev/null)
-          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - run: npm ci --no-audit --no-fund
-      - name: Validate game and UI regressions before integration
-        run: |
-          npm run test:expanded
-          python3 scripts/test-play-internal.py
-          python3 scripts/test-play-remove-ads.py
-          npm test
-          npm run test:families
-          npm run test:ai
-      - name: Locate browser for UI tests
-        run: |
-          if command -v google-chrome >/dev/null; then echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install chromium --with-deps; fi
-      - run: npm run screenshots
-      - run: npm run android:prepare
-      - run: node scripts/test-billing-client.mjs
-      - run: node scripts/test-offline-grant.mjs
-      - name: Test staged telemetry contract
-        if: github.ref == 'refs/heads/telemetry-0.21.9' || github.ref == 'refs/heads/release-prep-0.21.10'
-        run: node scripts/test-telemetry.mjs && node scripts/test-streak-reminder.mjs && node scripts/test-review.mjs
-      - name: Build debug and unsigned release with Maven Central fallback
-        run: |
-          cd android
-          chmod +x gradlew
-          # Keep Central as the primary source; switch only on Central throttling.
-          # Google Cloud's Central mirror does not mirror Google Maven or the Plugin Portal.
-          cat > "$RUNNER_TEMP/tafl-central-mirror.init.gradle" <<'GRADLE'
-          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
-          import org.gradle.api.artifacts.ArtifactRepositoryContainer
-          def configureCentral = { repositories ->
-              repositories.withType(MavenArtifactRepository).matching { repo ->
-                  repo.name == ArtifactRepositoryContainer.DEFAULT_MAVEN_CENTRAL_REPO_NAME
-              }.configureEach { repo ->
-                  repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
-              }
-          }
-          gradle.beforeSettings { settings ->
-              configureCentral(settings.buildscript.repositories)
-              configureCentral(settings.pluginManagement.repositories)
-          }
-          gradle.settingsEvaluated { settings ->
-              configureCentral(settings.dependencyResolutionManagement.repositories)
-          }
-          gradle.beforeProject { project ->
-              configureCentral(project.buildscript.repositories)
-              configureCentral(project.repositories)
-          }
-          GRADLE
-          set -o pipefail
-          args=()
-          for attempt in 1 2 3; do
-            if ./gradlew --no-daemon --max-workers=2 "${args[@]}" assembleDebug assembleRelease bundleRelease 2>&1 | tee /tmp/tafl-gradle.log; then
-              break
-            fi
-            if [ "$attempt" -eq 3 ] || ! grep -Eq '429|Too Many Requests' /tmp/tafl-gradle.log; then
-              exit 1
-            fi
-            if grep -Fq 'repo.maven.apache.org/maven2/' /tmp/tafl-gradle.log; then
-              echo "::warning::Maven Central rate limited the build; retrying via its Google Cloud mirror."
-              args=(--init-script "$RUNNER_TEMP/tafl-central-mirror.init.gradle")
-            fi
-            sleep "$((attempt * 30))"
-          done
-
-      - name: Upload isolated QA APK
-        if: github.ref == 'refs/heads/telemetry-0.21.9' || github.ref == 'refs/heads/release-prep-0.21.10'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: TAFL-telemetry-QA-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7

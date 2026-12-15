@@ -65,8 +65,7 @@ try{
   assert.equal(await page.evaluate(()=>window.TAFL_WEB.matchesCallback(new URL('https://example.com/?code=fixture'),location.origin+'/')),false);
   assert.equal(await page.evaluate(()=>adsBridge()===null),true,'Ads must be disabled by default');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal overflow '+width);
-  if(desktop){await page.locator('#desktopProfileTrigger').click();await page.waitForURL('**/profile');await page.locator('#desktopProfileEdit').click()}else{await page.locator('#settingsBtn').click();await page.locator('#settingsProfile').click()}await page.locator('#profileAccount').waitFor();
-  assert(await page.locator('#profileAccount button').first().isVisible());
+  if(desktop){await page.locator('#desktopProfileTrigger').click();await page.waitForURL('**/profile')}else await page.locator('#statsBtn').click();await page.locator('#profileQuickEdit').click();await page.locator('#guestSignInButton').waitFor();assert(await page.locator('#settingsProfile').isHidden());
   await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'puzzles overflow '+width);
@@ -106,25 +105,24 @@ try{
    assert.deepEqual(await page.locator('#desktopAccountMenu button').evaluateAll(bs=>bs.map(b=>b.dataset.route)),['profile','settings','auth']);
    await page.screenshot({path:'previews/web-desktop/account-'+width+'.png'});
    await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#statsPage').waitFor();await page.waitForURL('**/profile');
-   await page.locator('#desktopProfilePage').waitFor();
-   assert(await page.locator('#statsBack').isHidden());assert(await page.locator('#profileOverview').isHidden());
-   assert.equal(await page.locator('.desktopProfileScore').count(),2);assert.equal(await page.locator('.desktopProfileDay').count(),28);assert.equal(await page.locator('.desktopProfileTable').count(),0);assert.equal(await page.locator('.desktopProfileNav [aria-pressed=true]').count(),1);
-   await context.grantPermissions(['clipboard-read','clipboard-write']);await page.evaluate(()=>{onlinePlayer={...onlinePlayer,public_id:'123456'};onlineRenderProfileId()});await page.locator('#desktopProfilePublicId').click();await page.waitForFunction(async()=>await navigator.clipboard.readText()==='123456');assert(await page.locator('.desktopProfileCopyStatus').isVisible());
-      await page.screenshot({path:'previews/web-desktop/profile-'+width+'.png'});
-   await page.locator('[data-score=games]').click();await page.locator('#dpVariant').waitFor();
-   assert(await page.locator('.desktopProfileTableWrap').isVisible());await page.screenshot({path:'previews/web-desktop/profile-games-empty-'+width+'.png'});
-   // Local data fixtures only; shared rating calculation must match the desktop display.
+   await page.locator('#profileOverview').waitFor();
+   assert.equal(await page.locator('#profileMetrics strong').count(),3);assert.equal(await page.locator('.activityCell').count(),364);assert.equal(await page.locator('#profileAchievementPreview svg').count(),3);assert.equal(await page.locator('#profilePuzzleRatingValue').count(),0);
+   assert(await page.locator('#profileQuickEdit').isVisible());assert(await page.locator('#profileStatistics').isHidden());
+   await context.grantPermissions(['clipboard-read','clipboard-write']);await page.evaluate(()=>{onlinePlayer={...onlinePlayer,public_id:'123456'};onlineRenderProfileId()});await page.locator('#profilePublicId').click();await page.waitForFunction(async()=>await navigator.clipboard.readText()==='123456');
+   await page.screenshot({path:'previews/web-desktop/profile-'+width+'.png'});
+   await page.locator('#profileStatsTab').click();await page.locator('#profileStatistics').waitFor();
+   await page.screenshot({path:'previews/web-desktop/profile-games-empty-'+width+'.png'});
    await page.evaluate(()=>{const now=Date.now(),fixture=Array.from({length:15},(_,i)=>{const id='desktop-test-'+i,mode=i%2?'tablut':'brandubh',boardSize=i%2?9:7;return {id,mode,boardSize,opponent:'ai',human:1,level:0,win:i%3?1:2,moves:10,at:now-i*86400000,day:streakLocalDay(new Date(now-i*86400000)),rating:makeMatchRating(id,mode,'ai',1,0,true,600,boardSize)}});const old={id:'retired-fixture',mode:'ardri',boardSize:7,opponent:'ai',human:1,level:0,win:1,moves:10,at:now,day:streakLocalDay(new Date(now)),rating:makeMatchRating('retired-fixture','ardri','ai',1,0,true,600,7)};localStorage.setItem(RESULTS,JSON.stringify([...fixture,old]));galleryPrefs.favorites.push('ardri');renderProfile()});
-   await page.locator('.desktopProfilePlot svg').waitFor();assert.equal(await page.locator('.desktopProfileTable tbody tr').count(),12);assert.equal(await page.locator('#dpVariant option[value=ardri]').count(),0);assert.equal(await page.locator('[data-variant=ardri]').count(),0);assert.equal(await page.evaluate(()=>readResults().some(r=>r.mode==='ardri')&&ratingSummary(readResults()).count===16&&!statsGameOptions().some(([k])=>k==='ardri')&&!archivedSavedFamilies().length),true);
-   await page.locator('.desktopProfileMore').click();await page.waitForFunction(()=>document.querySelectorAll('.desktopProfileTable tbody tr').length===15);
-   await page.locator('#dpVariant').selectOption('brandubh');await page.waitForFunction(()=>document.querySelectorAll('.desktopProfileTable tbody tr').length===8);
-   const expected=await page.evaluate(()=>ratingSummary(readResults(),'brandubh').value);assert.equal(await page.locator('.desktopProfileDetailTop .desktopProfileMetric strong').first().textContent(),String(expected));
-   const plot=page.locator('.desktopProfilePlot');await plot.focus();await page.keyboard.press('Home');const initial=await page.locator('.desktopProfileChartReadout strong').textContent();await page.keyboard.press('End');assert.notEqual(await page.locator('.desktopProfileChartReadout strong').textContent(),initial);
-   await page.locator('#desktopProfileRange_all').click();await page.screenshot({path:'previews/web-desktop/profile-games-'+width+'.png'});
-   await page.locator('#desktopProfileTab_puzzles').click();await page.locator('.desktopProfileDetailTop').waitFor();await page.screenshot({path:'previews/web-desktop/profile-puzzles-'+width+'.png'});
-   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopProfilePage').isHidden());assert(await page.locator('#profileQuickEdit').isVisible());
-   await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');await page.locator('#desktopProfilePage').waitFor();
-   await page.evaluate(()=>{localStorage.removeItem(RESULTS);renderProfile()});
+   await page.evaluate(()=>renderStats());
+   await page.locator('#profileRatingGraph .profileGraphLine').waitFor();assert.equal(await page.locator('#statsRecent .recentGame').count(),5);assert.equal(await page.locator('#statsVariant option[value=ardri]').count(),0);assert.equal(await page.locator('#statsSize option[value="5"]').count(),0);
+   await page.locator('#statsRecentMore').click();assert(await page.locator('#profileFullHistory').isVisible());assert.equal(await page.locator('#profileFullHistoryList .recentGame').count(),15);await page.screenshot({path:'previews/web-desktop/profile-history-'+width+'.png'});
+   await page.locator('#profileFullFilters').click();await page.locator('#statsVariant').selectOption('brandubh');await page.locator('#statsFiltersDone').click();assert.equal(await page.locator('#profileFullHistoryList .recentGame').count(),8);await page.locator('#statsBack').click();
+   const plot=page.locator('#profileRatingGraph');await plot.focus();await page.keyboard.press('Home');const initial=await plot.getAttribute('aria-valuenow');await page.keyboard.press('End');assert.notEqual(await plot.getAttribute('aria-valuenow'),initial);
+   await page.locator('#profileChartRanges [data-range="all"]').click();await page.screenshot({path:'previews/web-desktop/profile-games-'+width+'.png'});
+   await page.locator('#profileRecentModes [data-kind=online]').click();assert.equal(await page.locator('#profileRecentModes [data-kind=online]').getAttribute('aria-pressed'),'true');await page.locator('#profileRecentModes [data-kind=offline]').click();
+   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#profileQuickEdit').isVisible());assert(await page.locator('#profileStatistics').isVisible());
+   await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');assert(await page.locator('#profileStatistics').isVisible());
+   await page.evaluate(()=>{localStorage.removeItem(RESULTS);renderProfile();renderStats()});
 
    await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
    await page.locator('#desktopThemeToggle').click();const switchedTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
@@ -156,7 +154,7 @@ try{
    await page.locator('#desktopSetting_language').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');
    await page.screenshot({path:'previews/web-desktop/settings-'+width+'.png'});
    await page.locator('#desktopSetting_aboutBtn').click();await page.locator('#guidePage').waitFor();assert.equal(await page.locator('#guideTitle').textContent(),'About the project');assert.equal(await page.locator('.desktopProjectIntro h1').textContent(),'Tafl Club');assert.equal(await page.locator('.desktopProjectIntro p').textContent(),'An ancient contest of escape and siege. One king, two unequal armies.');await assertAccountHit();await page.mouse.move(width-5,height-5);assert.equal(await page.locator('.aboutVersion').count(),0);assert(await page.locator('[data-legal=privacy]').isVisible());await page.screenshot({path:'previews/web-desktop/about-'+width+'.png'});await page.locator('[data-legal=privacy]').click();await page.locator('.legalSection').first().waitFor();await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();await page.locator('#desktopSettingsPage').waitFor();
-   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopSettingsPage').isHidden());assert(await page.locator('#settingsProfile').isVisible());
+   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopSettingsPage').isHidden());assert(await page.locator('#settingsProfile').isHidden());assert(await page.locator('#guestSignInCard').isVisible());
    await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');
 
    await page.locator('#desktopRail [data-route=learn]').click();await page.locator('#desktopLearnStart').waitFor();await page.waitForURL('**/learn');

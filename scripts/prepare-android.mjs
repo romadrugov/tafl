@@ -2,6 +2,9 @@ import {readFileSync,writeFileSync,existsSync,mkdirSync,cpSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit',shell:process.platform==='win32'});
 const edit=(p,f)=>writeFileSync(p,f(readFileSync(p,'utf8')));
+const {version,androidVersionCode}=JSON.parse(readFileSync('package.json','utf8'));
+if(!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(version)||!Number.isInteger(androidVersionCode)||androidVersionCode<1)throw Error('Invalid Android release metadata');
+if(!readFileSync('www/index.html','utf8').includes(`<meta name="tafl-version" content="${version}">`))throw Error('Web version metadata differs from package.json');
 mkdirSync('dist',{recursive:true});
 cpSync('www','dist',{recursive:true});
 edit('dist/index.html',html=>html.replace('href="icon.png"','href="icon.svg"').replaceAll('0.6.5','0.20.8.1').replace('</style>',`
@@ -17,7 +20,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 148').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.10"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode '+androidVersionCode).replace(/versionName\s+["'][^"']+["']/,'versionName "'+version+'"'));
 // Phase 0.21.7: compile only the test ad implementation. Production requests are not possible.
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
 if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
@@ -54,6 +57,14 @@ const symbol=crown.map(path).join('\n');
 // No background or baked-in mask in foreground or monochrome layers.
 write('drawable/tafl_crown_foreground.xml',vector(group(.70,symbol)));
 write('drawable/tafl_crown_background.xml',vector(path(art[0])));
+// Native AndroidX launch screen uses the same crown and dark background as the WebView.
+const launchTile={d:'M24 0H84Q108 0 108 24V84Q108 108 84 108H24Q0 108 0 84V24Q0 0 24 0Z',fill:bg};
+write('drawable/tafl_launch_crown.xml',vector(group(.62,path(launchTile)+'\n'+symbol)));
+edit(res+'/values/styles.xml',s=>{
+ const launch=/<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>[\s\S]*?<\/style>/;
+ if(!launch.test(s))throw Error('Missing Android launch theme');
+ return s.replace(launch,'<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n        <item name="windowSplashScreenBackground">#1f1d19</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tafl_launch_crown</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\n        <item name="android:windowBackground">#1f1d19</item>\n    </style>');
+});
 const mono={...crown.at(-1),stroke:'#ffffff'};
 write('drawable/tafl_crown_monochrome.xml',vector(group(.70,path(mono))));
 // Android 24/25 fallback: vectors are supported at our minSdk, including
@@ -82,6 +93,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
  @Override public void onCreate(Bundle savedInstanceState) {
   registerPlugin(TaflAuthBrowser.class);
+  registerPlugin(TaflGoogleAuth.class);
   registerPlugin(TaflAds.class);
   registerPlugin(TaflBilling.class);
   registerPlugin(TaflTelemetry.class);
@@ -92,6 +104,8 @@ public class MainActivity extends BridgeActivity {
 }
 `);
 cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
+cpSync('native/TaflGoogleAuth.java',javaDir+'/TaflGoogleAuth.java');
+edit('android/app/build.gradle',s=>s.includes('androidx.credentials:credentials:')?s:s.replace(/dependencies\s*\{/,'dependencies {\n    implementation "androidx.credentials:credentials:1.5.0"\n    implementation "androidx.credentials:credentials-play-services-auth:1.5.0"\n    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"'));
 cpSync('native/TaflReview.java',javaDir+'/TaflReview.java');
 edit('android/app/build.gradle',s=>s.includes('com.google.android.play:review:')?s:s.replace(/dependencies\s*\{/,'dependencies {\n    implementation "com.google.android.play:review:2.0.2"'));
 for(const file of ['TaflStreakReceiver.java','TaflStreakReminder.java'])cpSync('native/'+file,javaDir+'/'+file);
@@ -103,7 +117,7 @@ edit('android/app/src/main/AndroidManifest.xml',s=>{
 });
 const billing=JSON.parse(readFileSync('config/billing.json','utf8'));
 if(billing.productId!=='remove_ads'||!/^[A-Za-z0-9+/=]*$/.test(billing.publicKey))throw Error('Invalid Play Billing config');
-writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)).replace('__TAFL_OFFLINE_PUBLIC_KEY__',billing.offlinePublicKey||''));
+writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)).replace('__TAFL_OFFLINE_PUBLIC_KEY__',billing.offlinePublicKey||'').replace('__TAFL_QA_PREMIUM_ENABLED__',String(admob.mode==='test'&&billing.qaPremiumEnabled===true)));
 if(billing.offlinePublicKey&&!/^[A-Za-z0-9+/=]+$/.test(billing.offlinePublicKey))throw Error('Invalid offline signing public key');
 if(billing.serverEnabled===true&&!billing.offlinePublicKey)throw Error('Server mode requires offline signing public key');
 cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');

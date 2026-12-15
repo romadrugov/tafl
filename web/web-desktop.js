@@ -55,7 +55,7 @@
  profile.append(avatar,userName,chevron);
  const menu=el('div','desktopAccountMenu');menu.id='desktopAccountMenu';menu.hidden=true;
  const menuRows={};
- for(const [key,glyph,action] of [['profile','profile',()=>navigate('profile')],['settings','settings',()=>navigate('settings')],['auth','logout',()=>{if(!safeHub())return;toggleMenu(false);clearSecondary();goHome();homeSection='games';openSettings('profile');accountLinked()?accountAskLogout():accountAskLogin();schedule()}]]){
+ for(const [key,glyph,action] of [['profile','profile',()=>navigate('profile')],['settings','settings',()=>navigate('settings')],['auth','logout',()=>{if(!safeHub())return;toggleMenu(false);clearSecondary();goHome();homeSection='games';openSettings(accountLinked()?'profile':'main');accountLinked()?accountAskLogout():accountAskLogin();schedule()}]]){
   const b=btn('',()=>{toggleMenu(false);action()},'desktopAccountItem');b.dataset.route=key;b.append(icon(glyph),el('span','desktopAccountLabel'));menuRows[key]=b;menu.append(b)
  }
  profileZone.append(profile,menu);footer.append(utility,profileZone);rail.append(brand,nav,footer);document.body.prepend(rail);
@@ -75,8 +75,8 @@
  const learn=el('section','desktopLearnHome');learn.id='desktopLearnHome';gallery.append(learn);
  const tutorialList=el('aside','desktopLessonList');tutorialList.id='desktopLessonList';by('tutorialPage').querySelector('.tutorialContent').prepend(tutorialList);
  const settingsPage=el('div','desktopSettingsPage');settingsPage.id='desktopSettingsPage';by('settingsMain').prepend(settingsPage);
- const profilePage=el('div','desktopProfilePage');profilePage.id='desktopProfilePage';by('statsPage').append(profilePage);
- const modalIds=['profileEditModal','pickerModal','constructorModal','streakModal','savedGamesModal','galleryManageModal','galleryGameModal','nameModal','historyModal','resultModal','ruleModal','actionModal','puzzleResultModal','puzzleWrongDialog','gallerySortModal'];
+
+ const modalIds=['statsFiltersModal','profileEditModal','pickerModal','constructorModal','streakModal','savedGamesModal','galleryManageModal','galleryGameModal','nameModal','historyModal','resultModal','ruleModal','actionModal','puzzleResultModal','puzzleWrongDialog','gallerySortModal'];
  const pages=['statsPage','settingsModal','guidePage','constructorPage','tutorialPage','puzzlePage'];
  const selects=['language','themeSelect','statsVariant','statsSide','statsLevel','statsSize'];
  let active=false,frame=0,homeSection='games',signature='',savedSig='',learnSig='',lessonSig='',settingsSig='',settingsTab='appearance',initialRoute=null,routeReady=false,replaceRoute=false,historyDeferred=false;
@@ -165,7 +165,7 @@
   for(const key of routes){const b=buttons[key];setText(b.lastElementChild,label(key));b.title=label(key);b.setAttribute('aria-label',label(key));if(key===routeGroup)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=!allowed}
   const dark=root.dataset.theme==='dark',themeTarget=t(dark?'themeLight':'themeDark');themeButton.title=t('theme')+' · '+themeTarget;themeButton.setAttribute('aria-label',themeButton.title);themeButton.setAttribute('aria-pressed',String(dark));if(themeButton.dataset.mode!==root.dataset.theme){themeButton.dataset.mode=root.dataset.theme;themeButton.replaceChildren(icon(dark?'sun':'moon'))}
   collapse.title=w(collapsed?5:4);collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!collapsed));
-  setText(userName,linked?(localProfile?.name||pt('player')):w(16));profile.title=pt('profile');profile.setAttribute('aria-label',pt('profile'));profile.disabled=!allowed;
+  setText(userName,profileDisplayName());profile.title=pt('profile');profile.setAttribute('aria-label',pt('profile'));profile.disabled=!allowed;
   const src=by('profileGoogleAvatar');if(linked&&src&&!src.hidden&&src.getAttribute('src')){if(avatarImage.getAttribute('src')!==src.getAttribute('src'))avatarImage.src=src.getAttribute('src');avatarImage.hidden=false}else{avatarImage.hidden=true;avatarImage.removeAttribute('src')}
   if(owner!==badgeOwner){badgeOwner=owner;badgeState={id:owner,friends:0,invites:0};if(owner)refreshBadge()}
   if(linked&&onlineVisible())badgeState={id:owner,...counts({friends:onlineFriends,invites:onlineInvites})};
@@ -284,7 +284,7 @@
  const projectLabel=()=>({en:'About the project',ru:'О проекте',es:'Sobre el proyecto',de:'Über das Projekt',fr:'À propos du projet',sv:'Om projektet',nb:'Om prosjektet',da:'Om projektet',pl:'O projekcie',uk:'Про проєкт'})[lang]||'About the project';
  function renderSettings(){
   if(!visible('settingsModal')||settingsView!=='main')return;
-  const sig=JSON.stringify([lang,!by('settingsAdPrivacy').hidden,!by('settingsRemoveAds').hidden]);
+  const sig=JSON.stringify([lang,accountLinked(),!by('settingsAdPrivacy').hidden,!by('settingsRemoveAds').hidden,!by('settingsPrivacy').hidden]);
   if(sig!==settingsSig){
    const focusId=document.activeElement?.id;settingsSig=sig;settingsPage.replaceChildren();
    const group=(name)=>{const section=el('section','desktopSettingsGroup');section.append(el('h2','',name));const body=el('div','desktopSettingsRows');section.append(body);settingsPage.append(section);return body};
@@ -295,7 +295,7 @@
    const appearance=group(w(15));appearance.append(select('language',t('language')));
    const game=group(by('settingsGameGroup').textContent||w(14));game.append(toggle('soundEnabled',t('sound')),toggle('animationEnabled',t('animations')));
    if(!by('settingsAdPrivacy').hidden||!by('settingsRemoveAds').hidden){const ads=group(by('settingsAccountGroup').textContent);for(const id of ['settingsAdPrivacy','settingsRemoveAds'])if(!by(id).hidden)ads.append(link(id,by(id+'Label').textContent))}
-   const about=group(({en:'Information',ru:'Информация',es:'Información',de:'Information',fr:'Informations',sv:'Information',nb:'Informasjon',da:'Information',pl:'Informacje',uk:'Інформація'})[lang]||'Information');about.append(link('aboutBtn',projectLabel()));
+   if(accountLinked()){const acc=group(by('settingsAccountGroup').textContent);acc.append(link('settingsProfile',by('settingsProfileLabel').textContent))}const about=group(({en:'Information',ru:'Информация',es:'Información',de:'Information',fr:'Informations',sv:'Information',nb:'Informasjon',da:'Information',pl:'Informacje',uk:'Інформація'})[lang]||'Information');about.append(link('aboutBtn',projectLabel()));if(!by('settingsPrivacy').hidden)about.append(link('settingsPrivacy',by('settingsPrivacyLabel').textContent));
    if(focusId?.startsWith('desktopSetting_'))by(focusId)?.focus({preventScroll:true})
   }
   for(const id of ['language','soundEnabled','animationEnabled']){
@@ -304,97 +304,7 @@
   }
   for(const id of ['settingsAdPrivacy','settingsRemoveAds']){const b=by('desktopSetting_'+id);if(b)b.disabled=by(id).disabled}
  }
- // Desktop profile uses the exact same result and puzzle ledgers as the shared client.
- let desktopProfileTab='overview',desktopProfileRange='20',desktopProfileVariant='all',desktopProfileSize='all',desktopProfileOpponent='all',desktopProfileSide='all',desktopProfileLevel='all',desktopProfileLimit=12,desktopProfileSignature='',desktopProfileWasVisible=false;
- const profileCopy={
- en:['Games','Puzzles','Activity','Last 28 days','Date','Result','Opponent','Rating change','All results','Rated','Unrated','Online history','Game rating vs AI','Board','No activity yet','Reset filters','Rating','Today'],
- ru:['Партии','Головоломки','Активность','Последние 28 дней','Дата','Результат','Соперник','Изменение рейтинга','Все результаты','Рейтинг','Без рейтинга','История онлайн-игр','Рейтинг против ИИ','Доска','Пока нет активности','Сбросить фильтры','Рейтинг','Сегодня'],
- es:['Partidas','Problemas','Actividad','Últimos 28 días','Fecha','Resultado','Rival','Cambio de puntuación','Todos los resultados','Clasificada','Sin clasificar','Historial en línea','Puntuación contra IA','Tablero','Sin actividad todavía','Restablecer filtros','Puntuación','Hoy'],
- de:['Partien','Aufgaben','Aktivität','Letzte 28 Tage','Datum','Ergebnis','Gegner','Wertungsänderung','Alle Ergebnisse','Gewertet','Ungewertet','Online-Verlauf','Wertung gegen KI','Brett','Noch keine Aktivität','Filter zurücksetzen','Wertung','Heute'],
- fr:['Parties','Énigmes','Activité','28 derniers jours','Date','Résultat','Adversaire','Variation du classement','Tous les résultats','Classée','Non classée','Historique en ligne','Classement contre IA','Plateau','Aucune activité','Réinitialiser les filtres','Classement','Aujourd’hui'],
- sv:['Partier','Problem','Aktivitet','Senaste 28 dagarna','Datum','Resultat','Motståndare','Ratingändring','Alla resultat','Rankad','Orankad','Onlinehistorik','Rating mot AI','Bräde','Ingen aktivitet ännu','Återställ filter','Rating','Idag'],
- nb:['Partier','Oppgaver','Aktivitet','Siste 28 dager','Dato','Resultat','Motstander','Ratingendring','Alle resultater','Rangert','Urangert','Netthistorikk','Rating mot KI','Brett','Ingen aktivitet ennå','Tilbakestill filtre','Rating','I dag'],
- da:['Partier','Opgaver','Aktivitet','Seneste 28 dage','Dato','Resultat','Modstander','Ratingændring','Alle resultater','Rangeret','Urangeret','Onlinehistorik','Rating mod AI','Bræt','Ingen aktivitet endnu','Nulstil filtre','Rating','I dag'],
- pl:['Partie','Zadania','Aktywność','Ostatnie 28 dni','Data','Wynik','Przeciwnik','Zmiana rankingu','Wszystkie wyniki','Rankingowa','Nierankingowa','Historia online','Ranking przeciw AI','Plansza','Brak aktywności','Resetuj filtry','Ranking','Dzisiaj'],
- uk:['Партії','Головоломки','Активність','Останні 28 днів','Дата','Результат','Суперник','Зміна рейтингу','Усі результати','Рейтингова','Без рейтингу','Історія онлайн-ігор','Рейтинг проти ШІ','Дошка','Поки немає активності','Скинути фільтри','Рейтинг','Сьогодні']
- };
- const dp=i=>(profileCopy[lang]||profileCopy.en)[i],fmtProfile=n=>new Intl.NumberFormat(lang).format(n);
- const profileDate=at=>Number.isFinite(at)&&!isNaN(new Date(at))?new Date(at).toLocaleDateString(lang,{year:'numeric',month:'short',day:'numeric'}):'—';
- const resultTitle=r=>r.variantTitle||variants[r.mode]?.title||r.mode;
- const profileOutcome=r=>t(r.win===3?'draw':r.opponent==='local'?r.win===1?'blackWins':'whiteWins':r.win===r.human?'won':'lost');
- const profileTone=r=>r.win===3?'statDraw':r.opponent==='local'?'':r.win===r.human?'statWin':'statLoss';
- const puzzleOutcome=r=>r.outcome==='restarted'?eloWord('restarted'):phw(r.outcome==='solved'?'solvedResult':r.outcome==='assisted_free'?'assisted':r.outcome)||r.outcome;
- function profileChange(n){return el('span',n>0?'statWin':n<0?'statLoss':'statDraw',ratingDelta(n))}
- function profileRefresh(){desktopProfileSignature='';schedule()}
- function profileTabTo(key){desktopProfileTab=key;desktopProfileLimit=12;desktopProfileRange='20';profileRefresh()}
- function profileButton(label,action,cls='desktopProfileButton'){return btn(label,action,cls)}
- function profileCard(title){const card=el('section','desktopProfileCard'),head=el('header','desktopProfileCardHead');head.append(el('h2','',title));card.append(head);return {card,head}}
- function profileMetrics(data){const grid=el('div','desktopProfileMetrics');for(const [name,value] of data){const cell=el('div','desktopProfileMetric');cell.append(el('small','',name),el('strong','',typeof value==='number'?fmtProfile(value):value));grid.append(cell)}return grid}
- function profileSelect(label,id,value,options,change){const wrap=el('label','desktopProfileFilter');wrap.append(el('span','',label));const select=el('select');select.id=id;for(const [v,name] of options){const o=el('option','',name);o.value=v;select.append(o)}select.value=options.some(o=>o[0]===value)?value:'all';select.onchange=()=>{change(select.value);desktopProfileLimit=12;profileRefresh()};wrap.append(select);return wrap}
- function profileTable(headers,rows,empty){const wrap=el('div','desktopProfileTableWrap');if(!rows.length){wrap.append(el('p','desktopProfileEmpty',empty));return wrap}const table=el('table','desktopProfileTable'),head=el('thead'),hr=el('tr');for(const h of headers){const th=el('th','',h);th.scope='col';hr.append(th)}head.append(hr);table.append(head);const body=el('tbody');for(const row of rows){const tr=el('tr');for(const v of row){const td=el('td');if(v instanceof Node)td.append(v);else td.textContent=v;tr.append(td)}body.append(tr)}table.append(body);wrap.append(table);return wrap}
- function ratingChart(entries,value,isPuzzle){
-  const {card,head}=profileCard(pp('progress')),ranges=el('div','desktopProfileRanges');
-  for(const range of ['20','100','all']){const b=profileButton(range==='all'?pp('all'):range,()=>{desktopProfileRange=range;profileRefresh()});b.id='desktopProfileRange_'+range;b.setAttribute('aria-pressed',String(range===desktopProfileRange));ranges.append(b)}head.append(ranges);
-  const data=ratingGraphData(entries,desktopProfileRange);
-  if(!data){card.append(el('p','desktopProfileEmpty',isPuzzle?progressCopy('noPuzzles'):pp('none')));return card}
-  const plot=el('div','desktopProfilePlot'),svg=profileSvg('svg',{viewBox:'0 0 660 210',role:'img','aria-label':pp('progress')+': '+data.points[0]+' → '+value});
-  const x=i=>48+i/(data.points.length-1)*596,y=v=>12+(data.high-v)/(data.high-data.low)*166;
-  for(let i=0;i<5;i++){const v=data.high-(data.high-data.low)*i/4,yy=y(v);svg.append(profileSvg('line',{x1:48,y1:yy,x2:644,y2:yy,class:'profileGraphGrid'}),profileSvg('text',{x:41,y:yy+4,'text-anchor':'end',class:'desktopProfileTick'},Math.round(v)))}
-  const path=data.points.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
-  svg.append(profileSvg('path',{d:path+' L644 178 L48 178 Z',class:'profileGraphFill'}),profileSvg('path',{d:path,class:'profileGraphLine','vector-effect':'non-scaling-stroke'}));
-  const guide=profileSvg('line',{x1:644,y1:12,x2:644,y2:178,class:'desktopProfileCrosshair'}),dot=profileSvg('circle',{cx:644,cy:y(data.points.at(-1)),r:4,class:'profileGraphDot'});svg.append(guide,dot);
-  const axis=isPuzzle?progressCopy('puzzleChart'):pp('match');
-  svg.append(profileSvg('text',{x:48,y:202,class:'desktopProfileTick'},axis+' '+data.start),profileSvg('text',{x:644,y:202,'text-anchor':'end',class:'desktopProfileTick'},axis+' '+data.end));
-  const readout=el('div','desktopProfileChartReadout');readout.setAttribute('aria-live','polite');plot.tabIndex=0;plot.setAttribute('aria-label',pp('progress'));
-  let index=data.points.length-1;
-  const show=i=>{index=Math.max(0,Math.min(data.points.length-1,i));const px=x(index);guide.setAttribute('x1',px);guide.setAttribute('x2',px);dot.setAttribute('cx',px);dot.setAttribute('cy',y(data.points[index]));const e=index?entries[data.start+index-1]:null;readout.replaceChildren(el('strong','',fmtProfile(data.points[index])),el('small','',axis+' '+(data.start+index)+(e&&Number.isFinite(e.at)?' · '+profileDate(e.at):'')));if(e)readout.append(profileChange(e.delta))};
-  svg.addEventListener('pointermove',ev=>{const point=svg.createSVGPoint();point.x=ev.clientX;point.y=ev.clientY;const matrix=svg.getScreenCTM();if(matrix){const p=point.matrixTransform(matrix.inverse());show(Math.round((p.x-48)/596*(data.points.length-1)))}});plot.addEventListener('keydown',ev=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;ev.preventDefault();show(ev.key==='Home'?0:ev.key==='End'?data.points.length-1:index+(ev.key==='ArrowLeft'?-1:1))});show(index);plot.append(readout,svg);card.append(plot);return card
- }
- function renderProfileTools(){
-  if(!visible('statsPage')){desktopProfileWasVisible=false;return}
-  const rows=readResults(),rated=ratingSummary(rows),puzzles=puzzleHistory(proceduralStore.ledger),pstats=rankedStats(proceduralStore.ledger),streak=streakSummary(rows,new Date(),Object.values(proceduralStore.ledger),onlineStreakDays()),avatarSrc=by('profileGoogleAvatar').hidden?'':by('profileGoogleAvatar').getAttribute('src')||'';
-  if(!desktopProfileWasVisible){desktopProfileWasVisible=true;desktopProfileTab='overview';desktopProfileLimit=12;desktopProfileSignature=''}
-  const signature=JSON.stringify([lang,localProfile?.name,avatarSrc,accountLinked(),by('profilePublicId').textContent,rows,puzzles,proceduralRating(),Object.values(proceduralStore.progress).filter(v=>v==='solved').length,[...streak.days],streak.today,desktopProfileTab,desktopProfileRange,desktopProfileVariant,desktopProfileSize,desktopProfileOpponent,desktopProfileSide,desktopProfileLevel,desktopProfileLimit]);
-  if(signature===desktopProfileSignature)return;desktopProfileSignature=signature;
-  const scroll=profilePage.scrollTop,focus=document.activeElement?.id;profilePage.replaceChildren();
-  const identity=el('header','desktopProfileIdentity'),avatar=el('span','desktopProfileAvatar');avatar.append(icon('profile'));
-  if(avatarSrc){const img=el('img');img.alt='';img.referrerPolicy='no-referrer';img.src=avatarSrc;avatar.append(img)}
-  const info=el('div','desktopProfileName');info.append(el('h1','',localProfile?.name||pt('player')));
-  if(!by('profilePublicId').hidden){const label=by('profilePublicId').textContent,id=profileButton('',async()=>{const ok=await copyOnlinePublicId();id.title=ow(ok?'copied':'notCopied');status.textContent=id.title;status.hidden=false;clearTimeout(id.copyTimer);id.copyTimer=setTimeout(()=>{status.hidden=true;id.title=ow('copyId')},1600)},'desktopProfileId');const status=el('span','desktopProfileCopyStatus');status.setAttribute('role','status');status.hidden=true;id.id='desktopProfilePublicId';id.title=ow('copyId');id.setAttribute('aria-label',ow('copyId')+' · '+label);id.append(el('span','',label));const glyph=el('span','desktopIcon');glyph.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';id.append(glyph);const line=el('div','desktopProfileIdLine');line.append(id,status);info.append(line)}
-  const edit=profileButton(pt('edit'),()=>openSettings('profile',true));edit.id='desktopProfileEdit';identity.append(avatar,info,edit);profilePage.append(identity);
-  const tabs=el('div','desktopProfileNav');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',pt('profile'));
-  for(const [key,name] of [['overview',pt('overview')],['games',dp(0)],['puzzles',dp(1)]]){const b=profileButton(name,()=>profileTabTo(key),'desktopProfileTab');b.id='desktopProfileTab_'+key;b.dataset.tab=key;b.setAttribute('aria-pressed',String(key===desktopProfileTab));tabs.append(b)}profilePage.append(tabs);
-  const content=el('div','desktopProfileContent');profilePage.append(content);
-  const scoreCard=(title,value,entries,key,subtitle)=>{const b=profileButton('' ,()=>profileTabTo(key),'desktopProfileScore');b.dataset.score=key;const top=el('span','desktopProfileScoreTitle',title),line=el('span','desktopProfileScoreValue');line.append(el('strong','',fmtProfile(value)));if(entries.length)line.append(profileChange(entries.at(-1).delta));b.append(top,line,el('small','',subtitle),el('span','desktopProfileScoreArrow','›'));return b};
-  const entryMap=new Map(rated.entries.map(e=>[e.id,e]));
-  const historyRows=(data,limit)=>data.slice(0,limit).map(r=>{const name=el('div','desktopProfileGameTitle');name.append(el('strong','',resultTitle(r)),el('small','',String(r.boardSize??variants[r.mode]?.n??'—')+'×'+String(r.boardSize??variants[r.mode]?.n??'—')));const opp=r.opponent==='local'?t('vsLocal'):entryMap.has(r.id)?t('ai')+' '+entryMap.get(r.id).bot:difficulty(r.level);const result=el('span',profileTone(r),profileOutcome(r));return [name,opp,r.opponent==='ai'?t(r.human===1?'attack':'defend'):'—',result,entryMap.has(r.id)?profileChange(entryMap.get(r.id).delta):'—',profileDate(r.at)]});
-  const historyHeaders=[t('variant'),dp(6),t('side'),dp(5),dp(7),dp(4)];
-  const sorted=rows.filter(r=>currentGameMode(r.mode)).sort((a,b)=>(b.at||0)-(a.at||0));
-  if(desktopProfileTab==='overview'){
-   const scores=el('div','desktopProfileScores');scores.append(scoreCard(dp(12),rated.value,rated.entries,'games',fmtProfile(rated.count)+' · '+rat('ratedGames')),scoreCard(prw('rating'),proceduralRating(),puzzles,'puzzles',fmtProfile(pstats.solved)+' · '+progressCopy('rankedSolved')));content.append(scores);
-   const {card,head}=profileCard(dp(2));head.append(el('small','desktopProfileMuted',dp(3)));
-   const activity=el('div','desktopProfileActivity'),streakBox=profileMetrics([[streakText('current'),streak.current],[streakText('best'),streak.best]]),days=el('div','desktopProfileDays');
-   for(let i=0;i<28;i++){const day=streak.today-27+i,d=new Date(day*86400000),done=streak.days.has(day),cell=el('span','desktopProfileDay'+(done?' played':'')+(day===streak.today?' today':''));const label=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}).format(d)+(done?' · '+streakText('played'):'')+(day===streak.today?' · '+dp(17):'');cell.title=label;cell.setAttribute('aria-label',label);if(day===streak.today)cell.setAttribute('aria-current','date');cell.textContent=done?'✓':String(d.getUTCDate());days.append(cell)}
-   activity.append(streakBox,days);card.append(activity);content.append(card);
-
-  }else if(desktopProfileTab==='games'){
-   const filters=el('div','desktopProfileFilters'),options=[['all',t('all')],...new Map([...FAMILY_MODES,...rows.filter(r=>currentGameMode(r.mode)).map(r=>r.mode)].map(k=>[k,variants[k]?.title||rows.find(r=>r.mode===k)?.variantTitle||k]))];
-   filters.append(profileSelect(t('variant'),'dpVariant',desktopProfileVariant,options,v=>desktopProfileVariant=v),profileSelect(familyWord('size'),'dpSize',desktopProfileSize,[['all',t('all')],...[...new Set([5,7,9,11,13,...rows.map(r=>r.boardSize).filter(Number.isInteger)])].sort((a,b)=>a-b).map(n=>[String(n),n+'×'+n])],v=>desktopProfileSize=v),profileSelect(dp(6),'dpOpponent',desktopProfileOpponent,[['all',t('all')],['ai',t('vsBot')],['local',t('vsLocal')],['rated',dp(9)],['unrated',dp(10)]],v=>desktopProfileOpponent=v),profileSelect(t('side'),'dpSide',desktopProfileSide,[['all',t('all')],['1',t('attack')],['2',t('defend')]],v=>desktopProfileSide=v),profileSelect(t('difficulty'),'dpLevel',desktopProfileLevel,[['all',t('all')],...['easy','medium','hard','impossible'].map((k,i)=>[String(i),t(k)])],v=>desktopProfileLevel=v));
-   const reset=profileButton(dp(15),()=>{desktopProfileVariant=desktopProfileSize=desktopProfileOpponent=desktopProfileSide=desktopProfileLevel='all';desktopProfileLimit=12;profileRefresh()},'desktopProfileLink');filters.append(reset);
-   const filtered=sorted.filter(r=>(desktopProfileVariant==='all'||r.mode===desktopProfileVariant)&&(desktopProfileSize==='all'||String(r.boardSize??variants[r.mode]?.n)===desktopProfileSize)&&(desktopProfileOpponent==='all'||desktopProfileOpponent===r.opponent||desktopProfileOpponent==='rated'&&entryMap.has(r.id)||desktopProfileOpponent==='unrated'&&!entryMap.has(r.id))&&(desktopProfileSide==='all'||r.opponent==='ai'&&String(r.human)===desktopProfileSide)&&(desktopProfileLevel==='all'||r.opponent==='ai'&&String(r.level)===desktopProfileLevel));
-   const ai=filtered.filter(r=>r.opponent==='ai'),local=filtered.filter(r=>r.opponent==='local'),wins=ai.filter(r=>r.win===r.human).length,loss=ai.filter(r=>r.win!==3&&r.win!==r.human).length,draw=ai.filter(r=>r.win===3).length;
-   const selectedRating=desktopProfileVariant==='all'?rated:ratingSummary(rows,desktopProfileVariant);
-   const top=el('div','desktopProfileDetailTop'),rating=profileCard(dp(12));rating.card.append(profileMetrics([[dp(16),selectedRating.value],[rat('peak'),selectedRating.peak],[rat('ratedGames'),selectedRating.count]]));top.append(rating.card,ratingChart(selectedRating.entries,selectedRating.value,false));content.append(top);
-   const variantCard=profileCard(pp('variants')),variantList=el('div','desktopProfileVariants');for(const [k,name] of options.slice(1).filter(([k])=>FAMILY_MODES.includes(k))){const s=ratingSummary(rows,k),b=profileButton('' ,()=>{desktopProfileVariant=k;desktopProfileLimit=12;profileRefresh()},'desktopProfileVariant');b.dataset.variant=k;b.setAttribute('aria-pressed',String(desktopProfileVariant===k));b.append(el('strong','',name),el('span','',s.count?fmtProfile(s.value):'—'));variantList.append(b)}variantCard.card.append(variantList);content.append(variantCard.card);
-   const hist=profileCard(dp(8));hist.head.append(profileButton(dp(11)+' ›',()=>navigate('history'),'desktopProfileLink'));hist.card.append(filters,profileMetrics([[pt('games'),filtered.length],[t('victories')+' · '+t('ai'),wins],[t('defeats')+' · '+t('ai'),loss],[t('draws')+' · '+t('ai'),draw],[pt('winRate'),ai.length?Math.round(wins/ai.length*100)+'%':'—'],[t('vsLocal'),local.length]]));
-   if(local.length)hist.card.append(profileMetrics([[t('blackWins'),local.filter(r=>r.win===1).length],[t('whiteWins'),local.filter(r=>r.win===2).length],[t('draws'),local.filter(r=>r.win===3).length]]));
-   hist.card.append(profileTable(historyHeaders,historyRows(filtered,desktopProfileLimit),t('noCompleted')));if(filtered.length>desktopProfileLimit)hist.card.append(profileButton(pp('more'),()=>{desktopProfileLimit+=12;profileRefresh()},'desktopProfileMore'));content.append(hist.card)
-  }else{
-   const top=el('div','desktopProfileDetailTop'),rating=profileCard(prw('rating'));rating.card.append(profileMetrics([[dp(16),proceduralRating()],[eloWord('peak'),pstats.peak],[progressCopy('rankedSolved'),pstats.solved],[progressCopy('attempts'),pstats.count],[phw('accuracy'),pstats.accuracy===null?'—':pstats.accuracy+'%'],[eloWord('streak'),pstats.best],[progressCopy('currentStreak'),pstats.streak],[progressCopy('allSolved'),Object.values(proceduralStore.progress).filter(v=>v==='solved').length]]));top.append(rating.card,ratingChart(puzzles,proceduralRating(),true));content.append(top);
-   const visiblePuzzles=puzzles.filter(r=>currentGameMode(r.mode)),history=profileCard(progressCopy('puzzleHistory'));history.card.append(profileTable([t('variant'),eloWord('difficulty'),t('moves'),dp(5),dp(7),dp(16),dp(4)],visiblePuzzles.slice(-desktopProfileLimit).reverse().map(r=>[variants[r.mode]?.title||r.mode||'—',fmtProfile(r.difficulty),String(r.depth),el('span',r.outcome==='solved'?'statWin':r.outcome==='failed'?'statLoss':'statDraw',puzzleOutcome(r)),profileChange(r.delta),fmtProfile(r.after),profileDate(r.at)]),progressCopy('noPuzzles')));if(visiblePuzzles.length>desktopProfileLimit)history.card.append(profileButton(pp('more'),()=>{desktopProfileLimit+=12;profileRefresh()},'desktopProfileMore'));content.append(history.card)
-  }
-  profilePage.scrollTop=scroll;if(focus&&by(focus)&&profilePage.contains(by(focus)))by(focus).focus({preventScroll:true});
- }
+ // Desktop profile is rendered by shared profile.js; web.css provides the desktop layout.
  function moveLog(container,id,eng,g){
   if(!container||!eng||!g)return;
   let panel=by(id);
@@ -410,7 +320,7 @@
  function update(){
   frame=0;if(!active)return;restoreRoute();
   if(historyDeferred&&onlineVisible()&&onlineView==='history'&&!onlineBusy){historyDeferred=false;onlineLoadArchive(false)}
-  renderRail();renderLocal();renderLearn();renderLessonList();renderOnlineHub();renderSettings();renderProfileTools();syncRoute();
+  renderRail();renderLocal();renderLearn();renderLessonList();renderOnlineHub();renderSettings();syncRoute();
   if(visible('game'))moveLog(by('game'),'desktopGameLog',e,hist.at(-1));
   if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }

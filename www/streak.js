@@ -35,6 +35,7 @@ function renderStreak(){
  const button=$('streakBtn');$('streakNumber').textContent=info.current>999?'999+':info.current;
  button.classList.toggle('streakActive',info.current>0);button.classList.toggle('streakDone',info.done);
  button.setAttribute('aria-label',streakText('title')+': '+info.current);button.title=streakText('title');
+ if(!$('statsPage').hidden&&profileTab==='overview'&&localProfile&&typeof profileRenderActivity==='function')profileRenderActivity(readResults());
  if($('streakModal').hidden)return;
  $('streakTitle').textContent=streakText('title');$('streakCurrent').textContent=info.current;$('streakBest').textContent=info.best;
  $('streakCurrentLabel').textContent=streakText('current');$('streakBestLabel').textContent=streakText('best');

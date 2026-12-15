@@ -125,27 +125,7 @@ const puzzleHomeWords={
 };
 const phw=k=>(puzzleHomeWords[lang]||puzzleHomeWords.en)[k];
 function puzzleHistory(ledger){return Object.values(ledger).map(v=>({...v,points:v.delta,total:v.after}))}
-function renderPuzzleDashboard(){
- const history=puzzleHistory(proceduralStore.ledger),score=proceduralRating(),latest=history.at(-1),stats=rankedStats(proceduralStore.ledger);
- const fmt=n=>new Intl.NumberFormat(lang).format(n);
- $('proceduralRatingLabel').textContent=prw('rating');$('proceduralRatingValue').textContent=fmt(score);
- $('puzzleLastGain').hidden=!latest;$('puzzleLastGain').textContent=latest?ratingSign(latest.points):'';$('puzzleLastGain').dataset.negative=String((latest?.points??0)<0);
- $('proceduralCount').textContent=fmt(stats.solved);
- $('puzzleSolvedLabel').textContent=progressCopy('rankedSolved');$('puzzleAccuracyLabel').textContent=phw('accuracy');$('puzzleAccuracy').textContent=stats.accuracy===null?'—':stats.accuracy+'%';
- $('proceduralDepthLabel').textContent=eloWord('peak');$('proceduralDepthValue').textContent=fmt(stats.peak);$('puzzleBestStreak').textContent=fmt(stats.best);$('puzzleBestStreakLabel').textContent=eloWord('streak');
- $('puzzleRatingEmpty').textContent=eloWord('ratingEmpty');$('puzzleRatingEmpty').hidden=history.length>0;
- const chart=$('puzzleRatingChart'),svg=$('puzzleRatingGraph');chart.hidden=!history.length;svg.replaceChildren();
- if(history.length){
-  const recent=history.slice(-50),values=[recent[0].before,...recent.map(v=>v.after)],min=Math.min(...values),max=Math.max(...values),pad=Math.max(15,(100-(max-min))/2),low=Math.floor((min-pad)/25)*25,high=Math.ceil((max+pad)/25)*25;
-  const pts=values.map((v,i)=>[3+i*314/(values.length-1),65-(v-low)*58/(high-low)]);
-  const node=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,val] of Object.entries(attrs))el.setAttribute(key,String(val));svg.append(el);return el};
-  for(const y of [7,36,65])node('line',{x1:3,y1:y,x2:317,y2:y,stroke:'var(--line)','stroke-opacity':'.45','stroke-dasharray':'3 5'});
-  const coords=pts.map(a=>a.join(',')).join(' ');node('polygon',{points:'3,68 '+coords+' 317,68',fill:'var(--gold)','fill-opacity':'.14'});
-  node('polyline',{points:coords,fill:'none',stroke:'var(--gold2)','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'});
-  const [x,y]=pts.at(-1);node('circle',{cx:x,cy:y,r:3,fill:'var(--gold2)'});
-  svg.setAttribute('aria-label',phw('chart')+': '+fmt(values[0])+' → '+fmt(score));$('puzzleChartFrom').textContent=fmt(values[0]);$('puzzleChartTo').textContent=fmt(score);
- }
-}
+function renderPuzzleDashboard(){ $('proceduralCount').textContent=new Intl.NumberFormat(lang).format(profileSolvedCount());$('puzzleSolvedLabel').textContent=profileNew(13); }
 function renderPuzzleHistoryList(list,history,limit){
  const fmt=n=>new Intl.NumberFormat(lang).format(n);list.replaceChildren();
  for(const result of history.filter(r=>currentGameMode(r.mode)).slice(-limit).reverse()){

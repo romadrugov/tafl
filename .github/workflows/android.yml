@@ -1,237 +1,129 @@
-name: Android APK and AAB
+name: Google Play Publishing
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
-      publish_internal:
-        description: 'Explicitly upload to Google Play internal testing'
+      operation:
+        description: 'Choose an explicit Google Play action'
+        type: choice
+        required: true
+        default: check
+        options:
+          - check
+          - internal
+          - closed-alpha
+          - listing-probe
+          - listing
+          - setup-remove-ads
+      run_id:
+        description: 'Successful Android Build run ID (internal / closed-alpha only)'
+        type: string
+      version:
+        description: 'Exact signed artifact version (internal / closed-alpha only)'
+        type: string
+      confirm_write:
+        description: 'Confirm Google Play write (not needed for check or listing-probe)'
         type: boolean
         default: false
-permissions:
-  contents: read
+permissions: {}
+concurrency:
+  group: tafl-google-play
+  cancel-in-progress: false
 jobs:
-  build:
-    # Store listing-only commits must not republish an unchanged Android bundle.
-    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[store-only]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    outputs:
-      version: ${{ steps.signing.outputs.version }}
-      signed: ${{ steps.signing.outputs.signed }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-          cache: npm
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
-      - name: Prepare preinstalled Android SDK
-        run: |
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -path "*/bin/sdkmanager" -type f | sort -V | tail -1)"
-          test -x "$SDKMANAGER"
-          (set +o pipefail; yes | "$SDKMANAGER" --licenses >/dev/null)
-          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - run: npm ci --no-audit --no-fund
-      - run: npm run test:expanded
-      - run: python3 scripts/test-play-internal.py
-      - run: python3 scripts/test-play-remove-ads.py
-      - run: npm test
-      - run: npm run test:families
-      - run: npm run test:ai
-      - name: Locate browser for UI tests
-        run: |
-          if command -v google-chrome >/dev/null; then echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install chromium --with-deps; fi
-      - run: npm run screenshots
-      - run: npm run android:prepare
-      - run: node scripts/test-billing-client.mjs && node scripts/test-offline-grant.mjs && node scripts/test-telemetry.mjs && node scripts/test-streak-reminder.mjs && node scripts/test-review.mjs
-      - name: Build debug and unsigned release
-        run: |
-          cd android
-          chmod +x gradlew
-          # Keep Central as the primary source; switch only on Central throttling.
-          # Google Cloud's Central mirror does not mirror Google Maven or the Plugin Portal.
-          cat > "$RUNNER_TEMP/tafl-central-mirror.init.gradle" <<'GRADLE'
-          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
-          import org.gradle.api.artifacts.ArtifactRepositoryContainer
-          def configureCentral = { repositories ->
-              repositories.withType(MavenArtifactRepository).matching { repo ->
-                  repo.name == ArtifactRepositoryContainer.DEFAULT_MAVEN_CENTRAL_REPO_NAME
-              }.configureEach { repo ->
-                  repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
-              }
-          }
-          gradle.beforeSettings { settings ->
-              configureCentral(settings.buildscript.repositories)
-              configureCentral(settings.pluginManagement.repositories)
-          }
-          gradle.settingsEvaluated { settings ->
-              configureCentral(settings.dependencyResolutionManagement.repositories)
-          }
-          gradle.beforeProject { project ->
-              configureCentral(project.buildscript.repositories)
-              configureCentral(project.repositories)
-          }
-          GRADLE
-          set -o pipefail
-          args=()
-          for attempt in 1 2 3; do
-            if ./gradlew --no-daemon --max-workers=2 "${args[@]}" assembleDebug assembleRelease bundleRelease 2>&1 | tee /tmp/tafl-gradle.log; then
-              break
-            fi
-            if [ "$attempt" -eq 3 ] || ! grep -Eq '429|Too Many Requests' /tmp/tafl-gradle.log; then
-              exit 1
-            fi
-            if grep -Fq 'repo.maven.apache.org/maven2/' /tmp/tafl-gradle.log; then
-              echo "::warning::Maven Central rate limited the build; retrying via its Google Cloud mirror."
-              args=(--init-script "$RUNNER_TEMP/tafl-central-mirror.init.gradle")
-            fi
-            sleep "$((attempt * 30))"
-          done
-      - name: Verify debug APK signature
-        run: "$ANDROID_HOME/build-tools/36.0.0/apksigner verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk"
-      - name: Sign production APK and AAB
-        id: signing
-        env:
-          TAFL_KEYSTORE_BASE64: ${{ secrets.TAFL_KEYSTORE_BASE64 }}
-          TAFL_KEYSTORE_PASSWORD: ${{ secrets.TAFL_KEYSTORE_PASSWORD }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -z "$TAFL_KEYSTORE_BASE64" && -z "$TAFL_KEYSTORE_PASSWORD" ]]; then
-            echo "::error::Permanent release signing secrets are missing."
-            exit 1
-          fi
-          if [[ -z "$TAFL_KEYSTORE_BASE64" || -z "$TAFL_KEYSTORE_PASSWORD" ]]; then
-            echo "::error::Both signing secrets are required."
-            exit 1
-          fi
-          umask 077
-          KEYSTORE="$(mktemp "$RUNNER_TEMP/tafl-key-XXXXXX.p12")"
-          trap 'rm -f "$KEYSTORE" "$RUNNER_TEMP/tafl-aligned.apk"' EXIT
-          printf '%s' "$TAFL_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-          unset TAFL_KEYSTORE_BASE64
-          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
-          VERSION="$(node -p 'require("./package.json").version')"
-          mkdir -p signed
-          APK="signed/TAFL-${VERSION}.apk"
-          AAB="signed/TAFL-${VERSION}.aab"
-          "$TOOLS/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/tafl-aligned.apk"
-          "$TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-type PKCS12 --ks-key-alias tafl --ks-pass env:TAFL_KEYSTORE_PASSWORD --key-pass env:TAFL_KEYSTORE_PASSWORD --out "$APK" "$RUNNER_TEMP/tafl-aligned.apk"
-          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee signed/signature.txt
-          "$TOOLS/aapt" dump badging "$APK" | sed -n '1p' > signed/package.txt
-          grep -F "name='com.taflclub' versionCode='148' versionName='0.21.10'" signed/package.txt
-          cat signed/package.txt
-          jarsigner -keystore "$KEYSTORE" -storetype PKCS12 -storepass:env TAFL_KEYSTORE_PASSWORD -keypass:env TAFL_KEYSTORE_PASSWORD -signedjar "$AAB" android/app/build/outputs/bundle/release/app-release.aab tafl
-          jarsigner -verify "$AAB"
-          keytool -printcert -jarfile "$AAB" > signed/aab-certificate.txt
-          (cd signed && sha256sum *.apk *.aab > SHA256SUMS.txt)
-          echo "signed=true" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-      - name: Upload signed production packages
-        if: steps.signing.outputs.signed == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: TAFL-${{ steps.signing.outputs.version }}-signed
-          path: signed/*
-          if-no-files-found: error
-          retention-days: 90
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: TAFL-0.21.10-android
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
-            www/shots/*.png
-            previews/*.png
-          if-no-files-found: error
-          retention-days: 14
-
-  # Publish only packages produced by the successful, fully tested build above.
-  publish:
-    needs: build
-    if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[ci-only]'))
+  check:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && inputs.operation == 'check'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write
-    concurrency:
-      group: tafl-release-${{ needs.build.outputs.version }}
-      cancel-in-progress: false
+      id-token: write
+      contents: read
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
-          name: TAFL-${{ needs.build.outputs.version }}-signed
-          path: signed
-      - name: Publish signed APK as a GitHub pre-release
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check read-only access to TAFL Club
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.build.outputs.version }}
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
         shell: bash
         run: |
           set -euo pipefail
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error::Expected a three- or four-component numeric release version, got '$VERSION'"
-            exit 1
-          fi
-          cd signed
-          sha256sum -c SHA256SUMS.txt
-          APK="TAFL-${VERSION}.apk"
-          test -s "$APK"
-          grep -F "name='com.taflclub'" package.txt
-          grep -F "versionName='${VERSION}'" package.txt
-          BUILD="$(sed -n "s/.*versionCode='\([0-9][0-9]*\)'.*/\1/p" package.txt)"
-          test -n "$BUILD"
-          sha256sum "$APK" > "$APK.sha256"
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          token = os.environ["PLAY_TOKEN"]
+          if not token:
+              raise SystemExit("No OAuth access token returned")
+          print("WIF authentication: OK (temporary OAuth token acquired)")
+          request = urllib.request.Request(
+              "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.taflclub/reviews?maxResults=1",
+              headers={"Authorization": "Bearer " + token},
+              method="GET",
+          )
+          def summary(message):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write(message + "\n")
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  code = response.status
+              print(f"TAFL Club reviews endpoint: HTTP {code}")
+              summary("### Google Play API check\n- WIF authentication: OK\n- TAFL Club read access: OK\n- No releases, listings or products changed.")
+          except urllib.error.HTTPError as e:
+              try:
+                  error = json.loads(e.read()).get("error", {})
+                  reasons = [x.get("reason", "") for x in error.get("errors", []) if isinstance(x, dict)]
+                  reasons.extend(x.get("reason", "") for x in error.get("details", []) if isinstance(x, dict))
+                  print("API status:", error.get("status", ""), "Reasons:", ", ".join(x for x in reasons if x))
+              except Exception:
+                  pass
+              print(f"TAFL Club reviews endpoint: HTTP {e.code}")
+              summary(f"### Google Play API check\n- WIF authentication: OK\n- TAFL Club read access: HTTP {e.code}\n- The package may not be registered until the first AAB is uploaded, or the app-level permission may be missing.\n- No releases, listings or products changed.")
+              raise SystemExit(1)
+          PY
 
-          # Never replace an existing release or move its tag.
-          # Additional successful builds of the same version receive unique tags.
-          TAG="v${VERSION}"
-          if gh release view "$TAG" --json tagName >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent >/dev/null 2>&1; then
-            TAG="v${VERSION}-ci.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
-          fi
-          {
-            printf 'Signed Android test build.\n\n'
-            printf 'Version: %s · Build: %s\n\n' "$VERSION" "$BUILD"
-            printf 'Download the APK from Assets and install it over the previous version.\n\n'
-            printf 'All automated game, AI and UI tests passed before signing.\n\n'
-            printf 'Source commit: %s\n\n' "$GITHUB_SHA"
-            printf 'Build: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GH_REPO" "$GITHUB_RUN_ID"
-          } > release-notes.md
-          gh release create "$TAG" "$APK" "$APK.sha256" \
-            --target "$GITHUB_SHA" --title "TAFL Club $VERSION (Build $BUILD)" \
-            --prerelease --notes-file release-notes.md
-          printf '### Signed APK published\n\n[Download APK](%s/%s/releases/download/%s/%s)\n' "$GITHUB_SERVER_URL" "$GH_REPO" "$TAG" "$APK" >> "$GITHUB_STEP_SUMMARY"
-
-  # Only the exact signed artifact from this run is eligible for Play.
-  play_internal:
-    needs: [build, publish]
-    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && needs.build.outputs.signed == 'true' && ((github.event_name == 'workflow_dispatch' && inputs.publish_internal == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[play-internal]') && !contains(github.event.head_commit.message, '[manual-aab]')))
+  upload:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && inputs.confirm_write && (inputs.operation == 'internal' || inputs.operation == 'closed-alpha')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
+      actions: read
       contents: read
       id-token: write
-    concurrency:
-      group: tafl-google-play-internal
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Validate publisher scripts
+        run: |
+          python3 scripts/test-play-internal.py
+          python3 scripts/test-play-closed.py
+      - name: Verify trusted successful build and artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          VERSION: ${{ inputs.version }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e '.conclusion=="success" and .head_branch=="main" and (.path==".github/workflows/android-build.yml" or .path==".github/workflows/android.yml")'
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" | jq -e --arg name "TAFL-$VERSION-signed" '[.artifacts[] | select(.name==$name and .expired==false)] | length==1'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: TAFL-${{ needs.build.outputs.version }}-signed
+          name: TAFL-${{ inputs.version }}-signed
           path: signed
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
       - name: Verify signed artifact before authentication
         env:
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           cd signed
@@ -239,6 +131,7 @@ jobs:
           test -s "TAFL-${VERSION}.aab"
           grep -F "name='com.taflclub'" package.txt
           grep -F "versionName='${VERSION}'" package.txt
+          jarsigner -verify "TAFL-${VERSION}.aab"
       - name: Authenticate with Google Cloud
         id: auth
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
@@ -251,22 +144,21 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
           export_environment_variables: false
-      - name: Publish signed AAB to internal testing only
+      - name: Publish only to selected testing track
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
-          VERSION: ${{ needs.build.outputs.version }}
-        run: python3 scripts/publish-play-internal.py
+          VERSION: ${{ inputs.version }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          set -euo pipefail
+          case "$OPERATION" in
+            internal) python3 scripts/publish-play-internal.py ;;
+            closed-alpha) python3 scripts/publish-play-closed.py ;;
+            *) exit 1 ;;
+          esac
 
-      - name: Create and activate Remove ads (one-time setup)
-        if: needs.build.outputs.version == '0.21.7'
-        env:
-          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: python3 scripts/setup-play-remove-ads.py
-
-  # The existing trusted workflow identity is also used for owner-approved
-  # metadata-only changes. No bundle, track, product or rollout writes.
   play_store_listing:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && contains(github.event.head_commit.message, '[store-only]')
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && (inputs.operation == 'listing-probe' || (inputs.operation == 'listing' && inputs.confirm_write))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -295,5 +187,34 @@ jobs:
       - name: Commit approved store listing only
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
-          STORE_PROBE: ${{ contains(github.event.head_commit.message, '[store-probe]') }}
+          STORE_PROBE: ${{ inputs.operation == 'listing-probe' }}
         run: python3 scripts/publish-play-listing.py
+
+  setup_remove_ads:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && inputs.operation == 'setup-remove-ads' && inputs.confirm_write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-play-remove-ads.py
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Explicit Remove Ads setup
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 scripts/setup-play-remove-ads.py

@@ -1,0 +1,31 @@
+/* Branded native startup and first-run welcome. Browser builds remain untouched. */
+#startupScreen{display:none}
+html[data-startup] body{background:#1f1d19!important;overflow:hidden}
+html[data-startup] body>:not(#startupScreen):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
+html[data-startup] #startupScreen{display:flex;position:fixed;inset:0;z-index:10000;flex-direction:column;align-items:center;justify-content:center;overflow:auto;isolation:isolate;padding:calc(24px + var(--tafl-top,env(safe-area-inset-top,0px))) calc(28px + var(--tafl-right,env(safe-area-inset-right,0px))) calc(24px + var(--tafl-bottom,env(safe-area-inset-bottom,0px))) calc(28px + var(--tafl-left,env(safe-area-inset-left,0px)));color:#f6e9d4;background:radial-gradient(ellipse at 50% 38%,#393126 0%,#25221d 48%,#1f1d19 80%);color-scheme:dark}
+.startupBoard{position:absolute;z-index:-1;width:min(100vw,540px);height:min(100vw,540px);top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);opacity:.12;background-image:linear-gradient(#c9a46b33 1px,transparent 1px),linear-gradient(90deg,#c9a46b33 1px,transparent 1px);background-size:11.111% 11.111%;border:1px solid #c9a46b33;mask-image:radial-gradient(ellipse,#000 15%,transparent 72%);pointer-events:none}
+.startupBrand{display:flex;flex-direction:column;align-items:center;gap:19px;text-align:center}
+.startupCrown{display:block;width:104px;height:104px;border-radius:26px;box-shadow:0 0 0 1px #f2d4a355,0 12px 32px #0004}
+#startupBrand{font-size:38px;font-weight:700;letter-spacing:-1.6px;line-height:1.12;margin:0;color:#f6e9d4}
+.startupTagline{font-size:14px;line-height:1.45;letter-spacing:.03em;color:#c7b395;margin:0;max-width:300px}
+html[data-startup=boot] .startupTagline{display:none}
+html[data-startup=welcome] #startupScreen{justify-content:space-between}
+html[data-startup=welcome] .startupBrand{margin:auto 0}
+.startupActions{width:min(100%,360px);display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:center;padding-top:30px;padding-bottom:8px}
+.startupActions[hidden],#startupStatus[hidden],#startupCancel[hidden]{display:none!important}
+#startupIntro{font-size:14px;line-height:1.5;color:#cbbba2;margin:0 auto 8px;max-width:310px}
+html[data-startup] #startupGoogle{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;width:100%;background:#fff!important;color:#242424!important;border:1px solid #dadce0!important;border-radius:11px;padding:12px 15px;font:600 15px/1.3 system-ui,sans-serif;box-shadow:none!important}
+#startupGoogle svg{width:22px;height:22px;flex:0 0 22px}
+html[data-startup] #startupGuest,html[data-startup] #startupCancel{min-height:44px;background:transparent!important;border:0!important;color:#c7b395!important;box-shadow:none!important;font:500 13px/1.35 system-ui,sans-serif;padding:8px}
+#startupStatus{font-size:12px;line-height:1.45;color:#e2c993;margin:0;overflow-wrap:anywhere}
+#startupGoogle:focus-visible,#startupGuest:focus-visible,#startupCancel:focus-visible{outline:2px solid #e9c98f;outline-offset:3px}
+@media(max-height:520px){html[data-startup] #startupScreen{padding-block:12px;justify-content:flex-start}.startupBrand{gap:8px}.startupCrown{width:64px;height:64px;border-radius:16px}#startupBrand{font-size:28px}.startupActions{padding-top:14px;gap:5px}#startupIntro{margin-bottom:0}html[data-startup=welcome] .startupBrand{margin:0 auto}}
+
+#startupGuestDialog{box-sizing:border-box;width:min(calc(100% - 48px),360px);max-height:calc(100% - 48px);margin:auto;padding:24px;border:1px solid #6d5941;border-radius:18px;background:#302a22;color:#f6e9d4;box-shadow:0 16px 64px #0008;text-align:left;overflow:auto}
+#startupGuestDialog::backdrop{background:#0009}
+#startupGuestDialog h2{font-size:20px;line-height:1.3;margin:0 0 12px;color:inherit}
+#startupGuestDialog p{font-size:14px;line-height:1.5;margin:0 0 22px;color:#cbbba2}
+.startupGuestButtons{display:flex;flex-direction:column;gap:8px}
+html[data-startup] #startupGuestBack,html[data-startup] #startupGuestConfirm{min-height:46px;width:100%;border-radius:10px;font:600 14px/1.3 system-ui,sans-serif;box-shadow:none!important;padding:10px}
+html[data-startup] #startupGuestBack{background:#e7c68c!important;border:1px solid #e7c68c!important;color:#25221d!important}
+html[data-startup] #startupGuestConfirm{background:transparent!important;border:1px solid #6d5941!important;color:#f6e9d4!important}

@@ -342,7 +342,7 @@ html[data-web-desktop=true] #settingsModal>.guideHead h2{font-size:26px;font-wei
 html[data-web-desktop=true] #settingsModal>.guideHead #closeSettings{min-width:30px;width:30px;height:32px;min-height:32px;background:transparent!important;border:0!important;box-shadow:none!important;font-size:24px;color:var(--muted)}
 html[data-web-desktop=true] #settingsModal>.settingsScroll{width:min(100%,760px);max-width:760px;margin:0 auto;padding:0 0 24px;overflow:auto;scrollbar-width:thin;min-height:0;box-sizing:border-box}
 html[data-web-desktop=true] #settingsMain:not([hidden]){display:block;gap:0;padding:0}
-html[data-web-desktop=true] #settingsMain>:not(#desktopSettingsPage){display:none!important}
+html[data-web-desktop=true] #settingsMain>:not(#desktopSettingsPage):not(#guestSignInCard){display:none!important}
 html[data-web-desktop=true] #desktopSettingsPage{display:flex;flex-direction:column;gap:26px;width:100%;min-width:0}
 .desktopSettingsGroup{display:flex;flex-direction:column;gap:10px;min-width:0}
 html[data-web-desktop=true] #desktopSettingsPage h2{margin:0;font-size:15px;line-height:1.4;font-weight:650;color:var(--text)}
@@ -417,7 +417,7 @@ html[data-web-desktop=true] #desktopRail[data-account-open=true]:not([inert]):no
 /* Desktop profile: a single scroll surface with compact identity, real charts and tables. */
 #desktopProfilePage{display:none}
 html[data-web-desktop=true] #statsPage:not([hidden]){padding:24px clamp(18px,3vw,46px);overflow:hidden}
-html[data-web-desktop=true] #statsPage>:not(#desktopProfilePage){display:none!important}
+
 html[data-web-desktop=true] #desktopProfilePage{display:block;flex:1;min-height:0;width:min(100%,1120px);margin-inline:auto;overflow:auto;padding:0 2px 24px;scrollbar-width:thin}
 .desktopProfileIdentity{display:flex;align-items:center;gap:16px;padding:4px 0 20px}
 .desktopProfileAvatar{width:68px;height:68px;flex:0 0 68px;border-radius:50%;background:var(--panel2);border:1px solid var(--desktop-border);display:grid;place-items:center;position:relative;overflow:hidden;color:var(--gold2)}
@@ -483,3 +483,54 @@ html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab[aria-pressed=
 html[data-web-desktop=true] #desktopProfilePage .desktopProfileId{display:inline-flex;align-items:center;gap:5px}
 .desktopProfileId .desktopIcon,.desktopProfileId .desktopIcon svg{width:13px;height:13px;flex-basis:13px}
 .desktopProfileCopyStatus{font-size:11px;color:var(--muted)}
+
+/* Web 0.22.2 — shared profile with a workspace-scale layout. */
+html[data-web-desktop=true] #statsPage:not([hidden]){padding:20px clamp(20px,3vw,44px);gap:12px}
+html[data-web-desktop=true] #statsPage>.guideHead{width:min(100%,1120px);display:grid;grid-template-columns:44px 1fr 44px;gap:12px;padding:0 0 6px;border:0;background:transparent}
+html[data-web-desktop=true] #statsPage>.guideHead h2{font-size:24px;text-align:left}
+html[data-web-desktop=true] #statsPage>.guideHead :is(#statsBack,#profileQuickEdit){height:40px;width:40px;border-radius:9px;border:1px solid var(--desktop-border)}
+html[data-web-desktop=true] #statsPage>.statsScroll{width:min(100%,1120px);padding:2px 4px 28px;overflow:auto;scrollbar-width:thin;flex:1;min-height:0}
+html[data-web-desktop=true] #statsPage .profileIdentity{width:100%;max-width:none;display:grid;grid-template-columns:88px minmax(0,1fr) minmax(240px,1fr);grid-template-areas:'avatar name metrics';align-items:center;gap:20px;margin:0 0 20px;padding:20px;background:var(--panel);border:1px solid var(--desktop-border);border-radius:14px}
+html[data-web-desktop=true] #statsPage .profileHeroTop{display:contents}
+html[data-web-desktop=true] #statsPage .profileAvatar{grid-area:avatar;width:88px;height:88px}
+html[data-web-desktop=true] #statsPage .profileIdentityText{grid-area:name;min-width:0}
+html[data-web-desktop=true] #statsPage .profileIdentityText strong{font-size:clamp(22px,2vw,30px);overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage #profileMetrics{grid-area:metrics;gap:10px}
+html[data-web-desktop=true] #statsPage #profileMetrics>div{padding:14px 8px;min-height:76px;background:var(--bg);border-radius:10px}
+html[data-web-desktop=true] #statsPage #profileMetrics strong{font-size:27px}
+html[data-web-desktop=true] #statsPage #profileMetrics small{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage .profileTabs{width:100%;max-width:none;display:flex;justify-content:flex-start;gap:6px;border:0;background:var(--bg);padding:5px 0;border-bottom:1px solid var(--desktop-border);border-radius:0;box-shadow:none}
+html[data-web-desktop=true] #statsPage .profileTabs::before{display:none}
+html[data-web-desktop=true] #statsPage .profileTabs>button{flex:0 0 144px;min-height:40px;border-radius:7px}
+html[data-web-desktop=true] #statsPage .profileTabs>button[aria-selected=true]{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--gold2)!important}
+html[data-web-desktop=true] #profileOverview:not([hidden]){display:flex;flex-direction:column;gap:16px}
+html[data-web-desktop=true] #statsPage .profileActivity,html[data-web-desktop=true] #statsPage .profileAchievements{padding:20px;border-radius:12px}
+html[data-web-desktop=true] #statsPage .profileActivity h3,html[data-web-desktop=true] #statsPage .profileAchievements h3{font-size:18px}
+html[data-web-desktop=true] #statsPage #profileActivityGrid{gap:4px;margin-left:auto;margin-right:auto}
+html[data-web-desktop=true] #statsPage .activityWeek{grid-template-rows:22px repeat(7,13px);width:13px;flex-basis:13px;gap:4px}
+html[data-web-desktop=true] #statsPage .activityCell{width:13px;height:13px}
+html[data-web-desktop=true] #statsPage .activityMonth{font-size:11px}
+html[data-web-desktop=true] #statsPage .activityFoot{font-size:13px;padding-top:12px}
+html[data-web-desktop=true] #statsPage .achievementPreview{max-width:480px;gap:22px;justify-items:center}
+html[data-web-desktop=true] #statsPage .achievementPreview svg{width:65px;height:72px}
+html[data-web-desktop=true] #statsPage #statsGamePanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+html[data-web-desktop=true] #statsPage #statsGamePanel>*{grid-column:1/-1;min-width:0}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard{padding:20px;min-width:0}
+html[data-web-desktop=true] #statsPage #profileRatingGraph{height:auto;max-height:310px;width:100%}
+html[data-web-desktop=true] #statsPage #profileVariants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow{border:1px solid var(--desktop-border);border-radius:8px;padding:10px;min-width:0}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow strong{overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage #statsAi,html[data-web-desktop=true] #statsPage #statsLocal{grid-template-columns:repeat(5,minmax(0,1fr))}
+html[data-web-desktop=true] #statsPage #statsLocal{grid-template-columns:repeat(4,minmax(0,1fr))}
+html[data-web-desktop=true] #statsPage #statsAi>div:last-child{grid-column:auto}
+html[data-web-desktop=true] #statsPage #profileRecentModes{width:min(320px,100%)}
+html[data-web-desktop=true] #statsPage :is(#statsRecent,#profileFullHistoryList){padding-inline:18px}
+html[data-web-desktop=true] #statsPage .recentGame{min-height:66px;gap:14px}
+html[data-web-desktop=true] #statsPage .recentGame strong{font-size:15px}
+html[data-web-desktop=true] #statsPage .recentGame small{font-size:13px}
+html[data-web-desktop=true] #statsPage :is(#statsRecentMore,#profileFullHistoryMore){width:auto;justify-self:start;align-self:flex-start;min-width:150px}
+html[data-web-desktop=true] #statsFiltersModal>.sheet{width:min(100%,470px)}
+html[data-web-desktop=true] #statsFiltersModal .settingsLine select:not([hidden]){display:block;width:52%;height:36px}
+html[data-web-desktop=true] #settingsMain>#guestSignInCard:not([hidden]){display:grid!important;margin:0 0 20px;max-width:580px}
+@media(min-width:1400px){html[data-web-desktop=true] #statsPage #profileOverview:not([hidden]){display:grid;grid-template-columns:minmax(0,2.4fr) minmax(240px,1fr);align-items:start}html[data-web-desktop=true] #statsPage #profileOverview>.profileActivity,html[data-web-desktop=true] #statsPage #profileOverview>.profileAchievements{grid-column:auto}html[data-web-desktop=true] #statsPage .achievementPreview{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html[data-web-desktop=true] #statsPage .achievementPreview svg{width:48px;height:55px}}
+@media(min-width:1000px) and (max-width:1200px){html[data-web-desktop=true] #statsPage .profileIdentity{grid-template-columns:72px 1fr;grid-template-areas:'avatar name' 'metrics metrics';gap:14px;padding:16px}html[data-web-desktop=true] #statsPage .profileAvatar{width:72px;height:72px}html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr))}}

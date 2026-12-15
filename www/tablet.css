@@ -121,3 +121,7 @@
  #variants.galleryGrid { grid-template-columns:repeat(5,minmax(0,1fr)); }
  #variants:not(.galleryGrid) .slide { flex-basis:calc((100% - 32px)/3); }
 }
+
+@media(min-width:900px) and (min-height:560px){#profileOverview:not([hidden]){display:grid;grid-template-columns:1fr 1fr}#profileOverview>#profileMetrics,#profileOverview>.profileActivity{grid-column:1/-1}#profileOverview>.profileAchievements{grid-column:1/-1}#statsPage>.profileIdentity{max-width:1040px}}
+
+@media(min-width:900px) and (min-height:560px){#statsPage .statsScroll{width:min(100%,900px)}#statsPage .profileIdentity{max-width:620px;margin-inline:auto}#statsPage .profileHeroTop{gap:30px}#statsPage #statsGamePanel .statGrid{grid-template-columns:repeat(4,minmax(0,1fr))}#statsPage #statsAi>div:last-child{grid-column:auto}}

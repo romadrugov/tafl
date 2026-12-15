@@ -15,6 +15,8 @@ public class TaflBilling extends Plugin {
  private static final String PUBLIC_KEY="__TAFL_PLAY_PUBLIC_KEY__";
  // Disabled in committed configuration until server and device QA pass.
  private static final boolean SERVER_MODE=__TAFL_SERVER_BILLING_ENABLED__;
+ private static final boolean QA_TEST_BUILD=__TAFL_QA_PREMIUM_ENABLED__;
+ private static final String QA_PREFS="tafl_premium_qa";
  private static final String OFFLINE_PUBLIC_KEY="__TAFL_OFFLINE_PUBLIC_KEY__";
  private static final String GRANT_PREFS="tafl_billing_offline_v1";
  private static volatile boolean serverOwned=false;
@@ -88,7 +90,19 @@ public class TaflBilling extends Plugin {
  private static boolean localOwns(Context context){
   try{SharedPreferences p=prefs(context);Purchase receipt=new Purchase(p.getString("receipt",""),p.getString("signature",""));return verified(context,receipt)&&bindingOf(receipt).isEmpty();}catch(Exception e){return false;}
  }
- public static boolean owns(Context context){return localOwns(context)||(SERVER_MODE&&serverOwned&&System.currentTimeMillis()<serverOwnedWallUntil&&android.os.SystemClock.elapsedRealtime()<serverOwnedElapsedUntil);}
+ private static boolean realOwns(Context context){return localOwns(context)||(SERVER_MODE&&serverOwned&&System.currentTimeMillis()<serverOwnedWallUntil&&android.os.SystemClock.elapsedRealtime()<serverOwnedElapsedUntil);}
+ // Temporary closed-testing feature. The build flag, not the installation source,
+ // controls access; it must be disabled before public distribution.
+ // This override never writes a purchase receipt or a server entitlement.
+ private static boolean qaAllowed(Context context){return QA_TEST_BUILD;}
+ private static SharedPreferences qaPrefs(Context context){return context.getSharedPreferences(QA_PREFS,Context.MODE_PRIVATE);}
+ private static boolean qaOwned(Context context){return qaAllowed(context)&&qaPrefs(context).getBoolean("enabled",false);}
+ public static boolean owns(Context context){return realOwns(context)||qaOwned(context);}
+ @PluginMethod public void toggleTestPremium(PluginCall call){getActivity().runOnUiThread(()->{
+  if(!qaAllowed(getActivity())||busy){call.reject("Test premium unavailable");return;}
+  qaPrefs(getActivity()).edit().putBoolean("enabled",!qaOwned(getActivity())).apply();
+  publish();call.resolve(state());
+ });}
  private boolean acceptPurchase(Purchase p){
   if(!verified(getActivity(),p))return false;
   String binding=bindingOf(p);
@@ -169,7 +183,7 @@ public class TaflBilling extends Plugin {
  private void remember(Purchase p){prefs(getActivity()).edit().putString("receipt",p.getOriginalJson()).putString("signature",p.getSignature()).apply();}
  private void clear(){prefs(getActivity()).edit().clear().apply();}
  private JSObject state(){
-  JSObject s=new JSObject();s.put("owned",owns(getActivity()));s.put("available",configured()&&details!=null&&offer!=null&&(!SERVER_MODE||serverReady));s.put("price",offer==null?"":offer.getFormattedPrice());s.put("busy",busy);s.put("status",status);s.put("serverMode",SERVER_MODE);s.put("serverAuthRequired",SERVER_MODE&&serverAuthRequired);return s;
+  JSObject s=new JSObject();s.put("owned",owns(getActivity()));s.put("qaAllowed",qaAllowed(getActivity()));s.put("qaEnabled",qaOwned(getActivity()));s.put("realOwned",realOwns(getActivity()));s.put("available",configured()&&details!=null&&offer!=null&&(!SERVER_MODE||serverReady));s.put("price",offer==null?"":offer.getFormattedPrice());s.put("busy",busy);s.put("status",status);s.put("serverMode",SERVER_MODE);s.put("serverAuthRequired",SERVER_MODE&&serverAuthRequired);return s;
  }
  private void publish(){if(!destroyed)notifyListeners("billingState",state());}
  private void finish(String value){status=value;refreshing=false;connecting=false;JSObject s=state();for(PluginCall c:waiting)c.resolve(s);waiting.clear();publish();}

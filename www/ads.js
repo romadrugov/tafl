@@ -3,6 +3,7 @@ let adsSlot=null,adsFrame=0,adsMeasureKey='',adsHeight=0,adsBusy=false,adsPendin
 function adsBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflAds:window.TAFL_WEB?.enabled?window.TAFL_WEB_ADS?.bridge()||null:null}
 function adsVisible(el){return !!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}
 function adsHome(){
+ if(document.documentElement.dataset.startup)return false;
  const nav=$('bottomNav');if(document.hidden||!adsVisible(nav))return false;
  if([...document.querySelectorAll('.modal,#ruleModal,[role="dialog"][aria-modal="true"]')].some(adsVisible))return false;
  if(adsVisible($('puzzlePage')))return adsVisible($('puzzleHubView'))&&!adsVisible($('puzzleMatchHeader'));
@@ -139,6 +140,7 @@ function adsInitConsent(bridge){
 }
 
 const billingWords={"Remove ads":{"ru":"Убрать рекламу","es":"Quitar anuncios"},"Ads removed":{"ru":"Реклама отключена","es":"Sin anuncios"},"Restore purchases":{"ru":"Восстановить покупки","es":"Restaurar compras"},"One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.":{"ru":"Разовая покупка. Без баннеров и видеорекламы, бесплатная отмена хода и одна рейтинговая подсказка за задачу.","es":"Compra única. Sin banners ni videos, deshacer gratis y una pista con puntuación por problema."},"Purchase unavailable":{"ru":"Покупка недоступна","es":"Compra no disponible"},"Payment pending":{"ru":"Ожидается оплата","es":"Pago pendiente"},"No purchase found":{"ru":"Покупка не найдена","es":"No se encontró ninguna compra"},"Purchase restored":{"ru":"Покупка восстановлена","es":"Compra restaurada"}};
+let billingTestAllowed=false;
 let billingOwned=false,billingPrice='',billingReady=false,billingPending=false,billingMessage='';
 let billingServerMode=false,billingServerSessionSent=null,billingRecovery=null,billingLastAuthAttempt=0,billingInitialized=false;
 async function billingRecover(force=false){
@@ -174,7 +176,7 @@ function billingSessionChanged(){
 function billingWord(k){return billingWords[k]?.[lang]||previewText(k)}
 function billingBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflBilling:null}
 function billingRender(){const b=$('settingsRemoveAds');if(!b)return;b.hidden=!billingBridge();b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=billingOwned?'✓':billingPrice}
-function billingAccept(state){if(!state)return;billingServerMode=state.serverMode===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();billingSessionChanged();if(state.serverAuthRequired===true)billingRecover(true);if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
+function billingAccept(state){if(!state)return;billingTestAllowed=state.qaAllowed===true;billingServerMode=state.serverMode===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();billingSessionChanged();if(state.serverAuthRequired===true)billingRecover(true);if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
 function billingDialog(){
  const bridge=billingBridge();if(!bridge||billingPending)return;const buttons=[];
  if(!billingOwned&&billingReady&&billingPrice)buttons.push([billingWord('Remove ads')+' · '+billingPrice,'primary',async()=>{billingPending=true;billingRender();closeAction();try{billingAccept(await bridge.buy())}catch{billingPending=false;billingMessage='error';billingRender()}}]);
@@ -184,3 +186,28 @@ function billingDialog(){
  showAction(billingWord(billingOwned?'Ads removed':'Remove ads'),desc,buttons);$('actionModal').classList.add('billingDialog');$('closeAction').hidden=true;
 }
 function billingInit(){const bridge=billingBridge();if(!bridge||billingInitialized)return;billingInitialized=true;window.addEventListener('online',()=>billingRecover());document.addEventListener('visibilitychange',()=>{if(!document.hidden)billingRecover()});const b=$('settingsRemoveAds');if(b)b.onclick=()=>{billingDialog();billingRecover();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}
+
+/* Deliberately hidden test gesture; the native billing plugin enforces eligibility. */
+function billingBindTestPremium(version){
+ if(!billingBridge()?.toggleTestPremium)return;
+ version.dataset.qaPremium='true';version.setAttribute('aria-live','polite');
+ let timer=null,feedback=null,start=null,inFlight=false;const original=version.textContent;
+ const cancel=()=>{if(timer!==null)clearTimeout(timer);timer=null;start=null};
+ version.addEventListener('pointerdown',ev=>{
+  if(!billingTestAllowed||inFlight||ev.button!==0||ev.isPrimary===false)return;
+  cancel();start={x:ev.clientX,y:ev.clientY,id:ev.pointerId};
+  timer=setTimeout(async()=>{
+   timer=null;start=null;if(!version.isConnected||!billingTestAllowed||inFlight)return;inFlight=true;
+   try{
+    const state=await billingBridge().toggleTestPremium();billingAccept(state);
+    const on=state.qaEnabled===true,real=state.realOwned===true;
+    const messages={en:['Test premium enabled','Test premium disabled','Test premium disabled · purchase active'],ru:['Тестовый премиум включён','Тестовый премиум выключен','Тестовый премиум выключен · покупка активна'],es:['Premium de prueba activado','Premium de prueba desactivado','Premium de prueba desactivado · compra activa']};
+    version.textContent=(messages[lang]||messages.en)[on?0:real?2:1];
+    clearTimeout(feedback);feedback=setTimeout(()=>{version.textContent=original},2000)
+   }catch{}finally{inFlight=false}
+  },800);
+ });
+ version.addEventListener('pointermove',ev=>{if(start&&ev.pointerId===start.id&&Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>10)cancel()});
+ for(const event of ['pointerup','pointercancel','pointerleave','lostpointercapture'])version.addEventListener(event,cancel);
+ version.addEventListener('contextmenu',ev=>{if(billingTestAllowed)ev.preventDefault()});
+}
