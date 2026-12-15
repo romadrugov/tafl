@@ -43,6 +43,7 @@ function accountRenderAvatar(){avatarRender()}
 function accountApplyName(u,serverName){if(!localProfile||!accountLinked(u)||!accountDefaultName(localProfile.name))return false;const name=!accountDefaultName(serverName)?cleanName(serverName):accountGoogleName(u);if(!name)return false;const next={...localProfile,name};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next));localProfile=next;return true}catch{return false}}
 async function accountSyncIdentity(session,user){if(!accountLinked(user))return;try{const p=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{}},session.access_token);if(p?.code)onlinePlayer=p;if(accountApplyName(user,p?.name)){onlinePlayer=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{name:onlineName()}},session.access_token);if(!$('statsPage').hidden||!$('profileSettings').hidden)renderProfile()}}catch{if(accountApplyName(user)&&(!$('statsPage').hidden||!$('profileSettings').hidden))renderProfile()}accountRenderAvatar();onlineRenderProfileId()}
 function accountRender(){
+ if(typeof startupSync==='function')startupSync();
  if(typeof billingSessionChanged==='function')billingSessionChanged();
  accountRenderAvatar();const root=$('profileAccount');if(!root)return;root.replaceChildren();
  const pending=accountPending(),linked=accountLinked(),known=accountUser||!(onlineSession||onlineStored());

@@ -866,5 +866,25 @@ const np=await browser.newPage();let registrations=[];await np.route('https://nz
  await tab.screenshot({path:'previews/tablet-puzzle-play.png'});assert.deepEqual(failures,[]);await tab.close();
  console.log('Tablet landscape gallery, setup, rules, solo game, rotation, profile, settings, editor, tutorial and puzzle geometry OK');
 }
-assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')}finally{if(browser)await browser.close();server.close()}
+assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup and game smoke test OK')// Native-only onboarding; use real UI and mock native bridge, never real Google or production writes.
+{
+ const context=await browser.newContext({locale:'en-US',viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ await context.addInitScript(()=>{
+  window.startupMock={opens:[],handlers:{}};
+  window.Capacitor={isNativePlatform:()=>true,Plugins:{App:{getInfo:async()=>({id:'com.taflclub.test'}),getLaunchUrl:async()=>({}),addListener:async(k,fn)=>{startupMock.handlers[k]=fn;return {remove:async()=>{}}}},TaflAuthBrowser:{open:async(d)=>{startupMock.opens.push(d.url)}},SystemBars:{setStyle:async()=>{}}}};
+ });
+ const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.route('https://**/*',r=>r.abort());
+ await p.goto(localeOrigin);await p.locator('#startupGoogle').waitFor();assert.equal(await p.locator('#startupBrand').textContent(),'Tafl Club');assert.equal(await p.locator('#startupGuest').textContent(),'Continue without an account');assert(await p.locator('main').evaluate(el=>el.inert));assert.equal(await p.evaluate(()=>startupServicesStarted),false);
+ await p.screenshot({path:'previews/startup-welcome.png'});
+ await p.locator('#startupGoogle').click();await p.locator('#startupCancel').waitFor();assert.equal(await p.evaluate(()=>startupMock.opens.length),1);assert(await p.evaluate(()=>!!accountPending()));
+ await p.evaluate(()=>accountCallback('com.taflclub.test://auth-callback?error=access_denied'));await p.waitForFunction(()=>!accountBusy&&!accountPending());assert(await p.locator('#startupGoogle').isEnabled());assert(await p.locator('#startupStatus').isVisible());
+ await p.locator('#startupGoogle').click();await p.locator('#startupCancel').waitFor();await p.reload();await p.locator('#startupCancel').waitFor();await p.locator('#startupCancel').click();assert(await p.locator('#startupGoogle').isEnabled());
+ await p.locator('#startupGuest').click();await p.locator('#startupScreen').waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>localStorage.getItem(STARTUP_KEY)),'done');assert.equal(await p.evaluate(()=>startupServicesStarted),true);assert.equal(await p.locator('main').evaluate(el=>el.inert),false);
+ const profile=await p.evaluate(()=>localStorage.getItem(PROFILE_KEY));await p.reload();await p.locator('#startupScreen').waitFor({state:'hidden'});await p.locator('.slide').first().waitFor();assert.equal(await p.evaluate(()=>localStorage.getItem(PROFILE_KEY)),profile);
+ // Simulate upgrading from a previous version: a stored profile without onboarding state must not be interrupted.
+ await p.evaluate(()=>localStorage.removeItem(STARTUP_KEY));await p.reload();await p.locator('.slide').first().waitFor();assert(await p.locator('#startupScreen').isHidden());assert.equal(await p.evaluate(()=>localStorage.getItem(STARTUP_KEY)),'done');assert.deepEqual(errors,[]);
+ await context.close();
+ console.log('Native startup: first run, Google launch/cancel, callback failure, process death, guest, upgrade and reload passed');
+}
+}finally{if(browser)await browser.close();server.close()}
 

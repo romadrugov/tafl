@@ -17,7 +17,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 149').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.11"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 150').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.12"'));
 // Phase 0.21.7: compile only the test ad implementation. Production requests are not possible.
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
 if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
@@ -54,6 +54,14 @@ const symbol=crown.map(path).join('\n');
 // No background or baked-in mask in foreground or monochrome layers.
 write('drawable/tafl_crown_foreground.xml',vector(group(.70,symbol)));
 write('drawable/tafl_crown_background.xml',vector(path(art[0])));
+// Native AndroidX launch screen uses the same crown and dark background as the WebView.
+const launchTile={d:'M24 0H84Q108 0 108 24V84Q108 108 84 108H24Q0 108 0 84V24Q0 0 24 0Z',fill:bg};
+write('drawable/tafl_launch_crown.xml',vector(group(.62,path(launchTile)+'\\n'+symbol)));
+edit(res+'/values/styles.xml',s=>{
+ const launch=/<style\\s+name="AppTheme\\.NoActionBarLaunch"[^>]*>[\\s\\S]*?<\\/style>/;
+ if(!launch.test(s))throw Error('Missing Android launch theme');
+ return s.replace(launch,'<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\\n        <item name="windowSplashScreenBackground">#1f1d19</item>\\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tafl_launch_crown</item>\\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\\n        <item name="android:windowBackground">#1f1d19</item>\\n    </style>');
+});
 const mono={...crown.at(-1),stroke:'#ffffff'};
 write('drawable/tafl_crown_monochrome.xml',vector(group(.70,path(mono))));
 // Android 24/25 fallback: vectors are supported at our minSdk, including
