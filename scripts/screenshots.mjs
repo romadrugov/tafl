@@ -783,7 +783,7 @@ console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, pers
   await ds.locator('#statsBtn').click();await ds.locator('#profileStatsTab').click();
   const metrics=await ds.locator('#statsAi>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.equal(metrics.radius,'16px');assert.equal(metrics.padding,'12px');assert.equal(metrics.font,'26px');
   await capture(ds,{path:'previews/design-statistics-'+theme+'.png'});await ds.locator('#statsBack').click();
-  await ds.locator('#puzzleOpen').click();const p=await ds.locator('.puzzleHomeMetrics>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.deepEqual(p,metrics);await capture(ds,{path:'previews/design-puzzles-'+theme+'.png'});await ds.locator('#navGames').click();
+  await ds.locator('#puzzleOpen').click();assert(await ds.locator('.simplePuzzleSummary').isVisible());assert.equal(await ds.locator('.simplePuzzleSummary #proceduralCount').count(),1);assert.equal(await ds.locator('#puzzleRatingGraph').count(),0);await capture(ds,{path:'previews/design-puzzles-'+theme+'.png'});await ds.locator('#navGames').click();
  }
  // Retired games remain in storage for compatibility, but are no longer exposed in the UI.
  await ds.evaluate(()=>{menu();for(const d of savedGames())deleteSaved(d.gameId);refreshSave()});
@@ -896,7 +896,7 @@ assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup an
  await p.evaluate(()=>accountCallback('com.taflclub.test://auth-callback?code=mock-startup-code'));
  await p.locator('#startupScreen').waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>accountLinked()&&onlineStored()?.access_token==='startup-token'&&localStorage.getItem(STARTUP_KEY)==='done'),true);assert.deepEqual(errors,[]);
  // A failed logout must keep the current session; successful logout returns to welcome.
- await p.evaluate(()=>openSettings());
+ await p.evaluate(()=>openSettings('profile'));
  await p.evaluate(()=>accountLogout());assert.equal(await p.evaluate(()=>accountLinked()&&!!onlineStored()),true);assert(await p.locator('#startupScreen').isHidden());
  failLogout=false;await p.locator('#profileAccount').getByRole('button',{name:'Sign out',exact:true}).click();await p.locator('#actionButtons').getByRole('button',{name:'Sign out',exact:true}).click();
  await p.locator('#startupGoogle').waitFor();assert.equal(await p.evaluate(()=>!accountLinked()&&!onlineStored()&&localStorage.getItem(STARTUP_KEY)==='pending'),true);assert(await p.locator('main').evaluate(el=>el.inert));
