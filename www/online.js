@@ -87,6 +87,7 @@ async function onlineRefresh(show=true){
 }
 function onlineShow(view){onlineView=view;onlineError='';onlineNotice='';renderOnline();syncBottomNav();onlineSchedule();pushPresence();if(view==='hub'&&!onlineBusy)onlineRefresh(false)}
 function openOnline(initialView='hub'){
+ initialView=['history','archiveGame'].includes(initialView)?initialView:'hub';
  if(!$('game').hidden||stage!=='gallery')return;
  if(!$('puzzlePage').hidden)closePuzzles();
  $('menu').hidden=true;$('onlinePage').hidden=false;$('brandHeader').hidden=initialView!=='hub';onlineShow(initialView);if(initialView==='hub')onlineRefresh();animatePanel($('onlinePage'));
