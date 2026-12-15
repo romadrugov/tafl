@@ -3,8 +3,8 @@ import vm from 'node:vm';import assert from 'node:assert/strict';
 const read=p=>readFileSync(p,'utf8'),src=read('www/index.html').match(/<script>([\s\S]*?)<\/script>/)[1],ctx=vm.createContext({console});
 vm.runInContext(src.slice(0,src.indexOf('const $='))+'\n'+['procedural','puzzle-expansion','puzzle-core','expanded-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\nthis.api={Engine,puzzleEngine,puzzleState,expansionSearch,expandedGoal,expansionLayouts,FAMILY_MODES,familySizes,familyEngine,proceduralKey,puzzleCategory,reserve:EXPANDED_RESERVE};',ctx);
 const a=ctx.api,keys=new Set(),ids=new Set(),motifs=new Set(),counts={};
-assert(a.reserve.length>=360,'Expanded reserve must contain at least 360 puzzles');
-if(process.env.TAFL_REQUIRE_BALANCED_RESERVE==='1'||a.reserve.length>=600){
+assert.equal(a.reserve.length,600,'Balanced reserve must contain exactly 600 puzzles');
+{
  const quotas={2:360,3:180,4:42,5:18};assert.equal(a.reserve.length,600);
  for(const [depth,count] of Object.entries(quotas))assert.equal(a.reserve.filter(p=>p.depth===Number(depth)).length,count,'Reserve quota at depth '+depth);
 }

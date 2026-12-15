@@ -24,3 +24,6 @@ Hide the desktop profile settings shortcut (sidebar access remains), use mouse-d
 
 ### Daily puzzle web preview (0.22.3)
 Shared daily UTC schedule of 346 verified reserve positions; actual board preview, separate adaptive training, daily completion synced in existing puzzle-progress records and counted in streak/activity. Daily play does not change adaptive rating or active training checkpoint. Desktop navigation opens the mode chooser, not an automatic training match. Web-only preview; no Android build or production deployment.
+
+### Weekly difficulty validation
+The 84 unique scheduled positions use the existing puzzleDifficulty engine heuristic, evaluated on the actual verified positions. Scores strictly increase Monday through Sunday, with five five-move Sundays and seven four-move Sundays. Scores are estimates, not human-calibrated ratings. No changes to historical daily IDs or training rating.
