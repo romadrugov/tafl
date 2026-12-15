@@ -28,7 +28,7 @@ function startupServices(){
 }
 function startupFinish(){
  clearTimeout(startupPendingTimer);startupActive=false;try{localStorage.setItem(STARTUP_KEY,'done')}catch{}
- $('startupActions').hidden=true;delete document.documentElement.dataset.startup;
+ $('startupActions').hidden=true;delete document.documentElement.dataset.startup;applyAppearance();
  for(const node of document.body.children)if(node.dataset?.startupInert==='1'){node.inert=false;delete node.dataset.startupInert}
  startupServices()
 }
@@ -49,7 +49,7 @@ function startupBack(){
 }
 function startupStart(){
  startupReady=true;
- if(!startupActive){delete document.documentElement.dataset.startup;startupServices();return}
+ if(!startupActive){if(document.documentElement.dataset.startup){delete document.documentElement.dataset.startup;applyAppearance()}startupServices();return}
  for(const node of document.body.children)if(node.id!=='startupScreen'&&!['SCRIPT','STYLE','LINK'].includes(node.tagName)&&!node.inert){node.inert=true;node.dataset.startupInert='1'}
  $('startupGoogle').onclick=()=>{if(!accountBusy&&!accountPending())accountBegin('login')};
  $('startupGuest').onclick=()=>{if(accountBusy)return;accountClearPending();accountMessage='';startupFinish()};

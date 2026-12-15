@@ -883,8 +883,19 @@ assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup an
  const profile=await p.evaluate(()=>localStorage.getItem(PROFILE_KEY));await p.reload();await p.locator('#startupScreen').waitFor({state:'hidden'});await p.locator('.slide').first().waitFor();assert.equal(await p.evaluate(()=>localStorage.getItem(PROFILE_KEY)),profile);
  // Simulate upgrading from a previous version: a stored profile without onboarding state must not be interrupted.
  await p.evaluate(()=>localStorage.removeItem(STARTUP_KEY));await p.reload();await p.locator('.slide').first().waitFor();assert(await p.locator('#startupScreen').isHidden());assert.equal(await p.evaluate(()=>localStorage.getItem(STARTUP_KEY)),'done');assert.deepEqual(errors,[]);
+ // A successful PKCE exchange must enter the game and preserve the restored identity.
+ await p.route('https://nzwzqodtaizvdvrafdul.supabase.co/**',async route=>{
+  const url=new URL(route.request().url()),user={id:'startup-test-user',is_anonymous:false,email:'startup@example.invalid',user_metadata:{full_name:'First player'},identities:[{provider:'google'}]};
+  if(url.pathname.endsWith('/token'))return route.fulfill({json:{access_token:'startup-token',refresh_token:'startup-refresh',expires_in:3600,user}});
+  if(url.pathname.endsWith('/user'))return route.fulfill({json:user});
+  if(url.pathname.endsWith('/tafl_account_action'))return route.fulfill({json:{entries:{},conflicts:[]}});
+  return route.fulfill({json:{code:'ABCDEF123456',public_id:123456,name:'First player',linked:true}});
+ });
+ await p.evaluate(()=>localStorage.clear());await p.reload();await p.locator('#startupGoogle').waitFor();await p.locator('#startupGoogle').click();await p.locator('#startupCancel').waitFor();
+ await p.evaluate(()=>accountCallback('com.taflclub.test://auth-callback?code=mock-startup-code'));
+ await p.locator('#startupScreen').waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>accountLinked()&&onlineStored()?.access_token==='startup-token'&&localStorage.getItem(STARTUP_KEY)==='done'),true);assert.deepEqual(errors,[]);
  await context.close();
- console.log('Native startup: first run, Google launch/cancel, callback failure, process death, guest, upgrade and reload passed');
+ console.log('Native startup: first run, Google launch/cancel/success, callback failure, process death, guest, upgrade and reload passed');
 }
 }finally{if(browser)await browser.close();server.close()}
 
