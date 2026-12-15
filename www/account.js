@@ -80,7 +80,7 @@ async function accountGet(path,token){
 async function accountReadUser(session){const u=await accountGet('/user',session.access_token);if(!u?.id)throw Error('AUTH_REQUIRED');return u}
 function accountSession(data){if(!data?.access_token||!data?.refresh_token||!data.user?.id)throw Error('AUTH_REQUIRED');return {access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)}}
 function accountError(e){const c=String(e?.message||e);if(/MERGE_|GUEST_REQUIRED|ACCOUNT_MERGED/.test(c))return 'mergeFailed';return /identity_already_exists|email_exists|identity_already_linked|user_already_exists/.test(c)?'conflict':/provider_disabled|manual_linking_disabled|unsupported_provider/.test(c)?'disabled':c==='native'?'native':c==='expired'?'expired':'failed'}
-function accountDefaultName(v){return !v||['player','игрок','jugador'].includes(String(v).trim().toLowerCase())}
+function accountDefaultName(v){return !v||/^Player #\d{6}$/i.test(String(v).trim())||['player','игрок','jugador'].includes(String(v).trim().toLowerCase())}
 function accountGoogleData(u=accountUser){if(!accountLinked(u))return {};const meta=u.user_metadata||{},identity=u.identities.find(i=>i.provider==='google')?.identity_data||{};return {...meta,...identity}}
 function accountGoogleName(u=accountUser){const d=accountGoogleData(u);return cleanName(d.full_name||d.name||d.given_name||'')}
 function accountAvatarUrl(u=accountUser){const d=accountGoogleData(u);try{const x=new URL(d.avatar_url||d.picture||'');if(x.protocol==='https:'&&(x.hostname==='googleusercontent.com'||x.hostname.endsWith('.googleusercontent.com')))return x.href}catch{}return ''}
@@ -90,7 +90,7 @@ async function accountSyncIdentity(session,user){if(!accountLinked(user))return;
 function accountRender(){
  if(typeof startupSync==='function')startupSync();
  if(typeof billingSessionChanged==='function')billingSessionChanged();
- accountGuestDataRender();accountRenderAvatar();const root=$('profileAccount');if(!root)return;root.replaceChildren();
+ accountGuestDataRender();accountRenderAvatar();if(typeof profileSettingsAccess==='function')profileSettingsAccess();const root=$('profileAccount');if(!root)return;root.replaceChildren();
  const pending=accountPending(),linked=accountLinked(),known=accountUser||!(onlineSession||onlineStored());
  root.append(onlineEl('strong',aw(linked?'linked':known?'guest':'unknown'),'accountStatus'));
  if(linked&&accountUser.email)root.append(onlineEl('small',accountUser.email,'accountEmail'));

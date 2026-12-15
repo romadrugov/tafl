@@ -24,7 +24,7 @@ let onlineEngine=null,onlineState=null,onlineSelection=-1,onlineDraft=[],onlineG
 let onlineClockTimer=null,onlineClockRefreshAt=0,onlineRooms=[];
 let onlineInvites=[],onlineArchive=[],onlineArchiveMore=false,onlineArchiveRoom=null,onlineReplay=[],onlineReplayPly=0,onlineArchiveEngine=null;
 function onlineVisible(){return !$('onlinePage').hidden}
-function onlineName(){return cleanName(localProfile?.name)||ow('player')}
+function onlineName(){return accountLinked()?(cleanName(localProfile?.name)||accountGoogleName()||ow('player')):profileDisplayName()}
 function onlineNormalizeCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)}
 function onlineStored(){try{return JSON.parse(localStorage.getItem(ONLINE_SESSION)||'null')}catch{return null}}
 function onlineSave(s){onlineSession=s;try{localStorage.setItem(ONLINE_SESSION,JSON.stringify(s))}catch{}if(typeof pushSessionChanged==='function')pushSessionChanged();if(typeof billingSessionChanged==='function')billingSessionChanged();return s}

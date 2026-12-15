@@ -27,7 +27,7 @@ function profileSummary(rows){
  return {games:rows.length,ai:ai.length,winRate:ai.length?Math.round(wins/ai.length*100):null,byVariant:Object.fromEntries(builtinModes.map(k=>[k,rows.filter(r=>r.mode===k).length]))};
 }
 function syncProfileLabels(){
- renderRatingBadge();$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=t('statistics');$('profileSettingsNameLabel').textContent=pt('name');$('profileAvatarEdit').setAttribute('aria-label',cw('avatar'));$('profileAvatarEdit').title=cw('avatar');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileQuickEdit').setAttribute('aria-label',pt('edit'));$('profileQuickEdit').title=pt('edit');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
+ renderRatingBadge();$('statsBtn').title=pt('profile');$('statsTitle').textContent=pt('profile');$('profileOverviewTab').textContent=pt('overview');$('profileStatsTab').textContent=profileNew(0);$('profileSettingsNameLabel').textContent=pt('name');$('profileAvatarEdit').setAttribute('aria-label',cw('avatar'));$('profileAvatarEdit').title=cw('avatar');$('profileEdit').setAttribute('aria-label',pt('edit'));$('profileEdit').title=pt('edit');$('profileQuickEdit').setAttribute('aria-label',t('settings'));$('profileQuickEdit').title=t('settings');$('profileEditTitle').textContent=pt('edit');$('profileEditLabel').textContent=pt('name');$('profileEditClose').setAttribute('aria-label',t('close'));$('profileEditSave').textContent=t('saveName');
  if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
 function setProfileTab(tab){
@@ -40,16 +40,11 @@ function setProfileTab(tab){
  $('statsPage').querySelector('.statsScroll').scrollTop=0;
 }
 function renderProfile(){
- if(!localProfile)return;accountRender();const rows=readResults(),summary=profileSummary(rows),rating=ratingSummary(rows);
- $('profileName').textContent=localProfile.name||pt('player');$('profileSettingsName').textContent=localProfile.name||pt('player');accountRenderAvatar();$('profileRatingLabel').textContent=pt('rating');$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';
- const puzzles=puzzleHistory(proceduralStore.ledger),lastPuzzle=puzzles.at(-1),pd=$('profilePuzzleRatingDelta');
- $('profilePuzzleRatingLabel').textContent=prw('rating');$('profilePuzzleRatingValue').textContent=String(proceduralRating());pd.hidden=!lastPuzzle;pd.textContent=lastPuzzle?ratingSign(lastPuzzle.delta):'';pd.className=lastPuzzle?(lastPuzzle.delta>0?'statWin':lastPuzzle.delta<0?'statLoss':'statDraw'):'';
- syncProgressMode('profileRatingModes',profileRatingKind);
- const isPuzzle=profileRatingKind==='puzzles',metrics=$('profileMetrics');
- fillProgressMetrics(metrics,isPuzzle?puzzleMetricRows():[[pt('games'),summary.games],[pt('winRate'),summary.winRate===null?'—':summary.winRate+'%'],[rat('ratedGames'),rating.count],[rat('peak'),rating.peak]]);
- $('profileVariantsTitle').hidden=isPuzzle;$('profileVariants').hidden=isPuzzle;$('profileHistoryFilter').hidden=isPuzzle;
- if(isPuzzle){renderProfileChart({entries:puzzles,value:proceduralRating()},true);$('profileHistoryTitle').textContent=progressCopy('puzzleHistory');const visiblePuzzles=puzzles.filter(r=>currentGameMode(r.mode));renderPuzzleHistoryList($('profileRatingHistory'),visiblePuzzles,profilePuzzleLimit);if(!visiblePuzzles.length)$('profileRatingHistory').textContent=progressCopy('noPuzzles');$('profileHistoryMore').hidden=visiblePuzzles.length<=profilePuzzleLimit;$('profileHistoryMore').textContent=pp('more')}
- else renderProfileRatings(rows,rating);
+ if(!localProfile)return;accountRender();const rows=readResults(),rating=ratingSummary(rows);
+ $('profileName').textContent=profileDisplayName();$('profileSettingsName').textContent=profileDisplayName();accountRenderAvatar();
+ $('profileSince').textContent=profileNew(4)+' '+new Intl.DateTimeFormat(lang,{month:'long',year:'numeric'}).format(new Date(localProfile.createdAt));
+ fillProgressMetrics($('profileMetrics'),[[profileNew(12),rating.value],[profileNew(0),rows.length],[profileNew(13),profileSolvedCount()]]);
+ profileRenderActivity(rows);profileRenderAchievements();renderProfileGames();
 }
 function syncProgressMode(id,kind){
  const root=$(id);for(const b of root.children){b.textContent=b.dataset.kind==='games'?jw('games'):pz('title');b.setAttribute('aria-pressed',String(b.dataset.kind===kind))}syncSegment(root,root.querySelector('[aria-pressed=true]'));
@@ -68,6 +63,7 @@ function renderPuzzleStatistics(){
 }
 
 function openProfileEdit(){
+ if(!accountLinked())return;
  $('profileEditError').hidden=true;$('profileEditInput').value=localProfile.name;$('profileEditInput').placeholder=pt('player');$('profileEditModal').hidden=false;$('profileEditInput').focus();
 }
 function closeProfileEdit(){$('profileEditModal').hidden=true;$('profileEdit').focus({preventScroll:true})}
@@ -75,8 +71,8 @@ function closeProfile(){if(!$('profileEditModal').hidden)closeProfileEdit();$('s
 function initProfile(){
  localProfile=loadProfile();initProfileRatings();$('profileOverviewTab').onclick=()=>setProfileTab('overview');$('profileStatsTab').onclick=()=>setProfileTab('statistics');
  const profileKeys=['overview','statistics'],profileButtons=['profileOverviewTab','profileStatsTab'];for(const id of profileButtons)$(id).onkeydown=ev=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;ev.preventDefault();const i=ev.key==='Home'?0:ev.key==='End'?1:(profileKeys.indexOf(profileTab)+1)%2;setProfileTab(profileKeys[i]);$(profileButtons[i]).focus()};
- $('profileQuickEdit').onclick=()=>openSettings('profile',true);$('profileEdit').onclick=openProfileEdit;$('profileEditClose').onclick=closeProfileEdit;$('profileEditModal').onclick=ev=>{if(ev.target===$('profileEditModal'))closeProfileEdit()};
- $('profileEditForm').onsubmit=ev=>{ev.preventDefault();const next={...localProfile,name:$('profileEditInput').value.trim().slice(0,32)};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next))}catch{$('profileEditError').textContent=pt('saveError');$('profileEditError').hidden=false;return}localProfile=next;renderProfile();closeProfileEdit();cloudSchedule();if(onlineSession||onlineStored())onlineRpc('profile').then(p=>{onlinePlayer=p;onlineRenderProfileId()}).catch(()=>{})};
+ $('profileQuickEdit').onclick=()=>openSettings('main',true);$('profileEdit').onclick=openProfileEdit;$('profileEditClose').onclick=closeProfileEdit;$('profileEditModal').onclick=ev=>{if(ev.target===$('profileEditModal'))closeProfileEdit()};
+ $('profileEditForm').onsubmit=ev=>{ev.preventDefault();if(!accountLinked())return;const next={...localProfile,name:$('profileEditInput').value.trim().slice(0,32)};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(next))}catch{$('profileEditError').textContent=pt('saveError');$('profileEditError').hidden=false;return}localProfile=next;renderProfile();closeProfileEdit();cloudSchedule();if(onlineSession||onlineStored())onlineRpc('profile').then(p=>{onlinePlayer=p;onlineRenderProfileId()}).catch(()=>{})};
 }
 
 // Profile graphs and history derive from the same ledger as the rating.
@@ -114,10 +110,10 @@ function renderProfileRatings(rows,rating){
  renderProfileChart(rating);const summaries=ratingByVariant(rows),list=$('profileVariants');$('profileVariantsTitle').textContent=pp('variants');list.replaceChildren();
  for(const k of FAMILY_MODES){
   const s=summaries[k],row=document.createElement('button'),info=document.createElement('span'),name=document.createElement('strong'),games=document.createElement('small'),value=document.createElement('strong');
-  row.type='button';row.className='profileVariantRow';row.dataset.ratingVariant=k;name.textContent=variants[k].title;games.textContent=TAFL_PREVIEW_LOCALES.includes(lang)?previewCount(s.count,'game',lang):new Intl.NumberFormat(lang).format(s.count)+' '+(lang==='ru'?(s.count%10===1&&s.count%100!==11?'партия':s.count%10>=2&&s.count%10<=4&&!(s.count%100>=12&&s.count%100<=14)?'партии':'партий'):s.count===1?(lang==='es'?'partida':'game'):pp('played'));info.append(name,games);value.textContent=s.count?s.value:'—';row.append(info,value);row.onclick=()=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(rows,rating,summaries);$('profileHistoryTitle').scrollIntoView({block:'start',behavior:'auto'})};list.append(row);
+  row.type='button';row.className='profileVariantRow';row.dataset.ratingVariant=k;name.textContent=variants[k].title;games.textContent=TAFL_PREVIEW_LOCALES.includes(lang)?previewCount(s.count,'game',lang):new Intl.NumberFormat(lang).format(s.count)+' '+(lang==='ru'?(s.count%10===1&&s.count%100!==11?'партия':s.count%10>=2&&s.count%10<=4&&!(s.count%100>=12&&s.count%100<=14)?'партии':'партий'):s.count===1?(lang==='es'?'partida':'game'):pp('played'));info.append(name,games);value.textContent=s.count?s.value:'—';row.append(info,value);row.onclick=()=>{if(Array.from($('statsVariant').options).some(o=>o.value===k)){$('statsVariant').value=k;profileHistoryLimit=12;syncSettingPickers();renderStats();$('statsRecent').scrollIntoView({block:'start',behavior:'auto'})}};list.append(row);
  }
- renderProfileHistory(rows,rating,summaries);
 }
+
 function renderProfileHistory(rows,rating=ratingSummary(rows),summaries=ratingByVariant(rows)){
  const filter=FAMILY_MODES.includes(profileHistoryVariant)?profileHistoryVariant:'all',summary=filter==='all'?rating:summaries[filter]||rating,visibleEntries=summary.entries.filter(e=>currentGameMode(e.mode));
  $('profileHistoryTitle').textContent=pp('history');$('profileHistoryFilterValue').textContent=filter==='all'?pp('overall'):variants[filter].title;
@@ -131,10 +127,42 @@ function renderProfileHistory(rows,rating=ratingSummary(rows),summaries=ratingBy
  $('profileHistoryMore').hidden=visibleEntries.length<=profileHistoryLimit;$('profileHistoryMore').textContent=pp('more');
 }
 function initProfileRatings(){
- for(const b of $('profileRatingModes').children)b.onclick=()=>{if(profileRatingKind===b.dataset.kind)return;profileRatingKind=b.dataset.kind;profilePuzzleLimit=12;renderProfile();animatePanel($('profileMetrics'))};
+ $('statsRecentMore').onclick=()=>{profileHistoryLimit+=12;renderStats()};$('profileOnlineHistory').onclick=()=>{closeProfile();openOnline();onlineShow('history');onlineLoadArchive()};
  for(const b of $('profileStatsModes').children)b.onclick=()=>{if(profileStatsKind===b.dataset.kind)return;profileStatsKind=b.dataset.kind;statsPuzzleLimit=12;renderStats();animatePanel($(profileStatsKind==='puzzles'?'statsPuzzlePanel':'statsGamePanel'))};
  $('statsPuzzleMore').onclick=()=>{statsPuzzleLimit+=12;renderStats()};
- for(const b of $('profileChartRanges').children)b.onclick=()=>{profileChartRange=b.dataset.range;renderProfile()};
+ for(const b of $('profileChartRanges').children)b.onclick=()=>{profileChartRange=b.dataset.range;renderProfileGames()};
  $('profileHistoryFilter').onclick=()=>openChoicePicker(pp('history'),$('profileHistoryFilter'),[{value:'all',label:pp('overall')},...FAMILY_MODES.map(k=>({value:k,label:variants[k].title}))],profileHistoryVariant,k=>{profileHistoryVariant=k;profileHistoryLimit=12;renderProfileHistory(readResults())});
  $('profileHistoryMore').onclick=()=>{if(profileRatingKind==='puzzles'){profilePuzzleLimit+=12;renderProfile()}else{profileHistoryLimit+=12;renderProfileHistory(readResults())}};
 }
+
+const profileNewWords={
+ en:['Games','Activity','Achievements','Coming soon','Member since','Less','More','activities','Keep your progress','Sign in to save and sync your progress across devices.','Guest','Privacy & data','AI rating','Puzzles solved','First victory','King slayer','Unbroken'],
+ ru:['Партии','Активность','Достижения','Скоро','В клубе с','Меньше','Больше','действий','Сохрани прогресс','Войди, чтобы сохранить и синхронизировать прогресс между устройствами.','Гость','Конфиденциальность и данные','Рейтинг ИИ','Решено задач','Первая победа','Победа над королём','Без перерыва'],
+ es:['Partidas','Actividad','Logros','Próximamente','Miembro desde','Menos','Más','actividades','Guardá tu progreso','Iniciá sesión para guardar y sincronizar tu progreso entre dispositivos.','Invitado','Privacidad y datos','Puntuación IA','Problemas resueltos','Primera victoria','Vencedor del rey','Sin interrupciones'],
+ de:['Partien','Aktivität','Erfolge','Demnächst','Mitglied seit','Weniger','Mehr','Aktivitäten','Sichere deinen Fortschritt','Melde dich an, um deinen Fortschritt auf Geräten zu synchronisieren.','Gast','Datenschutz und Daten','KI-Wertung','Gelöste Aufgaben','Erster Sieg','Königsjäger','Ununterbrochen'],
+ fr:['Parties','Activité','Succès','Bientôt','Membre depuis','Moins','Plus','activités','Garde ta progression','Connecte-toi pour sauvegarder et synchroniser ta progression.','Invité','Confidentialité et données','Classement IA','Problèmes résolus','Première victoire','Chasseur de roi','Sans interruption'],
+ sv:['Partier','Aktivitet','Prestationer','Kommer snart','Medlem sedan','Mindre','Mer','aktiviteter','Spara dina framsteg','Logga in för att spara och synkronisera dina framsteg.','Gäst','Integritet och data','AI-betyg','Lösta pussel','Första segern','Kungajägare','Obruten'],
+ nb:['Partier','Aktivitet','Prestasjoner','Kommer snart','Medlem siden','Mindre','Mer','aktiviteter','Lagre fremgangen','Logg inn for å lagre og synkronisere fremgangen.','Gjest','Personvern og data','KI-rangering','Løste oppgaver','Første seier','Kongejeger','Ubrutt'],
+ da:['Partier','Aktivitet','Præstationer','Kommer snart','Medlem siden','Mindre','Mere','aktiviteter','Gem dine fremskridt','Log ind for at gemme og synkronisere dine fremskridt.','Gæst','Privatliv og data','AI-rating','Løste opgaver','Første sejr','Kongejæger','Ubrudt'],
+ pl:['Partie','Aktywność','Osiągnięcia','Wkrótce','Członek od','Mniej','Więcej','aktywności','Zachowaj postępy','Zaloguj się, aby zapisać i synchronizować postępy.','Gość','Prywatność i dane','Ranking AI','Rozwiązane zadania','Pierwsze zwycięstwo','Łowca króla','Nieprzerwanie'],
+ uk:['Партії','Активність','Досягнення','Незабаром','У клубі з','Менше','Більше','дій','Збережи прогрес','Увійди, щоб зберегти й синхронізувати прогрес між пристроями.','Гість','Конфіденційність і дані','Рейтинг ШІ','Розв’язані задачі','Перша перемога','Переможець короля','Без перерви']
+};
+const profileNew=i=>(profileNewWords[lang]||profileNewWords.en)[i];
+function profileGuestId(){const publicId=typeof onlinePublicId==='function'?onlinePublicId(onlinePlayer):'';if(publicId)return publicId;let hash=2166136261;for(const c of localProfile?.id||'')hash=Math.imul(hash^c.charCodeAt(0),16777619);return String((hash>>>0)%1000000).padStart(6,'0')}
+function profileDisplayName(){return accountLinked()?(localProfile?.name||accountGoogleName()||pt('player')):'Player #'+profileGuestId()}
+function profileSolvedCount(){return Object.values(proceduralStore.progress).filter(v=>v==='solved').length}
+function profileActivityCounts(rows,puzzles,onlineDays,today){const days=new Map();const add=d=>{if(Number.isInteger(d)&&d>=0&&d<=today)days.set(d,(days.get(d)||0)+1)};for(const r of rows)if(streakQualifies(r))add(streakResultDay(r));for(const r of puzzles)if(r?.outcome==='solved')add(r.day);for(const d of new Set(onlineDays))add(d);return days}
+function profileRenderActivity(rows){
+ const today=streakLocalDay(),puzzles=Object.values(proceduralStore.ledger),online=onlineStreakDays(),counts=profileActivityCounts(rows,puzzles,online,today),summary=streakSummary(rows,new Date(),puzzles,online);
+ $('profileActivityTitle').textContent=profileNew(1);$('profileActivityLess').textContent=profileNew(5);$('profileActivityMore').textContent=profileNew(6);
+ $('profileStreakSummary').textContent=streakText('current')+': '+summary.current+' · '+streakText('best')+': '+summary.best;
+ const grid=$('profileActivityGrid'),scroll=$('profileActivityScroll'),wasEmpty=!grid.children.length,previous=scroll.scrollLeft;grid.replaceChildren();
+ const end=today+(6-(new Date(today*STREAK_DAY).getUTCDay()+6)%7),start=end-52*7+1,fmt=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}),months=new Intl.DateTimeFormat(lang,{month:'short',timeZone:'UTC'});
+ const show=d=>{$('profileActivityDetail').textContent=fmt.format(new Date(d*STREAK_DAY))+' · '+(counts.get(d)||0)+' '+profileNew(7);for(const cell of grid.querySelectorAll('[aria-pressed=true]'))cell.setAttribute('aria-pressed','false');grid.querySelector('[data-day="'+d+'"]')?.setAttribute('aria-pressed','true')};
+ let lastMonth=-1;for(let w=0;w<52;w++){const col=document.createElement('div'),label=document.createElement('small'),first=new Date((start+w*7)*STREAK_DAY);col.className='activityWeek';label.className='activityMonth';if(first.getUTCMonth()!==lastMonth){label.textContent=months.format(first);lastMonth=first.getUTCMonth()}col.append(label);
+ for(let d=0;d<7;d++){const day=start+w*7+d,cell=document.createElement('button'),n=counts.get(day)||0;cell.type='button';cell.className='activityCell';cell.dataset.day=day;cell.dataset.intensity=n===0?0:n===1?1:n<=3?2:n<=6?3:4;cell.disabled=day>today;cell.setAttribute('aria-pressed','false');if(day===today)cell.setAttribute('aria-current','date');cell.title=fmt.format(new Date(day*STREAK_DAY))+' · '+n+' '+profileNew(7);cell.setAttribute('aria-label',cell.title);cell.onclick=()=>show(day);col.append(cell)}grid.append(col)}
+ show(today);scroll.scrollLeft=wasEmpty?scroll.scrollWidth:previous;
+}
+function profileRenderAchievements(){const root=$('profileAchievementPreview');$('profileAchievementsTitle').textContent=profileNew(2);$('profileAchievementsSoon').textContent=profileNew(3);root.replaceChildren();const shapes=['M8 19l4 5 6-9 6 9 4-5-3 13H11z','M10 11l16 16m0-16L10 27M7 24l5 5m12 0 5-5','M18 7c12 12 12 22 0 24-10-1-12-11-3-18-1 8 6 9 5 0z'];for(let i=0;i<3;i++){const item=document.createElement('div'),label=document.createElement('small'),svg=profileSvg('svg',{viewBox:'0 0 36 40','aria-hidden':'true'});svg.append(profileSvg('path',{d:'M18 2L34 11V29L18 38 2 29V11Z',class:'achievementOutline'}),profileSvg('path',{d:shapes[i],class:'achievementSymbol'}));label.textContent=profileNew(14+i);item.append(svg,label);root.append(item)}}
+function profileSettingsAccess(){const linked=accountLinked(),card=$('guestSignInCard');if(!card)return;$('settingsProfile').hidden=!linked;$('profileEdit').hidden=!linked;$('profileAvatarEdit').hidden=!linked;card.hidden=linked;$('guestSignInTitle').textContent=profileNew(8);$('guestSignInCopy').textContent=profileNew(9);$('guestSignInButton').textContent=aw(accountPending()?'cancelFlow':'login');$('guestSignInButton').disabled=accountBusy||onlineBusy;$('guestSignInButton').onclick=()=>{if(accountPending()){accountClearPending();accountMessage='';accountRender()}else accountAskLogin()};$('guestSignInStatus').hidden=!accountMessage&&!accountPending();$('guestSignInStatus').textContent=accountPending()?aw('waiting'):accountMessage?aw(accountMessage)||cw(accountMessage):'';$('settingsPrivacyLabel').textContent=profileNew(11);if(localProfile){$('profileName').textContent=profileDisplayName();$('profileSettingsName').textContent=profileDisplayName()}}
+function renderProfileGames(){if(!localProfile)return;const rows=readResults(),rating=ratingSummary(rows);$('profileRatingLabel').textContent=profileNew(12);$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';renderProfileRatings(rows,rating)}

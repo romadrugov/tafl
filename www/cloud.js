@@ -109,17 +109,17 @@ function cloudClearLocal(){
  localProfile=loadProfile();proceduralStore=readProcedural();for(const k of Object.keys(customGames))delete customGames[k];syncCustomCatalog();if(typeof renderGallery==='function')renderGallery();else if(typeof renderVariants==='function')renderVariants();cloudOwner='';cloudStatus='';cloudLast=0;refreshSave();renderStreak();renderRatingBadge();if(!$('statsPage').hidden||!$('profileSettings').hidden)renderProfile()
 }
 function avatarLocal(){return cloudJson(AVATAR_KEY,null)}
-function avatarSource(){const local=avatarLocal();if(local?.mode==='default')return '';if(local?.mode==='custom'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(local.data||'')&&local.data.length<=240000)return local.data;return accountAvatarUrl()}
+function avatarSource(){if(!accountLinked())return '';const local=avatarLocal();if(local?.mode==='default')return '';if(local?.mode==='custom'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(local.data||'')&&local.data.length<=240000)return local.data;return accountAvatarUrl()}
 function avatarPaint(img,src){if(!img)return;if(!src){img.hidden=true;img.removeAttribute('src');return}if(img.getAttribute('src')===src)return;img.hidden=true;img.onload=()=>{if(img.getAttribute('src')===src)img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=src}
 function avatarRender(){const src=avatarSource();avatarPaint($('profileGoogleAvatar'),src);avatarPaint($('profileSettingsAvatar'),src)}
-function avatarSet(v){try{if(v===null)localStorage.removeItem(AVATAR_KEY);else localStorage.setItem(AVATAR_KEY,JSON.stringify(v));avatarRender();cloudSchedule()}catch{accountMessage='avatarError';accountRender()}}
-async function avatarFile(file){
+function avatarSet(v){if(!accountLinked())return;try{if(v===null)localStorage.removeItem(AVATAR_KEY);else localStorage.setItem(AVATAR_KEY,JSON.stringify(v));avatarRender();cloudSchedule()}catch{accountMessage='avatarError';accountRender()}}
+async function avatarFile(file){if(!accountLinked())return;
  if(!file||file.size>20*1024*1024||!/^image\/(jpeg|png|webp|heic|heif|gif|bmp)$/.test(file.type))throw Error('image');
  const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=320;const side=Math.min(img.naturalWidth,img.naturalHeight);if(!side)throw Error('image');const c=canvas.getContext('2d');c.fillStyle='#eee';c.fillRect(0,0,320,320);c.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,320,320);let data=canvas.toDataURL('image/jpeg',.84);if(data.length>240000)data=canvas.toDataURL('image/jpeg',.65);if(data.length>240000)throw Error('image');avatarSet({mode:'custom',data})}finally{URL.revokeObjectURL(url)}
 }
 function initCloud(){
  if(cloudInitialized)return;cloudInitialized=true;
- $('profileAvatarEdit').onclick=()=>showAction(cw('avatar'),'',[[cw('avatarChoose'),'primary',()=>{closeAction(true);$('profileAvatarFile').click()}],[cw('avatarRemove'),'danger',()=>{closeAction(true);avatarSet({mode:'default'})}]]);
+ $('profileAvatarEdit').onclick=()=>accountLinked()&&showAction(cw('avatar'),'',[[cw('avatarChoose'),'primary',()=>{closeAction(true);$('profileAvatarFile').click()}],[cw('avatarRemove'),'danger',()=>{closeAction(true);avatarSet({mode:'default'})}]]);
  $('profileAvatarFile').onchange=async()=>{const f=$('profileAvatarFile').files?.[0];$('profileAvatarFile').value='';if(f)try{await avatarFile(f)}catch{accountMessage='avatarError';accountRender()}};
  setInterval(()=>{if(!document.hidden&&accountLinked()&&!accountBusy)cloudSync()},60000);
  document.addEventListener('visibilitychange',()=>{if(accountLinked()&&!accountBusy)cloudSync()});
