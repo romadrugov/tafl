@@ -1,7 +1,9 @@
 import {readFileSync} from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 const html=readFileSync('www/index.html','utf8');const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
 // Advertising module must execute before inline app startup. Parse it even on web-only CI.
-assert(html.indexOf('<script src="ads.js"></script>')>=0&&html.indexOf('<script src="ads.js"></script>')<html.indexOf('initAds();'),'Ad module must load before initialization');
+const adsIndex=html.indexOf('<script src="ads.js"></script>'),startupIndex=html.indexOf('<script src="startup.js"></script>');
+assert(adsIndex>=0&&startupIndex>adsIndex&&html.indexOf('startupStart();')>startupIndex,'Ad and startup modules must load before initialization');
+const startup=readFileSync('www/startup.js','utf8');new vm.Script(startup);const startupCalls=[];vm.runInNewContext(startup+'\nstartupServices();startupServices();',{initPush:()=>startupCalls.push('push'),initAds:()=>startupCalls.push('ads'),initTelemetrySettings:()=>startupCalls.push('telemetry')});assert.deepEqual(startupCalls,['push','ads','telemetry'],'Start native services only once after onboarding');
 assert.equal(html.split('<script src="ads.js"></script>').length,2);
 vm.runInNewContext(readFileSync('www/ads.js','utf8')+'\ninitAds();',{window:{}});
 
