@@ -12,11 +12,13 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
@@ -40,11 +42,27 @@ public class TaflGoogleAuth extends Plugin {
         getActivity().runOnUiThread(() -> {
             try {
                 CredentialManager manager = CredentialManager.create(getActivity());
-                GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(WEB_CLIENT_ID)
-                        .setNonce(nonce).build();
-                GetCredentialRequest request = new GetCredentialRequest.Builder()
-                        .addCredentialOption(option).build();
-                manager.getCredentialAsync(getActivity(), request, new CancellationSignal(),
+                requestGoogle(manager, nonce, call, false);
+            } catch (Exception e) {
+                call.reject("Google sign-in unavailable", "UNAVAILABLE");
+            }
+        });
+    }
+
+    private void requestGoogle(CredentialManager manager, String nonce, PluginCall call, boolean explicitFallback) {
+        try {
+            GetCredentialRequest.Builder request = new GetCredentialRequest.Builder();
+            if (explicitFallback) {
+                request.addCredentialOption(new GetSignInWithGoogleOption.Builder(WEB_CLIENT_ID)
+                        .setNonce(nonce).build());
+            } else {
+                request.addCredentialOption(new GetGoogleIdOption.Builder()
+                        .setServerClientId(WEB_CLIENT_ID)
+                        .setFilterByAuthorizedAccounts(false)
+                        .setAutoSelectEnabled(false)
+                        .setNonce(nonce).build());
+            }
+            manager.getCredentialAsync(getActivity(), request.build(), new CancellationSignal(),
                         ContextCompat.getMainExecutor(getActivity()),
                         new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                             @Override public void onResult(GetCredentialResponse response) {
@@ -66,15 +84,17 @@ public class TaflGoogleAuth extends Plugin {
                             @Override public void onError(GetCredentialException e) {
                                 if (e instanceof GetCredentialCancellationException) {
                                     call.reject("CANCELLED", "CANCELLED");
+                                } else if (e instanceof NoCredentialException && !explicitFallback) {
+                                    // Devices without a usable saved credential can still add/sign in to Google.
+                                    requestGoogle(manager, nonce, call, true);
                                 } else {
                                     call.reject("Google sign-in failed", "GOOGLE_SIGN_IN_FAILED");
                                 }
                             }
                         });
-            } catch (Exception e) {
-                call.reject("Google sign-in unavailable", "UNAVAILABLE");
-            }
-        });
+        } catch (Exception e) {
+            call.reject("Google sign-in unavailable", "UNAVAILABLE");
+        }
     }
 
     @PluginMethod

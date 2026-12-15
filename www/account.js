@@ -15,6 +15,27 @@ const deletionCopy={"Delete account":{"ru":"Удалить аккаунт","es":
 function deletionText(key){return deletionCopy[key]?.[lang]||previewText(key)}
 function accountClearDeletedLocal(){if(accountResetting)return;accountResetting=true;accountDeleting=true;pushSignout=true;onlineStopPoll();clearTimeout(cloudTimer);onlineEpoch++;onlineSession=null;accountUser=null;if(typeof billingSessionChanged==='function')billingSessionChanged();const keep=new Set(['tafl.lang','tafl.theme','tafl.animations','tafl.sound','tafl.haptics','tafl.push.prefs.v1','tafl.push.first.v1']);for(const k of Object.keys(localStorage))if(k.startsWith('tafl.')&&!keep.has(k))localStorage.removeItem(k);if(typeof billingSessionChanged==='function')billingSessionChanged();sessionStorage.setItem('tafl.deleted.notice','1');if(typeof streakReminderCancel==='function')streakReminderCancel().finally(()=>location.reload());else location.reload()}
 function accountDeletionNotice(){if(sessionStorage.getItem('tafl.deleted.notice')){sessionStorage.removeItem('tafl.deleted.notice');showAction(deletionText('Account deleted'),'',[[aw('continue'),'primary',()=>closeAction(true)]])}}
+const guestDeletionWords={
+ en:['Delete guest data','Delete guest data?','Your guest profile, progress and saved games will be permanently deleted. This cannot be undone.'],
+ ru:['Удалить данные гостя','Удалить данные гостя?','Гостевой профиль, прогресс и сохранённые партии будут удалены навсегда. Отменить это действие нельзя.'],
+ es:['Eliminar datos de invitado','¿Eliminar datos de invitado?','Tu perfil de invitado, progreso y partidas guardadas se eliminarán para siempre. No se puede deshacer.'],
+ de:['Gastdaten löschen','Gastdaten löschen?','Dein Gastprofil, Fortschritt und gespeicherte Spiele werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.'],
+ fr:['Supprimer les données invité','Supprimer les données invité ?','Ton profil invité, ta progression et tes parties sauvegardées seront définitivement supprimés. Cette action est irréversible.'],
+ sv:['Radera gästdata','Radera gästdata?','Din gästprofil, dina framsteg och sparade partier raderas permanent. Detta kan inte ångras.'],
+ nb:['Slett gjestedata','Slette gjestedata?','Gjesteprofilen, fremgangen og lagrede partier slettes permanent. Dette kan ikke angres.'],
+ da:['Slet gæstedata','Slet gæstedata?','Din gæsteprofil, dine fremskridt og gemte partier slettes permanent. Dette kan ikke fortrydes.'],
+ pl:['Usuń dane gościa','Usunąć dane gościa?','Profil gościa, postępy i zapisane partie zostaną trwale usunięte. Tej operacji nie można cofnąć.'],
+ uk:['Видалити дані гостя','Видалити дані гостя?','Гостьовий профіль, прогрес і збережені партії буде видалено назавжди. Цю дію неможливо скасувати.']
+};
+function accountGuestDataAvailable(){return !accountLinked()&&(accountUser?.is_anonymous===true||!(onlineSession||onlineStored()))}
+function accountGuestDataRender(){
+ const row=$('guestDataSettings'),button=$('guestDataDelete');if(!row||!button)return;
+ row.hidden=!accountGuestDataAvailable();
+ button.textContent=(guestDeletionWords[lang]||guestDeletionWords.en)[0];
+ button.disabled=accountBusy||onlineBusy||!!accountPending();
+ button.onclick=()=>{if(!accountGuestDataAvailable()||accountBusy||onlineBusy||accountPending())return;const w=guestDeletionWords[lang]||guestDeletionWords.en;showAction(w[1],w[2],[[aw('cancel'),'',()=>closeAction(true)],[deletionText('Delete permanently'),'danger',()=>{closeAction(true);if(accountGuestDataAvailable())accountDelete()}]])};
+ if(!row.hidden)$('settingsPrivacy').hidden=false;
+}
 function accountAskDelete(){if(accountBusy||onlineBusy||accountResetting)return;if(accountLinked()){showAction(deletionText('Delete account?'),deletionText('Sign in again to verify your identity before deleting your account.'),[[aw('cancel'),'',()=>closeAction(true)],[aw('continue'),'primary',()=>{closeAction(true);accountBegin('delete')} ]])}else accountConfirmDelete()}
 function accountConfirmDelete(session=null){showAction(deletionText('Delete account?'),deletionText('Your account, profile, progress, saved games, friends and notifications will be permanently deleted. Online opponents keep anonymous game history. This cannot be undone.'),[[aw('cancel'),'',()=>closeAction(true)],[deletionText('Delete permanently'),'danger',()=>{closeAction(true);accountDelete(session)}]])}
 async function accountDelete(session=null){if(accountBusy||accountDeleting||accountResetting)return;accountDeleting=true;accountBusy=true;pushSignout=true;accountMessage='';accountRender();try{if(accountCheckTask)await accountCheckTask;if(cloudTask)await cloudTask;if(onlineAuthTask)await onlineAuthTask;const old=onlineSession||onlineStored();if(old){session=session||await onlineAuth();const r=await onlineFetch('/functions/v1/tafl-delete-account',{confirm:'DELETE_ACCOUNT'},session.access_token);if(!r?.ok)throw Error(r?.error||'DELETE_FAILED')}accountClearDeletedLocal()}catch(e){if(!accountResetting){accountMessage='deleteFailed';pushSignout=false}}finally{accountDeleting=false;accountBusy=false;if(!accountResetting)accountRender()}}
@@ -69,7 +90,7 @@ async function accountSyncIdentity(session,user){if(!accountLinked(user))return;
 function accountRender(){
  if(typeof startupSync==='function')startupSync();
  if(typeof billingSessionChanged==='function')billingSessionChanged();
- accountRenderAvatar();const root=$('profileAccount');if(!root)return;root.replaceChildren();
+ accountGuestDataRender();accountRenderAvatar();const root=$('profileAccount');if(!root)return;root.replaceChildren();
  const pending=accountPending(),linked=accountLinked(),known=accountUser||!(onlineSession||onlineStored());
  root.append(onlineEl('strong',aw(linked?'linked':known?'guest':'unknown'),'accountStatus'));
  if(linked&&accountUser.email)root.append(onlineEl('small',accountUser.email,'accountEmail'));
@@ -80,7 +101,7 @@ function accountRender(){
  else if(linked)root.append(button('logout',accountAskLogout));
  else{root.append(button('login',accountAskLogin,'primary'));if(!known)root.append(button('refresh',()=>accountRefresh(true)))}
  if(accountMessage)root.append(onlineEl('small',accountMessage==='deleteFailed'?deletionText('Could not confirm deletion. Try again or contact support.'):aw(accountMessage)||cw(accountMessage),'accountMessage'));
- if(!pending&&known){const deletion=onlineBtn(deletionText('Delete account'),accountAskDelete,'accountDeletionLink');deletion.id='accountDeletionLink';deletion.disabled=accountBusy||onlineBusy;root.append(deletion)}
+ if(!pending&&linked){const deletion=onlineBtn(deletionText('Delete account'),accountAskDelete,'accountDeletionLink');deletion.id='accountDeletionLink';deletion.disabled=accountBusy||onlineBusy;root.append(deletion)}
 }
 async function accountRefresh(show=false){
  if(accountBusy||accountCheckTask)return;

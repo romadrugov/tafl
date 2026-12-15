@@ -50,7 +50,7 @@ function telemetryBridge(){return window.Capacitor?.isNativePlatform?.()?window.
 function telemetryRender(){
  const root=$('telemetrySettings');if(!root)return;
  const labels=telemetryCopy[lang]||telemetryCopy.en;
- root.hidden=!telemetryState.available;$('settingsPrivacy').hidden=!telemetryState.available;$('settingsPrivacyLabel').textContent=telemetryPrivacyLabel();
+ root.hidden=!telemetryState.available;$('settingsPrivacy').hidden=!telemetryState.available&&!(typeof accountGuestDataAvailable==='function'&&accountGuestDataAvailable());$('settingsPrivacyLabel').textContent=telemetryPrivacyLabel();
  for(const [i,k] of ['analytics','crashes'].entries()){
   $('telemetryLabel_'+k).textContent=labels[i];$('telemetryDescription_'+k).textContent=(telemetryDescriptions[lang]||telemetryDescriptions.en)[i];$('telemetryPref_'+k).checked=telemetryState[k]===true;$('telemetryPref_'+k).disabled=telemetrySettingsBusy;
  }
