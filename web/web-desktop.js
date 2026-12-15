@@ -138,6 +138,7 @@
  window.addEventListener('popstate',()=>{if(!active)return;const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
  function applyMode(){
   const before=active;active=mq.matches;root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
+  const gear=by('profileQuickEdit'),gearParent=active?by('statsPage').querySelector('.profileIdentity'):by('statsPage').querySelector('.guideHead');if(gear.parentElement!==gearParent)gearParent.append(gear);
   for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active;const label=document.querySelector('label[for="'+(active?id+'Picker':id)+'"]');if(label)label.htmlFor=active?id:id+'Picker'}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
   if(active){
