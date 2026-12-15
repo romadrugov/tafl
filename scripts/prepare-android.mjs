@@ -56,11 +56,11 @@ write('drawable/tafl_crown_foreground.xml',vector(group(.70,symbol)));
 write('drawable/tafl_crown_background.xml',vector(path(art[0])));
 // Native AndroidX launch screen uses the same crown and dark background as the WebView.
 const launchTile={d:'M24 0H84Q108 0 108 24V84Q108 108 84 108H24Q0 108 0 84V24Q0 0 24 0Z',fill:bg};
-write('drawable/tafl_launch_crown.xml',vector(group(.62,path(launchTile)+'\\n'+symbol)));
+write('drawable/tafl_launch_crown.xml',vector(group(.62,path(launchTile)+'\n'+symbol)));
 edit(res+'/values/styles.xml',s=>{
- const launch=/<style\\s+name="AppTheme\\.NoActionBarLaunch"[^>]*>[\\s\\S]*?<\\/style>/;
+ const launch=/<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>[\s\S]*?<\/style>/;
  if(!launch.test(s))throw Error('Missing Android launch theme');
- return s.replace(launch,'<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\\n        <item name="windowSplashScreenBackground">#1f1d19</item>\\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tafl_launch_crown</item>\\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\\n        <item name="android:windowBackground">#1f1d19</item>\\n    </style>');
+ return s.replace(launch,'<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n        <item name="windowSplashScreenBackground">#1f1d19</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tafl_launch_crown</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\n        <item name="android:windowBackground">#1f1d19</item>\n    </style>');
 });
 const mono={...crown.at(-1),stroke:'#ffffff'};
 write('drawable/tafl_crown_monochrome.xml',vector(group(.70,path(mono))));

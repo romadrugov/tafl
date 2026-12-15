@@ -65,5 +65,5 @@ press();await hold();assert.equal(toggles,2);assert.equal(version.textContent,'T
 context.billingTestAllowed=false;press();assert.equal([...callbacks.values()].filter(v=>v.ms===800).length,0);
 console.log('QA premium gesture timing, cancellation and native build flag verified.');
 
-assert.match(read('android/app/src/main/res/values/styles.xml'),/windowSplashScreenAnimatedIcon">\\@drawable\\/tafl_launch_crown/);
-assert.match(read('android/app/src/main/res/values/styles.xml'),/windowSplashScreenBackground">#1f1d19/);
+assert.ok(read('android/app/src/main/res/values/styles.xml').includes('name="windowSplashScreenAnimatedIcon">@drawable/tafl_launch_crown</item>'));
+assert.ok(read('android/app/src/main/res/values/styles.xml').includes('name="windowSplashScreenBackground">#1f1d19</item>'));
