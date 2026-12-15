@@ -45,13 +45,61 @@ function rankedStats(ledger){
 // Heuristic, NOT human-calibrated: depth, board complexity, branching,
 // solution scarcity, defending/attacking, and whether the first move sets up a piece.
 const puzzleDifficultyCache=new WeakMap();
+function estimatePuzzleRating(p,e,g){
+ const anchors={2:850,3:1050,4:1250,5:1450};
+ if(!anchors[p.depth]||!p.solutions?.length)throw Error('Unsupported puzzle');
+ const samples=[];
+ function walk(state,solutions,tree,left,level){
+  if(!solutions?.length||state.win||samples.length>=32)return;
+  const legal=e.moves(state.b,state.turn).length;
+  const m=solutions[0],after=e.record(state,m);
+  const replies=after.win?1:e.moves(after.b,after.turn).length;
+  const choices=solutions.length;
+  const pressure=65*Math.log2(Math.max(1,legal)/20)+35*Math.log2(Math.max(1,replies)/12)-65*Math.log2(choices);
+  samples.push({level,pressure});
+  if(left<=1||!tree)return;
+  for(const move of solutions){
+   const branch=tree[move.join()];
+   if(!branch?.reply||!branch.solutions?.length)continue;
+   const next=e.record(e.record(state,move),branch.reply);
+   walk(next,branch.solutions,branch.tree,left-1,level+1);
+  }
+ }
+ walk(g,p.solutions,p.tree,p.depth,0);
+ const root=samples[0]?.pressure??0,rest=samples.slice(1);
+ const later=rest.length?rest.reduce((s,x)=>s+x.pressure,0)/rest.length:root;
+ const pieces=g.b.filter(Boolean).length;
+ const raw=anchors[p.depth]+.65*root+.35*later+3*(pieces-12)+18*(e.n-9)+(p.turn===1?40:0)+(g.b[p.solutions[0][0]]!==3?20:-20)+(p.goal?.kind==='hold'?35:p.goal?.kind==='material'?25:0);
+ return Math.max(400,Math.min(2400,Math.round(raw/25)*25));
+}
+
+function calibratedPuzzleRating(base,attempts){
+ if(!Number.isInteger(base)||base<400||base>2400)throw Error('Invalid base rating');
+ const unique=new Map();
+ for(const a of attempts){
+  if(!a.playerId||a.assisted||a.repeat||!Number.isFinite(a.playerRating)||a.playerRating<100||a.playerRating>4000||!['solved','failed'].includes(a.outcome)||unique.has(a.playerId))continue;
+  unique.set(a.playerId,a);
+ }
+ if(unique.size<10)return base;
+ let rating=base;
+ // A modest prior shrinks noisy corrections toward the engine estimate.
+ for(let i=0;i<12;i++){
+  let gradient=12*(base-rating)/400, curvature=12/400;
+  for(const a of unique.values()){
+   const expected=1/(1+10**((rating-a.playerRating)/400));
+   gradient+=expected-(a.outcome==='solved'?1:0);
+   curvature+=Math.log(10)/400*expected*(1-expected);
+  }
+  rating=Math.max(base-300,Math.min(base+300,rating+gradient/curvature));
+ }
+ return Math.max(400,Math.min(2400,Math.round(rating/25)*25));
+}
+
+
 function puzzleDifficulty(p){
  if(puzzleDifficultyCache.has(p))return puzzleDifficultyCache.get(p);
- const e=puzzleEngine(Engine,p),g=puzzleState(p,e),m=p.solutions[0],after=e.record(g,m);
- const legal=e.moves(g.b,g.turn).length,replies=after.win?1:e.moves(after.b,after.turn).length,pieces=g.b.filter(Boolean).length;
- const choices=Math.max(1,p.solutions.length),setup=g.b[m[0]]!==3;
- const raw=PUZZLE_STRENGTH[p.depth]+55*Math.log2(Math.max(1,legal)/20)+40*Math.log2(Math.max(1,replies)/12)+3*(pieces-12)+18*(e.n-9)+(p.turn===1?55:0)+(setup?30:-25)+(p.goal?.kind==='hold'?35:p.goal?.kind==='material'?25:0)-55*Math.log2(choices);
- const rating=Math.max(400,Math.min(2400,Math.round(raw/25)*25));puzzleDifficultyCache.set(p,rating);return rating;
+ const e=puzzleEngine(Engine,p),g=puzzleState(p,e),rating=estimatePuzzleRating(p,e,g);
+ puzzleDifficultyCache.set(p,rating);return rating;
 }
 function rankedTarget(rating,roll){return Math.max(400,Math.min(2400,rating+(roll<.25?-225:roll<.80?-35:roll<.95?150:325)))}
 function rankedChoose(pool,seen,blocked,rating,roll,last=null,categories=[]){
@@ -61,9 +109,9 @@ function rankedChoose(pool,seen,blocked,rating,roll,last=null,categories=[]){
  const recentCategories=categories.slice(-12),desired={black:.5,king:.25,guard:.25};
  const deficit=c=>desired[c]*(recentCategories.length+1)-recentCategories.filter(x=>x===c).length;
  const distance=p=>Math.abs(puzzleDifficulty(p)-target),compare=(a,b)=>distance(a)-distance(b);
- if(fresh.length){const nearest=Math.min(...fresh.map(distance)),preferred=rankedDepth(target),eligible=fresh.filter(p=>distance(p)<=nearest+225);
+ if(fresh.length){const nearest=Math.min(...fresh.map(distance)),eligible=fresh.filter(p=>distance(p)<=nearest+125);
   const candidates=eligible;
-  candidates.sort((a,b)=>deficit(puzzleCategory(b))-deficit(puzzleCategory(a))||Number(b.depth===preferred)-Number(a.depth===preferred)||distance(a)-distance(b));
+  candidates.sort((a,b)=>deficit(puzzleCategory(b))-deficit(puzzleCategory(a))||distance(a)-distance(b));
   return {puzzle:candidates[0],review:false,difficulty:puzzleDifficulty(candidates[0])}
  }
  const old=all.filter(p=>p.key!==last),candidates=old.length?old:all;
@@ -215,7 +263,11 @@ function dailyPuzzleDay(date=new Date()){return Math.floor(date.getTime()/864000
 // Reserve proof lines are full-length on at least one saved branch; wins can finish early.
 const DAILY_WEEKLY_START=20801,DAILY_WEEKLY_CUTOVER=20803;
 const DAILY_WEEKLY_IDS=Object.freeze(["procedural-15catrt-1m8purt","procedural-crfwji-20xuva","procedural-jrvak5-1qzyd7h","procedural-1adkih-xi02vt","procedural-149vqke-gg0fbe","procedural-tezat5-1c4qp21","procedural-k58a9y-bb88b6","procedural-wk3egh-13yqj3p","procedural-8xalwf-1fmzgfb","procedural-vpvjyp-1jkiev1","procedural-8han5l-z9vowl","procedural-ivv4g3-6lxlwr","procedural-1n3syq7-1nivpmv","procedural-1nc1w0a-kh9jty","procedural-16i43s4-1rdxqk4","procedural-1wzlm6z-hhoxp7","procedural-eb5ryn-195z35n","procedural-vtn13l-xqrowx","procedural-e72stl-6crhmd","procedural-mwfvny-1rwwed2","procedural-skhbfv-7u5dgv","procedural-1eu10gk-29b2ao","procedural-o0xlc6-1u0d502","procedural-h7xwva-byrzdq","procedural-1bxktmg-1u2uco4","procedural-o2r94z-10h58wb","procedural-15ee95m-1qivhhe","procedural-bs7min-1kfomu3","procedural-12iz58a-1giz9xq","procedural-590h7n-vyamkv","procedural-czdu2y-1epsd8i","procedural-l49rav-lzas8b","procedural-865iyx-fvqcsl","procedural-wj4kg7-1wvzsz","procedural-1vpyffr-1dkf0on","procedural-1h7joji-w1kc86","procedural-xph3ha-1c69tsa","procedural-12vq2d2-1bywjjy","procedural-126z5tx-fyz0f5","procedural-n7gn3p-1jg8l3p","procedural-sruw81-176c0b9","procedural-1xrenll-1qjcg3x","procedural-pyekg3-p43s5f","procedural-j1f1g1-1o6p6y9","procedural-yp9emt-9uysqp","procedural-1hmaqqa-prncbe","procedural-33cnxu-vkwgei","procedural-uktonm-oz115q","procedural-ufbr49-1x4n345","procedural-1a43bid-12ak5ct","procedural-9rzms7-s3cllv","procedural-bu4keq-7xla02","procedural-s9tp6o-1qt3a48","procedural-31hwsx-1vsvfat","procedural-1v86hmg-16vf1ik","procedural-14jr74f-1dqsmq7","procedural-kdsvvv-1oqjda3","procedural-61xctb-nv296z","procedural-187pm6f-13861fb","procedural-693r8k-1ct9zmo","procedural-msxyha-sihsaa","procedural-1kgsh49-muuv8h","procedural-129acwi-1ty5rce","procedural-o8eqyv-15540br","procedural-qev0en-mkie3r","procedural-ne5gp6-1c09j82","procedural-fg373x-1p1lvxt","procedural-1minn86-ujgjdy","procedural-i6znn5-16ewuvp","procedural-1244t75-1lef88x","procedural-4pdw2p-b8hzl9","procedural-7xlllw-hzswks","procedural-rdx1dp-15kqzhx","procedural-kmsddt-1xttg1p","procedural-13x2fa0-1gzbtqs","procedural-djkcn2-1yijyze","procedural-10eyrld-i0a7t9","procedural-1q8000h-b0hw4l","procedural-1b9fx1v-1c5xc53","procedural-br6kgl-msjx29","procedural-1q0nye4-1s6pano","procedural-1ae894p-c8rg25","procedural-153uv0h-18tcuat","procedural-11b0p3c-10hx6p4"]);
-function dailyPuzzleFor(day=dailyPuzzleDay()){const weekly=day>=DAILY_WEEKLY_CUTOVER,ids=weekly?DAILY_WEEKLY_IDS:DAILY_PUZZLE_IDS,index=weekly?day-DAILY_WEEKLY_START:day;const id=ids[((index%ids.length)+ids.length)%ids.length];return ENDLESS_RESERVE.find(p=>p.id===id)||null}
+// Calendar v3: frozen shared snapshot, ranked by position Elo alone. Existing dates stay unchanged.
+const DAILY_ELO_START=20808;
+const DAILY_ELO_IDS=Object.freeze(["procedural-ftxlci-1b4cob2","procedural-q67a56-1xhb0qq","procedural-12a0z3p-1tx30z9","procedural-n7gn3p-1jg8l3p","procedural-egkru9-rcdy8h","procedural-11b0p3c-10hx6p4","procedural-5c6dnj-4agd0f","procedural-qcisnr-603otb","procedural-1oa53oo-wqzn7s","procedural-15nf3j2-19z44ii","procedural-8msyvt-1vci8tx","procedural-1l5qywl-1xd763l","procedural-129acwi-1ty5rce","procedural-5hfmsn-oo6q53","procedural-1e7z46l-miwrm5","procedural-16wmfb8-1n4yegw","procedural-1riq734-7mccmc","procedural-1ieesis-1o11tmg","procedural-l6a91n-1lwfd23","procedural-1i6a72v-1m3eyz3","procedural-1e5s3qh-ybtled","procedural-1ugg1vv-1184yy3","procedural-1wwbsv7-19g2k0v","procedural-1rtx5xs-1r7skzo","procedural-1ym5jnv-1jez3cf","procedural-1yetnau-15tsibe","procedural-5h9g5v-moe42r","procedural-tirxbz-1d9xmkn","procedural-1iowfac-1duh80k","procedural-155n2yw-3z5chk","procedural-1a8gw3d-orto7t","procedural-ilyefx-18w0fsp","procedural-1ba50go-mkgo8s","procedural-1xrenll-1qjcg3x","procedural-1nnwdqt-1om5s9t","procedural-l80d0r-11adu3z","procedural-1i15lw6-vc6el6","procedural-1cbxo3u-5ybn1i","procedural-1aapbln-3f08jn","procedural-1n1hseb-14637a7","procedural-1nc1w0a-kh9jty","procedural-m6mdkt-1nbzg21","procedural-nsng4f-kjn82f","procedural-j1f1g1-1o6p6y9","procedural-jenrxx-1s860o9","procedural-1ae894p-c8rg25","procedural-4u0kx9-15zz5yd","procedural-j5vo6n-1bn97of","procedural-17tetcf-kujv6v","procedural-s0f9vv-1foojqj","procedural-1ur8ooe-13avple","procedural-1hmaqqa-prncbe","procedural-1ihted8-11ml3ss","procedural-1kgsh49-muuv8h","procedural-18mnfa3-i70crb","procedural-1tnw4fu-1rf1f8e","procedural-8v9ymi-16zzidm","procedural-rjdq5i-195suj6","procedural-1hcwxsg-1witui8","procedural-14rtgic-1vv9y5o","procedural-7pl4hs-18l9k5c","procedural-ufbr49-1x4n345","procedural-skhbfv-7u5dgv","procedural-1ijeere-51bmhu","procedural-2qlywx-13x5np","procedural-1ecrx7s-wxwbtg","procedural-1ad6p3c-1rfc1d8","procedural-x0rxvd-4dzigd","procedural-1rjlltj-1ty7div","procedural-10eyrld-i0a7t9","procedural-1prd68f-61a43b","procedural-s12u2e-eubw6u","procedural-12zmtau-5t32ge","procedural-1ntxtqz-2cdwuv","procedural-sruw81-176c0b9","procedural-e5cd1a-wfbeuq","procedural-bs7min-1kfomu3","procedural-1i24vnt-1hm5p4t","procedural-y77xxm-md41ca","procedural-vwbzey-xxm3j2","procedural-1f9n69b-wrc9mv","procedural-zrm7ly-xlh83u","procedural-3i2uam-dgfpc2","procedural-8wknlv-9kxkwb"]);
+const DAILY_ELO_RATINGS=Object.freeze([750,900,1050,1200,1350,1500,1700,750,900,1050,1200,1350,1500,1725,750,900,1050,1200,1350,1500,1675,750,900,1050,1200,1350,1500,1725,750,900,1050,1200,1350,1500,1675,750,900,1050,1200,1350,1475,1675,750,900,1050,1200,1350,1475,1650,775,900,1050,1200,1325,1475,1625,775,900,1050,1200,1325,1525,1600,775,900,1050,1200,1325,1475,1800,775,900,1050,1200,1375,1475,1575,775,900,1050,1200,1325,1475,1550]);
+function dailyPuzzleFor(day=dailyPuzzleDay()){const elo=day>=DAILY_ELO_START,weekly=day>=DAILY_WEEKLY_CUTOVER,ids=elo?DAILY_ELO_IDS:weekly?DAILY_WEEKLY_IDS:DAILY_PUZZLE_IDS,index=elo?day-DAILY_ELO_START:weekly?day-DAILY_WEEKLY_START:day;const id=ids[((index%ids.length)+ids.length)%ids.length];return ENDLESS_RESERVE.find(p=>p.id===id)||null}
 function dailyPuzzleSolved(day){return proceduralStore.progress['daily-'+day]?.status==='solved'}
 function dailyActivityRows(){return Object.entries(proceduralStore.progress).filter(([id,v])=>/^daily-\d+$/.test(id)&&v?.status==='solved'&&Number.isInteger(v.day)).map(([,v])=>({outcome:'solved',day:v.day,at:v.at}))}
 function dailyComplete(s){if(s.dailyDay==null||s.assisted||s.rewardedHintUsed||dailyPuzzleSolved(s.dailyDay))return;const now=new Date();proceduralStore.progress['daily-'+s.dailyDay]={status:'solved',day:streakLocalDay(now),at:now.getTime()};saveProcedural();renderStreak()}

@@ -153,7 +153,7 @@ const profileNewWords={
 const profileNew=i=>(profileNewWords[lang]||profileNewWords.en)[i];
 function profileGuestId(){const publicId=typeof onlinePublicId==='function'?onlinePublicId(onlinePlayer):'';if(publicId)return publicId;let hash=2166136261;for(const c of localProfile?.id||'')hash=Math.imul(hash^c.charCodeAt(0),16777619);return String((hash>>>0)%1000000).padStart(6,'0')}
 function profileDisplayName(){return accountLinked()?(localProfile?.name||accountGoogleName()||pt('player')):'Player #'+profileGuestId()}
-function profileSolvedCount(){return Object.values(proceduralStore.progress).filter(v=>v==='solved').length}
+function profileSolvedCount(){return Object.values(proceduralStore.progress).filter(v=>v==='solved'||v?.status==='solved').length}
 function profileActivityCounts(rows,puzzles,onlineDays,today){const days=new Map();const add=d=>{if(Number.isInteger(d)&&d>=0&&d<=today)days.set(d,(days.get(d)||0)+1)};for(const r of rows)if(streakQualifies(r))add(streakResultDay(r));for(const r of puzzles)if(r?.outcome==='solved')add(Number.isInteger(r.day)?r.day:streakLocalDay(new Date(r.at)));for(const d of new Set(onlineDays))add(d);return days}
 function profileRenderActivity(rows){
  const today=streakLocalDay(),puzzles=[...Object.values(proceduralStore.ledger),...dailyActivityRows()],online=onlineStreakDays(),counts=profileActivityCounts(rows,puzzles,online,today),summary=streakSummary(rows,new Date(),puzzles,online);
