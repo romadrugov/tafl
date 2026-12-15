@@ -358,7 +358,7 @@ function onlineRenderInvites(root){
 function onlineLoadArchive(more=false){
  if(onlineBusy)return;
  if(!more){onlineArchive=[];onlineArchiveMore=false;onlineView='history'}
- onlineRun('history',{offset:more?onlineArchive.length:0},data=>{
+ return onlineRun('history',{offset:more?onlineArchive.length:0},data=>{
   onlineArchive=[...onlineArchive,...(data.items||[]).filter(r=>!onlineArchive.some(x=>x.id===r.id))];onlineArchiveMore=!!data.more
  })
 }
