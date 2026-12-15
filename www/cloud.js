@@ -37,6 +37,7 @@ function cloudChoose(k,local,remote,initial=false){
  if(k==='puzzle-active'&&local.p?.id===remote.p?.id){return {...remote,rewardedHintUsed:!!(local.rewardedHintUsed||remote.rewardedHintUsed),freeHintUsed:!!(local.freeHintUsed||remote.freeHintUsed),assisted:!!(local.assisted||remote.assisted)}}
  if(k.startsWith('save:'))return (local.updatedAt||0)>(remote.updatedAt||0)?local:remote;
  if(k.startsWith('result:'))return (local.at||0)>(remote.at||0)?local:remote;
+ if(k.startsWith('puzzle-progress:calibration-')){const a=Number(local.at)||Infinity,b=Number(remote.at)||Infinity;if(a!==b)return a<b?local:remote;return remote.outcome==='excluded'&&['solved','failed'].includes(local.outcome)?local:remote}
  if(k.startsWith('puzzle-ledger:'))return (local.at||Infinity)<(remote.at||Infinity)?local:remote;
  if(k.startsWith('puzzle-progress:')||k.startsWith('legacy-')){const solved=v=>v==='solved'||v?.status==='solved';if(solved(local)&&!solved(remote))return local}
  return remote

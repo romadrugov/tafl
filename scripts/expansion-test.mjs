@@ -23,3 +23,15 @@ for(const p of a.reserve){
  }}walk(g,p.depth,p.solutions,p.tree);const k=a.puzzleCategory(p)+'/'+p.depth+'/'+p.goal.kind;counts[k]=(counts[k]||0)+1;
 }
 assert(a.reserve.some(p=>a.puzzleCategory(p)==='black'),'black reserve');assert(a.reserve.some(p=>a.puzzleCategory(p)==='guard'),'white defender reserve');assert(a.reserve.some(p=>p.goal.kind==='material'));assert(a.reserve.some(p=>p.goal.kind==='hold'));console.log(JSON.stringify({expandedVerified:a.reserve.length,counts}));
+
+// Shared rating + calendar regressions, independent of platform and network.
+const rankSrc=read('www/procedural-ui.js');
+vm.runInContext(['tactics-small','tactics-large','tactics-extra','procedural-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\n'+rankSrc.slice(rankSrc.indexOf('const ENDLESS_RESERVE'),rankSrc.indexOf('function readProcedural'))+'\n'+rankSrc.slice(rankSrc.indexOf('// Fixed schedule v1'),rankSrc.indexOf('function dailyActivityRows'))+'\nlet proceduralStore={progress:{},ledger:{},restartIds:[],legacyIds:[]};function saveProcedural(){};this.rankTest={reserve:ENDLESS_RESERVE,puzzleDifficulty,puzzleBaseDifficulty,dailyPuzzleFor,dailyPuzzleDifficulty,normalizePuzzleSnapshot,calibrationStart,calibrationFinish,store:proceduralStore,setSnapshot(v){puzzleSnapshot=normalizePuzzleSnapshot(v)},start:DAILY_ELO_START,ids:DAILY_ELO_IDS,ratings:DAILY_ELO_RATINGS};',ctx);
+const rt=ctx.rankTest;assert.equal(rt.ids.length,84);assert.equal(new Set(rt.ids).size,84);
+for(let i=0;i<84;i++){const p=rt.dailyPuzzleFor(rt.start+i);assert.equal(p.id,rt.ids[i]);assert.equal(rt.puzzleBaseDifficulty(p),rt.ratings[i]);if(i%7)assert(rt.ratings[i]>rt.ratings[i-1])}
+assert(rt.ids.some((id,i)=>i%7&&rt.dailyPuzzleFor(rt.start+i).depth<rt.dailyPuzzleFor(rt.start+i-1).depth));
+const first=rt.dailyPuzzleFor(rt.start),session={procedural:true,p:first,ratedEligible:true,ratingBefore:1000};
+rt.calibrationStart(session);rt.calibrationFinish(session,'failed');assert.equal(rt.store.progress['calibration-'+first.id].outcome,'failed');
+const replay={...session,calibrationAt:undefined};rt.calibrationStart(replay);rt.calibrationFinish(replay,'solved');assert.equal(rt.store.progress['calibration-'+first.id].outcome,'failed');
+const second=rt.dailyPuzzleFor(rt.start+1),assisted={procedural:true,p:second,ratedEligible:true,ratingBefore:1000,assisted:true};rt.calibrationStart(assisted);rt.calibrationFinish(assisted,'solved');assert.equal(rt.store.progress['calibration-'+second.id].outcome,'excluded');
+rt.setSnapshot({ratings:{[first.id]:1300},calendar:{[rt.start+84]:{id:first.id,rating:1300}}});assert.equal(rt.puzzleDifficulty(first),1300);assert.equal(rt.dailyPuzzleDifficulty(rt.start,first),rt.ratings[0]);assert.equal(rt.dailyPuzzleFor(rt.start+84).id,first.id);assert.equal(rt.dailyPuzzleDifficulty(rt.start+84,first),1300);console.log('Shared calibration and fixed daily Elo calendar passed');
