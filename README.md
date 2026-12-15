@@ -544,3 +544,6 @@ Store preview preparation: owner confirmed cross-country two-device gameplay and
 
 ## 0.22.0 — Profile redesign (build 154)
 Overview has identity, a compact game/AI/solved summary, 52-week calendar from actual recorded completions and three explicitly locked achievement previews. Games holds rating graph, variant ratings, filtered offline results and entry to existing online history. Puzzle rating, ledger and adaptive selection remain unchanged but are no longer shown. Guest display name uses assigned public ID when known and a stable local fallback before server identity exists; guest editing is disabled, with Google login promoted in Settings and privacy/data retained. Mobile Settings opens from Profile. Public profiles and achievement unlocking are deferred. No Google Play upload.
+
+## 0.22.1 — Profile polish (build 155)
+Avatar in navigation, compact profile hero, unified vertical scrolling with sticky tabs, interactive rating chart, activity contrast and refreshed online activity, single filter sheet. Public profiles remain deferred.

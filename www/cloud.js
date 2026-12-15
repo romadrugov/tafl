@@ -111,7 +111,7 @@ function cloudClearLocal(){
 function avatarLocal(){return cloudJson(AVATAR_KEY,null)}
 function avatarSource(){if(!accountLinked())return '';const local=avatarLocal();if(local?.mode==='default')return '';if(local?.mode==='custom'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(local.data||'')&&local.data.length<=240000)return local.data;return accountAvatarUrl()}
 function avatarPaint(img,src){if(!img)return;if(!src){img.hidden=true;img.removeAttribute('src');return}if(img.getAttribute('src')===src)return;img.hidden=true;img.onload=()=>{if(img.getAttribute('src')===src)img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=src}
-function avatarRender(){const src=avatarSource();avatarPaint($('profileGoogleAvatar'),src);avatarPaint($('profileSettingsAvatar'),src)}
+function avatarRender(){const src=avatarSource();avatarPaint($('profileGoogleAvatar'),src);avatarPaint($('profileSettingsAvatar'),src);avatarPaint($('profileHeaderAvatar'),src)}
 function avatarSet(v){if(!accountLinked())return;try{if(v===null)localStorage.removeItem(AVATAR_KEY);else localStorage.setItem(AVATAR_KEY,JSON.stringify(v));avatarRender();cloudSchedule()}catch{accountMessage='avatarError';accountRender()}}
 async function avatarFile(file){if(!accountLinked())return;
  if(!file||file.size>20*1024*1024||!/^image\/(jpeg|png|webp|heic|heif|gif|bmp)$/.test(file.type))throw Error('image');

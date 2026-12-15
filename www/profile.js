@@ -31,19 +31,19 @@ function syncProfileLabels(){
  if(!$('statsPage').hidden){renderProfile();if(profileTab==='statistics')renderStats()}
 }
 function setProfileTab(tab){
- const previous=profileTab;profileTab=tab==='statistics'?'statistics':'overview';
+ const previous=profileTab,scroll=$('statsPage').querySelector('.statsScroll'),tabsTop=$('profileOverviewTab').parentElement.offsetTop;profileTab=tab==='statistics'?'statistics':'overview';
  for(const [key,button,panel] of [['overview','profileOverviewTab','profileOverview'],['statistics','profileStatsTab','profileStatistics']]){
   const active=profileTab===key;$(button).setAttribute('aria-selected',String(active));$(button).tabIndex=active?0:-1;$(panel).hidden=!active;
  }
  const tabs={overview:['profileOverviewTab','profileOverview'],statistics:['profileStatsTab','profileStatistics']};syncSegment($('profileOverviewTab').parentElement,$(tabs[profileTab][0]));
  if(profileTab==='overview')renderProfile();else renderStats();if(previous!==profileTab)animatePanel($(tabs[profileTab][1]));
- $('statsPage').querySelector('.statsScroll').scrollTop=0;
+ if(previous!==profileTab&&scroll.scrollTop>0)scroll.scrollTop=Math.min(scroll.scrollTop,tabsTop);
 }
 function renderProfile(){
  if(!localProfile)return;accountRender();const rows=readResults(),rating=ratingSummary(rows);
  $('profileName').textContent=profileDisplayName();$('profileSettingsName').textContent=profileDisplayName();accountRenderAvatar();
  $('profileSince').textContent=(accountLinked()?'':profileNew(10)+' · ')+profileNew(4)+' '+new Intl.DateTimeFormat(lang,{month:'long',year:'numeric'}).format(new Date(localProfile.createdAt));
- fillProgressMetrics($('profileMetrics'),[[profileNew(12),rating.value],[profileNew(0),rows.length],[profileNew(13),profileSolvedCount()]]);
+ fillProgressMetrics($('profileMetrics'),[[profileNew(12),rating.value],[profileNew(0),rows.length],[profileNew(13),profileSolvedCount()]]);$('profileMetrics').querySelector('strong').id='profileRatingValue';
  profileRenderActivity(rows);profileRenderAchievements();renderProfileGames();
 }
 function syncProgressMode(id,kind){
@@ -67,7 +67,7 @@ function openProfileEdit(){
  $('profileEditError').hidden=true;$('profileEditInput').value=localProfile.name;$('profileEditInput').placeholder=pt('player');$('profileEditModal').hidden=false;$('profileEditInput').focus();
 }
 function closeProfileEdit(){$('profileEditModal').hidden=true;$('profileEdit').focus({preventScroll:true})}
-function closeProfile(){if(!$('profileEditModal').hidden)closeProfileEdit();$('statsPage').hidden=true;$('statsBtn').focus({preventScroll:true})}
+function closeProfile(){if(!$('statsFiltersModal').hidden)closeStatsFilters(false);if(!$('profileEditModal').hidden)closeProfileEdit();$('statsPage').hidden=true;$('statsBtn').focus({preventScroll:true})}
 function initProfile(){
  localProfile=loadProfile();initProfileRatings();$('profileOverviewTab').onclick=()=>setProfileTab('overview');$('profileStatsTab').onclick=()=>setProfileTab('statistics');
  const profileKeys=['overview','statistics'],profileButtons=['profileOverviewTab','profileStatsTab'];for(const id of profileButtons)$(id).onkeydown=ev=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;ev.preventDefault();const i=ev.key==='Home'?0:ev.key==='End'?1:(profileKeys.indexOf(profileTab)+1)%2;setProfileTab(profileKeys[i]);$(profileButtons[i]).focus()};
@@ -105,6 +105,9 @@ function renderProfileChart(rating,isPuzzle=false){
  const line=data.points.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
  svg.append(profileSvg('path',{d:line+' L312 114 L34 114 Z',class:'profileGraphFill'}),profileSvg('path',{d:line,class:'profileGraphLine'}),profileSvg('circle',{cx:312,cy:y(data.points.at(-1)),r:3.5,class:'profileGraphDot'}));
  const axis=isPuzzle?progressCopy('puzzleChart'):pp('match');$('profileChartStart').textContent=axis+' '+data.start;$('profileChartEnd').textContent=axis+' '+data.end;
+ const lineCursor=profileSvg('line',{class:'profileGraphCursor',y1:10,y2:114}),dot=profileSvg('circle',{class:'profileGraphSelected',r:4.5});svg.append(lineCursor,dot);let selected=data.points.length-1;
+ const entries=rating.entries.slice(data.start),choose=i=>{selected=Math.max(0,Math.min(data.points.length-1,i));const val=data.points[selected],entry=entries[selected-1],xx=x(selected),yy=y(val);lineCursor.setAttribute('x1',xx);lineCursor.setAttribute('x2',xx);dot.setAttribute('cx',xx);dot.setAttribute('cy',yy);const date=Number.isFinite(entry?.at)?' · '+new Date(entry.at).toLocaleDateString(lang):'';const detail=axis+' '+(data.start+selected)+': '+val+(entry?' ('+ratingDelta(entry.delta)+')':'')+date;$('profileGraphSelection').textContent=detail;svg.setAttribute('aria-valuenow',String(data.start+selected));svg.setAttribute('aria-valuetext',detail)};
+ svg.setAttribute('aria-valuemin',String(data.start));svg.setAttribute('aria-valuemax',String(data.end));const pick=ev=>{const rect=svg.getBoundingClientRect(),pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const local=svg.getScreenCTM()?pt.matrixTransform(svg.getScreenCTM().inverse()):{x:(ev.clientX-rect.left)*320/rect.width};choose(Math.round((local.x-34)/278*(data.points.length-1)))};svg.onpointerdown=pick;svg.onpointermove=ev=>{if(ev.pointerType==='mouse'||ev.buttons===1)pick(ev)};svg.onkeydown=ev=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;ev.preventDefault();choose(ev.key==='Home'?0:ev.key==='End'?data.points.length-1:selected+(ev.key==='ArrowLeft'?-1:1))};choose(selected);
 }
 function renderProfileRatings(rows,rating){
  renderProfileChart(rating);const summaries=ratingByVariant(rows),list=$('profileVariants');$('profileVariantsTitle').textContent=pp('variants');list.replaceChildren();
@@ -127,7 +130,7 @@ function renderProfileHistory(rows,rating=ratingSummary(rows),summaries=ratingBy
  $('profileHistoryMore').hidden=visibleEntries.length<=profileHistoryLimit;$('profileHistoryMore').textContent=pp('more');
 }
 function initProfileRatings(){
- $('statsRecentMore').onclick=()=>{profileHistoryLimit+=12;renderStats()};$('profileOnlineHistory').onclick=()=>{closeProfile();openOnline();onlineShow('history');onlineLoadArchive()};
+ $('statsFiltersOpen').onclick=openStatsFilters;$('statsFiltersClose').onclick=()=>closeStatsFilters();$('statsFiltersDone').onclick=()=>closeStatsFilters();$('statsFiltersModal').onclick=e=>{if(e.target===$('statsFiltersModal'))closeStatsFilters()};$('statsFiltersReset').onclick=()=>{for(const id of profileFilterIds)$(id).value='all';profileHistoryLimit=12;syncSettingPickers();renderStats()};$('statsRecentMore').onclick=()=>{profileHistoryLimit+=12;renderStats()};$('profileOnlineHistory').onclick=()=>{closeProfile();openOnline();onlineShow('history');onlineLoadArchive()};
  for(const b of $('profileStatsModes').children)b.onclick=()=>{if(profileStatsKind===b.dataset.kind)return;profileStatsKind=b.dataset.kind;statsPuzzleLimit=12;renderStats();animatePanel($(profileStatsKind==='puzzles'?'statsPuzzlePanel':'statsGamePanel'))};
  $('statsPuzzleMore').onclick=()=>{statsPuzzleLimit+=12;renderStats()};
  for(const b of $('profileChartRanges').children)b.onclick=()=>{profileChartRange=b.dataset.range;renderProfileGames()};
@@ -151,18 +154,24 @@ const profileNew=i=>(profileNewWords[lang]||profileNewWords.en)[i];
 function profileGuestId(){const publicId=typeof onlinePublicId==='function'?onlinePublicId(onlinePlayer):'';if(publicId)return publicId;let hash=2166136261;for(const c of localProfile?.id||'')hash=Math.imul(hash^c.charCodeAt(0),16777619);return String((hash>>>0)%1000000).padStart(6,'0')}
 function profileDisplayName(){return accountLinked()?(localProfile?.name||accountGoogleName()||pt('player')):'Player #'+profileGuestId()}
 function profileSolvedCount(){return Object.values(proceduralStore.progress).filter(v=>v==='solved').length}
-function profileActivityCounts(rows,puzzles,onlineDays,today){const days=new Map();const add=d=>{if(Number.isInteger(d)&&d>=0&&d<=today)days.set(d,(days.get(d)||0)+1)};for(const r of rows)if(streakQualifies(r))add(streakResultDay(r));for(const r of puzzles)if(r?.outcome==='solved')add(r.day);for(const d of new Set(onlineDays))add(d);return days}
+function profileActivityCounts(rows,puzzles,onlineDays,today){const days=new Map();const add=d=>{if(Number.isInteger(d)&&d>=0&&d<=today)days.set(d,(days.get(d)||0)+1)};for(const r of rows)if(streakQualifies(r))add(streakResultDay(r));for(const r of puzzles)if(r?.outcome==='solved')add(Number.isInteger(r.day)?r.day:streakLocalDay(new Date(r.at)));for(const d of new Set(onlineDays))add(d);return days}
 function profileRenderActivity(rows){
  const today=streakLocalDay(),puzzles=Object.values(proceduralStore.ledger),online=onlineStreakDays(),counts=profileActivityCounts(rows,puzzles,online,today),summary=streakSummary(rows,new Date(),puzzles,online);
  $('profileActivityTitle').textContent=profileNew(1);$('profileActivityLess').textContent=profileNew(5);$('profileActivityMore').textContent=profileNew(6);
  $('profileStreakSummary').textContent=streakText('current')+': '+summary.current+' · '+streakText('best')+': '+summary.best;
- const grid=$('profileActivityGrid'),scroll=$('profileActivityScroll'),wasEmpty=!grid.children.length,previous=scroll.scrollLeft;grid.replaceChildren();
+ const grid=$('profileActivityGrid'),scroll=$('profileActivityScroll'),wasEmpty=!grid.children.length,previous=scroll.scrollLeft,atEnd=scroll.scrollWidth-scroll.clientWidth-previous<8;grid.replaceChildren();
  const end=today+(6-(new Date(today*STREAK_DAY).getUTCDay()+6)%7),start=end-52*7+1,fmt=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}),months=new Intl.DateTimeFormat(lang,{month:'short',timeZone:'UTC'});
  const show=d=>{$('profileActivityDetail').textContent=fmt.format(new Date(d*STREAK_DAY))+' · '+(counts.get(d)||0)+' '+profileNew(7);for(const cell of grid.querySelectorAll('[aria-pressed=true]'))cell.setAttribute('aria-pressed','false');grid.querySelector('[data-day="'+d+'"]')?.setAttribute('aria-pressed','true')};
  let lastMonth=-1;for(let w=0;w<52;w++){const col=document.createElement('div'),label=document.createElement('small'),first=new Date((start+w*7)*STREAK_DAY);col.className='activityWeek';label.className='activityMonth';if(first.getUTCMonth()!==lastMonth){label.textContent=months.format(first);lastMonth=first.getUTCMonth()}col.append(label);
  for(let d=0;d<7;d++){const day=start+w*7+d,cell=document.createElement('button'),n=counts.get(day)||0;cell.type='button';cell.className='activityCell';cell.dataset.day=day;cell.dataset.intensity=n===0?0:n===1?1:n<=3?2:n<=6?3:4;cell.disabled=day>today;cell.setAttribute('aria-pressed','false');if(day===today)cell.setAttribute('aria-current','date');cell.title=fmt.format(new Date(day*STREAK_DAY))+' · '+n+' '+profileNew(7);cell.setAttribute('aria-label',cell.title);cell.onclick=()=>show(day);col.append(cell)}grid.append(col)}
- show(today);if(scroll.clientWidth>0){scroll.scrollLeft=wasEmpty||scroll.dataset.initialized!=='1'?scroll.scrollWidth:previous;scroll.dataset.initialized='1'}
+ show(today);if(scroll.clientWidth>0){scroll.scrollLeft=wasEmpty||atEnd||scroll.dataset.initialized!=='1'?scroll.scrollWidth:previous;scroll.dataset.initialized='1'}
 }
 function profileRenderAchievements(){const root=$('profileAchievementPreview');$('profileAchievementsTitle').textContent=profileNew(2);$('profileAchievementsSoon').textContent=profileNew(3);root.replaceChildren();const shapes=['M8 19l4 5 6-9 6 9 4-5-3 13H11z','M10 11l16 16m0-16L10 27M7 24l5 5m12 0 5-5','M18 7c12 12 12 22 0 24-10-1-12-11-3-18-1 8 6 9 5 0z'];for(let i=0;i<3;i++){const item=document.createElement('div'),label=document.createElement('small'),svg=profileSvg('svg',{viewBox:'0 0 36 40','aria-hidden':'true'});svg.append(profileSvg('path',{d:'M18 2L34 11V29L18 38 2 29V11Z',class:'achievementOutline'}),profileSvg('path',{d:shapes[i],class:'achievementSymbol'}));label.textContent=profileNew(14+i);item.append(svg,label);root.append(item)}}
 function profileSettingsAccess(){const linked=accountLinked(),card=$('guestSignInCard');if(!card)return;$('settingsProfile').hidden=!linked;$('profileEdit').hidden=!linked;$('profileAvatarEdit').hidden=!linked;card.hidden=linked;$('guestSignInTitle').textContent=profileNew(8);$('guestSignInCopy').textContent=profileNew(9);$('guestSignInButton').textContent=aw(accountPending()?'cancelFlow':'login');$('guestSignInButton').disabled=accountBusy||onlineBusy;$('guestSignInButton').onclick=()=>{if(accountPending()){accountClearPending();accountMessage='';accountRender()}else accountAskLogin()};$('guestSignInStatus').hidden=!accountMessage&&!accountPending();$('guestSignInStatus').textContent=accountPending()?aw('waiting'):accountMessage?aw(accountMessage)||cw(accountMessage):'';$('settingsPrivacyLabel').textContent=profileNew(11);if(localProfile){$('profileName').textContent=profileDisplayName();$('profileSettingsName').textContent=profileDisplayName()}}
-function renderProfileGames(){if(!localProfile)return;const rows=readResults(),rating=ratingSummary(rows);$('profileRatingLabel').textContent=profileNew(12);$('profileRatingValue').textContent=String(rating.value);const delta=$('profileRatingDelta'),last=rating.entries.at(-1);delta.hidden=!last;delta.textContent=last?ratingDelta(last.delta):'';delta.className=last?(last.delta>0?'statWin':last.delta<0?'statLoss':'statDraw'):'';renderProfileRatings(rows,rating)}
+function renderProfileGames(){if(!localProfile)return;const rows=readResults(),rating=ratingSummary(rows);const current=$('profileRatingValue');if(current)current.textContent=String(rating.value);renderProfileRatings(rows,rating)}
+
+const profileFilterIds=['statsVariant','statsSize','statsSide','statsLevel'];
+const filterWords={en:['Filters','Reset','Done'],ru:['Фильтры','Сбросить','Готово'],es:['Filtros','Restablecer','Listo'],de:['Filter','Zurücksetzen','Fertig'],fr:['Filtres','Réinitialiser','Terminé'],sv:['Filter','Återställ','Klart'],nb:['Filtre','Tilbakestill','Ferdig'],da:['Filtre','Nulstil','Færdig'],pl:['Filtry','Resetuj','Gotowe'],uk:['Фільтри','Скинути','Готово']};
+function renderStatsFilterSummary(){const labels=filterWords[lang]||filterWords.en,active=profileFilterIds.filter(id=>$(id).value&&$(id).value!=='all');$('statsFiltersLabel').textContent=labels[0];$('statsFiltersTitle').textContent=labels[0];$('statsFiltersReset').textContent=labels[1];$('statsFiltersDone').textContent=labels[2];$('statsFiltersCount').hidden=!active.length;$('statsFiltersCount').textContent=active.length;$('statsFilterSummary').hidden=!active.length;$('statsFilterSummary').textContent=active.map(id=>$(id).selectedOptions[0]?.textContent).join(' · ')}
+function openStatsFilters(){renderStatsFilterSummary();$('statsFiltersOpen').setAttribute('aria-expanded','true');$('statsFiltersModal').hidden=false;$('statsFiltersClose').focus({preventScroll:true})}
+function closeStatsFilters(focus=true){$('statsFiltersModal').hidden=true;$('statsFiltersOpen').setAttribute('aria-expanded','false');if(focus)$('statsFiltersOpen').focus({preventScroll:true})}

@@ -162,3 +162,49 @@
 
 /* Override the legacy setup switch's ID-specific rule too. */
 :root[data-theme] #setupCard #ratedChoice:checked{background:var(--ui-switch-fill);border-color:var(--gold2)}
+
+/* 0.22.1: social-style profile, unified scrolling and accessible interactive chart */
+:root[data-theme] #statsPage .guideHead{background:var(--bg);border:0;box-shadow:none}
+:root[data-theme] #statsPage .guideHead :is(#statsBack,#profileQuickEdit){background:transparent;border:0;box-shadow:none}
+#statsBtn #profileRatingNumber[hidden]{display:none!important}
+#statsBtn #profileHeaderAvatar{width:100%;height:100%;object-fit:cover;border-radius:50%;position:absolute;inset:0}
+#statsBtn:has(#profileHeaderAvatar:not([hidden]))>svg{visibility:hidden}
+#statsBtn:has(#profileHeaderAvatar:not([hidden])){border-radius:50%;overflow:hidden;padding:0}
+#statsPage .statsScroll{width:min(100%,640px);margin:0 auto;min-height:0;position:relative;padding-top:10px;overscroll-behavior-y:contain}
+#statsPage .profileIdentity{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:0 0 14px;padding:6px 0 0;text-align:left}
+.profileHeroTop{display:flex;align-items:center;gap:16px;min-width:0}
+#statsPage .profileHeroTop .profileAvatar{width:78px;height:78px;position:relative;overflow:hidden}
+#statsPage .profileIdentityText{align-items:flex-start;gap:4px}
+#statsPage .profileIdentityText strong{font-size:23px;line-height:1.2}
+#statsPage #profilePublicId{padding:0;border:0;background:transparent;box-shadow:none;text-align:left;min-height:25px;font-size:13px;color:var(--muted)}
+#statsPage #profileMetrics{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:root #statsPage #profileMetrics>div{background:transparent;border:0;box-shadow:none;padding:0;min-height:0;text-align:center;align-items:center;gap:4px}
+#statsPage #profileMetrics strong{font-size:clamp(17px,5.5vw,25px);line-height:1.1;white-space:nowrap}
+#statsPage #profileMetrics small{font-size:12px;line-height:1.25;overflow-wrap:normal}
+#statsPage .profileTabs{position:sticky;top:0;z-index:4;width:100%;margin:0 0 14px;box-shadow:0 0 0 5px var(--bg)}
+#statsPage .activityScroll{padding:3px 4px 7px;scroll-padding:4px}
+#statsPage #profileActivityGrid{padding:2px 4px 3px;box-sizing:content-box}
+:root[data-theme] #statsPage .activityCell[data-intensity="0"]{background:var(--panel2)!important}
+:root[data-theme] #statsPage .activityCell[data-intensity="1"]{background:#a0bca2!important}
+:root[data-theme] #statsPage .activityCell[data-intensity="2"]{background:#6e9f79!important}
+:root[data-theme] #statsPage .activityCell[data-intensity="3"]{background:#477d57!important}
+:root[data-theme] #statsPage .activityCell[data-intensity="4"]{background:#255b38!important}
+#statsPage .activityCell[aria-pressed=true]{outline:1px solid var(--text);outline-offset:1px}
+#statsPage .profileGraphCard{margin:0;padding:14px 12px}
+#statsPage .profileChartHead>span{font-size:15px;font-weight:700;color:var(--text)}
+.profileGraphSelection{font-size:12px;color:var(--muted);min-height:18px;margin-top:12px;font-variant-numeric:tabular-nums}
+.profileGraphCursor{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.profileGraphSelected{fill:var(--gold2);stroke:var(--panel);stroke-width:2}
+#profileRatingGraph{touch-action:pan-y;cursor:crosshair}
+.gamesSectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px}.gamesSectionHead h3{margin:0!important}
+.gamesFilterButton{display:flex;align-items:center;gap:6px;min-height:40px;padding:7px 10px;font-size:13px}.gamesFilterButton svg{width:19px;height:19px;fill:var(--panel2);stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+#statsFiltersCount{background:var(--gold);color:#292217;border-radius:50%;min-width:19px;text-align:center;font-size:11px;font-weight:700}
+#statsFilterSummary{color:var(--muted);font-size:12px;margin-top:-8px}
+#statsFiltersModal{z-index:75}#statsFiltersModal #statsFilters{padding:0;border:0;background:transparent;gap:10px}
+#statsFiltersModal .settingsLine{border:0;margin:0;display:flex;align-items:center;justify-content:space-between}
+#statsFiltersModal .sheetActions{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#statsPage #statsGamePanel{gap:13px}
+#statsPage #statsGamePanel .statGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#statsPage #statsAi>div:last-child{grid-column:span 2}
+#statsPage #statsLocal>div:last-child{grid-column:span 1}
+#statsPage #statsRecent .recentGame{padding-block:13px}
+@media(max-width:350px){.profileHeroTop{gap:10px}#statsPage .profileHeroTop .profileAvatar{width:64px;height:64px}#statsPage #profileMetrics{gap:4px}#statsPage #profileMetrics small{font-size:11px}}

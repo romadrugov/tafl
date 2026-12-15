@@ -1,6 +1,6 @@
 {
   "name": "tafl",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "private": true,
   "description": "TAFL Club — Games of the North",
   "scripts": {
@@ -32,5 +32,5 @@
   "engines": {
     "node": ">=22"
   },
-  "androidVersionCode": 154
+  "androidVersionCode": 155
 }
