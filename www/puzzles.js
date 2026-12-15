@@ -119,7 +119,7 @@ function startTactic(id){
 function startProceduralPuzzle(p,delivery={}){
  if(!p||$('puzzlePage').hidden)return false;clearPuzzleTimer();puzzleArea='tactics';puzzleLevel=null;
  const e=puzzleEngine(Engine,p),g=puzzleState(p,e);
- puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree,tactical:true,procedural:true,proceduralReview:!!delivery.review,proceduralAdjusted:!!delivery.adjusted,difficulty:delivery.difficulty??puzzleDifficulty(p),ratingBefore:proceduralRating(),ratingAfter:proceduralRating(),ratedEligible:!!delivery.ratedEligible&&!proceduralStore.restartIds.includes(p.id)&&!Object.hasOwn(proceduralStore.ledger,p.id),ratedSettled:false,points:0,selected:-1,path:[],hint:false,assisted:false,freeHintUsed:false,rewardedHintUsed:!!delivery.rewardedHintUsed,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};
+ puzzleSession={p,e,g,remaining:p.depth,solutions:p.solutions.map(m=>m.slice()),tree:p.tree,tactical:true,procedural:true,dailyDay:delivery.dailyDay??null,proceduralReview:!!delivery.review,proceduralAdjusted:!!delivery.adjusted,difficulty:delivery.difficulty??puzzleDifficulty(p),ratingBefore:proceduralRating(),ratingAfter:proceduralRating(),ratedEligible:!!delivery.ratedEligible&&!proceduralStore.restartIds.includes(p.id)&&!Object.hasOwn(proceduralStore.ledger,p.id),ratedSettled:false,points:0,selected:-1,path:[],hint:false,assisted:false,freeHintUsed:false,rewardedHintUsed:!!delivery.rewardedHintUsed,finished:false,locked:false,message:'',last:[],cap:[],stageCompleted:false};
  if(typeof telemetryPuzzle==='function')telemetryPuzzle(puzzleSession);checkpointPuzzle(puzzleSession);renderPuzzle();return true;
 }
 function resumeProceduralPuzzle(a){
@@ -150,6 +150,7 @@ function startPuzzle(id){
 function markPuzzle(s,shown=false){
  if(typeof telemetryPuzzle==='function')telemetryPuzzle(s,shown||s.assisted||s.rewardedHintUsed?'assisted':'solved');
  s.finished=true;s.locked=false;s.selected=-1;s.path=[];s.hint=false;s.message=shown?'shown':s.assisted?'assisted':'correct';adsCountPuzzle(s);
+ if(s.dailyDay!=null){if(!shown)dailyComplete(s);renderPuzzle();return}
  if(s.procedural){settleProcedural(s,shown||s.assisted?'assisted':'solved');if(proceduralStore.progress[s.p.id]!=='solved')proceduralStore.progress[s.p.id]=shown||s.assisted?'assisted':'solved';checkpointPuzzle(s);renderPuzzle();return}
  const before=s.tactical?false:journeyState().stages[puzzleLevel].complete,progress=s.tactical?tacticsProgress():puzzleProgress();if(progress[s.p.id]?.status!=='solved')progress[s.p.id]={status:shown||s.assisted?'assisted':'solved',at:Date.now()};
  try{localStorage.setItem(s.tactical?TACTICS_KEY:PUZZLE_KEY,JSON.stringify(progress));cloudSchedule()}catch{s.message='saveError'}
@@ -157,7 +158,7 @@ function markPuzzle(s,shown=false){
 }
 function puzzlePlayOut(s){return s.p.kind==='force'&&s.p.depth>1}
 function puzzleAttemptGoal(s,q){if(s.p.goal)return expandedGoal(s.e,q,s.p.turn,s.p.goal);if(q.win!==s.p.turn)return false;const kind=puzzleObjectiveKind(s.p);return kind==='escape'?s.e.goal(q.b.indexOf(3)):kind==='king'?q.b.indexOf(3)<0:true}
-function puzzleRestart(s){if(s.procedural){if(!proceduralStore.restartIds.includes(s.p.id))proceduralStore.restartIds.push(s.p.id);return startProceduralPuzzle(s.p,{review:s.proceduralReview,adjusted:s.proceduralAdjusted,difficulty:s.difficulty,ratedEligible:false,rewardedHintUsed:s.rewardedHintUsed})}if(s.tactical)return startTactic(s.p.id);return startPuzzle(s.p.id)}
+function puzzleRestart(s){if(s.dailyDay!=null)return startDailyPuzzle(s.dailyDay);if(s.procedural){if(!proceduralStore.restartIds.includes(s.p.id))proceduralStore.restartIds.push(s.p.id);return startProceduralPuzzle(s.p,{review:s.proceduralReview,adjusted:s.proceduralAdjusted,difficulty:s.difficulty,ratedEligible:false,rewardedHintUsed:s.rewardedHintUsed})}if(s.tactical)return startTactic(s.p.id);return startPuzzle(s.p.id)}
 function puzzleFail(s){
  if(typeof telemetryPuzzle==='function')telemetryPuzzle(s,'failed');settleProcedural(s,'failed');s.finished=true;s.failed=true;s.locked=false;s.selected=-1;s.path=[];s.hint=false;s.message='failed';adsCountPuzzle(s);checkpointPuzzle(s);renderPuzzle();
 }
@@ -263,9 +264,9 @@ function puzzleReveal(rewarded=false){
  s.hint=true;s.selected=s.path.at(-1)??-1;checkpointPuzzle(s);renderPuzzle();return true
 }
 function puzzleNext(){
- const s=puzzleSession;if(adsInterstitialPending||!s||s.locked||(!s.finished&&!s.procedural))return;if(s.procedural&&s.finished){return adsBetween('puzzles',()=>puzzleSession===s&&!$('puzzlePage').hidden,()=>puzzleNextNow(s))}return puzzleNextNow(s)
+ const s=puzzleSession;if(adsInterstitialPending||!s||s.locked||(!s.finished&&!s.procedural))return;if(s.dailyDay!=null)return leaveDailyPuzzle();if(s.procedural&&s.finished){return adsBetween('puzzles',()=>puzzleSession===s&&!$('puzzlePage').hidden,()=>puzzleNextNow(s))}return puzzleNextNow(s)
 }
-function puzzleNextNow(s){closePuzzleResult(false);if(s.procedural){if(!s.finished)settleProcedural(s,'skipped');proceduralStore.active=null;saveProcedural();puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural();return}if(s.tactical){nextTactic(s.p.id);return}
+function puzzleNextNow(s){closePuzzleResult(false);if(s.dailyDay!=null)return leaveDailyPuzzle();if(s.procedural){if(!s.finished)settleProcedural(s,'skipped');proceduralStore.active=null;saveProcedural();puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural();return}if(s.tactical){nextTactic(s.p.id);return}
  const j=journeyState(),level=j.stages[puzzleLevel],progress=puzzleProgress();
  if(level.complete){if(!j.complete&&puzzleLevel<j.stages.length-1&&j.stages[puzzleLevel+1].unlocked){openPuzzleLevel(puzzleLevel+1);return}clearPuzzleTimer();puzzleSession=null;puzzleLevel=null;renderJourney();return}
  const index=level.tasks.findIndex(p=>p.id===s.p.id),next=[...level.tasks.slice(index+1),...level.tasks.slice(0,index+1)].find(p=>progress[p.id]?.status!=='solved');
@@ -290,7 +291,7 @@ function renderPuzzle(){
  $('puzzleRestart').hidden=s.finished;$('puzzleRestart').disabled=s.locked;$('puzzleRestartLabel').textContent=previewText(({en:'Restart',ru:'Заново',es:'Reiniciar'})[lang]||'Restart');$('puzzleRestart').setAttribute('aria-label',$('puzzleRestartLabel').textContent);
  $('puzzleSolution').textContent=pz('hint');$('puzzleSolution').hidden=s.finished;$('puzzleSolution').disabled=s.locked||!s.solutions.some(m=>!s.path.length||s.path.every((v,i)=>m[i]===v));
  $('puzzleStageReward').hidden=!s.stageCompleted;$('puzzleRewardTitle').textContent=journey.complete?jw('finished'):jw('complete');$('puzzleRewardText').textContent=journey.complete?jw('all'):jw('reward');if(s.finished&&level?.complete)$('puzzleNext').textContent=journey.complete||puzzleLevel===PUZZLE_STAGES.length-1?jw('path'):jw('nextLevel');
- if(s.procedural)$('puzzleNext').textContent=s.finished?pw('next'):prw('skip');$('puzzleRetry').hidden=s.procedural||!s.finished;$('puzzleNext').hidden=s.procedural?s.finished:!s.finished;$('puzzleResultReopen').hidden=!s.procedural||!s.finished;$('puzzleResultReopen').textContent=rt('reopen');$('puzzleNext').disabled=s.locked;$('puzzleFinish').hidden=!s.path.length||s.locked||s.finished;$('puzzleFinish').disabled=!legal.some(m=>m.length===s.path.length);
+ if(s.procedural)$('puzzleNext').textContent=s.dailyDay!=null?dw(6):s.finished?pw('next'):prw('skip');$('puzzleRetry').hidden=s.procedural||!s.finished;$('puzzleNext').hidden=s.procedural?s.finished:!s.finished;$('puzzleResultReopen').hidden=!s.procedural||!s.finished;$('puzzleResultReopen').textContent=rt('reopen');$('puzzleNext').disabled=s.locked;$('puzzleFinish').hidden=!s.path.length||s.locked||s.finished;$('puzzleFinish').disabled=!legal.some(m=>m.length===s.path.length);
  if(s.procedural&&s.finished&&!s.locked){if(!s.resultSeen){s.resultSeen=true;openPuzzleResult()}else if(!$('puzzleResultModal').hidden)renderPuzzleResult(s)}
 }
 const failureWords={en:{failed:'Not solved',hintRestart:'Restart with hint'},ru:{failed:'Не решено',hintRestart:'Подсказка с начала'},es:{failed:'No resuelto',hintRestart:'Reiniciar con pista'}};
@@ -309,7 +310,7 @@ function renderPuzzleResult(s){
  $('puzzleResultRatingLabel').textContent=prw('rating');
  $('puzzleResultBefore').textContent=rated?entry.before:'';$('puzzleResultAfter').textContent=rated?entry.after:'';
  const delta=$('puzzleResultDelta');delta.textContent=rated?ratingSign(entry.delta):'';delta.className=rated?(entry.delta>0?'statWin':entry.delta<0?'statLoss':'statDraw'):'';
- $('puzzleResultNext').textContent=pw('next');$('puzzleResultRetry').textContent=pz('retry');$('puzzleResultRetry').hidden=won;
+ $('puzzleResultNext').textContent=s.dailyDay!=null?dw(6):pw('next');$('puzzleResultHome').hidden=s.dailyDay!=null;$('puzzleResultRetry').textContent=pz('retry');$('puzzleResultRetry').hidden=won&&!(s.dailyDay!=null&&s.assisted);
  $('puzzleResultHome').textContent=puzzleResultWord('home');$('puzzleResultClose').setAttribute('aria-label',rt('inspect'));$('puzzleResultClose').title=rt('inspect');
 }
 function openPuzzleResult(){
@@ -331,10 +332,10 @@ function hidePuzzleWrong(){
  if(puzzleSession?.message==='wrong')puzzleSession.message='';
 }
 function initPuzzles(){
- $('puzzleResultClose').onclick=()=>closePuzzleResult();$('puzzleResultModal').onclick=ev=>{if(ev.target===$('puzzleResultModal'))closePuzzleResult()};$('puzzleResultReopen').onclick=openPuzzleResult;$('puzzleResultNext').onclick=puzzleNext;$('puzzleResultRetry').onclick=()=>{const s=puzzleSession;if(s?.finished&&s.failed){closePuzzleResult(false);puzzleRestart(s)}};$('puzzleResultHome').onclick=()=>{closePuzzleResult(false);puzzleBack()};
+ $('puzzleResultClose').onclick=()=>closePuzzleResult();$('puzzleResultModal').onclick=ev=>{if(ev.target===$('puzzleResultModal'))closePuzzleResult()};$('puzzleResultReopen').onclick=openPuzzleResult;$('puzzleResultNext').onclick=puzzleNext;$('puzzleResultRetry').onclick=()=>{const s=puzzleSession;if(s?.finished&&(s.failed||s.dailyDay!=null&&s.assisted)){closePuzzleResult(false);puzzleRestart(s)}};$('puzzleResultHome').onclick=()=>{closePuzzleResult(false);puzzleBack()};
  $('puzzleWrongRetry').onclick=()=>{hidePuzzleWrong();if(puzzleSession)renderPuzzle()};
  $('puzzleWrongSolution').onclick=()=>{hidePuzzleWrong();adsRequestHint()};
- $('puzzleWrongSkip').onclick=()=>{const s=puzzleSession;hidePuzzleWrong();if(s?.procedural){puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural()}else if(s?.tactical)nextTactic(s.p.id)};
+ $('puzzleWrongSkip').onclick=()=>{const s=puzzleSession;hidePuzzleWrong();if(s?.dailyDay!=null){leaveDailyPuzzle();return}if(s?.procedural){puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural()}else if(s?.tactical)nextTactic(s.p.id)};
 
  $('puzzleOpen').onclick=openPuzzles;$('navGames').onclick=()=>{if(!$('puzzlePage').hidden)closePuzzles()};$('puzzleBack').onclick=puzzleBack;
  $('puzzleRestart').onclick=()=>{if(puzzleSession&&!puzzleSession.finished&&!puzzleSession.locked)puzzleRestart(puzzleSession)};$('puzzleSolution').onclick=adsRequestHint;$('puzzleRetry').onclick=()=>{if(puzzleSession)puzzleRestart(puzzleSession)};$('puzzleNext').onclick=puzzleNext;

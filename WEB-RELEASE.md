@@ -21,3 +21,6 @@ Desktop profile removes the redundant title/back header, keeps settings in the p
 
 ### Desktop profile layout fix
 Hide the desktop profile settings shortcut (sidebar access remains), use mouse-drag calendar scrolling without a visible scrollbar, and correct grid placement specificity. Geometry regression checks verify non-overlapping Games sections, bounds, side-by-side and stacked layouts, including Russian labels. Mouse-drag checks retain normal day selection.
+
+### Daily puzzle web preview (0.22.3)
+Shared daily UTC schedule of 346 verified reserve positions; actual board preview, separate adaptive training, daily completion synced in existing puzzle-progress records and counted in streak/activity. Daily play does not change adaptive rating or active training checkpoint. Desktop navigation opens the mode chooser, not an automatic training match. Web-only preview; no Android build or production deployment.

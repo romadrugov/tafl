@@ -54,7 +54,7 @@ function fillProgressMetrics(root,data){
 }
 function puzzleMetricRows(){
  const stats=rankedStats(proceduralStore.ledger);
- return [[progressCopy('rankedSolved'),stats.solved],[progressCopy('attempts'),stats.count],[phw('accuracy'),stats.accuracy===null?'—':stats.accuracy+'%'],[eloWord('peak'),stats.peak],[eloWord('streak'),stats.best],[progressCopy('currentStreak'),stats.streak],[progressCopy('allSolved'),Object.values(proceduralStore.progress).filter(v=>v==='solved').length]];
+ return [[progressCopy('rankedSolved'),stats.solved],[progressCopy('attempts'),stats.count],[phw('accuracy'),stats.accuracy===null?'—':stats.accuracy+'%'],[eloWord('peak'),stats.peak],[eloWord('streak'),stats.best],[progressCopy('currentStreak'),stats.streak],[progressCopy('allSolved'),Object.values(proceduralStore.progress).filter(v=>v==='solved'||v?.status==='solved').length]];
 }
 function renderPuzzleStatistics(){
  syncProgressMode('profileStatsModes',profileStatsKind);const active=profileStatsKind==='puzzles';$('statsGamePanel').hidden=active;$('statsPuzzlePanel').hidden=!active;if(!active)return false;
@@ -156,7 +156,7 @@ function profileDisplayName(){return accountLinked()?(localProfile?.name||accoun
 function profileSolvedCount(){return Object.values(proceduralStore.progress).filter(v=>v==='solved').length}
 function profileActivityCounts(rows,puzzles,onlineDays,today){const days=new Map();const add=d=>{if(Number.isInteger(d)&&d>=0&&d<=today)days.set(d,(days.get(d)||0)+1)};for(const r of rows)if(streakQualifies(r))add(streakResultDay(r));for(const r of puzzles)if(r?.outcome==='solved')add(Number.isInteger(r.day)?r.day:streakLocalDay(new Date(r.at)));for(const d of new Set(onlineDays))add(d);return days}
 function profileRenderActivity(rows){
- const today=streakLocalDay(),puzzles=Object.values(proceduralStore.ledger),online=onlineStreakDays(),counts=profileActivityCounts(rows,puzzles,online,today),summary=streakSummary(rows,new Date(),puzzles,online);
+ const today=streakLocalDay(),puzzles=[...Object.values(proceduralStore.ledger),...dailyActivityRows()],online=onlineStreakDays(),counts=profileActivityCounts(rows,puzzles,online,today),summary=streakSummary(rows,new Date(),puzzles,online);
  $('profileActivityTitle').textContent=profileNew(1);$('profileActivityLess').textContent=profileNew(5);$('profileActivityMore').textContent=profileNew(6);
  $('profileStreakSummary').textContent=streakText('current')+': '+summary.current;
  const grid=$('profileActivityGrid'),scroll=$('profileActivityScroll'),wasEmpty=!grid.children.length,previous=scroll.scrollLeft,atEnd=scroll.scrollWidth-scroll.clientWidth-previous<8;grid.replaceChildren();

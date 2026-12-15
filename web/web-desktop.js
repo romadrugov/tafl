@@ -115,7 +115,7 @@
    if(key==='history'){if(onlineBusy){historyDeferred=true;onlineShow('history')}else onlineLoadArchive(false)}
    else{if(key==='join')onlineCode='';if(key==='families')onlineFriendTarget=null;onlineShow(key==='online'?'hub':key)}
   }else if(key==='puzzles'){
-   if(onlineVisible())closeOnline();if(!visible('puzzlePage')){openPuzzles();startProcedural()}
+   if(onlineVisible())closeOnline();if(!visible('puzzlePage'))openPuzzles();
   }else{
    goHome();if(key==='profile')showStats();else if(key==='settings'||key==='account'){settingsTab='appearance';openSettings(key==='account'?'profile':'main')}
    else{homeSection=key==='learn'?'learn':'games';signature='';savedSig='';learnSig='';}

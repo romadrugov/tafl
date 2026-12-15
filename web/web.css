@@ -578,3 +578,13 @@ html[data-web-desktop=true] #profileActivityScroll.dragging,html[data-web-deskto
 html[data-web-desktop=true] #profileActivityScroll .activityCell{cursor:inherit}
 html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard #profileRatingGraph{display:block;max-height:174px;max-width:100%}
 html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants #profileVariants{min-width:0;max-width:100%}
+
+/* Daily puzzle hub: desktop users choose a mode instead of auto-starting a puzzle. */
+html[data-web-desktop=true] #puzzleHubView{width:min(100%,980px);flex:1 1 auto;min-height:0;overflow:hidden;gap:0}
+html[data-web-desktop=true] #puzzlePage #puzzleHomeScroll{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;align-content:start;gap:18px;flex:1 1 auto;padding:2px 2px 16px}
+html[data-web-desktop=true] #puzzlePage :is(.dailyPuzzleCard,.puzzleTrainingCard){padding:20px;gap:14px;border-radius:14px}
+html[data-web-desktop=true] #puzzlePage .dailyPuzzleBoard{width:min(100%,clamp(140px,33vh,270px));height:auto;aspect-ratio:1}
+html[data-web-desktop=true] #puzzlePage .dailyPuzzleHead h3,html[data-web-desktop=true] #puzzlePage .puzzleTrainingHead h3{font-size:22px}
+html[data-web-desktop=true] #puzzlePage .puzzleHomeAction{width:100%;align-self:stretch}
+html[data-web-desktop=true] #puzzlePage :is(#dailyPuzzleStart,#proceduralStart){width:100%;min-height:44px}
+@media(max-width:1200px){html[data-web-desktop=true] #puzzlePage :is(.dailyPuzzleCard,.puzzleTrainingCard){padding:14px;gap:9px}}
