@@ -17,7 +17,7 @@ if(!readFileSync('android/app/build.gradle','utf8').includes('com.taflclub'))thr
 const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));for(const id of ['com.taflclub','com.taflclub.test'])if(!firebase.client.some(c=>c.client_info?.android_client_info?.package_name===id))throw new Error('Firebase client missing: '+id);
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
-edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 151').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.13"'));
+edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode 152').replace(/versionName\s+["'][^"']+["']/,'versionName "0.21.14"'));
 // Phase 0.21.7: compile only the test ad implementation. Production requests are not possible.
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
 if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
@@ -90,6 +90,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
  @Override public void onCreate(Bundle savedInstanceState) {
   registerPlugin(TaflAuthBrowser.class);
+  registerPlugin(TaflGoogleAuth.class);
   registerPlugin(TaflAds.class);
   registerPlugin(TaflBilling.class);
   registerPlugin(TaflTelemetry.class);
@@ -100,6 +101,8 @@ public class MainActivity extends BridgeActivity {
 }
 `);
 cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
+cpSync('native/TaflGoogleAuth.java',javaDir+'/TaflGoogleAuth.java');
+edit('android/app/build.gradle',s=>s.includes('androidx.credentials:credentials:')?s:s.replace(/dependencies\s*\{/,'dependencies {\n    implementation "androidx.credentials:credentials:1.5.0"\n    implementation "androidx.credentials:credentials-play-services-auth:1.5.0"\n    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"'));
 cpSync('native/TaflReview.java',javaDir+'/TaflReview.java');
 edit('android/app/build.gradle',s=>s.includes('com.google.android.play:review:')?s:s.replace(/dependencies\s*\{/,'dependencies {\n    implementation "com.google.android.play:review:2.0.2"'));
 for(const file of ['TaflStreakReceiver.java','TaflStreakReminder.java'])cpSync('native/'+file,javaDir+'/'+file);

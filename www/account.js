@@ -25,6 +25,30 @@ function accountLinked(u=accountUser){return !!u&&!u.is_anonymous&&u.identities?
 function accountNative(){return !!window.Capacitor?.isNativePlatform?.()}
 function accountApp(){return window.Capacitor?.Plugins?.App}
 function accountExternal(){return window.Capacitor?.Plugins?.TaflAuthBrowser}
+function accountGoogleNative(){return window.Capacitor?.Plugins?.TaflGoogleAuth}
+async function accountNativeLogin(){
+ const native=accountGoogleNative();if(!native?.signIn)return false;
+ const info=await accountApp().getInfo();return info.id==='com.taflclub';
+}
+async function accountMergeTicket(){
+ if(!(onlineSession||onlineStored()))return null;
+ const session=await onlineAuth(),user=await accountReadUser(session);
+ if(!user.is_anonymous){if(!accountLinked(user))throw Error('MERGE_FAILED');return null}
+ let proof;try{proof=await cloudRpc('merge_ticket',{},session)}catch(e){if(e.message!=='ACCOUNT_MERGED')throw e}
+ if(!proof)return null;if(!proof.ticket)throw Error('MERGE_FAILED');return proof.ticket;
+}
+async function accountNativeExchange(){
+ if(onlineAuthTask)await onlineAuthTask;
+ const mergeTicket=await accountMergeTicket();
+ const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ const nonce=hex(crypto.getRandomValues(new Uint8Array(32)));
+ const hashedNonce=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))));
+ const result=await accountGoogleNative().signIn({nonce:hashedNonce});
+ if(!result?.idToken)throw Error('NETWORK');
+ const data=await onlineFetch('/auth/v1/token?grant_type=id_token',{provider:'google',id_token:result.idToken,nonce});
+ await accountAcceptSession(data,{mode:'login',mergeTicket});
+}
+
 async function accountRedirect(){const id=(await accountApp().getInfo()).id;if(!['com.taflclub','com.taflclub.test'].includes(id))throw Error('native');return id+'://auth-callback'}
 function accountBase64(bytes){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function accountPkce(){const verifier=accountBase64(crypto.getRandomValues(new Uint8Array(32)));return {verifier,challenge:accountBase64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))}}
@@ -72,9 +96,11 @@ function accountAskLogin(){
 async function accountBegin(mode){
  if(accountBusy||onlineBusy)return;accountBusy=true;accountMessage='';accountRender();
  try{
-  if(!accountNative()||!accountExternal()||!accountApp())throw Error('native');
+  if(!accountNative()||!accountApp())throw Error('native');
   if(accountCheckTask)await accountCheckTask;
   if(onlineVisible())closeOnline();
+  if(mode==='login'&&await accountNativeLogin()){await accountNativeExchange();return}
+  if(!accountExternal())throw Error('native');
   const redirect=await accountRedirect(),{verifier,challenge}=await accountPkce();
   let url,expected=null,mergeTicket=null;
   const q=new URLSearchParams({provider:'google',redirect_to:redirect,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'});
@@ -82,11 +108,11 @@ async function accountBegin(mode){
    const session=await onlineAuth();const user=await accountReadUser(session);if(accountLinked(user)){accountUser=user;await accountSyncIdentity(session,user);return}expected=user.id;
    q.set('skip_http_redirect','true');
    const response=await accountGet('/user/identities/authorize?'+q,session.access_token);url=response?.url;
-  }else{if(onlineSession||onlineStored()){const session=await onlineAuth(),user=await accountReadUser(session);if(user.is_anonymous){let proof;try{proof=await cloudRpc('merge_ticket',{},session)}catch(e){if(e.message!=='ACCOUNT_MERGED')throw e}if(proof){if(!proof.ticket)throw Error('MERGE_FAILED');mergeTicket=proof.ticket}}else if(!accountLinked(user))throw Error('MERGE_FAILED')}url=ONLINE_URL+'/auth/v1/authorize?'+q}
+  }else{mergeTicket=await accountMergeTicket();url=ONLINE_URL+'/auth/v1/authorize?'+q}
   const target=new URL(url);if(target.protocol!=='https:'||![new URL(ONLINE_URL).hostname,'accounts.google.com'].includes(target.hostname))throw Error('NETWORK');
   localStorage.setItem(ACCOUNT_PENDING,JSON.stringify({mode,redirect,verifier,expected,mergeTicket,created:Date.now()}));
   await accountExternal().open({url:target.href});
- }catch(e){accountClearPending();accountMessage=accountError(e)}finally{accountBusy=false;accountRender()}
+ }catch(e){accountClearPending();accountMessage=e?.code==='CANCELLED'||e?.message==='CANCELLED'?'':accountError(e)}finally{accountBusy=false;accountRender();onlineRenderProfileId()}
 }
 function accountResetOnline(){
  onlineEpoch++;onlineStopPoll();onlineResetBoard();onlineRoom=null;onlineRooms=[];onlineInvites=[];onlineFriends=[];onlineArchive=[];onlineArchiveRoom=null;onlinePlayer=null;onlineFriendTarget=null;onlineFriendByRoom={};onlineProfileError='';onlineNotice='';onlineError='';
@@ -101,6 +127,10 @@ async function accountCallback(url){
   const code=target.searchParams.get('code');if(!code)throw Error('NETWORK');
   if(onlineVisible())closeOnline();if(onlineAuthTask)await onlineAuthTask;
   const data=await onlineFetch('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:pending.verifier});
+  await accountAcceptSession(data,pending);
+ }catch(e){accountMessage=accountError(e)}finally{accountClearPending();accountBusy=false;accountRender();onlineRenderProfileId()}
+}
+async function accountAcceptSession(data,pending){
   const next=accountSession(data),user=await accountReadUser(next);
   if(!accountLinked(user)||(['link','delete'].includes(pending.mode)&&user.id!==pending.expected))throw Error('identity_already_exists');
   if(pending.mode==='delete'){onlineSave(next);accountUser=user;accountConfirmDelete(next);return}
@@ -111,7 +141,6 @@ async function accountCallback(url){
    try{const p=await onlineFetch('/rest/v1/rpc/tafl_friends_action',{action:'profile',payload:{}},next.access_token);if(p?.code){onlinePlayer=p;if(pending.mode==='login'&&!accountDefaultName(p.name)&&localProfile){localProfile={...localProfile,name:cleanName(p.name)};localStorage.setItem(PROFILE_KEY,JSON.stringify(localProfile));renderProfile()}}}catch{}
   }
   await accountSyncIdentity(next,user);await cloudSync(next,user,true);accountMessage='success';
- }catch(e){accountMessage=accountError(e)}finally{accountClearPending();accountBusy=false;accountRender();onlineRenderProfileId()}
 }
 function accountAskLogout(){showAction(aw('logoutTitle'),previewText({en:'Progress will be synced before signing out.',ru:'Перед выходом прогресс будет синхронизирован.',es:'Tu progreso se sincronizará antes de cerrar sesión.'}[lang]||'Progress will be synced before signing out.'),[[aw('cancel'),'',()=>closeAction(true)],[aw('logout'),'danger',()=>{closeAction(true);accountLogout()}]])}
 async function accountLogout(){
@@ -119,7 +148,8 @@ async function accountLogout(){
  let signedOut=false;accountBusy=true;accountMessage='';accountRender();
  try{if(onlineVisible())closeOnline();if(onlineAuthTask)await onlineAuthTask;
  const session=onlineSession||onlineStored();if(session){if(!cloudSafe()||!await cloudSync(session,accountUser,true))throw Error('CLOUD_FAILED');await pushUnregister(session);const r=await fetch(ONLINE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:ONLINE_KEY,Authorization:'Bearer '+session.access_token}});if(!r.ok&&r.status!==401)throw Error('NETWORK')}
- localStorage.removeItem(ONLINE_SESSION);onlineSession=null;accountUser=null;accountClearPending();accountResetOnline();clearOnlineStreak();cloudClearLocal();signedOut=true
+ localStorage.removeItem(ONLINE_SESSION);onlineSession=null;accountUser=null;accountClearPending();accountResetOnline();clearOnlineStreak();cloudClearLocal();signedOut=true;
+ try{await accountGoogleNative()?.clear?.()}catch{}
  }catch{accountMessage='failed'}finally{pushAfterAccount();accountBusy=false;accountRender();onlineRenderProfileId();if(signedOut&&typeof startupAfterLogout==='function')startupAfterLogout()}
 }
 function initAccount(){

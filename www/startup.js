@@ -39,7 +39,7 @@ function startupSync(){
  $('startupTagline').textContent=words[0];$('startupIntro').textContent=words[1];$('startupGoogleText').textContent=words[2];$('startupGuest').textContent=words[3];
  $('startupGuestTitle').textContent=words[4];$('startupGuestWarning').textContent=words[5];$('startupGuestBack').textContent=words[6];$('startupGuestConfirm').textContent=words[7];
  $('startupGoogle').disabled=accountBusy||!!pending;$('startupGuest').disabled=accountBusy;$('startupCancel').hidden=!pending||accountBusy;$('startupCancel').textContent=aw('cancelFlow');
- const message=accountBusy||pending?aw('waiting'):accountMessage?aw(accountMessage)||cw(accountMessage):'';
+ const message=pending?aw('waiting'):accountBusy?'':accountMessage?aw(accountMessage)||cw(accountMessage):'';
  $('startupStatus').textContent=message||'';$('startupStatus').hidden=!message;
  clearTimeout(startupPendingTimer);if(pending)startupPendingTimer=setTimeout(startupSync,Math.max(500,600100-(Date.now()-pending.created)))
 }

@@ -902,6 +902,26 @@ assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup an
  failLogout=false;await p.locator('#profileAccount').getByRole('button',{name:'Sign out',exact:true}).click();await p.locator('#actionButtons').getByRole('button',{name:'Sign out',exact:true}).click();
  await p.locator('#startupGoogle').waitFor();assert.equal(await p.evaluate(()=>!accountLinked()&&!onlineStored()&&localStorage.getItem(STARTUP_KEY)==='pending'),true);assert(await p.locator('main').evaluate(el=>el.inert));
  await p.reload();await p.locator('#startupGoogle').waitFor();await p.locator('#startupGuest').click();await p.locator('#startupGuestDialog').waitFor();await p.locator('#startupGuestBack').click();assert(await p.locator('#startupGuestDialog').isHidden());assert(await p.locator('#startupScreen').isVisible());await p.locator('#startupGuest').click();await p.locator('#startupGuestConfirm').click();await p.locator('#startupScreen').waitFor({state:'hidden'});assert(await p.locator('#settingsModal').isHidden());assert(await p.locator('.slide').first().isVisible());assert.deepEqual(errors,[]);
+ // Exercise native Credential Manager sign-in, cancel and nonce exchange without real Google.
+ let nativeExchange=null;
+ await p.route('https://nzwzqodtaizvdvrafdul.supabase.co/auth/v1/token?grant_type=id_token',async route=>{
+  nativeExchange=route.request().postDataJSON();
+  const user={id:'startup-test-user',is_anonymous:false,email:'startup@example.invalid',user_metadata:{full_name:'First player'},identities:[{provider:'google'}]};
+  return route.fulfill({json:{access_token:'startup-token',refresh_token:'startup-refresh',expires_in:3600,user}});
+ });
+ await p.evaluate(()=>{localStorage.clear()});await p.reload();await p.locator('#startupGoogle').waitFor();
+ await p.evaluate(()=>{
+  Capacitor.Plugins.App.getInfo=async()=>({id:'com.taflclub'});
+  window.nativeMock={calls:0,hash:'',cancel:true};
+  Capacitor.Plugins.TaflGoogleAuth={signIn:async({nonce})=>{nativeMock.calls++;nativeMock.hash=nonce;if(nativeMock.cancel)throw Object.assign(Error('CANCELLED'),{code:'CANCELLED'});return {idToken:'mock-native-token'}},clear:async()=>{}};
+ });
+ await p.locator('#startupGoogle').click();await p.waitForFunction(()=>!accountBusy&&nativeMock.calls===1);
+ assert(await p.locator('#startupGoogle').isEnabled());assert(await p.locator('#startupStatus').isHidden());assert.equal(nativeExchange,null);
+ await p.evaluate(()=>{nativeMock.cancel=false});await p.locator('#startupGoogle').click();await p.locator('#startupScreen').waitFor({state:'hidden'});
+ assert.equal(nativeExchange.provider,'google');assert.equal(nativeExchange.id_token,'mock-native-token');assert.match(nativeExchange.nonce,/^[a-f0-9]{64}$/);
+ const expectedHash=await p.evaluate(async nonce=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))),b=>b.toString(16).padStart(2,'0')).join(''),nativeExchange.nonce);
+ assert.equal(await p.evaluate(()=>nativeMock.hash),expectedHash);assert.equal(await p.evaluate(()=>startupMock.opens.length),0);
+ assert.equal(await p.evaluate(()=>accountLinked()&&onlineStored()?.access_token==='startup-token'),true);assert.deepEqual(errors,[]);
  await context.close();
  console.log('Native startup: first run, Google launch/cancel/success, callback failure, process death, guest, upgrade, reload and sign-out passed');
 }
