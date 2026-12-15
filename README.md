@@ -547,3 +547,6 @@ Overview has identity, a compact game/AI/solved summary, 52-week calendar from a
 
 ## 0.22.1 — Profile polish (build 155)
 Avatar in navigation, compact profile hero, unified vertical scrolling with sticky tabs, interactive rating chart, activity contrast and refreshed online activity, single filter sheet. Public profiles remain deferred.
+
+## 0.22.2 — Profile history (build 156)
+Restored outlined controls and summary cards, removed member-since, moved current streak to Activity, pointer-only chart focus polish, supported board-size filters, five recent offline/online games, dedicated paginated offline history and existing online archive/replay with return navigation.

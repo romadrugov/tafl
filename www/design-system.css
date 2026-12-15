@@ -208,3 +208,26 @@
 #statsPage #statsLocal>div:last-child{grid-column:span 1}
 #statsPage #statsRecent .recentGame{padding-block:13px}
 @media(max-width:350px){.profileHeroTop{gap:10px}#statsPage .profileHeroTop .profileAvatar{width:64px;height:64px}#statsPage #profileMetrics{gap:4px}#statsPage #profileMetrics small{font-size:11px}}
+
+/* 0.22.2 — retain control outlines, separate history and activity details */
+:root[data-theme] #statsPage .guideHead :is(#statsBack,#profileQuickEdit){border:1px solid var(--line);background:transparent;border-radius:12px}
+:root #statsPage #profileMetrics>div{border:1px solid var(--line);border-radius:12px;padding:9px 3px;min-height:62px;background:transparent}
+#statsPage #profileMetrics strong{font-size:clamp(17px,5vw,24px)}
+#statsPage .activityHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+#statsPage .activityHead h3{margin:0}
+.activityStreak{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);text-align:right}
+.activityStreak svg{width:16px;height:16px;fill:none;stroke:var(--gold2);stroke-width:1.6;flex-shrink:0}
+#profileRatingGraph:focus:not(:focus-visible),#profileRatingGraph.graphPointerFocus{outline:none;box-shadow:none}
+#profileRatingGraph:focus-visible:not(.graphPointerFocus){outline:2px solid var(--gold2);outline-offset:3px}
+#statsPage #profileMainScroll[hidden],#statsPage #profileFullHistory[hidden],#statsPage #profileQuickEdit[hidden],#statsPage #statsRecentMore[hidden],#statsPage #profileFullHistoryMore[hidden]{display:none!important}
+#statsPage #profileRecentModes{width:100%;margin:0;display:grid;grid-template-columns:1fr 1fr}
+#statsPage #profileFullHistory{display:flex;flex-direction:column;gap:12px}
+#statsPage #profileFullHistoryList{border:1px solid var(--ui-stroke);background:var(--ui-surface);border-radius:var(--ui-card-radius);padding-inline:12px}
+#statsPage #profileFullHistoryList .recentGame{padding-block:13px}
+#statsPage #profileFullHistoryList .recentGame:last-child{border-bottom:0}
+#profileFullFilterSummary{font-size:12px;color:var(--muted)}
+:root[data-theme] #statsPage #statsRecent .profileOnlineGame{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:13px 0;color:var(--text);min-height:54px}
+:root[data-theme] #statsPage #statsRecent .profileOnlineGame:last-child{border-bottom:0}
+.profileOnlineGame>span:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.profileOnlineGame small{color:var(--muted);font-size:12px}
+@media(max-width:350px){.profileHeroTop{gap:8px}#statsPage #profileMetrics>div{padding:8px 2px}#statsPage #profileMetrics small{font-size:10px}}
