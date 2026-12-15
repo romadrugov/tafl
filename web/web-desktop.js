@@ -136,9 +136,28 @@
   replaceRoute=true;if(key!=='games')navigate(key);routeReady=true;syncRoute()
  }
  window.addEventListener('popstate',()=>{if(!active)return;const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
+ // A drag should scroll, not activate the day underneath the release.
+ const activityScroll=by('profileActivityScroll');
+ let activityDrag=null,suppressActivityClick=false;
+ function endActivityDrag(e){if(!activityDrag||e&&e.pointerId!==activityDrag.id)return;const drag=activityDrag;activityDrag=null;activityScroll.classList.remove('dragging');if(activityScroll.hasPointerCapture(drag.id))activityScroll.releasePointerCapture(drag.id)}
+ activityScroll.addEventListener('pointerdown',e=>{
+  suppressActivityClick=false;
+  if(!active||e.pointerType!=='mouse'||e.button!==0||activityScroll.scrollWidth<=activityScroll.clientWidth)return;
+  activityDrag={id:e.pointerId,x:e.clientX,left:activityScroll.scrollLeft,started:false};
+ });
+ window.addEventListener('pointermove',e=>{
+  const drag=activityDrag;if(!drag||e.pointerId!==drag.id)return;
+  if(!active||!(e.buttons&1)){endActivityDrag(e);return}
+  const delta=e.clientX-drag.x;
+  if(!drag.started&&Math.abs(delta)<5)return;
+  if(!drag.started){drag.started=true;suppressActivityClick=true;activityScroll.classList.add('dragging');activityScroll.setPointerCapture(e.pointerId)}
+  activityScroll.scrollLeft=drag.left-delta;e.preventDefault();
+ },{passive:false});
+ window.addEventListener('pointerup',endActivityDrag);window.addEventListener('pointercancel',endActivityDrag);window.addEventListener('blur',()=>endActivityDrag());
+ activityScroll.addEventListener('lostpointercapture',endActivityDrag);
+ activityScroll.addEventListener('click',e=>{if(suppressActivityClick&&e.detail!==0){suppressActivityClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
  function applyMode(){
-  const before=active;active=mq.matches;root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
-  const gear=by('profileQuickEdit'),gearParent=active?by('statsPage').querySelector('.profileIdentity'):by('statsPage').querySelector('.guideHead');if(gear.parentElement!==gearParent)gearParent.append(gear);
+  const before=active;active=mq.matches;if(!active)endActivityDrag();root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
   for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active;const label=document.querySelector('label[for="'+(active?id+'Picker':id)+'"]');if(label)label.htmlFor=active?id:id+'Picker'}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
   if(active){

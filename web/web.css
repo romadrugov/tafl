@@ -512,10 +512,6 @@ html[data-web-desktop=true] #statsPage .activityMonth{font-size:11px}
 html[data-web-desktop=true] #statsPage .activityFoot{font-size:13px;padding-top:12px}
 html[data-web-desktop=true] #statsPage .achievementPreview{max-width:480px;gap:22px;justify-items:center}
 html[data-web-desktop=true] #statsPage .achievementPreview svg{width:65px;height:72px}
-html[data-web-desktop=true] #statsPage #statsGamePanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-html[data-web-desktop=true] #statsPage #statsGamePanel>*{grid-column:1/-1;min-width:0}
-html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard{padding:20px;min-width:0}
-html[data-web-desktop=true] #statsPage #profileRatingGraph{height:auto;max-height:310px;width:100%}
 html[data-web-desktop=true] #statsPage #profileVariants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px}
 html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow{border:1px solid var(--desktop-border);border-radius:8px;padding:10px;min-width:0}
 html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow strong{overflow-wrap:anywhere}
@@ -538,20 +534,20 @@ html[data-web-desktop=true] #settingsMain>#guestSignInCard:not([hidden]){display
 .webProfileVariants,.webProfileAi,.webProfileLocal{display:contents}
 html[data-web-desktop=true] #statsPage:has(#profileFullHistory[hidden])>.guideHead{display:none!important}
 html[data-web-desktop=true] #statsPage:has(#profileFullHistory:not([hidden]))>.guideHead{grid-template-columns:44px 1fr}
-html[data-web-desktop=true] #statsPage .profileIdentity{position:relative;padding-right:66px}
-html[data-web-desktop=true] #statsPage .profileIdentity>#profileQuickEdit{position:absolute;top:12px;right:12px;width:36px;height:36px;min-height:36px;border:1px solid var(--desktop-border);border-radius:9px;background:transparent;box-shadow:none}
+html[data-web-desktop=true] #profileQuickEdit{display:none!important}
 html[data-web-desktop=true] #statsPage #profileMainScroll:has(#profileStatistics:not([hidden])){scrollbar-width:none;-ms-overflow-style:none}
 html[data-web-desktop=true] #statsPage #profileMainScroll:has(#profileStatistics:not([hidden]))::-webkit-scrollbar{display:none}
 html[data-web-desktop=true] #statsPage #profileOverview:not([hidden]){align-items:stretch}
 html[data-web-desktop=true] #statsPage #profileActivityGrid{margin-left:0;margin-right:0}
 html[data-web-desktop=true] #statsPage .profileAchievements .achievementPreview{margin:auto;max-width:100%;width:100%}
 html[data-web-desktop=true] #statsPage .profileAchievements{display:flex;flex-direction:column}
-html[data-web-desktop=true] #statsPage #statsGamePanel{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 16px;align-items:start}
-html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard{grid-column:1;grid-row:1;align-self:stretch;padding:12px 14px;min-height:0}
+html[data-web-desktop=true] #statsPage #statsGamePanel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 16px;align-items:start}
+html[data-web-desktop=true] #statsPage #statsGamePanel>:not([hidden]){grid-column:1/-1;grid-row:auto;min-width:0;max-width:100%}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard:not([hidden]){grid-column:1;grid-row:1;align-self:start;padding:12px 14px;min-height:0}
 html[data-web-desktop=true] #statsPage #profileChart{margin-top:0}
 html[data-web-desktop=true] #statsPage #profileRatingGraph{max-height:174px;height:auto;width:100%}
 html[data-web-desktop=true] #statsPage .profileGraphSelection{margin-top:6px;font-size:12px}
-html[data-web-desktop=true] #statsPage .webProfileVariants{display:flex;flex-direction:column;gap:8px;grid-column:2;grid-row:1;min-width:0}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants:not([hidden]){display:flex;flex-direction:column;gap:8px;grid-column:2;grid-row:1;min-width:0}
 html[data-web-desktop=true] #statsPage .webProfileVariants h3,html[data-web-desktop=true] #statsPage .webProfileAi h3,html[data-web-desktop=true] #statsPage .webProfileLocal h3{margin:0;font-size:15px}
 html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:transparent;border:0;box-shadow:none}
 html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow{background:var(--panel);border:1px solid var(--desktop-border);border-radius:9px;padding:10px 12px;min-height:58px;gap:6px;overflow-wrap:anywhere}
@@ -572,5 +568,13 @@ html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame{justify-c
 html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:first-child{flex:1;min-width:0;max-width:none;text-align:left;align-items:flex-start;font-weight:400}
 html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:first-child :is(strong,small){text-align:left;white-space:normal;overflow-wrap:anywhere}
 html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:last-child{flex:0 0 auto;text-align:right}
-@media(min-width:1360px){html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileAi{grid-column:1}html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileLocal{grid-column:2}}
-@media(min-width:1000px) and (max-width:1200px){html[data-web-desktop=true] #statsPage .profileIdentity{padding-right:58px}html[data-web-desktop=true] #statsPage #statsGamePanel{grid-template-columns:minmax(0,1fr)}html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard,html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants{grid-column:1;grid-row:auto}html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1360px){html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileAi:not([hidden]){grid-column:1}html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileLocal:not([hidden]){grid-column:2}}
+@media(min-width:1000px) and (max-width:1200px){html[data-web-desktop=true] #statsPage #statsGamePanel{grid-template-columns:minmax(0,1fr)}html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard:not([hidden]),html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants:not([hidden]){grid-column:1;grid-row:auto}html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Mouse-drag activity calendar; keep native touch and trackpad scrolling. */
+html[data-web-desktop=true] #profileActivityScroll{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;user-select:none;-webkit-user-select:none;scroll-behavior:auto}
+html[data-web-desktop=true] #profileActivityScroll::-webkit-scrollbar{display:none}
+html[data-web-desktop=true] #profileActivityScroll.dragging,html[data-web-desktop=true] #profileActivityScroll.dragging *{cursor:grabbing!important}
+html[data-web-desktop=true] #profileActivityScroll .activityCell{cursor:inherit}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard #profileRatingGraph{display:block;max-height:174px;max-width:100%}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants #profileVariants{min-width:0;max-width:100%}

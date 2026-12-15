@@ -18,3 +18,6 @@ Real Android↔browser match with two independent accounts (both directions, mov
 
 ### Web profile polish
 Desktop profile removes the redundant title/back header, keeps settings in the profile card and uses the shared segmented tabs. Equal-width overview panels, compact games grid, date-only activity details and direct replay from recent online games. Replay opened from the recent list returns to the profile; replay opened from the full archive returns to that archive. Preview only; Android and production deployment unchanged.
+
+### Desktop profile layout fix
+Hide the desktop profile settings shortcut (sidebar access remains), use mouse-drag calendar scrolling without a visible scrollbar, and correct grid placement specificity. Geometry regression checks verify non-overlapping Games sections, bounds, side-by-side and stacked layouts, including Russian labels. Mouse-drag checks retain normal day selection.
