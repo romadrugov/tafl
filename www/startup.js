@@ -1,6 +1,6 @@
 // First-run state is captured BEFORE initProfile writes a profile. Native only.
 const STARTUP_KEY='tafl.startup.v1';
-let startupActive=false,startupReady=false,startupServicesStarted=false,startupPendingTimer=0;
+let startupNative=false,startupActive=false,startupReady=false,startupServicesStarted=false,startupPendingTimer=0;
 const startupWords={
  en:['An ancient game of kings and warriors.','Sign in to sync your progress and play with friends.','Sign in with Google','Continue without an account'],
  ru:['Древняя игра королей и воинов.','Войди, чтобы синхронизировать прогресс и играть с друзьями.','Войти через Google','Продолжить без аккаунта'],
@@ -14,7 +14,7 @@ const startupWords={
  uk:['Стародавня гра королів і воїнів.','Увійди, щоб синхронізувати прогрес і грати з друзями.','Увійти через Google','Продовжити без акаунта']
 };
 function startupPrepare(){
- if(!accountNative()){delete document.documentElement.dataset.startup;return}
+ startupNative=accountNative();if(!startupNative){delete document.documentElement.dataset.startup;return}
  document.documentElement.dataset.startup='boot';
  try{
   const state=localStorage.getItem(STARTUP_KEY);
@@ -61,7 +61,7 @@ function startupStart(){
  startupShowWelcome()
 }
 function startupAfterLogout(){
- if(!startupReady||!accountNative()||accountLinked())return;
+ if(!startupReady||!startupNative||accountLinked())return;
  startupActive=true;try{localStorage.setItem(STARTUP_KEY,'pending')}catch{}
  // Leave settings behind; do not route notifications belonging to the previous account.
  pushPending=null;clearTimeout(pushRouteTimer);
