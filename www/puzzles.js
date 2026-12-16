@@ -343,32 +343,22 @@ const failureWords={en:{failed:'Not solved',hintRestart:'Restart with hint'},ru:
 const puzzleResultWords={en:{used:'Your moves',budget:'Move limit',home:'Back to puzzles',unrated:'Unrated attempt'},ru:{used:'Твои ходы',budget:'Лимит ходов',home:'К головоломкам',unrated:'Без изменения рейтинга'},es:{used:'Tus jugadas',budget:'Límite de jugadas',home:'Volver a problemas',unrated:'Sin cambio de puntuación'}};
 const puzzleResultWord=k=>(puzzleResultWords[lang]||puzzleResultWords.en)[k];
 const dailyResultCopy={
- en:['Daily puzzle solved!','Well done!','Day streak','Last 7 days'],
- ru:['Задача дня решена!','Отличная работа!','Серия дней','Последние 7 дней'],
- es:['¡Problema del día resuelto!','¡Muy bien!','Racha de días','Últimos 7 días'],
- de:['Tagesaufgabe gelöst!','Gut gemacht!','Tages-Serie','Letzte 7 Tage'],
- fr:['Énigme du jour résolue !','Bravo !','Série de jours','7 derniers jours'],
- sv:['Dagens pussel löst!','Bra jobbat!','Dagar i rad','Senaste 7 dagarna'],
- nb:['Dagens oppgave løst!','Godt jobbet!','Dager på rad','Siste 7 dager'],
- da:['Dagens opgave løst!','Godt klaret!','Dage i træk','Seneste 7 dage'],
- pl:['Zadanie dnia rozwiązane!','Świetna robota!','Seria dni','Ostatnie 7 dni'],
- uk:['Задачу дня розв’язано!','Чудова робота!','Серія днів','Останні 7 днів']
+ en:['Daily puzzle solved!','Well done!','Day streak','This week'],
+ ru:['Задача дня решена!','Отличная работа!','Серия дней','Эта неделя'],
+ es:['¡Problema del día resuelto!','¡Muy bien!','Racha de días','Esta semana'],
+ de:['Tagesaufgabe gelöst!','Gut gemacht!','Tages-Serie','Diese Woche'],
+ fr:['Énigme du jour résolue !','Bravo !','Série de jours','Cette semaine'],
+ sv:['Dagens pussel löst!','Bra jobbat!','Dagar i rad','Denna vecka'],
+ nb:['Dagens oppgave løst!','Godt jobbet!','Dager på rad','Denne uken'],
+ da:['Dagens opgave løst!','Godt klaret!','Dage i træk','Denne uge'],
+ pl:['Zadanie dnia rozwiązane!','Świetna robota!','Seria dni','Ten tydzień'],
+ uk:['Задачу дня розв’язано!','Чудова робота!','Серія днів','Цей тиждень']
 };
 function renderDailyResultStreak(){
- const copy=dailyResultCopy[lang]||dailyResultCopy.en;
- const info=streakSummary(readResults(),new Date(),[...Object.values(proceduralStore.ledger),...dailyActivityRows()],onlineStreakDays());
+ const copy=dailyResultCopy[lang]||dailyResultCopy.en,info=dailyStreakSummary();
  $('dailyResultStreakCount').textContent=new Intl.NumberFormat(lang).format(info.current);
  $('dailyResultStreakLabel').textContent=copy[2];
- const grid=$('dailyResultWeek');grid.replaceChildren();grid.setAttribute('aria-label',copy[3]);
- const fmt=new Intl.DateTimeFormat(lang,{weekday:'narrow',timeZone:'UTC'}),full=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'});
- for(const {date,played,today} of streakWeek(info)){
-  const cell=document.createElement('div');cell.className='dailyResultDay'+(played?' played':'')+(today?' today':'');
-  cell.setAttribute('aria-label',full.format(date)+(played?' ✓':''));
-  if(today)cell.setAttribute('aria-current','date');
-  const day=document.createElement('span');day.textContent=fmt.format(date);
-  const dot=document.createElement('span');dot.className='dailyResultDot';dot.textContent=played?'✓':'';
-  cell.append(day,dot);grid.append(cell);
- }
+ renderDailyWeek($('dailyResultWeek'),info);
 }
 function renderPuzzleResult(s){
  const root=$('puzzleResultModal'),won=!s.failed,daily=s.dailyDay!=null,entry=proceduralStore.ledger[s.p.id],copy=dailyResultCopy[lang]||dailyResultCopy.en;

@@ -192,7 +192,8 @@ const puzzleHomeWords={
 };
 const phw=k=>(puzzleHomeWords[lang]||puzzleHomeWords.en)[k];
 function puzzleHistory(ledger){return Object.values(ledger).map(v=>({...v,points:v.delta,total:v.after}))}
-function renderPuzzleDashboard(){ $('proceduralCount').textContent=new Intl.NumberFormat(lang).format(profileSolvedCount());$('puzzleSolvedLabel').textContent=profileNew(13);renderDailyPuzzle(); }
+function trainingSolvedCount(){return Object.entries(proceduralStore.progress).filter(([id,v])=>!/^daily-|^calibration-/.test(id)&&(v==='solved'||v?.status==='solved')).length}
+function renderPuzzleDashboard(){ const fmt=new Intl.NumberFormat(lang);$('proceduralCount').textContent=fmt.format(trainingSolvedCount());$('puzzleSolvedLabel').textContent=profileNew(13);$('trainingHubRating').textContent=fmt.format(proceduralRating());$('trainingHubRatingLabel').textContent=profileNew(12);renderDailyPuzzle(); }
 function renderPuzzleHistoryList(list,history,limit){
  const fmt=n=>new Intl.NumberFormat(lang).format(n);list.replaceChildren();
  for(const result of history.filter(r=>currentGameMode(r.mode)).slice(-limit).reverse()){
@@ -312,16 +313,44 @@ function dailyPuzzleDifficulty(day,p){
  return index>=0?(DAILY_ELO_RATINGS[index]??puzzleSnapshotData().calendar[day]?.rating??puzzleBaseDifficulty(p)):puzzleBaseDifficulty(p);
 }
 function dailyPuzzleSolved(day){return proceduralStore.progress['daily-'+day]?.status==='solved'}
+// Daily streak follows the same UTC calendar as the published daily puzzle.
+// It intentionally excludes ordinary training, AI, and online games.
+function dailyStreakSummary(today=dailyPuzzleDay(),progress=proceduralStore.progress){
+ const days=new Set(Object.entries(progress).filter(([id,v])=>/^daily-\d+$/.test(id)&&v?.status==='solved').map(([id])=>Number(id.slice(6))).filter(d=>Number.isInteger(d)&&d>=0&&d<=today));
+ let current=0,best=0,run=0,last=null;
+ for(const d of [...days].sort((a,b)=>a-b)){run=last===d-1?run+1:1;best=Math.max(best,run);last=d}
+ for(let d=days.has(today)?today:today-1;days.has(d);d--)current++;
+ return {today,days,current,best,done:days.has(today)};
+}
+function renderDailyWeek(grid,info){
+ grid.replaceChildren();grid.setAttribute('aria-label',(dailyResultCopy[lang]||dailyResultCopy.en)[3]);
+ const fmt=new Intl.DateTimeFormat(lang,{weekday:'short',timeZone:'UTC'}),full=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'});
+ const monday=info.today-((info.today+3)%7);
+ for(let i=0;i<7;i++){
+  const d=monday+i,date=new Date(d*86400000),played=info.days.has(d),today=d===info.today,future=d>info.today;
+  const cell=document.createElement('div');cell.className='dailyResultDay'+(played?' played':'')+(today?' today':'')+(future?' future':'');cell.dataset.day=String(d);
+  cell.setAttribute('aria-label',full.format(date)+(played?' · '+dw(4):''));
+  if(today)cell.setAttribute('aria-current','date');
+  const day=document.createElement('span');day.textContent=fmt.format(date);
+  const dot=document.createElement('span');dot.className='dailyResultDot';dot.textContent=played?'✓':String(date.getUTCDate());dot.setAttribute('aria-hidden','true');
+  cell.append(day,dot);grid.append(cell);
+ }
+}
+function renderDailyHubStreak(day){
+ const info=dailyStreakSummary(day),copy=dailyResultCopy[lang]||dailyResultCopy.en;
+ $('dailyHubStreakCount').textContent=new Intl.NumberFormat(lang).format(info.current);$('dailyHubStreakLabel').textContent=copy[2];
+ renderDailyWeek($('dailyHubWeek'),info);
+}
 function dailyActivityRows(){return Object.entries(proceduralStore.progress).filter(([id,v])=>/^daily-\d+$/.test(id)&&v?.status==='solved'&&Number.isInteger(v.day)).map(([,v])=>({outcome:'solved',day:v.day,at:v.at}))}
 function dailyComplete(s){if(s.dailyDay==null||dailyPuzzleSolved(s.dailyDay))return;const now=new Date();proceduralStore.progress['daily-'+s.dailyDay]={status:'solved',day:streakLocalDay(now),at:now.getTime()};saveProcedural();renderStreak()}
 let dailyPreviewId='',dailyPreviewTheme='',dailyRenderedDay=null;
 function renderDailyPuzzle(){
  if(!$('puzzlePage').hidden)refreshPuzzleSnapshot();
  const day=dailyPuzzleDay(),p=dailyPuzzleFor(day),root=$('dailyPuzzleBoard'),solved=dailyPuzzleSolved(day);dailyRenderedDay=day;
- $('dailyPuzzleTitle').textContent=dw(0);$('puzzleTrainingTitle').textContent=dw(1);$('puzzleTrainingCopy').textContent=dw(2);$('dailyPuzzleStatus').textContent='✓ '+dw(4);$('dailyPuzzleStatus').hidden=!solved;$('dailyPuzzleStart').textContent=dw(solved?5:3);$('dailyPuzzleStart').disabled=!p;
- if(!p){root.replaceChildren();delete root.dataset.puzzle;$('dailyPuzzleDate').textContent='';$('dailyPuzzleObjective').textContent='';return}const date=new Intl.DateTimeFormat(lang,{month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(day*86400000));
+ renderDailyHubStreak(day);$('dailyPuzzleTitle').textContent=dw(0);$('puzzleTrainingTitle').textContent=dw(1);$('puzzleTrainingCopy').textContent=dw(2);$('dailyPuzzleStatus').textContent='✓ '+dw(4);$('dailyPuzzleStatus').hidden=!solved;$('dailyPuzzleStart').textContent=dw(solved?5:3);$('dailyPuzzleStart').disabled=!p;
+ if(!p){root.replaceChildren();delete root.dataset.puzzle;$('dailyPuzzleDate').textContent='';$('dailyPuzzleObjective').textContent='';$('dailyHubSide').hidden=true;return}const date=new Intl.DateTimeFormat(lang,{month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(day*86400000));
  $('dailyPuzzleDate').textContent=date+' · '+variants[p.mode].title+' · '+Math.sqrt(p.board.length)+'×'+Math.sqrt(p.board.length);
- $('dailyPuzzleObjective').textContent=dailyChallengeText('best');root.setAttribute('aria-label',variants[p.mode].title+' · '+dailyChallengeText('best'));
+ $('dailyPuzzleObjective').textContent=dailyChallengeText('best');const side=$('dailyHubSide');side.hidden=false;side.className='piece '+(p.turn===1?'black':'white');side.setAttribute('aria-label',t(p.turn===1?'attack':'defend'));root.setAttribute('aria-label',variants[p.mode].title+' · '+dailyChallengeText('best'));
  const theme=document.documentElement.dataset.theme;if(dailyPreviewId===p.id&&dailyPreviewTheme===theme&&root.children.length)return;
  const e=puzzleEngine(Engine,p),g=puzzleState(p,e);root.replaceChildren();root.style.gridTemplateColumns='repeat('+e.n+',minmax(0,1fr))';root.dataset.puzzle=p.id;
  g.b.forEach((v,i)=>{const cell=document.createElement('div');cell.className='sq '+((i%e.n+Math.floor(i/e.n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'');cell.innerHTML=squareIcon(e,i)+(v?'<span class="piece '+pieceClass(v)+'">'+pieceIcon(v)+'</span>':'');root.append(cell)});dailyPreviewId=p.id;dailyPreviewTheme=theme;
