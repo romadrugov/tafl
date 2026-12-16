@@ -291,15 +291,15 @@ function puzzleNextNow(s){closePuzzleResult(false);if(s.dailyDay!=null)return le
  if(next)startPuzzle(next.id);else puzzleBack()
 }
 function layoutDailyPuzzle(daily){
- const controls=$('dailyPlayControls'),steps=$('puzzleTaskSteps'),hint=$('puzzleSolution'),intro=$('puzzlePlayView').querySelector('.puzzleIntro'),footer=$('puzzlePlayView').querySelector('.puzzleFooter'),content=intro.parentElement,board=$('puzzleBoard').parentElement,feedback=$('puzzleFeedback'),area=$('dailyBoardArea'),stack=$('dailyBoardStack');
+ const controls=$('dailyPlayControls'),steps=$('puzzleTaskSteps'),hint=$('puzzleSolution'),intro=$('puzzlePlayView').querySelector('.puzzleIntro'),footer=$('puzzlePlayView').querySelector('.puzzleFooter'),content=$('puzzlePlayView').querySelector('.puzzlePlayContent'),board=$('puzzleBoard').parentElement,feedback=$('puzzleFeedback'),area=$('dailyBoardArea'),stack=$('dailyBoardStack');
  controls.hidden=!daily;area.hidden=!daily;
  if(daily){
   if(steps.parentElement!==controls)controls.append(steps,hint);
-  if(board.parentElement!==stack)stack.append(board,controls,feedback);
+  if(board.parentElement!==stack)stack.append(intro,board,controls,feedback);
  }else{
   if(steps.parentElement!==intro)intro.insertBefore(steps,intro.querySelector('.puzzleObjective'));
   if(hint.parentElement!==footer)footer.insertBefore(hint,$('puzzleRetry'));
-  if(board.parentElement!==content){content.insertBefore(board,area);content.insertBefore(controls,area);content.insertBefore(feedback,$('puzzleStageReward'))}
+  if(board.parentElement!==content){content.insertBefore(intro,area);content.insertBefore(board,area);content.insertBefore(controls,area);content.insertBefore(feedback,$('puzzleStageReward'))}
   footer.hidden=false;
  }
 }

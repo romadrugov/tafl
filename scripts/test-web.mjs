@@ -81,14 +81,21 @@ try{
  assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  assert(await page.locator('#puzzleRestart').isHidden());assert(await page.locator('#puzzleNext').isHidden());assert(await page.locator('#puzzleBack').isVisible());
  assert(await page.locator('#dailyPlayControls #puzzleSolution').isVisible());assert.equal(await page.locator('#dailyPlayControls #puzzleTaskSteps').count(),1);
- const boardBounds=await page.locator('#puzzleBoard').boundingBox(),controlsBounds=await page.locator('#dailyPlayControls').boundingBox();
- assert(controlsBounds.y>=boardBounds.y+boardBounds.height-1,'daily controls below board');assert(controlsBounds.y+controlsBounds.height<=height+1,'daily controls inside viewport');
- const dailyGeometry=await page.evaluate(()=>{const content=$('puzzlePlayView').querySelector('.puzzlePlayContent').getBoundingClientRect(),intro=$('puzzlePlayView').querySelector('.puzzleIntro').getBoundingClientRect(),board=$('puzzleBoard').getBoundingClientRect(),area=$('dailyBoardArea').getBoundingClientRect(),stack=$('dailyBoardStack').getBoundingClientRect(),controls=$('dailyPlayControls').getBoundingClientRect(),feedback=$('puzzleFeedback').getBoundingClientRect();return {left:board.left-content.left,right:content.right-board.right,top:intro.top-content.top,bottom:area.bottom-stack.bottom,areaTop:stack.top-area.top,fit:feedback.bottom<=area.bottom+1,align:Math.abs(controls.left-board.left)+Math.abs(controls.right-board.right),taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize),variantSize:parseFloat(getComputedStyle($('puzzleTitle')).fontSize)}});
- assert(dailyGeometry.left>=15&&dailyGeometry.right>=15,'daily board gutters: '+JSON.stringify(dailyGeometry));
- assert(dailyGeometry.top>=8&&dailyGeometry.top<=24,'daily objective near header: '+JSON.stringify(dailyGeometry));
- assert(dailyGeometry.fit&&dailyGeometry.align<=2,'daily stack fits and aligns: '+JSON.stringify(dailyGeometry));
- assert(dailyGeometry.taskSize>=dailyGeometry.variantSize+6,'daily objective is primary: '+JSON.stringify(dailyGeometry));
- assert(Math.abs(dailyGeometry.areaTop-dailyGeometry.bottom)<=16,'daily stack centered in available space: '+JSON.stringify(dailyGeometry));
+ const checkDailyLayout=async(w,h)=>{
+  const g=await page.evaluate(()=>{const rect=id=>document.getElementById(id).getBoundingClientRect(),board=rect('puzzleBoard'),area=rect('dailyBoardArea'),intro=$('puzzlePlayView').querySelector('.puzzleIntro').getBoundingClientRect(),hearts=rect('puzzleTaskSteps'),hint=rect('puzzleSolution');return {left:board.left-area.left,right:area.right-board.right,boardLeft:board.left,boardRight:board.right,boardTop:board.top,boardBottom:board.bottom,heartsTop:hearts.top,heartsBottom:hearts.bottom,heartsCenter:(hearts.left+hearts.right)/2,hintTop:hint.top,hintBottom:hint.bottom,hintLeft:hint.left,hintRight:hint.right,areaTop:area.top,areaBottom:area.bottom,introTop:intro.top,introBottom:intro.bottom,taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize),variantSize:parseFloat(getComputedStyle($('puzzleTitle')).fontSize)}});
+  assert(g.boardLeft>=15&&g.boardRight<=w-15,'daily board side gutters: '+JSON.stringify(g));
+  assert(g.hintBottom<=h+1&&g.boardBottom<=g.heartsTop+1&&g.boardBottom<=g.hintTop+1,'controls below board and visible: '+JSON.stringify(g));
+  assert(g.taskSize>=g.variantSize+6,'daily objective is primary: '+JSON.stringify(g));
+  if(h>550||w<=h){
+   assert(g.introBottom<=g.boardTop+1&&g.boardTop-g.introBottom<=20,'objective close to board: '+JSON.stringify(g));
+   assert(Math.abs(g.hintLeft-g.boardLeft)<=2&&Math.abs(g.hintRight-g.boardRight)<=2,'hint spans board width: '+JSON.stringify(g));
+   assert(Math.abs(g.heartsCenter-(g.boardLeft+g.boardRight)/2)<=2,'lives centered: '+JSON.stringify(g));
+   assert(g.areaBottom-g.hintBottom<=3,'hint anchored at bottom, no unused trailing space: '+JSON.stringify(g));
+   assert(g.hintTop>=g.heartsBottom,'hint below lives: '+JSON.stringify(g));
+  }
+ };
+ await checkDailyLayout(width,height);
+ if(width===390){for(const [w,h] of [[420,740],[320,600],[390,844],[844,390]]){await page.setViewportSize({width:w,height:h});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await checkDailyLayout(w,h);await page.screenshot({path:'previews/web-desktop/daily-layout-'+w+'x'+h+'.png'})}await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))}
  await page.screenshot({path:'previews/web-desktop/daily-play-'+width+'.png'});
  await page.evaluate(()=>puzzleSubmit([-1,-2]));assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  for(let lives=4;lives>=0;lives--){
