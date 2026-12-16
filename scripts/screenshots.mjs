@@ -816,7 +816,7 @@ console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, pers
   await ds.locator('#statsBtn').click();await ds.locator('#profileStatsTab').click();
   const metrics=await ds.locator('#statsAi>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.equal(metrics.radius,'16px');assert.equal(metrics.padding,'12px');assert.equal(metrics.font,'26px');
   await capture(ds,{path:'previews/design-statistics-'+theme+'.png'});await ds.locator('#statsBack').click();
-  await ds.locator('#puzzleOpen').click();assert(await ds.locator('.simplePuzzleSummary').isVisible());assert.equal(await ds.locator('.simplePuzzleSummary #proceduralCount').count(),1);assert.equal(await ds.locator('#puzzleRatingGraph').count(),0);await capture(ds,{path:'previews/design-puzzles-'+theme+'.png'});await ds.locator('#navGames').click();
+  await ds.locator('#puzzleOpen').click();assert(await ds.locator('.trainingHubMetrics').isVisible());assert.equal(await ds.locator('.trainingHubMetrics #proceduralCount').count(),1);assert(await ds.locator('#trainingHubRating').isVisible());assert.equal(await ds.locator('#dailyHubWeek .dailyResultDay').count(),7);assert.equal(await ds.locator('#puzzleRatingGraph').count(),0);await capture(ds,{path:'previews/design-puzzles-'+theme+'.png'});await ds.locator('#navGames').click();
  }
  // Retired games remain in storage for compatibility, but are no longer exposed in the UI.
  await ds.evaluate(()=>{menu();for(const d of savedGames())deleteSaved(d.gameId);refreshSave()});
