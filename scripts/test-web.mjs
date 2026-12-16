@@ -87,7 +87,8 @@ try{
   assert(g.hintBottom<=h+1&&g.boardBottom<=g.heartsTop+1&&g.boardBottom<=g.hintTop+1,'controls below board and visible: '+JSON.stringify(g));
   assert(g.taskSize>=g.variantSize+6,'daily objective is primary: '+JSON.stringify(g));
   if(h>550||w<=h){
-   assert(g.introBottom<=g.boardTop+1&&g.boardTop-g.introBottom<=20,'objective close to board: '+JSON.stringify(g));
+   assert(Math.abs((g.introTop-g.areaTop)-(g.boardTop-g.introBottom))<=2,'objective vertically centered above board: '+JSON.stringify(g));
+   assert(Math.abs((g.heartsTop-g.boardBottom)-(g.hintTop-g.heartsBottom))<=2,'lives vertically centered between board and hint: '+JSON.stringify(g));
    assert(Math.abs(g.hintLeft-g.boardLeft)<=2&&Math.abs(g.hintRight-g.boardRight)<=2,'hint spans board width: '+JSON.stringify(g));
    assert(Math.abs(g.heartsCenter-(g.boardLeft+g.boardRight)/2)<=2,'lives centered: '+JSON.stringify(g));
    assert(g.areaBottom-g.hintBottom<=3,'hint anchored at bottom, no unused trailing space: '+JSON.stringify(g));
