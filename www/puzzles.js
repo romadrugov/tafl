@@ -110,7 +110,7 @@ function renderJourney(){
  }
 }
 function renderPuzzleHub(){
- puzzleArea='hub';puzzleLevel=null;showPuzzleView('hub');updateProceduralUI();$('puzzleHomeScroll').scrollTop=0;
+ puzzleArea='hub';puzzleLevel=null;showPuzzleView('hub');updateProceduralUI();$('puzzleHomeScroll').scrollTop=0;if(typeof cloudSchedule==='function')cloudSchedule();
 
 }
 function startTactic(id){

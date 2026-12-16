@@ -865,6 +865,43 @@ console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, pers
 }
 const np=await browser.newPage();let registrations=[];await np.route('https://nzwzqodtaizvdvrafdul.supabase.co/**',async route=>{const req=route.request(),body=req.postDataJSON();if(req.url().includes('/tafl_push_device')){registrations.push(body);await route.fulfill({json:{ok:true}})}else if(req.url().includes('/auth/'))await route.fulfill({json:{access_token:'test-access',refresh_token:'test-refresh',expires_in:3600,user:{id:'guest'}}});else await route.fulfill({json:{}})});await np.goto('http://127.0.0.1:'+server.address().port);await np.evaluate(()=>{const handlers={};window.Capacitor={isNativePlatform:()=>true,Plugins:{App:{getInfo:async()=>({id:'com.taflclub.test'})},PushNotifications:{addListener:async(k,f)=>{handlers[k]=f},checkPermissions:async()=>({receive:'prompt'}),requestPermissions:async()=>({receive:'granted'}),createChannel:async()=>{},register:async()=>handlers.registration({value:'mock-fcm-token'})}}};initPush()});await np.evaluate(()=>onlineAuth());await np.evaluate(()=>openSettings());await np.locator('#settingsNotifications').click();await np.waitForFunction(()=>pushToken==='mock-fcm-token'&&!!pushRegistered);assert(await np.locator('#pushMaster').isChecked());assert(await np.locator('#pushCopy').isVisible());assert.deepEqual(await np.locator('#pushCategories .settingsLine label').evaluateAll(xs=>xs.map(x=>x.htmlFor)),['pushPref_games','pushPref_invitations','pushPref_friends','pushPref_streak']);assert(await np.locator('#pushPref_games').isChecked());await np.locator('#pushPref_games').uncheck();await np.waitForFunction(()=>pushRegistered.includes('"games":false'));assert(registrations.some(x=>x.action==='register'&&x.payload.preferences.games===false));await np.locator('#pushMaster').uncheck();await np.waitForFunction(()=>pushRegistered.includes('"invitations":false'));assert(await np.locator('#pushPref_friends').isDisabled());for(const k of ['games','invitations','friends','streak'])assert(!(await np.locator('#pushPref_'+k).isChecked()));await np.locator('#pushMaster').check();await np.waitForFunction(()=>pushRegistered.includes('"invitations":true'));for(const k of ['games','invitations','friends','streak'])assert(await np.locator('#pushPref_'+k).isChecked());await np.locator('#pushPref_streak').uncheck();assert.equal(await np.evaluate(()=>pushPrefs().streak),false);assert.equal(await np.evaluate(()=>streakSummary([],new Date(),[],[streakLocalDay()]).done),true);assert.equal(await np.evaluate(()=>pushQueueRoute({kind:'turn',room_id:'invalid'})),false);await np.close();
 
+
+// Cloud sync while browsing puzzles: a second device must receive today's
+// completed daily without requiring the player to leave the puzzle hub.
+{
+ const syncPage=await browser.newPage({viewport:{width:390,height:790},reducedMotion:'reduce'});
+ let records={},writes=0;
+ await syncPage.route('https://nzwzqodtaizvdvrafdul.supabase.co/**',async route=>{
+  const url=route.request().url();
+  if(url.includes('/tafl_account_action')){
+   const body=route.request().postDataJSON();
+   for(const p of body.payload.patch||[]){records[p.key]={rev:(records[p.key]?.rev||0)+1,value:p.value};writes++}
+   await route.fulfill({json:{entries:records,conflicts:[]}});return;
+  }
+  await route.fulfill({json:{}});
+ });
+ await syncPage.goto('http://127.0.0.1:'+server.address().port);
+ await syncPage.evaluate(()=>{accountUser={id:'daily-sync-test',is_anonymous:false,identities:[{provider:'google'}]};onlineAuth=async()=>({access_token:'mock'});});
+ await syncPage.locator('#puzzleOpen').click();
+ const day=await syncPage.evaluate(()=>dailyPuzzleDay());
+ records['puzzle-progress:daily-'+(day-1)]={rev:1,value:{status:'solved',day:day-1,at:(day-1)*86400000}};
+ records['puzzle-progress:daily-'+day]={rev:1,value:{status:'solved',day,at:day*86400000}};
+ assert(await syncPage.evaluate(()=>cloudSafe()));
+ assert(await syncPage.evaluate(()=>cloudSync(null,accountUser,true)));
+ assert.equal(await syncPage.evaluate(()=>dailyStreakSummary().current),2);
+ assert(await syncPage.locator('#dailyPuzzleStart').isHidden());
+ assert.equal(await syncPage.evaluate(()=>startDailyPuzzle()),false);
+ // New local progress must upload without navigating to the games tab.
+ await syncPage.evaluate(()=>{const d=dailyPuzzleDay()-2;proceduralStore.progress['daily-'+d]={status:'solved',day:d,at:d*86400000};saveProcedural();});
+ assert(await syncPage.evaluate(()=>cloudSync(null,accountUser,true)));
+ assert.equal(records['puzzle-progress:daily-'+(day-2)].value.status,'solved');
+ assert.equal(await syncPage.locator('#dailyHubStreakCount').textContent(),'3');
+ // A running puzzle must still be protected from replacing its state.
+ await syncPage.evaluate(()=>{puzzleSession={};});assert.equal(await syncPage.evaluate(()=>cloudSafe()),false);
+ await syncPage.evaluate(()=>{puzzleSession=null;});
+ await syncPage.close();console.log('Daily cloud sync: hub download, upload and active-session isolation passed');
+}
+
 // Wide tablet regression. Use actual screens, rotate without reinitializing games.
 {
  const tab=await browser.newPage({viewport:{width:1280,height:800},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
