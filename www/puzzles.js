@@ -151,7 +151,7 @@ function markPuzzle(s,shown=false){
  if(!shown)calibrationFinish(s,'solved');
  if(typeof telemetryPuzzle==='function')telemetryPuzzle(s,shown||s.assisted||s.rewardedHintUsed?'assisted':'solved');
  s.finished=true;s.locked=false;s.selected=-1;s.path=[];s.hint=false;s.message=shown?'shown':s.assisted?'assisted':'correct';adsCountPuzzle(s);
- if(s.dailyDay!=null){if(!shown)dailyComplete(s);renderPuzzle();return}
+ if(s.dailyDay!=null){s.message='correct';dailyComplete(s);renderPuzzle();return}
  if(s.procedural){settleProcedural(s,shown||s.assisted?'assisted':'solved');if(proceduralStore.progress[s.p.id]!=='solved')proceduralStore.progress[s.p.id]=shown||s.assisted?'assisted':'solved';checkpointPuzzle(s);renderPuzzle();return}
  const before=s.tactical?false:journeyState().stages[puzzleLevel].complete,progress=s.tactical?tacticsProgress():puzzleProgress();if(progress[s.p.id]?.status!=='solved')progress[s.p.id]={status:shown||s.assisted?'assisted':'solved',at:Date.now()};
  try{localStorage.setItem(s.tactical?TACTICS_KEY:PUZZLE_KEY,JSON.stringify(progress));cloudSchedule()}catch{s.message='saveError'}
@@ -322,7 +322,7 @@ function renderPuzzle(){
  $('puzzleStageLabel').parentElement.hidden=s.tactical;
  if(s.procedural){const header=$('puzzleHeaderCount');header.textContent='';header.hidden=true;header.removeAttribute('aria-label')} else if(s.tactical){$('puzzleHeaderCount').textContent=TACTICS_DATA.filter(p=>progress[p.id]?.status==='solved').length+'/'+TACTICS_DATA.length;}
  else{$('puzzleHeaderCount').textContent=(level.tasks.findIndex(x=>x.id===p.id)+1)+'/'+level.total;$('puzzleStageLabel').textContent=jw('level')+' '+(level.index+1)+' · '+jw('stages')[level.index];$('puzzleTaskCounter').textContent='';for(const task of level.tasks){const step=document.createElement('i');step.className=progress[task.id]?.status==='solved'?'solved':task.id===p.id?'current':'';steps.append(step)}}
- const side=$('puzzleVariant');side.className='piece '+(p.turn===1?'black':'white');side.setAttribute('aria-label',t(p.turn===1?'attack':'defend'));$('puzzleTask').textContent=daily&&!s.finished?dailyChallengeText('best'):puzzleObjectiveText(p,s.finished?p.depth:s.remaining);if(!daily&&p.goal?.kind==='material'&&!s.finished){const n=Math.max(1,s.remaining),left=Math.max(0,p.goal.target-(p.goal.start-expandedMaterial(e,g.b,p.turn)));$('puzzleTask').textContent=({en:'Capture '+left+' enemy '+(left===1?'piece':'pieces')+' within '+n+' of your moves',ru:'Захвати '+left+' фигур соперника за '+n+' своих хода',es:'Capturá '+left+' fichas rivales en hasta '+n+' turnos propios'})[lang]||(TAFL_PREVIEW_LOCALES.includes(lang)?previewTemplate('Capture {target} enemy pieces within {n} of your moves',{target:left,n}):$('puzzleTask').textContent);}$('puzzleTitle').textContent=variants[p.mode].title+(e.n!==variants[p.mode].n?' · '+e.n+'×'+e.n:'');
+ const side=$('puzzleVariant');side.className='piece '+(p.turn===1?'black':'white');side.setAttribute('aria-label',t(p.turn===1?'attack':'defend'));$('puzzleTask').textContent=daily?dailyChallengeText('best'):puzzleObjectiveText(p,s.finished?p.depth:s.remaining);if(!daily&&p.goal?.kind==='material'&&!s.finished){const n=Math.max(1,s.remaining),left=Math.max(0,p.goal.target-(p.goal.start-expandedMaterial(e,g.b,p.turn)));$('puzzleTask').textContent=({en:'Capture '+left+' enemy '+(left===1?'piece':'pieces')+' within '+n+' of your moves',ru:'Захвати '+left+' фигур соперника за '+n+' своих хода',es:'Capturá '+left+' fichas rivales en hasta '+n+' turnos propios'})[lang]||(TAFL_PREVIEW_LOCALES.includes(lang)?previewTemplate('Capture {target} enemy pieces within {n} of your moves',{target:left,n}):$('puzzleTask').textContent);}$('puzzleTitle').textContent=variants[p.mode].title+(e.n!==variants[p.mode].n?' · '+e.n+'×'+e.n:'');
  const b=s.path.length?e.apply(g.b,s.path).b:g.b,board=$('puzzleBoard'),from=s.path.at(-1)??s.selected;
  const legal=!s.finished&&!s.locked&&from>=0?e.moves(g.b,g.turn).filter(m=>s.path.length?s.path.every((x,j)=>m[j]===x):m[0]===from):[];
  const hint=s.hint&&!s.finished&&!s.locked?puzzleHintState(s):null;
@@ -342,26 +342,55 @@ function renderPuzzle(){
 const failureWords={en:{failed:'Not solved',hintRestart:'Restart with hint'},ru:{failed:'Не решено',hintRestart:'Подсказка с начала'},es:{failed:'No resuelto',hintRestart:'Reiniciar con pista'}};
 const puzzleResultWords={en:{used:'Your moves',budget:'Move limit',home:'Back to puzzles',unrated:'Unrated attempt'},ru:{used:'Твои ходы',budget:'Лимит ходов',home:'К головоломкам',unrated:'Без изменения рейтинга'},es:{used:'Tus jugadas',budget:'Límite de jugadas',home:'Volver a problemas',unrated:'Sin cambio de puntuación'}};
 const puzzleResultWord=k=>(puzzleResultWords[lang]||puzzleResultWords.en)[k];
+const dailyResultCopy={
+ en:['Daily puzzle solved!','Well done!','Day streak','Last 7 days'],
+ ru:['Задача дня решена!','Отличная работа!','Серия дней','Последние 7 дней'],
+ es:['¡Problema del día resuelto!','¡Muy bien!','Racha de días','Últimos 7 días'],
+ de:['Tagesaufgabe gelöst!','Gut gemacht!','Tages-Serie','Letzte 7 Tage'],
+ fr:['Énigme du jour résolue !','Bravo !','Série de jours','7 derniers jours'],
+ sv:['Dagens pussel löst!','Bra jobbat!','Dagar i rad','Senaste 7 dagarna'],
+ nb:['Dagens oppgave løst!','Godt jobbet!','Dager på rad','Siste 7 dager'],
+ da:['Dagens opgave løst!','Godt klaret!','Dage i træk','Seneste 7 dage'],
+ pl:['Zadanie dnia rozwiązane!','Świetna robota!','Seria dni','Ostatnie 7 dni'],
+ uk:['Задачу дня розв’язано!','Чудова робота!','Серія днів','Останні 7 днів']
+};
+function renderDailyResultStreak(){
+ const copy=dailyResultCopy[lang]||dailyResultCopy.en;
+ const info=streakSummary(readResults(),new Date(),[...Object.values(proceduralStore.ledger),...dailyActivityRows()],onlineStreakDays());
+ $('dailyResultStreakCount').textContent=new Intl.NumberFormat(lang).format(info.current);
+ $('dailyResultStreakLabel').textContent=copy[2];
+ const grid=$('dailyResultWeek');grid.replaceChildren();grid.setAttribute('aria-label',copy[3]);
+ const fmt=new Intl.DateTimeFormat(lang,{weekday:'narrow',timeZone:'UTC'}),full=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'});
+ for(const {date,played,today} of streakWeek(info)){
+  const cell=document.createElement('div');cell.className='dailyResultDay'+(played?' played':'')+(today?' today':'');
+  cell.setAttribute('aria-label',full.format(date)+(played?' ✓':''));
+  if(today)cell.setAttribute('aria-current','date');
+  const day=document.createElement('span');day.textContent=fmt.format(date);
+  const dot=document.createElement('span');dot.className='dailyResultDot';dot.textContent=played?'✓':'';
+  cell.append(day,dot);grid.append(cell);
+ }
+}
 function renderPuzzleResult(s){
- const root=$('puzzleResultModal'),won=!s.failed,entry=proceduralStore.ledger[s.p.id];
+ const root=$('puzzleResultModal'),won=!s.failed,daily=s.dailyDay!=null,entry=proceduralStore.ledger[s.p.id],copy=dailyResultCopy[lang]||dailyResultCopy.en;
  // Rating is the already-settled attempt, not a new result. Practice retries
  // have no rating delta, even if the position has an earlier ledger entry.
  const rated=!!s.ratedEligible&&s.ratedSettled&&!!entry;
- root.dataset.outcome=won?(s.assisted||s.rewardedHintUsed?'assisted':'win'):'loss';
- $('puzzleResultTitle').textContent=won?(s.assisted||s.rewardedHintUsed?pz(s.message==='shown'?'shown':'assisted'):pz('correct')):(failureWords[lang]||failureWords.en).failed;
- $('puzzleResultGlyph').setAttribute('d',won?'M10 13L17 21L24 8L31 21L38 13L34 32H14Z M14 38H34':'M15 15L33 33M33 15L15 33');
- $('puzzleResultMeta').textContent=variants[s.p.mode].title+' · '+t(s.p.turn===1?'attack':'defend');
+ root.dataset.daily=String(daily);root.dataset.outcome=won?(daily?'win':s.assisted||s.rewardedHintUsed?'assisted':'win'):'loss';
+ $('puzzleResultTitle').textContent=won?(daily?copy[0]:s.assisted||s.rewardedHintUsed?pz(s.message==='shown'?'shown':'assisted'):pz('correct')):(failureWords[lang]||failureWords.en).failed;
+ $('puzzleResultGlyph').setAttribute('d',won?(daily?'M12 24l8 8 16-17':'M10 13L17 21L24 8L31 21L38 13L34 32H14Z M14 38H34'):'M15 15L33 33M33 15L15 33');
+ $('puzzleResultMeta').textContent=daily&&won?copy[1]:variants[s.p.mode].title+' · '+t(s.p.turn===1?'attack':'defend');
+ $('dailyResultStreak').hidden=!(daily&&won);if(daily&&won)renderDailyResultStreak();
  $('puzzleResultRating').hidden=true;$('puzzleResultUnrated').hidden=true;$('puzzleResultUnrated').textContent=puzzleResultWord('unrated');
  $('puzzleResultRatingLabel').textContent=prw('rating');
  $('puzzleResultBefore').textContent=rated?entry.before:'';$('puzzleResultAfter').textContent=rated?entry.after:'';
  const delta=$('puzzleResultDelta');delta.textContent=rated?ratingSign(entry.delta):'';delta.className=rated?(entry.delta>0?'statWin':entry.delta<0?'statLoss':'statDraw'):'';
- $('puzzleResultNext').textContent=pw('next');$('puzzleResultNext').hidden=s.dailyDay!=null;$('puzzleResultHome').hidden=s.dailyDay!=null;$('puzzleResultRetry').textContent=pz('retry');$('puzzleResultRetry').hidden=won&&!(s.dailyDay!=null&&(s.assisted||s.rewardedHintUsed));
- root.querySelector('.resultButtons').hidden=s.dailyDay!=null&&$('puzzleResultRetry').hidden;
+ $('puzzleResultNext').textContent=daily?dw(6):pw('next');$('puzzleResultNext').hidden=daily&&!won;$('puzzleResultHome').hidden=daily;$('puzzleResultRetry').textContent=pz('retry');$('puzzleResultRetry').hidden=won;
+ root.querySelector('.resultButtons').hidden=false;
  $('puzzleResultHome').textContent=puzzleResultWord('home');$('puzzleResultClose').setAttribute('aria-label',rt('inspect'));$('puzzleResultClose').title=rt('inspect');
 }
 function openPuzzleResult(){
  const s=puzzleSession;if(!s?.procedural||!s.finished||s.locked)return;
- renderPuzzleResult(s);$('puzzleResultModal').hidden=false;$('puzzlePlayView').inert=true;$('puzzleMatchHeader').inert=true;(s.dailyDay!=null?($('puzzleResultRetry').hidden?$('puzzleResultClose'):$('puzzleResultRetry')):$('puzzleResultNext')).focus({preventScroll:true});
+ renderPuzzleResult(s);$('puzzleResultModal').hidden=false;$('puzzlePlayView').inert=true;$('puzzleMatchHeader').inert=true;(s.dailyDay!=null&&s.failed?$('puzzleResultRetry'):$('puzzleResultNext')).focus({preventScroll:true});
 }
 function closePuzzleResult(focus=true){
  if(adsInterstitialPending)return;
@@ -378,7 +407,7 @@ function hidePuzzleWrong(){
  if(puzzleSession?.message==='wrong')puzzleSession.message='';
 }
 function initPuzzles(){
- $('puzzleResultClose').onclick=()=>closePuzzleResult();$('puzzleResultModal').onclick=ev=>{if(ev.target===$('puzzleResultModal'))closePuzzleResult()};$('puzzleResultReopen').onclick=openPuzzleResult;$('puzzleResultNext').onclick=puzzleNext;$('puzzleResultRetry').onclick=()=>{const s=puzzleSession;if(s?.finished&&(s.failed||s.dailyDay!=null&&(s.assisted||s.rewardedHintUsed))){closePuzzleResult(false);puzzleRestart(s)}};$('puzzleResultHome').onclick=()=>{closePuzzleResult(false);puzzleBack()};
+ $('puzzleResultClose').onclick=()=>closePuzzleResult();$('puzzleResultModal').onclick=ev=>{if(ev.target===$('puzzleResultModal'))closePuzzleResult()};$('puzzleResultReopen').onclick=openPuzzleResult;$('puzzleResultNext').onclick=puzzleNext;$('puzzleResultRetry').onclick=()=>{const s=puzzleSession;if(s?.finished&&s.failed){closePuzzleResult(false);puzzleRestart(s)}};$('puzzleResultHome').onclick=()=>{closePuzzleResult(false);puzzleBack()};
  $('puzzleWrongRetry').onclick=()=>{hidePuzzleWrong();if(puzzleSession)renderPuzzle()};
  $('puzzleWrongSolution').onclick=()=>{hidePuzzleWrong();adsRequestHint()};
  $('puzzleWrongSkip').onclick=()=>{const s=puzzleSession;hidePuzzleWrong();if(s?.dailyDay!=null){leaveDailyPuzzle();return}if(s?.procedural){puzzleSession=null;puzzleArea='hub';renderPuzzleHub();startProcedural()}else if(s?.tactical)nextTactic(s.p.id)};

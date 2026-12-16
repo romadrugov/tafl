@@ -639,3 +639,30 @@ html #puzzlePage[data-daily-play=true] :is(.puzzleFooter,#dailyPlayControls,#dai
  html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden]){width:auto;min-height:34px;padding:5px 7px;font-size:12px;gap:4px}
  html #puzzlePage[data-daily-play=true] #puzzleFeedback{grid-column:2;grid-row:2;height:28px;min-height:28px;font-size:12px}
 }
+
+/* Daily completion: a genuine success regardless of assistance. */
+#puzzleResultModal[data-daily=true][data-outcome=win] .puzzleResultSheet{width:min(100%,400px);padding:20px;gap:16px}
+#puzzleResultModal[data-daily=true][data-outcome=win] .resultHero{gap:8px;padding:0}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal{width:76px;height:76px;background:color-mix(in srgb,var(--win) 12%,var(--panel));border:0;color:var(--win);box-shadow:0 0 0 7px color-mix(in srgb,var(--win) 6%,transparent);margin:0 auto 8px}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal svg{width:46px;height:46px;stroke-width:3.6}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultTitle{color:var(--text);font-size:clamp(23px,6vw,29px);text-align:center}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMeta{font-size:14px;margin:0}
+#dailyResultStreak:not([hidden]){display:flex;flex-direction:column;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);width:100%;box-sizing:border-box}
+.dailyStreakMain{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold2)}
+.dailyStreakMain>svg{width:32px;height:32px;flex:none}
+.dailyStreakMain>div{display:flex;flex-direction:column;gap:2px;text-align:left}
+#dailyResultStreakCount{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--text)}
+#dailyResultStreakLabel{font-size:12px;color:var(--muted);font-weight:600}
+#dailyResultWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dailyResultDay{display:grid;justify-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.dailyResultDot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--muted)}
+.dailyResultDay.played .dailyResultDot{background:var(--gold);border-color:var(--gold);color:#292217}
+.dailyResultDay.today .dailyResultDot{outline:2px solid var(--gold2);outline-offset:2px}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultNext{min-height:48px;border-radius:12px}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) .puzzleResultSheet{animation:dailyResultEnter .28s ease-out both}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) #puzzleResultMedal{animation:dailyMedalPop .5s cubic-bezier(.2,.8,.3,1.35) both}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) .dailyResultDay.today .dailyResultDot{animation:dailyMedalPop .35s .2s ease-out both}
+@keyframes dailyResultEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes dailyMedalPop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#puzzleResultModal[data-daily=true][data-outcome=win] :is(.puzzleResultSheet,#puzzleResultMedal,.dailyResultDot){animation:none!important}}
+@media(max-height:550px) and (orientation:landscape){#puzzleResultModal[data-daily=true][data-outcome=win] .puzzleResultSheet{padding:12px 16px;gap:8px;max-height:100%;overflow:auto}#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal{display:none}#dailyResultStreak:not([hidden]){padding:8px 12px;gap:8px}.dailyStreakMain>svg{width:24px;height:24px}#dailyResultStreakCount{font-size:22px}}

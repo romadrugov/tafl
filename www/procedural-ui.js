@@ -313,7 +313,7 @@ function dailyPuzzleDifficulty(day,p){
 }
 function dailyPuzzleSolved(day){return proceduralStore.progress['daily-'+day]?.status==='solved'}
 function dailyActivityRows(){return Object.entries(proceduralStore.progress).filter(([id,v])=>/^daily-\d+$/.test(id)&&v?.status==='solved'&&Number.isInteger(v.day)).map(([,v])=>({outcome:'solved',day:v.day,at:v.at}))}
-function dailyComplete(s){if(s.dailyDay==null||s.assisted||s.rewardedHintUsed||dailyPuzzleSolved(s.dailyDay))return;const now=new Date();proceduralStore.progress['daily-'+s.dailyDay]={status:'solved',day:streakLocalDay(now),at:now.getTime()};saveProcedural();renderStreak()}
+function dailyComplete(s){if(s.dailyDay==null||dailyPuzzleSolved(s.dailyDay))return;const now=new Date();proceduralStore.progress['daily-'+s.dailyDay]={status:'solved',day:streakLocalDay(now),at:now.getTime()};saveProcedural();renderStreak()}
 let dailyPreviewId='',dailyPreviewTheme='',dailyRenderedDay=null;
 function renderDailyPuzzle(){
  if(!$('puzzlePage').hidden)refreshPuzzleSnapshot();
