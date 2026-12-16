@@ -723,11 +723,32 @@ assert(await pp.locator('#puzzlePage #brandHeader').isVisible());assert(await pp
 await pp.evaluate(()=>openSettings());assert(await pp.locator('#settingsModal').isVisible());await pp.evaluate(()=>window.taflBack());assert(await pp.locator('#settingsModal').isHidden());assert(await pp.locator('#puzzleHubView').isVisible());
 await pp.locator('#streakBtn').click();assert(await pp.locator('#streakModal').isVisible());await pp.locator('#streakClose').click();assert(await pp.locator('#puzzleHubView').isVisible());
 await pp.locator('#statsBtn').click();assert(await pp.locator('#statsPage').isVisible());await pp.locator('#statsBack').click();assert(await pp.locator('#puzzleHubView').isVisible());
-for(const [width,height] of [[320,600],[790,390],[390,790]]){await pp.setViewportSize({width,height});const fit=await pp.evaluate(()=>{const r=$('proceduralStart').getBoundingClientRect(),n=$('bottomNav').getBoundingClientRect(),h=$('brandHeader').getBoundingClientRect();return r.bottom<=n.top+1&&h.top>=0&&r.top>=h.bottom&&document.documentElement.scrollWidth<=innerWidth+1});assert(fit,'Puzzle home should fit '+width+'x'+height)}
+for(const [width,height] of [[320,600],[790,390],[390,790]]){await pp.setViewportSize({width,height});for(const id of ['dailyPuzzleStart','proceduralStart']){await pp.locator('#'+id).scrollIntoViewIfNeeded();const fit=await pp.evaluate(id=>{const r=$(id).getBoundingClientRect(),n=$('bottomNav').getBoundingClientRect(),h=$('brandHeader').getBoundingClientRect();return r.bottom<=n.top+2&&h.top>=0&&r.top>=h.bottom-2&&document.documentElement.scrollWidth<=innerWidth+1},id);assert(fit,'Puzzle action '+id+' must be reachable at '+width+'x'+height)}}
 assert.equal(await pp.locator('#puzzleRatingEmpty').count(),0);assert.equal(await pp.locator('.puzzleRecentSection,#puzzleRecentList,#puzzleHistoryMore').count(),0);assert.equal(await pp.locator('#puzzleAdaptiveNote').count(),0);
 assert.equal(await pp.evaluate(()=>proceduralRating()),1000);assert.equal(await pp.locator('#proceduralDepthValue').count(),0);assert(await pp.locator('#proceduralCount').isVisible());
 const puzzleLedger=await pp.evaluate(()=>JSON.stringify(readResults()));const initialElo=await pp.evaluate(()=>ratingSummary(readResults()).value);
 const playPuzzle=async move=>{for(const i of move)await pp.locator('#puzzleBoard .sq').nth(i).click();if(await pp.locator('#puzzleFinish').isVisible()&&await pp.locator('#puzzleFinish').isEnabled())await pp.locator('#puzzleFinish').click();await pp.waitForFunction(()=>puzzleSession&&!puzzleSession.locked)};
+await pp.locator('#dailyPuzzleStart').click();
+
+ // Daily mistakes never advance the board or deduct personal Elo.
+ const dailyInitial=await pp.evaluate(()=>({board:puzzleSession.g.b.join(','),turn:puzzleSession.g.turn,remaining:puzzleSession.remaining,log:puzzleSession.g.log.length,rating:proceduralRating(),ledger:JSON.stringify(proceduralStore.ledger),count:profileSolvedCount()}));
+ assert.equal(await pp.locator('#puzzleTask').textContent(),'Find the best move');
+ assert.equal(await pp.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
+ await pp.evaluate(()=>puzzleSubmit([-1,-2]));assert.equal(await pp.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
+ for(let lives=4;lives>=0;lives--){
+  assert(await pp.evaluate(async()=>{const s=puzzleSession,m=s.e.moves(s.g.b,s.g.turn).find(m=>!s.solutions.some(x=>x.join()===m.join()));if(!m)return false;await puzzleSubmit(m);return true}));
+  assert.equal(await pp.locator('#puzzleTaskSteps .dailyHeart.alive').count(),lives);
+  assert(await pp.evaluate(v=>puzzleSession.g.b.join(',')===v.board&&puzzleSession.g.turn===v.turn&&puzzleSession.remaining===v.remaining&&puzzleSession.g.log.length===v.log&&proceduralRating()===v.rating&&JSON.stringify(proceduralStore.ledger)===v.ledger&&profileSolvedCount()===v.count,dailyInitial));
+  assert(await pp.locator('#puzzleWrongDialog').isHidden());
+  if(lives>0){assert(await pp.locator('#puzzleFeedback').isVisible());assert(await pp.evaluate(()=>!puzzleSession.finished))}
+ }
+ assert(await pp.locator('#puzzleResultModal').isVisible());assert(await pp.evaluate(()=>puzzleSession.finished&&puzzleSession.failed&&!dailyPuzzleSolved(dailyPuzzleDay())));
+ await pp.locator('#puzzleResultRetry').click();assert.equal(await pp.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
+ assert(await pp.evaluate(v=>puzzleSession.g.b.join(',')===v.board&&!puzzleSession.finished&&proceduralRating()===v.rating,dailyInitial));
+
+for(let i=0;i<5;i++){if(await pp.evaluate(()=>puzzleSession.finished))break;await playPuzzle(await pp.evaluate(()=>puzzleSession.solutions[0]))}
+assert(await pp.evaluate(()=>puzzleSession.finished&&!puzzleSession.failed&&dailyPuzzleSolved(dailyPuzzleDay())&&proceduralRating()===1000));
+await pp.locator('#puzzleResultNext').click();assert(await pp.locator('#dailyPuzzleStatus').isVisible());
 await capture(pp,{path:'previews/puzzles-hub.png'});
 assert(await pp.evaluate(async()=>{const p=ENDLESS_RESERVE.find(p=>p.mode==='magpie'&&p.depth===2),e=Engine(p.mode,2),g=puzzleState(p,e),m=p.solutions[0],q=e.record(g,m),baseline=p.tree[m.join()];const plan=await puzzleStrategicReply({p,e,remaining:1},q,baseline);return !!plan&&e.moves(q.b,q.turn).some(x=>x.join()===plan.m.join())&&plan.solutions.length>0}));
 await pp.locator('#proceduralStart').click();assert(await pp.evaluate(()=>puzzleSession.procedural&&puzzleSession.ratedEligible));assert(await pp.locator('#brandHeader').isHidden());assert(await pp.locator('#puzzleMatchHeader').isVisible());

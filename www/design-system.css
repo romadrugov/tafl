@@ -245,3 +245,16 @@
 @media(max-height:740px) and (orientation:portrait){#puzzlePage .dailyPuzzleBoard{width:min(100%,152px)}.dailyPuzzleCard,.puzzleTrainingCard{padding:10px;gap:7px}}
 @media(orientation:landscape) and (min-width:620px){#puzzlePage #puzzleHomeScroll{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}#puzzlePage .dailyPuzzleBoard{width:min(100%,clamp(94px,32vh,210px))}}
 #puzzlePage #puzzleResultHome[hidden]{display:none!important}
+
+/* Daily challenge lives replace the move-count progress bar. */
+#puzzlePage .puzzleTaskSteps.dailyLives{display:flex;align-items:center;justify-content:center;gap:7px}
+#puzzlePage .dailyHeart{display:inline-flex;width:20px;height:20px;color:var(--muted);opacity:.3;flex:0 0 20px}
+#puzzlePage .dailyHeart.alive{color:var(--danger);opacity:1}
+#puzzlePage .dailyHeart svg{display:block;width:100%;height:100%}
+@media(max-height:650px) and (orientation:portrait){
+ #puzzlePage #puzzleHomeScroll{gap:8px;padding-bottom:6px}
+ #puzzlePage .dailyPuzzleBoard{width:min(100%,112px)}
+ .dailyPuzzleCard,.puzzleTrainingCard{padding:8px;gap:5px}
+ .dailyPuzzleHead h3,.puzzleTrainingHead h3{font-size:16px}
+ #puzzlePage .dailyPuzzleCard button,#puzzlePage .puzzleTrainingCard button{min-height:40px;padding:8px}
+}
