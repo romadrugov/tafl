@@ -83,9 +83,12 @@ try{
  assert(await page.locator('#dailyPlayControls #puzzleSolution').isVisible());assert.equal(await page.locator('#dailyPlayControls #puzzleTaskSteps').count(),1);
  const boardBounds=await page.locator('#puzzleBoard').boundingBox(),controlsBounds=await page.locator('#dailyPlayControls').boundingBox();
  assert(controlsBounds.y>=boardBounds.y+boardBounds.height-1,'daily controls below board');assert(controlsBounds.y+controlsBounds.height<=height+1,'daily controls inside viewport');
- const dailyGeometry=await page.evaluate(()=>{const content=$('puzzlePlayView').querySelector('.puzzlePlayContent').getBoundingClientRect(),intro=$('puzzlePlayView').querySelector('.puzzleIntro').getBoundingClientRect(),board=$('puzzleBoard').getBoundingClientRect(),feedback=$('puzzleFeedback').getBoundingClientRect();return {left:board.left-content.left,right:content.right-board.right,top:intro.top-content.top,bottom:content.bottom-feedback.bottom}});
- assert(dailyGeometry.left>=15&&dailyGeometry.right>=15,'daily board has side gutters: '+JSON.stringify(dailyGeometry));
- assert(Math.abs(dailyGeometry.top-dailyGeometry.bottom)<=4,'daily play is vertically centered: '+JSON.stringify(dailyGeometry));
+ const dailyGeometry=await page.evaluate(()=>{const content=$('puzzlePlayView').querySelector('.puzzlePlayContent').getBoundingClientRect(),intro=$('puzzlePlayView').querySelector('.puzzleIntro').getBoundingClientRect(),board=$('puzzleBoard').getBoundingClientRect(),area=$('dailyBoardArea').getBoundingClientRect(),stack=$('dailyBoardStack').getBoundingClientRect(),controls=$('dailyPlayControls').getBoundingClientRect(),feedback=$('puzzleFeedback').getBoundingClientRect();return {left:board.left-content.left,right:content.right-board.right,top:intro.top-content.top,bottom:area.bottom-stack.bottom,areaTop:stack.top-area.top,fit:feedback.bottom<=area.bottom+1,align:Math.abs(controls.left-board.left)+Math.abs(controls.right-board.right),taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize),variantSize:parseFloat(getComputedStyle($('puzzleTitle')).fontSize)}});
+ assert(dailyGeometry.left>=15&&dailyGeometry.right>=15,'daily board gutters: '+JSON.stringify(dailyGeometry));
+ assert(dailyGeometry.top>=8&&dailyGeometry.top<=24,'daily objective near header: '+JSON.stringify(dailyGeometry));
+ assert(dailyGeometry.fit&&dailyGeometry.align<=2,'daily stack fits and aligns: '+JSON.stringify(dailyGeometry));
+ assert(dailyGeometry.taskSize>=dailyGeometry.variantSize+6,'daily objective is primary: '+JSON.stringify(dailyGeometry));
+ assert(Math.abs(dailyGeometry.areaTop-dailyGeometry.bottom)<=16,'daily stack centered in available space: '+JSON.stringify(dailyGeometry));
  await page.screenshot({path:'previews/web-desktop/daily-play-'+width+'.png'});
  await page.evaluate(()=>puzzleSubmit([-1,-2]));assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  for(let lives=4;lives>=0;lives--){
@@ -108,7 +111,7 @@ try{
    assert(await page.locator('#bottomNav').isHidden());
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.waitForURL('**/puzzles');
-   await page.locator('#proceduralStart').click();await page.locator('#puzzleBoard').waitFor();assert(await page.locator('#puzzleRestart').isVisible());assert(await page.locator('.puzzleFooter #puzzleSolution').isVisible());assert(await page.locator('.puzzleIntro #puzzleTaskSteps').isVisible());assert(await page.locator('#dailyPlayControls').isHidden());
+   await page.locator('#proceduralStart').click();await page.locator('#puzzleBoard').waitFor();assert(await page.locator('#puzzleRestart').isVisible());assert(await page.locator('.puzzleFooter #puzzleSolution').isVisible());assert(await page.locator('.puzzleIntro #puzzleTaskSteps').isVisible());assert(await page.locator('#dailyPlayControls').isHidden());assert(await page.locator('#dailyBoardArea').isHidden());assert(await page.locator('.puzzlePlayContent > .puzzleBoardSlot #puzzleBoard').isVisible());
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.locator('#desktopRail [data-route=games]').click();
    await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
