@@ -79,6 +79,11 @@ try{
  const dailyInitial=await page.evaluate(()=>({board:puzzleSession.g.b.join(','),turn:puzzleSession.g.turn,remaining:puzzleSession.remaining,log:puzzleSession.g.log.length,rating:proceduralRating(),ledger:JSON.stringify(proceduralStore.ledger),count:profileSolvedCount()}));
  assert.equal(await page.locator('#puzzleTask').textContent(),'Find the best move');
  assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
+ assert(await page.locator('#puzzleRestart').isHidden());assert(await page.locator('#puzzleNext').isHidden());assert(await page.locator('#puzzleBack').isVisible());
+ assert(await page.locator('#dailyPlayControls #puzzleSolution').isVisible());assert.equal(await page.locator('#dailyPlayControls #puzzleTaskSteps').count(),1);
+ const boardBounds=await page.locator('#puzzleBoard').boundingBox(),controlsBounds=await page.locator('#dailyPlayControls').boundingBox();
+ assert(controlsBounds.y>=boardBounds.y+boardBounds.height-1,'daily controls below board');assert(controlsBounds.y+controlsBounds.height<=height+1,'daily controls inside viewport');
+ await page.screenshot({path:'previews/web-desktop/daily-play-'+width+'.png'});
  await page.evaluate(()=>puzzleSubmit([-1,-2]));assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  for(let lives=4;lives>=0;lives--){
   assert(await page.evaluate(async()=>{const s=puzzleSession,m=s.e.moves(s.g.b,s.g.turn).find(m=>!s.solutions.some(x=>x.join()===m.join()));if(!m)return false;await puzzleSubmit(m);return true}));
@@ -87,12 +92,12 @@ try{
   assert(await page.locator('#puzzleWrongDialog').isHidden());
   if(lives>0){assert(await page.locator('#puzzleFeedback').isVisible());assert(await page.evaluate(()=>!puzzleSession.finished))}
  }
- assert(await page.locator('#puzzleResultModal').isVisible());assert(await page.evaluate(()=>puzzleSession.finished&&puzzleSession.failed&&!dailyPuzzleSolved(dailyPuzzleDay())));
+ assert(await page.locator('#puzzleResultModal').isVisible());assert(await page.locator('#puzzleResultNext').isHidden());assert(await page.locator('#puzzleResultHome').isHidden());assert(await page.locator('#puzzleResultRetry').isVisible());assert(await page.evaluate(()=>puzzleSession.finished&&puzzleSession.failed&&!dailyPuzzleSolved(dailyPuzzleDay())));
  await page.locator('#puzzleResultRetry').click();assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  assert(await page.evaluate(v=>puzzleSession.g.b.join(',')===v.board&&!puzzleSession.finished&&proceduralRating()===v.rating,dailyInitial));
    for(let i=0;i<5;i++){if(await page.evaluate(()=>puzzleSession.finished))break;await page.evaluate(()=>puzzleSubmit(puzzleSession.solutions[0].slice()));await page.waitForFunction(()=>puzzleSession&&!puzzleSession.locked)}
    await page.locator('#puzzleResultModal').waitFor();assert(await page.evaluate(()=>puzzleSession.finished&&!puzzleSession.failed&&dailyPuzzleSolved(dailyPuzzleDay())));assert.equal(await page.evaluate(()=>proceduralRating()),initial.rating);assert.equal(await page.evaluate(()=>JSON.stringify(proceduralStore.ledger)),initial.ledger);assert.equal(await page.evaluate(()=>JSON.stringify(proceduralStore.active)),initial.active);assert.equal(await page.evaluate(()=>profileSolvedCount()),initial.count+1);assert(await page.evaluate(()=>dailyActivityRows().some(x=>x.day===streakLocalDay())));
-   await page.locator('#puzzleResultNext').click();await page.locator('#dailyPuzzleStatus').waitFor();assert(await page.locator('#puzzleHubView').isVisible());await page.reload();await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').waitFor();if(await page.locator('#puzzlePage').isHidden())await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#dailyPuzzleStatus').waitFor();assert.equal(await page.evaluate(()=>profileSolvedCount()),initial.count+1);assert.equal(await page.evaluate(()=>dailyPuzzleFor().id),initial.id);
+   assert(await page.locator('#puzzleResultNext').isHidden());assert(await page.locator('#puzzleResultRetry').isHidden());await page.locator('#puzzleResultClose').click();await page.locator('#puzzleBack').click();await page.locator('#dailyPuzzleStatus').waitFor();assert(await page.locator('#puzzleHubView').isVisible());await page.reload();await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').waitFor();if(await page.locator('#puzzlePage').isHidden())await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#dailyPuzzleStatus').waitFor();assert.equal(await page.evaluate(()=>profileSolvedCount()),initial.count+1);assert.equal(await page.evaluate(()=>dailyPuzzleFor().id),initial.id);
   }
   if(desktop){
    assert.equal(await page.evaluate(()=>document.documentElement.dataset.webDesktop),'true');
@@ -100,7 +105,7 @@ try{
    assert(await page.locator('#bottomNav').isHidden());
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.waitForURL('**/puzzles');
-   await page.locator('#proceduralStart').click();await page.locator('#puzzleBoard').waitFor();
+   await page.locator('#proceduralStart').click();await page.locator('#puzzleBoard').waitFor();assert(await page.locator('#puzzleRestart').isVisible());assert(await page.locator('.puzzleFooter #puzzleSolution').isVisible());assert(await page.locator('.puzzleIntro #puzzleTaskSteps').isVisible());assert(await page.locator('#dailyPlayControls').isHidden());
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.locator('#desktopRail [data-route=games]').click();
    await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
