@@ -83,6 +83,9 @@ try{
  assert(await page.locator('#dailyPlayControls #puzzleSolution').isVisible());assert.equal(await page.locator('#dailyPlayControls #puzzleTaskSteps').count(),1);
  const boardBounds=await page.locator('#puzzleBoard').boundingBox(),controlsBounds=await page.locator('#dailyPlayControls').boundingBox();
  assert(controlsBounds.y>=boardBounds.y+boardBounds.height-1,'daily controls below board');assert(controlsBounds.y+controlsBounds.height<=height+1,'daily controls inside viewport');
+ const dailyGeometry=await page.evaluate(()=>{const content=$('puzzlePlayView').querySelector('.puzzlePlayContent').getBoundingClientRect(),intro=$('puzzlePlayView').querySelector('.puzzleIntro').getBoundingClientRect(),board=$('puzzleBoard').getBoundingClientRect(),feedback=$('puzzleFeedback').getBoundingClientRect();return {left:board.left-content.left,right:content.right-board.right,top:intro.top-content.top,bottom:content.bottom-feedback.bottom}});
+ assert(dailyGeometry.left>=15&&dailyGeometry.right>=15,'daily board has side gutters: '+JSON.stringify(dailyGeometry));
+ assert(Math.abs(dailyGeometry.top-dailyGeometry.bottom)<=4,'daily play is vertically centered: '+JSON.stringify(dailyGeometry));
  await page.screenshot({path:'previews/web-desktop/daily-play-'+width+'.png'});
  await page.evaluate(()=>puzzleSubmit([-1,-2]));assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  for(let lives=4;lives>=0;lives--){
