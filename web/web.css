@@ -732,3 +732,22 @@ html #puzzlePage #proceduralStart{min-height:44px;border-radius:11px}
  .dailyHubStreakHead svg{width:16px;height:16px}
  #dailyHubStreakCount{font-size:16px}
 }
+
+/* The daily calendar is the only completion indicator; no replay or duplicate status. */
+html #puzzlePage .dailyPuzzleCard{grid-template-rows:auto auto minmax(0,1fr) auto}
+html #puzzlePage .dailyHubPreview{grid-template-rows:minmax(0,1fr);gap:0}
+html #puzzlePage .dailyPuzzleCard:is([data-state=solved],[data-state=failed]){height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-self:start;gap:12px}
+html #puzzlePage .dailyPuzzleCard:is([data-state=solved],[data-state=failed]) .dailyHubStreak{grid-column:1;grid-row:2;width:100%;box-sizing:border-box}
+html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[data-state=failed])){grid-template-rows:auto auto;align-content:start}
+.dailyResultDay.played .dailyResultDot{background:transparent;border-color:transparent;color:var(--gold2)}
+.dailyResultDot .streakFlame{width:21px;height:21px;fill:currentColor;stroke:none;display:block}
+.dailyResultDay.today .dailyResultDot{outline-color:var(--gold2)}
+.dailyResultDay.failed .dailyResultDot{color:var(--lose);border-color:var(--lose)}
+.dailyResultDay.future .dailyResultDot{background:transparent;opacity:.6}
+@media(orientation:landscape) and (min-width:620px),(min-width:1000px){
+ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[data-state=failed])){grid-template-rows:auto;align-items:start}
+}
+@media(orientation:landscape) and (max-height:550px){
+ html #puzzlePage .dailyPuzzleCard:not([data-state=solved]):not([data-state=failed]){grid-template-rows:auto minmax(0,1fr) auto}
+ .dailyResultDot .streakFlame{width:16px;height:16px}
+}
