@@ -98,6 +98,19 @@ try{
  await checkDailyLayout(width,height);
  if(width===390){for(const [w,h] of [[420,740],[320,600],[390,844],[844,390]]){await page.setViewportSize({width:w,height:h});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await checkDailyLayout(w,h);await page.screenshot({path:'previews/web-desktop/daily-layout-'+w+'x'+h+'.png'})}await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))}
  await page.screenshot({path:'previews/web-desktop/daily-play-'+width+'.png'});
+ // The first hint reveals a piece only. The next one reveals exactly one destination.
+ const hintMove=await page.evaluate(()=>puzzleSession.solutions[0].slice());
+ await page.locator('#puzzleSolution').click();
+ assert.equal(await page.locator('#puzzleBoard .puzzleHintFrom').count(),1);
+ assert.equal(await page.locator('#puzzleBoard .puzzleHintTo').count(),0);
+ assert(await page.locator('#puzzleBoard .sq').nth(hintMove[0]).evaluate(el=>el.classList.contains('puzzleHintFrom')));
+ await page.locator('#puzzleSolution').click();
+ assert.equal(await page.locator('#puzzleBoard .puzzleHintTo').count(),1);
+ assert(await page.locator('#puzzleBoard .sq').nth(hintMove[1]).evaluate(el=>el.classList.contains('puzzleHintTo')));
+ assert(await page.evaluate(v=>puzzleSession.g.b.join(',')===v.board&&puzzleSession.g.log.length===v.log&&puzzleSession.remaining===v.remaining&&proceduralRating()===v.rating&&puzzleSession.dailyLives===5&&puzzleSession.assisted,dailyInitial));
+ if(hintMove.length===2)assert(await page.locator('#puzzleSolution').isDisabled());
+ // Exercise a real multi-capture prefix shape independently of today's puzzle.
+ assert(await page.evaluate(()=>{const s={solutions:[[2,4,8,9]],path:[],hint:0};let h=puzzleHintState(s);if(h.next!==1||h.targets.length)return false;s.hint=h.next;h=puzzleHintState(s);if(h.from!==2||h.next!==2||h.targets.length)return false;s.hint=h.next;h=puzzleHintState(s);if(h.targets.join()!=='4'||h.next!==3)return false;s.path=[2,4];h=puzzleHintState(s);if(h.from!==4||h.targets.length||h.next!==3)return false;s.hint=h.next;h=puzzleHintState(s);if(h.targets.join()!=='8'||h.next!==4)return false;s.hint=h.next;return !puzzleCanReveal(s)&&puzzleHintState(s).targets.join()==='8,9'}));
  await page.evaluate(()=>puzzleSubmit([-1,-2]));assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  for(let lives=4;lives>=0;lives--){
   assert(await page.evaluate(async()=>{const s=puzzleSession,m=s.e.moves(s.g.b,s.g.turn).find(m=>!s.solutions.some(x=>x.join()===m.join()));if(!m)return false;await puzzleSubmit(m);return true}));
@@ -120,6 +133,10 @@ try{
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.waitForURL('**/puzzles');
    await page.locator('#proceduralStart').click();await page.locator('#puzzleBoard').waitFor();assert(await page.locator('#puzzleRestart').isVisible());assert(await page.locator('.puzzleFooter #puzzleSolution').isVisible());assert(await page.locator('.puzzleIntro #puzzleTaskSteps').isVisible());assert(await page.locator('#dailyPlayControls').isHidden());assert(await page.locator('#dailyBoardArea').isHidden());assert(await page.locator('.puzzlePlayContent > .puzzleBoardSlot #puzzleBoard').isVisible());
+   const beforeHint=await page.evaluate(()=>({rating:proceduralRating(),board:puzzleSession.g.b.join(','),move:puzzleSession.solutions[0].slice()}));
+   assert(await page.evaluate(()=>puzzleReveal()));assert.equal(await page.locator('#puzzleBoard .puzzleHintFrom').count(),1);assert.equal(await page.locator('#puzzleBoard .puzzleHintTo').count(),0);
+   assert(await page.evaluate(()=>puzzleReveal()));assert.equal(await page.locator('#puzzleBoard .puzzleHintTo').count(),1);
+   assert(await page.evaluate(v=>puzzleSession.freeHintUsed&&puzzleSession.hint===2&&proceduralRating()===v.rating&&puzzleSession.g.b.join(',')===v.board&&proceduralStore.active.hint===2,beforeHint));
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.locator('#desktopRail [data-route=games]').click();
    await page.locator('#desktopGallery [data-game=brandubh]').waitFor();

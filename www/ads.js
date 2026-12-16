@@ -78,7 +78,7 @@ function adsHintWord(k){return adsHintCopy[k]?.[lang]||previewText(k)}
 let adsHintPending=false;
 function adsHintEligible(s){return !!(s?.procedural&&s.ratedEligible&&!s.ratedSettled&&!s.assisted&&!s.freeHintUsed&&!s.rewardedHintUsed&&!proceduralStore.restartIds.includes(s.p.id)&&!Object.hasOwn(proceduralStore.ledger,s.p.id))}
 function adsRequestHint(message=''){
- const s=puzzleSession;if(adsHintPending||!s||s.locked||s.finished||!puzzleHintMove(s))return;
+ const s=puzzleSession;if(adsHintPending||!s||s.locked||s.finished||!puzzleCanReveal(s))return;
  if(!s.procedural||!s.ratedEligible||s.ratedSettled||s.freeHintUsed||s.assisted){puzzleReveal();return}
  if(billingOwned&&adsHintEligible(s)){puzzleReveal(true);return}
  const bridge=adsBridge(),canReward=adsHintEligible(s)&&!!bridge?.showRewardedHint&&adsConsentAllowed!==false&&navigator.onLine!==false;
