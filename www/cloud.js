@@ -79,12 +79,12 @@ function cloudApply(entries){
 }
 function cloudManagedKey(k){return k.startsWith(SAVE_ID)||[RESULTS,PROCEDURAL_KEY,CUSTOM_KEY,PUZZLE_KEY,TACTICS_KEY,AVATAR_KEY,PROFILE_KEY].includes(k)}
 function cloudApplyAtomic(entries){const original=Object.fromEntries(Object.keys(localStorage).filter(cloudManagedKey).map(k=>[k,localStorage.getItem(k)]));try{cloudApply(entries)}catch(e){for(const k of Object.keys(localStorage).filter(cloudManagedKey))localStorage.removeItem(k);for(const [k,v] of Object.entries(original))localStorage.setItem(k,v);localProfile=loadProfile();proceduralStore=readProcedural();for(const k of Object.keys(customGames))delete customGames[k];loadCustomGames();throw e}}
-function cloudSafe(){return $('game').hidden&&$('puzzlePage').hidden&&$('constructorPage').hidden&&stage==='gallery'&&!onlineVisible()}
+function cloudSafe(){const idlePuzzles=$('puzzlePage').hidden||(puzzleArea==='hub'&&!puzzleSession);return $('game').hidden&&idlePuzzles&&$('constructorPage').hidden&&stage==='gallery'&&!onlineVisible()}
 async function cloudRpc(action,payload,session){const x=await onlineFetch('/rest/v1/rpc/tafl_account_action',{action,payload},session.access_token);if(x?.error)throw Error(x.error);return x}
 async function cloudSync(session=null,user=accountUser,force=false){
  if(cloudTask)return cloudTask;
  if(!accountLinked(user))return false;
- const owner=user.id;cloudOwner=owner;cloudStatus='syncing';cloudRender();
+ const owner=user.id;let retryWhenSafe=false;cloudOwner=owner;cloudStatus='syncing';cloudRender();
  cloudTask=(async()=>{
   try{
    session=session||await onlineAuth();if(accountUser?.id!==owner)return false;
@@ -92,15 +92,15 @@ async function cloudSync(session=null,user=accountUser,force=false){
    let remote=first.entries,plan=cloudPlan(initialLocal,remote,baseline,safe);
    if(safe)for(const x of plan.conflicts)cloudBackUp(x.k,x.v);
    if(plan.patch.length){let reply=await cloudRpc('cloud_sync',{patch:plan.patch},session);if(reply?.conflicts?.length){remote=reply.entries;plan=cloudPlan(initialLocal,remote,baseline,safe);if(safe)for(const x of plan.conflicts)cloudBackUp(x.k,x.v);reply=plan.patch.length?await cloudRpc('cloud_sync',{patch:plan.patch},session):{entries:remote,conflicts:[]}}if(reply?.conflicts?.length)throw Error('CLOUD_CONFLICT');remote=reply.entries}
-   if(accountUser?.id!==owner||cloudHash(initialLocal)!==cloudHash(cloudCollect())){cloudStatus='';return false}
-   const applied=safe&&cloudSafe();
+   if(accountUser?.id!==owner||cloudHash(initialLocal)!==cloudHash(cloudCollect())){retryWhenSafe=accountUser?.id===owner;cloudStatus='';return false}
+   const applied=safe&&cloudSafe();retryWhenSafe=!applied&&cloudSafe();
    if(applied){const visible=Object.fromEntries(Object.entries(remote).filter(([k,v])=>cloudKey(k)&&v?.value!==null&&v?.value!==undefined).map(([k,v])=>[k,v.value]));if(cloudHash(visible)!==cloudHash(initialLocal))cloudApplyAtomic(remote)}
    const now=cloudCollect(),next=applied?{}:{...baseline};
    for(const [k,v] of Object.entries(remote))if(applied||cloudHash(now[k]??null)===cloudHash(v.value??null))next[k]={rev:v.rev,hash:cloudHash(now[k]??null)};
    // Missing local-only keys were never uploaded, so don't mark them synced.
    localStorage.setItem(CLOUD_BASE,JSON.stringify({owner,entries:next}));
    cloudLast=Date.now();cloudStatus=plan.conflicts.length&&applied?'conflict':'ready';return true
-  }catch(e){cloudStatus='error';return false}finally{cloudTask=null;cloudRender()}
+  }catch(e){cloudStatus='error';return false}finally{cloudTask=null;cloudRender();if(retryWhenSafe&&accountUser?.id===owner&&cloudSafe())cloudSchedule()}
  })();return cloudTask
 }
 function cloudRender(){const root=$('profileCloud');if(!root)return;root.replaceChildren();if(!accountLinked()){root.hidden=true;return}root.hidden=false;root.append(onlineEl('strong',cw('sync')),onlineEl('small',cw(cloudStatus||'syncing')));const b=onlineBtn(cw('now'),()=>cloudSync(null,accountUser,true));b.disabled=!!cloudTask||accountBusy;root.append(b)}
