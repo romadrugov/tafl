@@ -860,3 +860,13 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
 .desktopRailTip::before{content:'';position:absolute;left:-4px;top:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);background:inherit}
 html[data-theme=light] .desktopRailTip{background:#352e26;color:#fff9ef}
 .desktopRailTip[hidden],html:not([data-web-collapsed=true][data-web-desktop=true]) .desktopRailTip{display:none!important}
+
+.desktopLogHead strong{margin-right:auto}
+.desktopMoveLog button.desktopLogCopy{display:grid;place-items:center;width:30px;min-width:30px;height:30px;min-height:30px;padding:0}
+.desktopLogCopy svg{width:16px;height:16px}
+.desktopMoveLog .desktopLogList button.desktopLogRow{flex:none;width:100%;height:auto;min-height:27px;padding:4px 6px;color:var(--text)!important;background:transparent!important;border:0!important;box-shadow:none!important;font:500 12px/1.35 system-ui;text-align:left;border-radius:5px;cursor:pointer}
+.desktopMoveLog .desktopLogList button.desktopLogRow:nth-child(odd){background:var(--desktop-hover)!important}
+.desktopMoveLog .desktopLogList button.desktopLogRow:hover{background:var(--panel2)!important}
+.desktopMoveLog .desktopLogList button.desktopLogRow[aria-current]{background:color-mix(in srgb,var(--action-fill) 20%,transparent)!important;box-shadow:inset 3px 0 var(--action-fill)!important}
+.desktopLogControls{flex:none;display:grid;grid-template-columns:1fr 1fr minmax(60px,1.8fr) 1fr 1fr;gap:4px;align-items:center;text-align:center;border-top:1px solid var(--desktop-border);padding-top:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.desktopMoveLog .desktopLogControls button{width:100%;min-width:0;min-height:34px;height:34px;padding:0;font-size:21px;line-height:1}

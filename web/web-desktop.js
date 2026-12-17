@@ -215,7 +215,7 @@
  activityScroll.addEventListener('lostpointercapture',endActivityDrag);
  activityScroll.addEventListener('click',e=>{if(suppressActivityClick&&e.detail!==0){suppressActivityClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
  function applyMode(){
-  const before=active;active=mq.matches;if(!active)endActivityDrag();root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
+  const before=active;active=mq.matches;if(!active){endActivityDrag();if(review?.cell?.isConnected&&review.cell.getClientRects().length)review.draw()}root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
   for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active;const label=document.querySelector('label[for="'+(active?id+'Picker':id)+'"]');if(label)label.htmlFor=active?id:id+'Picker'}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
   if(active){
@@ -403,16 +403,76 @@
   for(const id of ['settingsAdPrivacy','settingsRemoveAds']){const b=by('desktopSetting_'+id);if(b)b.disabled=by(id).disabled}
  }
  // Desktop profile is rendered by shared profile.js; web.css provides the desktop layout.
+ const logLabels={en:'Copy game log',ru:'Скопировать историю партии',es:'Copiar historial de la partida',de:'Partieverlauf kopieren',fr:'Copier la partie',sv:'Kopiera draglistan',nb:'Kopier trekklisten',da:'Kopiér træklisten',pl:'Kopiuj zapis partii',uk:'Скопіювати історію партії'};
+ const logLabel=()=>logLabels[lang]||logLabels.en;
+ async function copyMatch(b,online){
+  const value=online?onlineHistoryText():historyText();
+  let copied=false;
+  try{await navigator.clipboard.writeText(value);copied=true}catch{
+   const field=el('textarea');field.value=value;field.style.cssText='position:fixed;left:-9999px';document.body.append(field);
+   try{field.select();copied=document.execCommand('copy')}catch{}finally{field.remove();b.focus({preventScroll:true})}
+  }
+  if(!copied){window.prompt(t('manualCopy'),value);return}
+  const result=b===by('resultLog');b.dataset.copied='true';
+  setText(b,result?t('copied'):'✓');clearTimeout(b.copyTimeout);
+  b.copyTimeout=setTimeout(()=>{delete b.dataset.copied;if(result)setText(b,logLabel());else b.replaceChildren(icon('copyLog'))},1500)
+ }
+ iconPaths.copyLog='<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/>';
+ by('resultLog').onclick=()=>copyMatch(by('resultLog'),onlineResultContext());
+ const resultLabel=()=>{const b=by('resultLog');if(!b.dataset.copied)setText(b,logLabel())};
+ new MutationObserver(resultLabel).observe(by('resultModal'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});resultLabel();
+ let review=null;
  function moveLog(container,id,eng,g){
   if(!container||!eng||!g)return;
+  const online=id==='desktopOnlineLog',ended=online?!!onlineRoom?.winner:!!g.win,n=g.log.length;
+  const key=JSON.stringify([online?onlineRoom.id:gameId,ended,n,lang,g.log.map(l=>[l.s,l.m,l.cap])]);
   let panel=by(id);
-  if(!panel){panel=el('section','desktopMoveLog');panel.id=id;const top=el('header','desktopLogHead');top.append(el('strong'),el('small'));const list=el('div','desktopLogList');list.tabIndex=0;panel.append(top,list);container.append(panel)}
-  const list=panel.lastElementChild,top=panel.firstElementChild;
-  setText(top.firstElementChild,t('gameLog'));setText(top.lastElementChild,g.log.length+' '+t('moves'));list.setAttribute('aria-label',t('gameLog'));
-  const sig=JSON.stringify([lang,g.log.map(l=>[l.s,l.m,l.cap])]);if(panel.dataset.signature===sig)return;
-  panel.dataset.signature=sig;list.replaceChildren();
-  for(const [i,l] of g.log.entries()){const row=el('div','desktopLogRow');row.append(el('span','desktopLogNumber',String(i+1)+'.'),el('i','desktopLogPiece '+(l.s===1?'black':'white')),el('span','desktopLogNotation',l.m.map(eng.name).join('–')),el('small','desktopLogCapture',l.cap?'×'+l.cap:''));list.append(row)}
+  if(panel?.dataset.signature===key){
+   if(review?.key===key&&review.cell!==by(online?'onlineBoard':'board')?.firstElementChild)review.draw();
+   return
+  }
+  if(!panel){panel=el('section','desktopMoveLog');panel.id=id;container.append(panel)}
+  panel.dataset.signature=key;
+  const top=el('header','desktopLogHead'),copy=btn('',()=>copyMatch(copy,online),'desktopLogCopy iconAction');
+  copy.title=logLabel();copy.setAttribute('aria-label',logLabel());copy.append(icon('copyLog'));
+  top.append(el('strong','',t('gameLog')),el('small','',n+' '+t('moves')),copy);
+  const list=el('div','desktopLogList');list.tabIndex=0;list.setAttribute('aria-label',t('gameLog'));
+  panel.replaceChildren(top,list);
+  const canReview=ended&&n>0;
+  let ply=review?.key===key?review.ply:n;
+  review=null;
+  for(const [i,l] of g.log.entries()){
+   const row=canReview?btn('',()=>seek(i+1),'desktopLogRow'):el('div','desktopLogRow');
+   row.append(el('span','desktopLogNumber',String(i+1)+'.'),el('i','desktopLogPiece '+(l.s===1?'black':'white')),el('span','desktopLogNotation',l.m.map(eng.name).join('–')),el('small','desktopLogCapture',l.cap?'×'+l.cap:''));list.append(row)
+  }
   list.scrollTop=list.scrollHeight;
+  if(!canReview)return;
+  const states=online?[eng.start()]:hist.slice(0,n+1);
+  if(online)for(const l of g.log)states.push(eng.record(states.at(-1),l.m));
+  const controls=el('div','desktopLogControls'),counter=el('span');counter.setAttribute('aria-live','polite');
+  const control=(glyph,label,step)=>{const b=btn(glyph,()=>seek(step()),'iconAction');b.setAttribute('aria-label',label);return b};
+  const first=control('«',ow('move')+' 0',()=>0),prev=control('‹',ow('prev'),()=>ply-1),next=control('›',ow('nextMove'),()=>ply+1),last=control('»',ow('finalPosition'),()=>n);
+  controls.append(first,prev,counter,next,last);panel.append(controls);
+  review={key,ply,draw:()=>seek(active?ply:n)};seek(ply);
+  function seek(index){
+   ply=Math.max(0,Math.min(n,index));review.ply=ply;
+   const board=by(online?'onlineBoard':'board'),state=states[ply],reverse=online?onlineSide()===1:flip;
+   review.cell=board.firstElementChild;
+   for(const [j,cell] of Array.from(board.children).entries()){
+    const i=reverse?eng.L-1-j:j,p=state.b[i];
+    cell.classList.toggle('last',!!state.last?.includes(i));cell.classList.toggle('cap',!!state.cap?.includes(i));cell.classList.remove('sel');
+    cell.innerHTML=squareIcon(eng,i,j)+(p?'<span class="piece '+pieceClass(p)+'">'+pieceIcon(p)+'</span>':'')
+   }
+   for(const side of [1,2]){
+    const count=state.b.filter(x=>eng.S[x]===side&&x!==3).length+'/'+(side===1?eng.startA:eng.startW);
+    if(online)setText(container.querySelector((side===onlineSide()?'.onlineMatchLower':'.onlineMatchUpper')+' .count'),count);
+    else for(const target of side===1?['bc','blackLocalCount']:['wc','whiteLocalCount'])setText(by(target),count)
+   }
+   list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+   const row=list.children[ply-1];
+   if(row){row.setAttribute('aria-current','step');row.scrollIntoView({block:'nearest'})}else list.scrollTop=0;
+   first.disabled=prev.disabled=!ply;next.disabled=last.disabled=ply===n;setText(counter,ply+' / '+n)
+  }
  }
 
  function update(){

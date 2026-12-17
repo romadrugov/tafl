@@ -350,6 +350,28 @@ try{
    const fit=await page.evaluate(()=>{const a=$('board').getBoundingClientRect(),r=$('desktopRail').getBoundingClientRect(),l=$('desktopGameLog').getBoundingClientRect();return a.width>=180&&a.left>=r.right-1&&a.right<=innerWidth+1&&a.bottom<=innerHeight+1&&l.left>=a.right-2});
    assert(fit,'match board must fit alongside sidebar and notation '+width);
    await page.screenshot({path:'previews/web-desktop/game-'+width+'.png'});
+   await page.waitForFunction(()=>!busy);
+   await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.logCopy=value}});
+   });
+   await page.locator('#desktopGameLog .desktopLogCopy').click();
+   assert(await page.evaluate(()=>window.logCopy===historyText()));
+   assert.equal(await page.locator('.desktopLogControls').count(),0);
+   await page.evaluate(()=>{
+    clockHalt();const g=hist.at(-1),second=e.record(g,e.moves(g.b,g.turn)[0]);
+    hist.push({...second,win:1,why:'Время вышло'});render()
+   });
+   await page.locator('#resultLog').click();assert(await page.evaluate(()=>window.logCopy===historyText()&&$('historyModal').hidden));
+   await page.locator('#resultClose').click();
+   await page.locator('#desktopGameLog button.desktopLogRow').first().click();
+   assert.equal(await page.locator('.desktopLogControls span').textContent(),'1 / 2');
+   await page.locator('.desktopLogControls button').nth(1).click();
+   assert.equal(await page.locator('#board .last').count(),0);
+   await page.locator('.desktopLogControls button').nth(2).click();
+   await page.locator('#desktopGameLog .desktopLogCopy').click();
+   assert(await page.evaluate(()=>hist.length===3&&hist.at(-1).win===1&&window.logCopy===historyText()));
+   await page.locator('.desktopLogControls button').last().click();
+   assert.equal(await page.locator('.desktopLogControls span').textContent(),'2 / 2');
    // The desktop layer must not remove mobile controls when the viewport changes.
    await page.setViewportSize({width:390,height:844});
    await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');
