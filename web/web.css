@@ -765,17 +765,20 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
 #puzzleResultModal[data-daily=true][data-outcome=loss] .puzzleResultSheet{width:min(100%,400px);max-height:100%;overflow:auto}
 #puzzleResultModal[data-daily=true][data-outcome=loss] .dailyStreakMain>svg{color:var(--muted)}
 /* Premium is an information preview on web: no unverified entitlement or checkout. */
-#actionModal.billingDialog:has(.premiumHero) .sheet{width:min(100%,420px);max-height:calc(100dvh - 20px);overflow:auto}
-#actionModal.billingDialog:has(.premiumHero) #actionText{white-space:normal;text-align:left;display:flex;flex-direction:column;gap:14px;color:var(--text)}
-.premiumHero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:14px;background:var(--panel2)}
-.premiumMark{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--gold2);background:color-mix(in srgb,var(--gold2) 15%,var(--panel))}
-.premiumMark svg{width:32px;height:32px}
-.premiumPlan{font-size:13px;font-weight:700;color:var(--muted)}
-.premiumBenefits{display:grid;gap:12px}
-.premiumBenefit{display:flex;align-items:center;gap:12px}
-.premiumBenefitIcon{width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:var(--panel2);color:var(--gold2);display:grid;place-items:center}
-.premiumBenefitIcon svg{width:22px;height:22px}
-.premiumBenefitCopy{display:grid;gap:3px;min-width:0}
-.premiumBenefitCopy strong{font-size:14px;color:var(--text)}
-.premiumBenefitCopy small,.premiumNote{font-size:12px;color:var(--muted);line-height:1.4}
-.premiumNote{padding:10px 12px;background:var(--panel2);border-radius:10px}
+.premiumCrown{display:block;width:22px;height:22px;flex:none;color:var(--gold2);stroke:none}
+#desktopSetting_settingsRemoveAds .premiumCrown{margin-inline-end:10px}
+#desktopSetting_settingsRemoveAds .desktopSettingArrow{margin-inline-start:auto}
+#guideScroll .premiumContent{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;text-align:left;overflow-wrap:anywhere;line-height:1.45;color:var(--text)}
+.premiumHero{display:grid;justify-items:center;text-align:center;gap:5px;padding:26px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold2) 14%,var(--panel2)),var(--panel2))}
+.premiumMark .premiumCrown{width:44px;height:44px;margin-bottom:5px}
+.premiumBrand{font-size:clamp(20px,4vw,26px);line-height:1.2}
+.premiumPlan{font-size:14px;color:var(--muted)}
+.premiumBenefits{background:var(--panel2);border-radius:14px;padding-inline:clamp(12px,3vw,22px)}
+.premiumBenefit{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;padding-block:18px}
+.premiumBenefit+.premiumBenefit{border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.premiumBenefitIcon{display:grid;place-items:center;color:var(--gold2)}
+.premiumBenefitIcon svg{width:24px;height:24px}
+.premiumBenefitCopy{display:grid;gap:4px}
+.premiumBenefitCopy strong{font-size:16px}
+.premiumBenefitCopy small,.premiumNote{font-size:14px;color:var(--muted);line-height:1.5}
+.premiumNote{padding-inline:4px}

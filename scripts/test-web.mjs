@@ -70,7 +70,13 @@ try{
   assert.equal(await page.evaluate(()=>adsBridge()===null),true,'Ads must be disabled by default');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal overflow '+width);
   if(desktop){await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();await page.waitForURL('**/settings')}else{await page.locator('#statsBtn').click();await page.locator('#profileQuickEdit').click()}await page.locator('#guestSignInButton').waitFor();assert(await page.locator('#settingsProfile').isHidden());
-  const premium=page.locator(desktop?'#desktopSetting_settingsRemoveAds':'#settingsRemoveAds');await premium.click();assert.equal(await page.locator('#actionTitle').textContent(),'Premium');assert.equal(await page.locator('.premiumBenefit').count(),3);assert.match(await page.locator('.premiumNote').textContent(),/not available yet/);assert.equal(await page.locator('#actionButtons button').count(),1);await page.locator('#actionButtons button').click();assert(await page.locator('#actionModal').isHidden());
+  const premium=page.locator(desktop?'#desktopSetting_settingsRemoveAds':'#settingsRemoveAds');assert(await premium.locator('.premiumCrown').isVisible());await premium.click();
+  await page.locator('#guidePage .premiumContent').waitFor();
+  assert(await page.locator('#actionModal').isHidden());assert(await page.locator('#settingsModal').isHidden());
+  assert.equal(await page.locator('#guideTitle').textContent(),'Premium');assert.equal(await page.locator('.premiumBenefit').count(),3);
+  assert.match(await page.locator('.premiumNote').textContent(),/not available yet/);
+  assert(await page.locator('#guideScroll').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await page.locator('#guideBack').click();await premium.waitFor();assert(await page.locator('#guidePage').isHidden());
   await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'puzzles overflow '+width);

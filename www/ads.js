@@ -188,16 +188,22 @@ const premiumCopy={
  uk:['Преміум','Активний','Одноразова покупка','Без реклами','Грайте без банерів і відеореклами.','Скасування ходу','Скасовуйте ходи в доступних офлайн-іграх без реклами.','Рейтингові підказки','Одна рейтингова підказка на задачу без відео.','Покупка в застосунку Android. Оплата і перевірка покупки у вебверсії поки недоступні.']
 };
 function premiumText(){return premiumCopy[lang]||premiumCopy.en}
-function renderPremiumInfo(){
- const c=premiumText(),root=$('actionText');root.hidden=false;root.replaceChildren();
+function premiumCrown(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('class','premiumCrown');
+ svg.innerHTML='<path fill="currentColor" d="M2 6.5a.75.75 0 0 1 1.2-.72l4.6 3.6 3.56-6a.75.75 0 0 1 1.28 0l3.56 6 4.6-3.6a.75.75 0 0 1 1.2.72L20 17H4Z"/><rect fill="currentColor" x="4" y="19" width="16" height="2" rx="1"/>';
+ return svg;
+}
+function renderPremiumInfo(root){
+ const c=premiumText();root.replaceChildren();
  const node=(tag,cls,txt)=>{const x=document.createElement(tag);x.className=cls;if(txt)x.textContent=txt;return x};
  const icon=path=>{const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');p.setAttribute('d',path);svg.append(p);return svg};
- const hero=node('div','premiumHero'),mark=node('div','premiumMark');mark.append(icon('M3 6l5 5 4-7 4 7 5-5-2 13H5Z M5 22h14'));hero.append(mark,node('span','premiumPlan',billingOwned?c[1]:c[2]));root.append(hero);
+ const hero=node('div','premiumHero'),mark=node('div','premiumMark');mark.append(premiumCrown());hero.append(mark,node('strong','premiumBrand','Tafl Club Premium'),node('span','premiumPlan',billingOwned?c[1]:c[2]));root.append(hero);
  const list=node('div','premiumBenefits');for(const [i,path] of [[3,'M3 3l18 18M9 5h10a2 2 0 0 1 2 2v8M3 7v10a2 2 0 0 0 2 2h10'],[5,'M9 14L4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2'],[7,'M9 18h6M10 22h4M8 15a6 6 0 1 1 8 0c-1 1-1 2-1 3h-6c0-1 0-2-1-3']]){const row=node('div','premiumBenefit'),mark=node('span','premiumBenefitIcon'),copy=node('div','premiumBenefitCopy');mark.append(icon(path));copy.append(node('strong','',c[i]),node('small','',c[i+1]));row.append(mark,copy);list.append(row)}root.append(list);
  const note=node('div','premiumNote',c[9]);note.setAttribute('role','note');root.append(note);
 }
-function webPremiumDialog(){showAction(premiumText()[0],'',[[t('back'),'primary',()=>closeAction()]]);$('actionModal').classList.add('billingDialog');renderPremiumInfo()}
-function billingRender(){const b=$('settingsRemoveAds');if(!b)return;const web=window.TAFL_WEB?.enabled===true;b.hidden=!web&&!billingBridge();b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=web?premiumText()[0]:billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=web?(billingOwned?premiumText()[1]:''):(billingOwned?'✓':billingPrice);if(web&&!billingBridge())b.onclick=webPremiumDialog}
+function billingRender(){const b=$('settingsRemoveAds');if(!b)return;const web=window.TAFL_WEB?.enabled===true;b.hidden=!web&&!billingBridge();b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=web?premiumText()[0]:billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=web?(billingOwned?premiumText()[1]:''):(billingOwned?'✓':billingPrice);if(web&&!billingBridge()&&!b.querySelector('.premiumCrown')){const crown=premiumCrown();crown.classList.add('settingsIcon');b.querySelector('svg').replaceWith(crown)}}
 function billingAccept(state){if(!state)return;billingTestAllowed=state.qaAllowed===true;billingServerMode=state.serverMode===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();billingSessionChanged();if(state.serverAuthRequired===true)billingRecover(true);if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
 function billingDialog(){
  const bridge=billingBridge();if(!bridge||billingPending)return;const buttons=[];

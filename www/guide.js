@@ -15,7 +15,7 @@ function labels(){ $('aboutLabel').textContent=L().about;$('howToPlay').textCont
 function sec(title){let s=el('section','guideSection');s.append(el('h3','',title));scroll.append(s);return s}
 const desktopProject=()=>document.documentElement.dataset.webDesktop==='true';
 const projectTitle=()=>({en:'About the project',ru:'О проекте',es:'Sobre el proyecto',de:'Über das Projekt',fr:'À propos du projet',sv:'Om projektet',nb:'Om prosjektet',da:'Om projektet',pl:'O projekcie',uk:'Про проєкт'})[lang]||'About the project';
-function show(){page.classList.toggle('guideFromSettings',source==='settings');page.hidden=false;scroll.scrollTop=0;scroll.style.animation='none';void scroll.offsetWidth;scroll.style.animation='';$('guideTitle').textContent=kind==='about'?(desktopProject()?projectTitle():L().about):kind==='privacy'||kind==='terms'?previewText(legalCopy().titles[kind]):t('rules');}
+function show(){page.classList.toggle('guideFromSettings',source==='settings');page.hidden=false;scroll.scrollTop=0;scroll.style.animation='none';void scroll.offsetWidth;scroll.style.animation='';$('guideTitle').textContent=kind==='premium'?premiumText()[0]:kind==='about'?(desktopProject()?projectTitle():L().about):kind==='privacy'||kind==='terms'?previewText(legalCopy().titles[kind]):t('rules');}
 const guideLocales={en:{before:'Before',after:'After',moves:'Move',captured:'Captured'},ru:{before:'До хода',after:'После хода',moves:'Ход',captured:'Захват'},es:{before:'Antes',after:'Después',moves:'Jugada',captured:'Captura'}};
 addPreviewLocales(guideLocales);
 const gl=()=>guideLocales[lang]||guideLocales.en;
@@ -392,6 +392,11 @@ function legalPage(id){
 function rules(k,back=false){kind='rules';selected=k;fromAbout=back;scroll.replaceChildren();scroll.classList.add('ruleReference');const v=variants[k],hero=el('div','guideRuleHero guideReferenceHero'),d=el('div');d.append(el('h3','',v.title),el('p','',sub(k)));hero.append(d);scroll.append(hero);const section=el('section','guideSection guideRuleList');scroll.append(section);if(isCustom(k)){const eng=source==='game'&&k===mode?e:gameEngine(k);for(const [label,value] of customRuleSummary(eng.config)){const row=el('article','guideCard guideFull');row.append(el('h4','',label),el('p','',value));section.append(row)}}else for(const item of GuideRules(Engine,TutorialLessons,k,source==='game'&&k===mode?e.rulesVersion:2))card(section,item);show()}
 function close(){const previous=source;page.hidden=true;source=null;if(previous==='settings')$('settingsModal').hidden=false;else if(previous==='game'&&matchPaused)showPauseMenu()}
 $('guideBack').onclick=()=>{if(kind==='privacy'||kind==='terms'||kind==='rules'&&fromAbout)about();else close()};
+if(window.TAFL_WEB?.enabled&&!billingBridge())$('settingsRemoveAds').onclick=()=>{
+ source='settings';kind='premium';scroll.classList.remove('ruleReference');
+ const content=el('div','premiumContent');renderPremiumInfo(content);scroll.replaceChildren(content);
+ $('settingsModal').hidden=true;show();$('guideBack').focus({preventScroll:true});
+};
 $('aboutBtn').onclick=()=>{source='settings';about();$('settingsModal').hidden=true};
 $('howToPlay').onclick=()=>{source='setup';rules(mode)};
 openRules=(k=mode)=>{source=$('game').hidden?'gallery':'game';rules(k)};
