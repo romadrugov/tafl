@@ -166,7 +166,95 @@ function profileRenderActivity(rows){
  for(let d=0;d<7;d++){const day=start+w*7+d,cell=document.createElement('button'),n=counts.get(day)||0;cell.type='button';cell.className='activityCell';cell.dataset.day=day;cell.dataset.intensity=n===0?0:n===1?1:n<=3?2:n<=6?3:4;cell.disabled=day>today;cell.setAttribute('aria-pressed','false');if(day===today)cell.setAttribute('aria-current','date');cell.title=fmt.format(new Date(day*STREAK_DAY));cell.setAttribute('aria-label',cell.title);cell.onclick=()=>show(day);col.append(cell)}grid.append(col)}
  show(today);if(scroll.clientWidth>0){scroll.scrollLeft=wasEmpty||atEnd||scroll.dataset.initialized!=='1'?scroll.scrollWidth:previous;scroll.dataset.initialized='1'}
 }
-function profileRenderAchievements(){const root=$('profileAchievementPreview');$('profileAchievementsTitle').textContent=profileNew(2);$('profileAchievementsSoon').textContent=profileNew(3);root.replaceChildren();const shapes=['M8 19l4 5 6-9 6 9 4-5-3 13H11z','M10 11l16 16m0-16L10 27M7 24l5 5m12 0 5-5','M18 7c12 12 12 22 0 24-10-1-12-11-3-18-1 8 6 9 5 0z'];for(let i=0;i<3;i++){const item=document.createElement('div'),label=document.createElement('small'),svg=profileSvg('svg',{viewBox:'0 0 36 40','aria-hidden':'true'});svg.append(profileSvg('path',{d:'M18 2L34 11V29L18 38 2 29V11Z',class:'achievementOutline'}),profileSvg('path',{d:shapes[i],class:'achievementSymbol'}));label.textContent=profileNew(14+i);item.append(svg,label);root.append(item)}}
+
+// Each series has a distinct emblem. Tier marks identify the goal even without colour.
+const clubSeries=[
+ [1,10,50,'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v6M7 21h10'],
+ [1,5,25,'M3 3l6 2 11 13-2 2L5 9zM14 20l6-6M19 19l3 3M4 19l4-4m-5-1 7 7M15 8l4-4 2-1-1 4-3 3'],
+ [1,5,25,'M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM12 6v12M7 10h10'],
+ [1,5,20,'M3 6l5 5 4-8 4 8 5-5-2 11H5zM6 21h12M3 21L21 3'],
+ [1,5,20,'M3 20V4h10v4M13 16v4H3M8 12h14m-5-5 5 5-5 5'],
+ [1,5,15,'M3 20V4h18v16zM3 10h18M3 15h18M9 4v16M15 4v16'],
+ [1,10,50,'M3 4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 0 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 0 0-6z'],
+ [1,7,30,'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M8 15l3 3 5-5'],
+ [3,7,30,'M13 2c0 6-7 7-5 12-2-1-3-3-3-4-5 16 20 16 15 1l-3 3c2-5-1-9-4-12z'],
+ [1,5,20,'M12 5a8 8 0 1 0 .01 0M9 2h6M12 2v3M12 9v5l4 2M18 7l2-2']
+];
+const clubTitles={
+ ru:['Первая победа','Тактик','Полководец','В атаку','Передовой отряд','Завоеватель','На страже','Щитоносец','Живая крепость','Победа над королём','Ловчий','Гроза королей','Путь на волю','Тайная тропа','Мастер побега','За одной доской','Вечер игр','Хозяин стола','Разгадка','Острый глаз','Мастер задач','Задача дня','Семь рассветов','Календарь мудреца','Без перерыва','Неделя в строю','Железная воля','На время','В ритме боя','Повелитель времени'],
+ en:['First victory','Tactician','Commander','On the attack','Vanguard','Conqueror','On guard','Shield bearer','Living fortress','King slayer','Royal hunter','Crown breaker','Way out','Hidden path','Escape artist','Across the board','Game night','Host of the hall','First solution','Sharp eye','Puzzle master','Daily debut','Seven dawns','Sage’s calendar','Unbroken','Steady week','Iron will','Against the clock','In rhythm','Time lord']
+};
+const clubGoals={
+ ru:'Победы над ИИ|Победы за атакующих против ИИ|Победы за защитников против ИИ|Захваты короля против ИИ|Побеги короля против ИИ|Партии вдвоём на одном устройстве|Решённые задачи|Дни с решённой задачей дня|Дни активности подряд|Победы над ИИ с таймером',
+ en:'Wins against AI|Attacking wins against AI|Defending wins against AI|King captures against AI|King escapes against AI|Local two-player games|Puzzles solved|Daily puzzles solved on distinct days|Consecutive active days|Timed wins against AI',
+ es:'Victorias contra IA|Victorias en ataque contra IA|Victorias en defensa contra IA|Reyes capturados contra IA|Escapes del rey contra IA|Partidas locales entre dos|Problemas resueltos|Días con reto diario resuelto|Días activos seguidos|Victorias contra IA con reloj',
+ de:'Siege gegen KI|Angriffssiege gegen KI|Verteidigungssiege gegen KI|König gefangen gegen KI|König entkommen gegen KI|Lokale Zweierspiele|Gelöste Rätsel|Tagesrätsel an verschiedenen Tagen|Aktive Tage in Folge|Zeitsiege gegen KI',
+ fr:'Victoires contre l’IA|Victoires en attaque contre l’IA|Victoires en défense contre l’IA|Rois capturés contre l’IA|Rois échappés contre l’IA|Parties locales à deux|Problèmes résolus|Jours avec défi quotidien résolu|Jours actifs consécutifs|Victoires chronométrées contre l’IA',
+ sv:'Vinster mot AI|Anfallsvinster mot AI|Försvarsvinster mot AI|Kungar fångade mot AI|Kungar räddade mot AI|Lokala tvåspelarpartier|Lösta pussel|Dagar med löst dagspussel|Aktiva dagar i rad|Vinster med klocka mot AI',
+ nb:'Seire mot KI|Angrepsseire mot KI|Forsvarsseire mot KI|Konger fanget mot KI|Konger reddet mot KI|Lokale spill for to|Løste oppgaver|Dager med løst dagsoppgave|Aktive dager på rad|Seire med klokke mot KI',
+ da:'Sejre mod AI|Angrebssejre mod AI|Forsvarssejre mod AI|Konger fanget mod AI|Konger reddet mod AI|Lokale spil for to|Løste opgaver|Dage med løst dagsopgave|Aktive dage i træk|Sejre med ur mod AI',
+ pl:'Wygrane z SI|Wygrane w ataku z SI|Wygrane w obronie z SI|Pojmania króla w grze z SI|Ucieczki króla w grze z SI|Gry lokalne we dwoje|Rozwiązane zadania|Dni z rozwiązanym zadaniem dnia|Dni aktywności z rzędu|Wygrane z SI na czas',
+ uk:'Перемоги над ШІ|Перемоги в атаці проти ШІ|Перемоги в захисті проти ШІ|Захоплення короля проти ШІ|Втечі короля проти ШІ|Партії вдвох на одному пристрої|Розв’язані задачі|Дні з розв’язаною задачею дня|Дні активності поспіль|Перемоги над ШІ з таймером'
+};
+function clubCounts(rows,daily,solved,ledger,online){
+ const games=rows.filter(streakQualifies),wins=games.filter(r=>r.opponent==='ai'&&r.win===r.human);
+ return [wins.length,wins.filter(r=>r.human===1).length,wins.filter(r=>r.human===2).length,
+ wins.filter(r=>r.why==='Король захвачен').length,wins.filter(r=>r.why==='Король спасся').length,
+ games.filter(r=>r.opponent==='local').length,solved,new Set(daily.map(r=>r.day)).size,
+ streakSummary(games,new Date(),ledger.concat(daily),online).best,wins.filter(r=>r.clockMinutes>0).length]
+}
+function clubEmblem(a){
+ const svg=profileSvg('svg',{viewBox:'0 0 64 72','aria-hidden':'true',class:'clubBadge '+(a.done?'earned':'locked')});
+ const path=(d,cls)=>svg.append(profileSvg('path',{d,class:cls}));
+ path('M32 3L60 18V51L32 68 4 51V18Z','clubFrame');
+ svg.append(profileSvg('path',{d:clubSeries[a.group][3],transform:'translate(15.2 13) scale(1.4)'}));
+ for(let i=0;i<=a.tier;i++){
+  const x=32+(i-a.tier/2)*9;
+  path('M'+x+' 48l3 3-3 3-3-3z','clubPip')
+ }
+ svg.append(profileSvg('circle',{cx:52,cy:56,r:10,class:'clubSeal'}));
+ path(a.done?'M47 56l3 3 7-7':'M48 55h8v6h-8zM50 55v-2a2 2 0 0 1 4 0v2','clubMark');
+ return svg
+}
+function profileRenderAchievements(){
+ const counts=clubCounts(readResults(),dailyActivityRows(),profileSolvedCount(),Object.values(proceduralStore.ledger),onlineStreakDays());
+ const goals=(clubGoals[lang]||clubGoals.en).split('|');
+ const all=clubSeries.flatMap((series,group)=>series.slice(0,3).map((target,tier)=>{
+  const value=Math.min(target,counts[group]);
+  return {group,tier,target,value,done:value===target,goal:goals[group],name:clubTitles[lang]?.[group*3+tier]||goals[group]+' '+['I','II','III'][tier]}
+ }));
+ const title=profileNew(2)+' · '+all.filter(a=>a.done).length+'/'+all.length;
+ $('profileAchievementsTitle').textContent=title;
+ const root=$('profileAchievementPreview');root.replaceChildren();
+ const launch=focus=>{
+  const dialog=onlineEl('dialog',undefined,'clubCollection'),head=onlineEl('header'),close=onlineEl('button','×','closeBtn');
+  dialog.setAttribute('aria-label',title);close.setAttribute('aria-label',t('back'));close.onclick=()=>dialog.close();
+  head.append(onlineEl('h2',title),close);dialog.append(head);
+  const grid=onlineEl('div',undefined,'clubGrid');dialog.append(grid);
+  for(const a of all){
+   const card=onlineEl('article'),copy=onlineEl('div'),bar=onlineEl('progress');
+   bar.max=a.target;bar.value=a.value;bar.setAttribute('aria-label',a.name);
+   copy.append(onlineEl('strong',a.name),onlineEl('small',a.goal+' · '+a.value+'/'+a.target),bar);
+   card.append(clubEmblem(a),copy);grid.append(card);
+   if(a===focus)card.classList.add('clubSelected')
+  }
+  dialog.onclose=()=>dialog.remove();
+  dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();dialog.close()}});
+  document.body.append(dialog);dialog.showModal();grid.querySelector('.clubSelected')?.scrollIntoView({block:'nearest'})
+ };
+ const picks=all.filter(a=>a.done).reverse().slice(0,3);
+ for(const group of [0,3,8,6,7,1,2,4,5,9]){
+  if(picks.length===3)break;
+  const next=all.find(a=>a.group===group&&!a.done);
+  if(next&&!picks.some(a=>a.group===group))picks.push(next)
+ }
+ for(const a of picks){
+  const b=onlineEl('button',undefined,'clubPreview');b.title=a.goal+' · '+a.value+'/'+a.target;
+  b.append(clubEmblem(a),onlineEl('small',a.name));b.onclick=()=>launch(a);root.append(b)
+ }
+ const more=onlineEl('button',pp('more')+' ›','clubMore');more.onclick=()=>launch();
+ $('profileAchievementsSoon').replaceChildren(more)
+}
 function profileSettingsAccess(){const linked=accountLinked(),card=$('guestSignInCard');if(!card)return;$('settingsProfile').hidden=!linked;$('profileEdit').hidden=!linked;$('profileAvatarEdit').hidden=!linked;card.hidden=linked;$('guestSignInTitle').textContent=profileNew(8);$('guestSignInCopy').textContent=profileNew(9);$('guestSignInButton').textContent=aw(accountPending()?'cancelFlow':'login');$('guestSignInButton').disabled=accountBusy||onlineBusy;$('guestSignInButton').onclick=()=>{if(accountPending()){accountClearPending();accountMessage='';accountRender()}else accountAskLogin()};$('guestSignInStatus').hidden=!accountMessage&&!accountPending();$('guestSignInStatus').textContent=accountPending()?aw('waiting'):accountMessage?aw(accountMessage)||cw(accountMessage):'';$('settingsPrivacyLabel').textContent=profileNew(11);if(localProfile){$('profileName').textContent=profileDisplayName();$('profileSettingsName').textContent=profileDisplayName()}}
 function renderProfileGames(){if(!localProfile)return;const rows=readResults(),rating=ratingSummary(rows);const current=$('profileRatingValue');if(current)current.textContent=String(rating.value);renderProfileRatings(rows,rating)}
 

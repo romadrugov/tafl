@@ -826,3 +826,25 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
  }
  button:focus-visible{outline:2px solid var(--action-ring)!important;outline-offset:2px!important}
 }
+
+#profileAchievementPreview button.clubPreview,#profileAchievementsSoon button.clubMore{display:grid;justify-items:center;gap:6px;background:transparent!important;box-shadow:none!important;border:none!important;padding:2px;min-width:0;color:var(--text);overflow-wrap:anywhere;font-size:14px}
+#profileAchievementsSoon button.clubMore{margin:auto;color:var(--action-ring);min-height:36px;align-items:center}
+#profileAchievementPreview .clubPreview:hover small,.clubMore:hover{text-decoration:underline}
+.clubCollection{width:min(94vw,1080px);max-height:88dvh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:0;overscroll-behavior:contain}
+.clubCollection::backdrop{background:#17130ecc}
+.clubCollection header{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);z-index:2}
+.clubCollection h2{font-size:18px;margin:0}
+.clubCollection header button.closeBtn{position:static;width:36px;height:36px;min-height:36px;padding:0;font-size:22px}
+.clubGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;padding:14px}
+.clubGrid article{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:12px;border-radius:12px;padding:14px;background:var(--panel2);scroll-margin-top:78px;text-align:left;overflow-wrap:anywhere}
+.clubGrid article.clubSelected{box-shadow:inset 0 0 0 2px var(--action-ring)}
+.clubGrid strong{font-size:15px}
+.clubGrid small{display:block;margin:5px 0 9px;color:var(--muted);font-size:13px;line-height:1.35}
+.clubGrid progress{display:block;width:100%;height:6px;accent-color:var(--action-fill)}
+.clubGrid svg.clubBadge,#profileAchievementPreview svg.clubBadge{width:58px;height:66px;opacity:1;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+.clubFrame,.clubSeal{fill:var(--panel)}
+.clubPip{fill:currentColor;stroke:none}
+.clubBadge.earned .clubFrame{fill:#f5ce82;stroke:#966124;stroke-width:3}
+.clubBadge.earned path:not(.clubFrame,.clubMark){color:#603810}
+.clubBadge.earned .clubSeal{fill:#285747;stroke:#fff7df}
+.clubBadge.earned .clubMark{stroke:white;stroke-width:2.6}

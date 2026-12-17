@@ -198,6 +198,12 @@ try{
    await page.locator('#desktopAccountMenu [data-route=profile]').click();await page.locator('#statsPage').waitFor();await page.waitForURL('**/profile');
    await page.locator('#profileOverview').waitFor();
    assert.equal(await page.locator('#profileMetrics strong').count(),3);assert.equal(await page.locator('.activityCell').count(),364);assert.equal(await page.locator('#profileAchievementPreview svg').count(),3);assert.equal(await page.locator('#profilePuzzleRatingValue').count(),0);
+   await page.locator('.clubMore').click();
+   assert.equal(await page.locator('.clubGrid article').count(),30);
+   assert.equal(await page.locator('.clubGrid progress').count(),30);
+   assert.deepEqual(await page.evaluate(()=>clubCounts([{opponent:'ai',win:1,human:1,why:'Король захвачен',moves:6,day:10,clockMinutes:5},{opponent:'local',win:2,moves:8,day:11}],[{outcome:'solved',day:12}],4,[],[])),[1,1,0,1,0,1,4,1,3,1]);
+   await page.screenshot({path:'previews/web-desktop/achievements-'+width+'.png'});
+   await page.keyboard.press('Escape');await page.locator('.clubCollection').waitFor({state:'detached'});
    assert(await page.locator('#profileQuickEdit').isHidden());assert(await page.locator('#statsBack').isHidden());assert(await page.locator('#statsTitle').isHidden());assert(await page.locator('#profileStatistics').isHidden());assert.equal(await page.locator('#profileActivityDetail').textContent(),await page.locator('.activityCell[aria-current=date]').getAttribute('title'));assert(!((await page.locator('#profileActivityDetail').textContent()).includes('activities')));assert.equal(await page.locator('#statsGamePanel .statsNote').count(),0);assert(Math.abs((await page.locator('.profileActivity').boundingBox()).width-(await page.locator('.profileAchievements').boundingBox()).width)<2);
    await context.grantPermissions(['clipboard-read','clipboard-write']);await page.evaluate(()=>{onlinePlayer={...onlinePlayer,public_id:'123456'};onlineRenderProfileId()});await page.locator('#profilePublicId').click();await page.waitForFunction(async()=>await navigator.clipboard.readText()==='123456');
    const activity=page.locator('#profileActivityScroll');assert.equal(await activity.evaluate(e=>getComputedStyle(e).scrollbarWidth),'none');
