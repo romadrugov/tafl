@@ -35,7 +35,7 @@ function onlinePublicId(p){const id=String(p?.public_id||'');return /^[0-9]{6}$/
 function onlineRenderProfileId(){const el=$('profilePublicId');if(el){const id=onlinePublicId(onlinePlayer);el.hidden=!id;el.textContent=id?'ID: '+id:'';el.setAttribute('aria-label',ow('copyId')+(id?' '+id:''));if(!el.classList.contains('idCopied'))el.title=ow('copyId')}accountRender()}
 function onlineCanAddFriend(){return onlinePlayer?.linked===true||accountLinked()}
 function onlineOpenAccount(){closeOnline();openSettings('profile')}
-async function copyOnlinePublicId(){const id=onlinePublicId(onlinePlayer);if(!id)return false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(id);return true}}catch{}const input=document.createElement('textarea'),previous=document.activeElement;input.value=id;input.style.cssText='position:fixed;left:-9999px;top:0';input.setAttribute('readonly','');document.body.append(input);input.select();try{return document.execCommand('copy')}catch{return false}finally{input.remove();previous?.focus({preventScroll:true})}}
+async function copyOnlinePublicId(player=onlinePlayer){const id=onlinePublicId(player);if(!id)return false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(id);return true}}catch{}const input=document.createElement('textarea'),previous=document.activeElement;input.value=id;input.style.cssText='position:fixed;left:-9999px;top:0';input.setAttribute('readonly','');document.body.append(input);input.select();try{return document.execCommand('copy')}catch{return false}finally{input.remove();previous?.focus({preventScroll:true})}}
 function initOnlineFriends(){const el=$('profilePublicId');el.onclick=async()=>{if(await copyOnlinePublicId()){el.classList.add('idCopied');el.title=ow('copied');setTimeout(()=>{el.classList.remove('idCopied');el.title=ow('copyId')},1200)}else el.title=ow('notCopied')};onlineRenderProfileId()}
 function onlineRenderHubLinks(root){
  const row=onlineEl('div',undefined,'onlineHubLinks');
@@ -56,6 +56,7 @@ function onlineFriendScore(f){
 function onlineFriendMeta(f,presence){const row=onlineEl('div',undefined,'onlineFriendMeta');row.append(presence);const score=onlineFriendScore(f);if(score)row.append(score);return row}
 function onlineFriendAvatar(f){const wrap=onlineEl('span',undefined,'onlineFriendAvatar'),img=onlineEl('img');img.alt='';img.hidden=true;img.referrerPolicy='no-referrer';wrap.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg>';wrap.append(img);let src=f.player.avatar||'';if(src){try{const data=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src)&&src.length<=240000;if(!data){const u=new URL(src);if(u.protocol!=='https:'||!(u.hostname==='googleusercontent.com'||u.hostname.endsWith('.googleusercontent.com')))src=''}if(src)avatarPaint(img,src)}catch{}}return wrap}
 function onlineRenameFriend(f){const input=onlineEl('input');input.id='onlineFriendAlias';input.maxLength=32;input.value=onlineFriendName(f);input.autocomplete='off';input.setAttribute('aria-label',ow('friendName'));input.placeholder=f.player.name;const save=()=>{const alias=input.value.trim();closeAction(true);onlineRun('friend_rename',{friend_id:f.id,alias:alias===f.player.name?'':alias},onlineRememberFriend)};showAction(ow('renameFriend'),'',[[ct('save'),'primary',save]]);$('actionButtons').prepend(input);input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();save()}};input.focus();input.select()}
+function friendOptions(f){showAction(onlineFriendName(f),'',[[ow('renameFriend'),'',()=>onlineRenameFriend(f)],[ow('removeFriend'),'danger',()=>{showAction(ow('removeFriend'),ow('removeConfirm'),[[ow('removeFriend'),'danger',()=>{closeAction(true);onlineFriendResponse(f,'remove')} ]])}]])}
 function onlineRenderFriends(root){
  const list=onlineEl('div',undefined,'onlineFriendsList'),footer=onlineEl('div',undefined,'onlineFriendsFooter');
  const friends=onlineFriends.filter(f=>f.status==='accepted').sort((a,b)=>Number(b.player.online)-Number(a.player.online)||onlineFriendName(a).localeCompare(onlineFriendName(b)));
@@ -64,8 +65,8 @@ function onlineRenderFriends(root){
   const card=onlineEl('div',undefined,'onlineCard onlineFriendCard'),identity=onlineEl('div',undefined,'onlineFriendIdentity'),presence=onlineEl('small',ow(f.player.online?'onlineNow':'offlineNow'),f.player.online?'onlinePresence active':'onlinePresence');
   identity.append(onlineEl('strong',onlineFriendName(f)),onlineFriendMeta(f,presence));
   const play=onlineBtn('',()=>{onlineFriendTarget=f;onlineShow('families')},'primary onlineFriendPlay');play.innerHTML=onlineGlyph('play');play.setAttribute('aria-label',ow('playFriend'));play.title=ow('playFriend');
-  const more=onlineBtn('',()=>showAction(onlineFriendName(f),'',[[ow('renameFriend'),'',()=>onlineRenameFriend(f)],[ow('removeFriend'),'danger',()=>{showAction(ow('removeFriend'),ow('removeConfirm'),[[ow('removeFriend'),'danger',()=>{closeAction(true);onlineFriendResponse(f,'remove')} ]])}]]),'onlineFriendMore');
-  more.innerHTML=onlineGlyph('more');more.setAttribute('aria-label',ow('friendOptions'));card.append(onlineFriendAvatar(f),identity,play,more);list.append(card)
+  const more=onlineBtn('',()=>friendOptions(f),'onlineFriendMore');
+  more.innerHTML=onlineGlyph('more');more.setAttribute('aria-label',ow('friendOptions'));const avatar=onlineFriendAvatar(f);peerLink(identity,f.player,avatar);card.append(avatar,identity,play,more);list.append(card)
  }
  if(onlineCanAddFriend())footer.append(onlineBtn(ow('addFriend'),()=>{onlineFriendCode='';onlineFriendResults=null;onlineShow('addFriend')},'primary'));else{footer.append(onlineEl('p',ow('googleRequired')),onlineBtn(ow('linkAccount'),onlineOpenAccount,'primary'))}
  root.append(list,footer)
@@ -75,12 +76,12 @@ function onlineRenderAddFriend(root){
  const form=onlineEl('form',undefined,'onlineForm'),label=onlineEl('label',ow('friendSearch')),input=onlineEl('input');label.htmlFor='onlineFriendCode';input.id='onlineFriendCode';input.maxLength=32;input.autocomplete='off';input.autocapitalize='words';input.placeholder=ow('friendSearch');input.value=onlineFriendCode;input.disabled=onlineBusy;input.oninput=()=>{onlineFriendCode=input.value;onlineFriendResults=null};
  const submit=onlineBtn(ow('search'),()=>{},'primary');submit.type='submit';form.onsubmit=ev=>{ev.preventDefault();const q=onlineFriendCode.trim();if(q.length<2){input.focus();return}onlineRun('friend_search',{name_query:q},data=>{onlineFriendResults=Array.isArray(data)?data:[]})};
  form.append(label,input,submit);root.append(form);
- if(onlineFriendResults){if(!onlineFriendResults.length)root.append(onlineEl('p',ow('noSearchResults'),'onlineNotice'));for(const p of onlineFriendResults){const card=onlineEl('div',undefined,'onlineCard onlineSearchFriend'),info=onlineEl('div',undefined,'onlineFriendIdentity');info.append(onlineEl('strong',p.name));const id=onlinePublicId(p);if(id)info.append(onlineEl('small','ID: '+id,'onlinePublicId'));info.append(onlineEl('small',ow(p.online?'onlineNow':'offlineNow')));const existing=onlineFriends.find(f=>f.player?.code===p.code);if(existing)card.append(info,onlineEl('small',ow(existing.status==='accepted'?'friendAdded':'friendPending')));else card.append(info,onlineBtn(ow('sendFriend'),()=>onlineFriendRequest({code:p.code},()=>{onlineView='invitations'}),'primary'));root.append(card)}}
+ if(onlineFriendResults){if(!onlineFriendResults.length)root.append(onlineEl('p',ow('noSearchResults'),'onlineNotice'));for(const p of onlineFriendResults){const card=onlineEl('div',undefined,'onlineCard onlineSearchFriend'),info=onlineEl('div',undefined,'onlineFriendIdentity');info.append(onlineEl('strong',p.name));const id=onlinePublicId(p);if(id)info.append(onlineEl('small','ID: '+id,'onlinePublicId'));info.append(onlineEl('small',ow(p.online?'onlineNow':'offlineNow')));peerLink(info,p);const existing=onlineFriends.find(f=>f.player?.code===p.code);if(existing)card.append(info,onlineEl('small',ow(existing.status==='accepted'?'friendAdded':'friendPending')));else card.append(info,onlineBtn(ow('sendFriend'),()=>onlineFriendRequest({code:p.code},()=>{onlineView='invitations'}),'primary'));root.append(card)}}
 }
 function onlineRenderFriendInvite(root,f){
  const box=onlineEl('div',undefined,'onlineCard onlineInviteCard');
  box.append(onlineEl('strong',f.incoming?f.player.name+' '+ow('friendReceived'):ow('friendSent')+' · '+f.player.name));
- if(f.incoming){const row=onlineEl('div',undefined,'onlineInviteActions');row.append(onlineBtn(ow('accept'),()=>onlineFriendResponse(f,'accept'),'primary'),onlineBtn(ow('decline'),()=>onlineFriendResponse(f,'decline')));box.append(row)}
+ peerLink(box.firstElementChild,f.player);if(f.incoming){const row=onlineEl('div',undefined,'onlineInviteActions');row.append(onlineBtn(ow('accept'),()=>onlineFriendResponse(f,'accept'),'primary'),onlineBtn(ow('decline'),()=>onlineFriendResponse(f,'decline')));box.append(row)}
  else box.append(onlineBtn(ow('cancelInvite'),()=>onlineFriendResponse(f,'cancel')));
  root.append(box)
 }
@@ -102,4 +103,107 @@ function onlineRenderOpponentFriend(root,r,showExisting=true){
  if(f?.status==='accepted'){if(showExisting)root.append(onlineEl('small',ow('friendAdded')));return}
  if(f?.status==='pending'){root.append(onlineEl('small',ow('friendPending')));return}
  if(r.opponent_linked===true)root.append(onlineBtn(ow('addFriend'),()=>onlineFriendRequest({room_id:r.id}),'onlineAddOpponent'))
+}
+
+/* A player overview never reads the viewer's local profile or cloud records. */
+let peerView=null,peerReplay=false;
+const peerLabels={
+ en:['Online games','Wins','Win rate','Head to head','You','Draws','Games together'],
+ ru:['Онлайн-партии','Победы','% побед','Личный счёт','Вы','Ничьи','Совместные партии'],
+ es:['En línea','Victorias','% ganado','Cara a cara','Tú','Tablas','Partidas juntos'],
+ de:['Online','Siege','Siegquote','Direktvergleich','Du','Remis','Gemeinsame Partien'],
+ fr:['En ligne','Victoires','% gagné','Face-à-face','Vous','Nulles','Parties ensemble'],
+ sv:['Online','Vinster','Vinstandel','Inbördes möten','Du','Remier','Gemensamma partier'],
+ nb:['Nettspill','Seire','Seiersrate','Innbyrdes','Du','Remis','Partier sammen'],
+ da:['Online','Sejre','Sejrsrate','Indbyrdes','Dig','Remiser','Partier sammen'],
+ pl:['Online','Wygrane','% wygranych','Bilans spotkań','Ty','Remisy','Wspólne partie'],
+ uk:['Онлайн-ігри','Перемоги','% перемог','Особистий рахунок','Ви','Нічиї','Спільні партії']
+};
+function peerLink(node,p,also){
+ if(!p?.code||p.code===onlinePlayer?.code||p.linked===false)return;
+ node.classList.add('peerLink');node.tabIndex=0;node.setAttribute('role','button');
+ node.setAttribute('aria-label',pt('profile')+' · '+p.name);
+ node.onclick=()=>openPeer(p);
+ node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();node.click()}};
+ if(also){also.classList.add('peerLink');also.onclick=node.onclick}
+}
+function openPeer(p){
+ if(onlineBusy)return;
+ const view={p,from:onlineView,scroll:$('onlinePage').scrollTop};
+ peerView=view;peerReplay=false;
+ onlineShow('player');$('onlinePage').scrollTop=0;$('onlineBack').focus({preventScroll:true});
+ loadPeer(view);
+}
+async function loadPeer(view){
+ view.failed=false;view.data=null;renderOnline();
+ try{
+  const data=await onlineRpc('player_overview',{code:view.p.code});
+  if(data?.player?.code!==view.p.code||!data.totals||!data.score||!Array.isArray(data.recent))throw Error();
+  view.data=data
+ }catch{view.failed=true}
+ if(peerView===view&&onlineVisible()&&onlineView==='player')renderOnline()
+}
+function leavePeer(){
+ const view=peerView;peerView=null;peerReplay=false;onlineShow(view?.from||'hub');
+ $('onlinePage').scrollTop=view?.scroll||0
+}
+function peerActions(root,f,p){
+ const actions=onlineEl('div',undefined,'peerActions');
+ const button=(key,fn,cls='primary')=>actions.append(onlineBtn(ow(key),fn,cls));
+ if(f?.status==='accepted'){
+  button('playFriend',()=>{onlineFriendTarget=f;peerView=null;onlineShow('families')});
+  const more=onlineBtn('',()=>friendOptions(f),'onlineFriendMore');
+  more.innerHTML=onlineGlyph('more');more.setAttribute('aria-label',ow('friendOptions'));actions.append(more)
+ }else if(f?.status==='pending'){
+  const respond=action=>()=>onlineFriendResponse(f,action);
+  if(f.incoming){button('accept',respond('accept'));button('decline',respond('decline'),'')}
+  else button('cancelInvite',respond('cancel'),'')
+ }else if(onlineCanAddFriend())button('addFriend',()=>onlineFriendRequest({code:p.code}));
+ if(actions.childElementCount)root.append(actions)
+}
+function renderPeer(root){
+ const view=peerView;if(!view)return;
+ const w=peerLabels[lang]||peerLabels.en,data=view.data,p=data?.player||view.p;
+ const f=onlineFriends.find(x=>x.player?.code===p.code),name=f?.alias||p.name;
+ $('onlineHeading').textContent=pt('profile');
+ const page=onlineEl('section',undefined,'peerProfile'),identity=onlineEl('div',undefined,'profileIdentity');
+ const top=onlineEl('div',undefined,'profileHeroTop'),metrics=onlineEl('div',undefined,'peerMetrics');
+ const avatar=onlineFriendAvatar({player:f?.status==='accepted'?f.player:p});
+ top.append(avatar,metrics);
+ if(data){
+  const {games,wins}=data.totals;
+  fillProgressMetrics(metrics,[[w[0],games],[w[1],wins],[w[2],games?Math.round(wins/games*100)+'%':'—']])
+ }
+ const info=onlineEl('div',undefined,'profileIdentityText'),meta=onlineEl('div',undefined,'peerMeta');
+ info.append(onlineEl('strong',name));
+ if(name!==p.name)info.append(onlineEl('small',p.name));
+ const id=onlinePublicId(p);
+ if(id){
+  const copy=onlineBtn('ID: '+id,async()=>{
+   copy.textContent=ow(await copyOnlinePublicId(p)?'copied':'notCopied');
+   setTimeout(()=>copy.textContent='ID: '+id,1300)
+  },'peerId');copy.title=ow('copyId');meta.append(copy)
+ }
+ if(typeof p.online==='boolean')meta.append(onlineEl('small',ow(p.online?'onlineNow':'offlineNow'),p.online?'onlinePresence active':'onlinePresence'));
+ info.append(meta);identity.append(top,info);page.append(identity);root.append(page);
+ peerActions(page,f,p);
+ if(!data){
+  page.append(onlineEl('p',ow(view.failed?'failed':'loading'),'onlineNotice'));
+  if(view.failed)page.append(onlineBtn(ow('retry'),()=>loadPeer(view)));
+  return
+ }
+ const {wins,losses,draws}=data.score;
+ if(!wins&&!losses&&!draws)return;
+ const score=onlineEl('section',undefined,'peerScore');
+ score.append(onlineEl('h3',w[3]));
+ const line=onlineEl('div',undefined,'peerScoreLine');
+ line.append(onlineEl('span',w[4]),onlineEl('strong',wins+' : '+losses),onlineEl('span',name));
+ score.append(line);if(draws)score.append(onlineEl('small',w[5]+' · '+draws));
+ page.append(score,onlineEl('h3',w[6]));
+ for(const r of data.recent){
+  const item=onlineBtn('',()=>{peerReplay=true;view.position=$('onlinePage').scrollTop;onlineLoadDetail(r.id)},'recentGame profileOnlineGame');
+  const text=onlineEl('span'),result=onlineEl('span',onlineTurnLabel(r),r.winner===3?'statDraw':r.winner===onlineRoomSide(r)?'statWin':'statLoss');
+  text.append(onlineEl('strong',onlineInfo(r)),onlineEl('small',[r.finished_at&&new Date(r.finished_at).toLocaleDateString(lang),r.move_count+' '+t('moves')].filter(Boolean).join(' · ')));
+  item.append(text,result);page.append(item)
+ }
 }

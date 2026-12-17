@@ -334,6 +334,30 @@ try{
   await page.evaluate(()=>{onlineError='';onlineNotice='';onlineFriends=[{id:'score-a',status:'accepted',score:{wins:7,losses:2,draws:1},player:{name:'A',online:true}},{id:'score-b',status:'accepted',score:{wins:0,losses:0,draws:0},player:{name:'B',online:false}},{id:'score-c',status:'accepted',player:{name:'C',online:false}},{id:'score-d',status:'pending',score:{wins:9,losses:9,draws:0},player:{name:'D',online:false}}];onlineView='friends';renderOnline()});
   await page.locator('.onlineFriendCard').first().waitFor();assert.deepEqual(await page.locator('.onlineFriendCard .onlineFriendScore').allTextContents(),['7:2','0:0']);assert.equal(await page.locator('.onlineFriendCard').count(),3);
   await page.screenshot({path:'previews/web-desktop/friend-score-'+width+'.png'});
+  await page.evaluate(()=>{
+   onlineStopPoll();onlineError='';
+   const p={name:'Alex Long Player Name',code:'PEERTEST',public_id:123456,online:true,linked:true};
+   onlineFriends[0].player=p;
+   const room={id:'joint',family:'brandubh',board_size:7,is_host:true,host_side:1,winner:1,move_count:0,finished_at:'2026-12-14T12:00:00Z'};
+   onlineRpc=async action=>{
+    if(action==='player_overview')return {player:p,totals:{games:24,wins:12,draws:1},score:{wins:7,losses:2,draws:1},recent:[room]};
+    if(action==='detail')return {...room,host_name:'Viewer',guest_name:p.name,moves:[]};
+    throw Error(action)
+   };
+   renderOnline()
+  });
+  await page.locator('.onlineFriendCard .peerLink.onlineFriendIdentity').first().click();
+  await page.locator('.peerScoreLine').waitFor();
+  assert.deepEqual(await page.locator('.peerMetrics strong').allTextContents(),['24','12','50%']);
+  assert.equal(await page.locator('.peerScoreLine strong').textContent(),'7 : 2');
+  assert.equal(await page.locator('.peerId').textContent(),'ID: 123456');
+  assert(await page.locator('#statsPage').isHidden());
+  assert(await page.locator('.peerProfile').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await page.screenshot({path:'previews/web-desktop/player-'+width+'.png'});
+  await page.locator('.peerActions .onlineFriendMore').click();await page.locator('#actionModal').waitFor();await page.locator('#closeAction').click();
+  await page.locator('.peerProfile .recentGame').click();await page.locator('.onlineReplaySummary').waitFor();
+  await page.locator('#onlineBack').click();await page.locator('.peerProfile').waitFor();
+  await page.locator('#onlineBack').click();await page.locator('.onlineFriendsList').waitFor();
   await page.goto(origin+'/?code=stale&keep=1');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   assert.equal(new URL(page.url()).searchParams.has('code'),false);
   assert.equal(new URL(page.url()).searchParams.get('keep'),'1');

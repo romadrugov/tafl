@@ -288,7 +288,7 @@
    const row=el('div','desktopLobbyFriend'),info=el('div','desktopLobbyFriendInfo'),presence=el('small','desktopLobbyPresence'+(f.player.online?' connected':''),ow(f.player.online?'onlineNow':'offlineNow'));
    info.append(el('strong','',onlineFriendName(f)),onlineFriendMeta(f,presence));
    const play=action(ow('playFriend'),()=>{onlineFriendTarget=f;onlineShow('families')},'desktopLobbyButton');
-   row.append(onlineFriendAvatar(f),info,play);list.append(row)
+   const avatar=onlineFriendAvatar(f);peerLink(info,f.player,avatar);row.append(avatar,info,play);list.append(row)
   }
   if(!accepted.length)list.append(el('p','desktopLobbyFriendEmpty',onlineBusy?ow('loading'):onlineError?ow(onlineError):ow('noFriends')));
   friends.append(list);
