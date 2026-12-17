@@ -291,7 +291,8 @@ const dailyChallengeCopy={
 };
 function dailyChallengeText(key){return (dailyChallengeCopy[lang]||dailyChallengeCopy.en)[{best:0,wrong:1,lives:2}[key]]}
 const dw=i=>(dailyWords[lang]||dailyWords.en)[i];
-function dailyPuzzleDay(date=new Date()){return Math.floor(date.getTime()/86400000)}
+// Local calendar date, shared date-to-puzzle mapping.
+function dailyPuzzleDay(date=new Date()){return streakLocalDay(date)}
 // Calendar v2, 12 weeks, Monday-aligned. Existing dates retain v1 positions.
 // Each week's seven fixed positions have strictly increasing engine difficulty estimates.
 // Reserve proof lines are full-length on at least one saved branch; wins can finish early.
@@ -314,26 +315,36 @@ function dailyPuzzleDifficulty(day,p){
  return index>=0?(DAILY_ELO_RATINGS[index]??puzzleSnapshotData().calendar[day]?.rating??puzzleBaseDifficulty(p)):puzzleBaseDifficulty(p);
 }
 function dailyPuzzleSolved(day){return proceduralStore.progress['daily-'+day]?.status==='solved'}
-// Daily streak follows the same UTC calendar as the published daily puzzle.
+// Daily streak follows the local calendar of the player.
 // It intentionally excludes ordinary training, AI, and online games.
 function dailyStreakSummary(today=dailyPuzzleDay(),progress=proceduralStore.progress){
  const days=new Set(Object.entries(progress).filter(([id,v])=>/^daily-\d+$/.test(id)&&v?.status==='solved').map(([id])=>Number(id.slice(6))).filter(d=>Number.isInteger(d)&&d>=0&&d<=today));
  let current=0,best=0,run=0,last=null;
  for(const d of [...days].sort((a,b)=>a-b)){run=last===d-1?run+1:1;best=Math.max(best,run);last=d}
- for(let d=days.has(today)?today:today-1;days.has(d);d--)current++;
+ if(progress['daily-'+today]?.status!=='failed')for(let d=days.has(today)?today:today-1;days.has(d);d--)current++;
  return {today,days,current,best,done:days.has(today)};
+}
+const dailyWeekCopy={en:['Solved','Failed','Missed','In progress','Available today','Upcoming'],ru:['Решено','Не решено','Пропущено','В процессе','Доступно сегодня','Предстоит'],es:['Resuelto','No resuelto','Omitido','En curso','Disponible hoy','Próximo'],de:['Gelöst','Nicht gelöst','Verpasst','In Arbeit','Heute verfügbar','Bevorstehend'],fr:['Résolue','Échec','Manquée','En cours','Disponible aujourd’hui','À venir'],sv:['Löst','Misslyckat','Missat','Pågående','Tillgängligt idag','Kommande'],nb:['Løst','Ikke løst','Gått glipp av','Pågår','Tilgjengelig i dag','Kommende'],da:['Løst','Ikke løst','Sprunget over','I gang','Tilgængelig i dag','Kommende'],pl:['Rozwiązane','Nieudane','Pominięte','W trakcie','Dostępne dziś','Nadchodzące'],uk:['Розв’язано','Не розв’язано','Пропущено','У процесі','Доступно сьогодні','Попереду']};
+function dailyWeekStatus(day,today){
+ if(day>today)return 'future';
+ const status=dailyAttemptStatus(day);
+ if(status==='solved'||status==='failed')return status;
+ if(day<today)return 'missed';
+ return status==='active'?'active':'available';
 }
 function renderDailyWeek(grid,info){
  grid.replaceChildren();grid.setAttribute('aria-label',(dailyResultCopy[lang]||dailyResultCopy.en)[3]);
- const fmt=new Intl.DateTimeFormat(lang,{weekday:'short',timeZone:'UTC'}),full=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'});
- const monday=info.today-((info.today+3)%7);
+ const fmt=new Intl.DateTimeFormat(lang,{weekday:'short',timeZone:'UTC'}),full=new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'UTC'}),labels=dailyWeekCopy[lang]||dailyWeekCopy.en;
+ const monday=info.today-((info.today+3)%7),icons={failed:'M7 7l10 10M17 7L7 17',missed:'M8 12h8',active:'M12 6v6l4 2',available:'M9 12h6m-3-3v6',future:'M11.9 12h.2'};
  for(let i=0;i<7;i++){
-  const d=monday+i,date=new Date(d*86400000),played=info.days.has(d),today=d===info.today,future=d>info.today;
-  const cell=document.createElement('div');cell.className='dailyResultDay'+(played?' played':'')+(today?' today':'')+(future?' future':'')+(dailyAttemptStatus(d)==='failed'?' failed':'');cell.dataset.day=String(d);
-  cell.setAttribute('aria-label',full.format(date)+(played?' · '+dw(4):dailyAttemptStatus(d)==='failed'?' · '+dailyAttemptWord('failed'):''));
+  const d=monday+i,date=new Date(d*86400000),status=dailyWeekStatus(d,info.today),today=d===info.today;
+  const cell=document.createElement('div');cell.className='dailyResultDay '+(status==='solved'?'played':status)+(today?' today':'');cell.dataset.day=String(d);cell.dataset.status=status;
+  const label=full.format(date)+' · '+labels[['solved','failed','missed','active','available','future'].indexOf(status)];cell.setAttribute('aria-label',label);cell.title=label;
   if(today)cell.setAttribute('aria-current','date');
   const day=document.createElement('span');day.textContent=fmt.format(date);
-  const dot=document.createElement('span');dot.className='dailyResultDot';if(played){const flame=$('streakBtn').querySelector('svg').cloneNode(true);flame.classList.add('streakFlame');dot.append(flame)}else if(!future)dot.textContent=String(date.getUTCDate());dot.setAttribute('aria-hidden','true');
+  const dot=document.createElement('span');dot.className='dailyResultDot';dot.setAttribute('aria-hidden','true');
+  if(status==='solved'){const flame=$('streakBtn').querySelector('svg').cloneNode(true);flame.classList.add('streakFlame');dot.append(flame)}
+  else{const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width',status==='future'?'4':'2.3');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');path.setAttribute('d',icons[status]);svg.append(path);dot.append(svg)}
   cell.append(day,dot);grid.append(cell);
  }
 }

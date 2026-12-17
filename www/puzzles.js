@@ -369,7 +369,7 @@ function renderPuzzleResult(s){
  $('puzzleResultTitle').textContent=won?(daily?copy[0]:s.assisted||s.rewardedHintUsed?pz(s.message==='shown'?'shown':'assisted'):pz('correct')):(failureWords[lang]||failureWords.en).failed;
  $('puzzleResultGlyph').setAttribute('d',won?(daily?'M12 24l8 8 16-17':'M10 13L17 21L24 8L31 21L38 13L34 32H14Z M14 38H34'):'M15 15L33 33M33 15L15 33');
  $('puzzleResultMeta').textContent=daily&&won?copy[1]:variants[s.p.mode].title+' · '+t(s.p.turn===1?'attack':'defend');
- $('dailyResultStreak').hidden=!(daily&&won);if(daily&&won)renderDailyResultStreak();
+ $('dailyResultStreak').hidden=!daily;if(daily)renderDailyResultStreak();
  $('puzzleResultRating').hidden=true;$('puzzleResultUnrated').hidden=true;$('puzzleResultUnrated').textContent=puzzleResultWord('unrated');
  $('puzzleResultRatingLabel').textContent=prw('rating');
  $('puzzleResultBefore').textContent=rated?entry.before:'';$('puzzleResultAfter').textContent=rated?entry.after:'';

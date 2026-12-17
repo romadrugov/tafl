@@ -751,3 +751,31 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
  html #puzzlePage .dailyPuzzleCard:not([data-state=solved]):not([data-state=failed]){grid-template-rows:auto minmax(0,1fr) auto}
  .dailyResultDot .streakFlame{width:16px;height:16px}
 }
+
+/* Daily calendar: a failed attempt is not a missed day. Keep geometry identical in every state. */
+.dailyResultDay .dailyResultDot{border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.dailyResultDay .dailyResultDot svg{width:65%;height:65%;display:block}
+.dailyResultDay.played .dailyResultDot{background:color-mix(in srgb,var(--gold2) 19%,var(--panel));border-color:var(--gold2);color:var(--gold2)}
+.dailyResultDay.failed .dailyResultDot{background:color-mix(in srgb,var(--lose) 13%,var(--panel));border-color:var(--lose);color:var(--lose)}
+.dailyResultDay.missed .dailyResultDot{background:transparent;border-color:var(--line);opacity:.75}
+.dailyResultDay.active .dailyResultDot,.dailyResultDay.available .dailyResultDot{background:var(--panel);border-color:var(--gold2);color:var(--gold2)}
+.dailyResultDay.future .dailyResultDot{background:transparent;border-style:dashed;opacity:.55}
+.dailyResultDay.today .dailyResultDot{outline:2px solid var(--gold2);outline-offset:2px}
+.dailyResultDay.today>span:first-child{color:var(--text);font-weight:750}
+#puzzleResultModal[data-daily=true][data-outcome=loss] .puzzleResultSheet{width:min(100%,400px);max-height:100%;overflow:auto}
+#puzzleResultModal[data-daily=true][data-outcome=loss] .dailyStreakMain>svg{color:var(--muted)}
+/* Premium is an information preview on web: no unverified entitlement or checkout. */
+#actionModal.billingDialog:has(.premiumHero) .sheet{width:min(100%,420px);max-height:calc(100dvh - 20px);overflow:auto}
+#actionModal.billingDialog:has(.premiumHero) #actionText{white-space:normal;text-align:left;display:flex;flex-direction:column;gap:14px;color:var(--text)}
+.premiumHero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:14px;background:var(--panel2)}
+.premiumMark{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--gold2);background:color-mix(in srgb,var(--gold2) 15%,var(--panel))}
+.premiumMark svg{width:32px;height:32px}
+.premiumPlan{font-size:13px;font-weight:700;color:var(--muted)}
+.premiumBenefits{display:grid;gap:12px}
+.premiumBenefit{display:flex;align-items:center;gap:12px}
+.premiumBenefitIcon{width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:var(--panel2);color:var(--gold2);display:grid;place-items:center}
+.premiumBenefitIcon svg{width:22px;height:22px}
+.premiumBenefitCopy{display:grid;gap:3px;min-width:0}
+.premiumBenefitCopy strong{font-size:14px;color:var(--text)}
+.premiumBenefitCopy small,.premiumNote{font-size:12px;color:var(--muted);line-height:1.4}
+.premiumNote{padding:10px 12px;background:var(--panel2);border-radius:10px}

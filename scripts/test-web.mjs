@@ -12,6 +12,10 @@ for(const file of await readdir(root)){if(!/\.(html|js|css|svg)$/.test(file))con
 let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});
+ // Local midnight regression: identical calendar date means identical puzzle ID.
+ for(const [timezoneId,before,after] of [['America/Argentina/Buenos_Aires','2026-12-17T02:59:59Z','2026-12-17T03:00:00Z'],['Asia/Tokyo','2026-12-16T14:59:59Z','2026-12-16T15:00:00Z']]){
+  const ctx=await browser.newContext({timezoneId});await ctx.route('https://**/*',r=>r.abort());const p=await ctx.newPage();await p.goto(origin);await p.waitForFunction(()=>typeof dailyPuzzleDay==='function'&&typeof streakLocalDay==='function');const values=await p.evaluate(([a,b])=>[dailyPuzzleDay(new Date(a)),dailyPuzzleDay(new Date(b))],[before,after]);assert.deepEqual(values,[Date.UTC(2026,11,16)/86400000,Date.UTC(2026,11,17)/86400000]);await ctx.close();
+ }
  // Hold back the final shell script to reproduce a slow cold reload. No mobile layout
  // may become visible before the desktop route is ready, even with saved dark/collapsed state.
  for(const [path,width,height] of [['/settings',1366,768],['/online',1024,600],['/',390,844]]){
@@ -66,6 +70,7 @@ try{
   assert.equal(await page.evaluate(()=>adsBridge()===null),true,'Ads must be disabled by default');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal overflow '+width);
   if(desktop){await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();await page.waitForURL('**/settings')}else{await page.locator('#statsBtn').click();await page.locator('#profileQuickEdit').click()}await page.locator('#guestSignInButton').waitFor();assert(await page.locator('#settingsProfile').isHidden());
+  const premium=page.locator(desktop?'#desktopSetting_settingsRemoveAds':'#settingsRemoveAds');await premium.click();assert.equal(await page.locator('#actionTitle').textContent(),'Premium');assert.equal(await page.locator('.premiumBenefit').count(),3);assert.match(await page.locator('.premiumNote').textContent(),/not available yet/);assert.equal(await page.locator('#actionButtons button').count(),1);await page.locator('#actionButtons button').click();assert(await page.locator('#actionModal').isHidden());
   await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'puzzles overflow '+width);
@@ -75,7 +80,7 @@ try{
   assert.equal(await page.locator('#dailyHubStreakCount').textContent(),await page.evaluate(()=>String(dailyStreakSummary().current)));
   assert.equal(await page.locator('#proceduralCount').textContent(),await page.evaluate(()=>String(trainingSolvedCount())));
   assert.equal(await page.locator('#trainingHubRating').textContent(),await page.evaluate(()=>new Intl.NumberFormat(lang).format(proceduralRating())));
-  assert(await page.evaluate(()=>{const today=21000,p={['daily-'+(today-3)]:{status:'solved'},['daily-'+(today-2)]:{status:'solved'},['daily-'+(today-1)]:{status:'solved'},'procedural-test':'solved'};const a=dailyStreakSummary(today,p),b=dailyStreakSummary(today,{...p,['daily-'+today]:{status:'solved'}}),c=dailyStreakSummary(today+2,p);return a.current===3&&b.current===4&&c.current===0&&a.days.size===3&&b.done}));
+  assert(await page.evaluate(()=>{const today=21000,p={['daily-'+(today-3)]:{status:'solved'},['daily-'+(today-2)]:{status:'solved'},['daily-'+(today-1)]:{status:'solved'},'procedural-test':'solved'};const a=dailyStreakSummary(today,p),b=dailyStreakSummary(today,{...p,['daily-'+today]:{status:'solved'}}),c=dailyStreakSummary(today+2,p);return a.current===3&&b.current===4&&c.current===0&&a.days.size===3&&b.done&&dailyStreakSummary(today,{...p,['daily-'+today]:{status:'failed'}}).current===0}));
   const hubGeometry=await page.evaluate(()=>{const board=$('dailyPuzzleBoard').getBoundingClientRect(),frame=$('dailyPuzzleBoard').parentElement.getBoundingClientRect(),scroll=$('puzzleHomeScroll'),button=$('dailyPuzzleStart').getBoundingClientRect();return {width:board.width,height:board.height,frame:frame.height,scroll:scroll.scrollHeight-scroll.clientHeight,button:button.height}});
   assert(hubGeometry.width>=70&&Math.abs(hubGeometry.width-hubGeometry.height)<=2&&hubGeometry.height<=hubGeometry.frame+2,'daily preview fits '+JSON.stringify(hubGeometry));
   if(width===390)assert(hubGeometry.scroll<=2,'mobile puzzle hub fits '+JSON.stringify(hubGeometry));
@@ -129,10 +134,10 @@ try{
   if(lives>0){assert(await page.locator('#puzzleFeedback').isVisible());assert(await page.evaluate(()=>!puzzleSession.finished))}
  }
  if(width===390){
-  assert(await page.locator('#puzzleResultModal').isVisible());assert(await page.locator('#puzzleResultNext').isVisible());assert(await page.locator('#puzzleResultRetry').isHidden());assert(await page.evaluate(()=>puzzleSession.failed&&dailyAttemptStatus(dailyPuzzleDay())==='failed'));
+  assert(await page.locator('#puzzleResultModal').isVisible());assert(await page.locator('#puzzleResultNext').isVisible());assert(await page.locator('#puzzleResultRetry').isHidden());assert(await page.evaluate(()=>puzzleSession.failed&&dailyAttemptStatus(dailyPuzzleDay())==='failed'));assert(await page.locator('#dailyResultStreak').isVisible());assert.equal(await page.locator('#dailyResultWeek .today[data-status=failed]').count(),1);assert.equal(await page.locator('#dailyResultStreakCount').textContent(),'0');
   await page.locator('#puzzleResultNext').click();assert(await page.locator('#dailyPuzzleStart').isHidden());assert(await page.locator('#dailyPuzzleBoard').isHidden());assert.equal(await page.evaluate(()=>startDailyPuzzle()),false);
   await page.reload();await page.locator('#puzzleOpen').waitFor();if(await page.locator('#puzzlePage').isHidden())await page.locator('#puzzleOpen').click();
-  assert.equal(await page.evaluate(()=>dailyAttemptStatus(dailyPuzzleDay())),'failed');assert(await page.locator('#dailyPuzzleStart').isHidden());assert.equal(await page.evaluate(()=>startDailyPuzzle()),false);
+  assert.equal(await page.evaluate(()=>dailyAttemptStatus(dailyPuzzleDay())),'failed');assert.equal(await page.locator('#dailyHubWeek .today[data-status=failed]').count(),1);assert(await page.locator('#dailyPuzzleStart').isHidden());assert.equal(await page.evaluate(()=>startDailyPuzzle()),false);
  }else{
   await page.locator('#puzzleBack').click();assert.equal(await page.locator('#dailyPuzzleStart').textContent(),'Continue puzzle');
   await page.reload();await page.locator('#desktopRail [data-route=puzzles]').waitFor();if(await page.locator('#puzzlePage').isHidden())await page.locator('#desktopRail [data-route=puzzles]').click();
