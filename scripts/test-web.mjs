@@ -383,6 +383,38 @@ try{
    assert(await page.locator('#desktopRail').isHidden());
    assert(await page.locator('#bottomNav').isVisible());
   }
+  // Paired room, both orientations. Simulate server snapshots without writing to a live game.
+  if(desktop)for(const host of [true,false]){
+   await page.goto(origin+'/');await page.locator('#desktopGallery .desktopGameCard').first().waitFor();
+   await page.evaluate(host=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copiedLog=value}});
+    const eng=familyEngine('brandubh',7,2),states=[eng.start()],moves=[];
+    for(let i=0;i<3;i++){const g=states.at(-1),m=eng.moves(g.b,g.turn)[0];moves.push(m);states.push(eng.record(g,m))}
+    window.expectedBoards=states.map(g=>host?g.b.slice().reverse():g.b);
+    $('menu').hidden=true;$('onlinePage').hidden=false;
+    onlineRoom={id:'online-log-'+host,family:'brandubh',board_size:7,clock_minutes:0,status:'paired',host_side:1,is_host:host,host_name:'Alpha',guest_name:'Beta',winner:0,moves};
+    onlineEnterGame();renderOnline();
+   },host);
+   const log=page.locator('#desktopOnlineLog');
+   await log.locator('.desktopLogCopy').click();
+   assert(await page.evaluate(()=>window.copiedLog===onlineHistoryText()&&window.copiedLog.includes('Alpha')&&window.copiedLog.includes('Beta')));
+   assert.equal(await log.locator('button.desktopLogRow,.desktopLogControls').count(),0);
+   await page.evaluate(()=>{onlineRoom={...onlineRoom,winner:2,finish_reason:'resigned'};renderOnline();window.finalRoom=JSON.stringify(onlineRoom);window.copiedLog=null});
+   await page.locator('#resultLog').waitFor();assert.equal(await page.locator('#resultLog').textContent(),'Copy game log');
+   await page.locator('#resultLog').click();assert(await page.evaluate(()=>window.copiedLog===onlineHistoryText()&&$('historyModal').hidden));
+   await page.locator('#resultClose').click();
+   const verifyPly=async ply=>{
+    assert.equal(await log.locator('.desktopLogControls span').textContent(),ply+' / 3');
+    assert(await page.evaluate(ply=>JSON.stringify(onlineRoom)===window.finalRoom&&onlineState.log.length===3&&Array.from($('onlineBoard').children).every((cell,j)=>{
+     const p=window.expectedBoards[ply][j];return p?cell.querySelector('.piece')?.className==='piece '+pieceClass(p):!cell.querySelector('.piece')
+    }),ply));
+   };
+   await log.locator('button.desktopLogRow').nth(1).click();await verifyPly(2);
+   const arrows=log.locator('.desktopLogControls button');
+   for(const [index,ply] of [[0,0],[2,1],[3,3],[1,2]]){await arrows.nth(index).click();await verifyPly(ply)}
+   await page.evaluate(()=>{window.copiedLog=null});await log.locator('.desktopLogCopy').click();
+   assert(await page.evaluate(()=>window.copiedLog===onlineHistoryText()));
+  }
   // The full list uses the same score on desktop and mobile; unknown and pending scores are not fabricated.
   await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
   await page.evaluate(()=>openOnline());await page.waitForFunction(()=>!onlineBusy);
