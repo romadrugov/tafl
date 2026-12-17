@@ -16,6 +16,22 @@ try{
  for(const [timezoneId,before,after] of [['America/Argentina/Buenos_Aires','2026-12-17T02:59:59Z','2026-12-17T03:00:00Z'],['Asia/Tokyo','2026-12-16T14:59:59Z','2026-12-16T15:00:00Z']]){
   const ctx=await browser.newContext({timezoneId});await ctx.route('https://**/*',r=>r.abort());const p=await ctx.newPage();await p.goto(origin);await p.waitForFunction(()=>typeof dailyPuzzleDay==='function'&&typeof streakLocalDay==='function');const values=await p.evaluate(([a,b])=>[dailyPuzzleDay(new Date(a)),dailyPuzzleDay(new Date(b))],[before,after]);assert.deepEqual(values,[Date.UTC(2026,11,16)/86400000,Date.UTC(2026,11,17)/86400000]);await ctx.close();
  }
+ // A reload must restore the current screen without a second click.
+ for(const width of [390,1366]){
+  const ctx=await browser.newContext({viewport:{width,height:844}});
+  await ctx.route('https://**/*',r=>r.abort());
+  const page=await ctx.newPage();page.setDefaultTimeout(6000);
+  for(const [route,selector] of [['settings','#settingsMain'],['profile','#statsPage'],['puzzles','#puzzlePage'],['friends','#onlinePage[data-view=friends]'],['online','#onlinePage[data-view=hub]'],['learn',width===390?'#tutorialPage':'#desktopLearnStart']]){
+   await page.goto(origin+'/'+route);await page.locator(selector).waitFor();
+   if(route==='profile')await page.locator('#profileStatsTab').click();
+   await page.reload();await page.locator(selector).waitFor();
+   if(route==='profile')await page.locator('#profileStatistics').waitFor();
+   assert.equal(new URL(page.url()).pathname,'/'+route)
+  }
+  await page.goto(origin+'/');await page.evaluate(()=>showStats());await page.reload();await page.locator('#statsPage').waitFor();
+  await page.goto(origin+'/');await page.evaluate(()=>setup('tablut'));await page.reload();await page.locator('#setupStage').waitFor();assert.equal(await page.evaluate(()=>mode),'tablut');
+  await ctx.close()
+ }
  // Hold back the final shell script to reproduce a slow cold reload. No mobile layout
  // may become visible before the desktop route is ready, even with saved dark/collapsed state.
  for(const [path,width,height] of [['/settings',1366,768],['/online',1024,600],['/',390,844]]){
@@ -142,7 +158,7 @@ try{
  if(width===390){
   assert(await page.locator('#puzzleResultModal').isVisible());assert(await page.locator('#puzzleResultNext').isVisible());assert(await page.locator('#puzzleResultRetry').isHidden());assert(await page.evaluate(()=>puzzleSession.failed&&dailyAttemptStatus(dailyPuzzleDay())==='failed'));assert(await page.locator('#dailyResultStreak').isVisible());assert.equal(await page.locator('#dailyResultWeek .today[data-status=failed]').count(),1);assert.equal(await page.locator('#dailyResultStreakCount').textContent(),'0');
   await page.locator('#puzzleResultNext').click();assert(await page.locator('#dailyPuzzleStart').isHidden());assert(await page.locator('#dailyPuzzleBoard').isHidden());assert.equal(await page.evaluate(()=>startDailyPuzzle()),false);
-  await page.reload();await page.locator('#puzzleOpen').waitFor();if(await page.locator('#puzzlePage').isHidden())await page.locator('#puzzleOpen').click();
+  await page.reload();await page.locator('#puzzlePage').waitFor();
   assert.equal(await page.evaluate(()=>dailyAttemptStatus(dailyPuzzleDay())),'failed');assert.equal(await page.locator('#dailyHubWeek .today[data-status=failed]').count(),1);assert(await page.locator('#dailyPuzzleStart').isHidden());assert.equal(await page.evaluate(()=>startDailyPuzzle()),false);
  }else{
   await page.locator('#puzzleBack').click();assert.equal(await page.locator('#dailyPuzzleStart').textContent(),'Continue puzzle');

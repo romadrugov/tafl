@@ -107,12 +107,13 @@
  }
  function goHome(){if(visible('puzzlePage'))closePuzzles();if(onlineVisible())closeOnline()}
  function navigate(key){
-  if(!active||!safeHub())return false;
+  if((!active&&routeReady)||!safeHub())return false;
   const current=section();if(current===key&&!visible('guidePage')&&!(key==='online'&&onlineView!=='hub'))return true;
   toggleMenu(false);clearSecondary();
   if(['online','friends','invitations','history','join','families'].includes(key)){
    if(visible('puzzlePage'))closePuzzles();if(!onlineVisible())openOnline();
-   if(key==='history'){if(onlineBusy){historyDeferred=true;onlineShow('history')}else onlineLoadArchive(false)}
+   if(key==='history'&&pendingArchive){openOnlineArchiveAfterReload()}
+   else if(key==='history'){if(onlineBusy){historyDeferred=true;onlineShow('history')}else onlineLoadArchive(false)}
    else{if(key==='join')onlineCode='';if(key==='families')onlineFriendTarget=null;onlineShow(key==='online'?'hub':key)}
   }else if(key==='puzzles'){
    if(onlineVisible())closeOnline();if(!visible('puzzlePage'))openPuzzles();
@@ -121,6 +122,63 @@
    else{homeSection=key==='learn'?'learn':'games';signature='';savedSig='';learnSig='';}
   }
   schedule();return true
+ }
+ // pagehide captures the actual view even if reload beats the next render frame.
+ const reloadKey='tafl.web.reload.v1';
+ function readReload(){
+  try{
+   const raw=sessionStorage.getItem(reloadKey);sessionStorage.removeItem(reloadKey);
+   if(performance.getEntriesByType('navigation')[0]?.type!=='reload'||window.TAFL_WEB.hasCallback(new URL(location.href)))return null;
+   const state=JSON.parse(raw);
+   if(!state||!Object.hasOwn(paths,state.key)||Date.now()-state.time>300000)return null;
+   if(location.pathname!==state.path&&!['/','/local','/index.html',paths[state.key]].includes(location.pathname))return null;
+   return state
+  }catch{return null}
+ }
+ const reload=readReload(),entry=reload?.key||reverse[location.pathname.replace(/\/$/,'')]||'games';
+ let pendingRoom=reload?.room,pendingArchive=reload?.archive;
+ window.addEventListener('pagehide',()=>{
+  try{
+   if(!routeReady||window.TAFL_WEB.hasCallback(new URL(location.href)))return;
+   const key=section(),s={key,path:location.pathname,time:Date.now()};
+   if(key==='profile'){
+    s.tab=profileTab;s.recent=profileRecentMode;s.collection=!!document.querySelector('.clubCollection[open]');
+    s.scroll=by('profileMainScroll').scrollTop
+   }
+   if(key==='settings'){
+    s.settings=settingsView;
+    if(visible('guidePage'))s.guide=by('guideScroll').querySelector('.premiumContent')?'premium':'about'
+   }
+   if(key==='games'&&visible('game')&&gameId&&readSave(mode,opponent,gameId))s.saved={mode,opponent,id:gameId};
+   else if(key==='games'&&stage==='setup'&&['ai','local'].includes(opponent))s.setup=mode;
+   if(key==='learn'&&visible('tutorialPage'))s.lesson=tutorialSession?.index;
+   if(key==='friends'&&onlineView==='addFriend')s.search=true;
+   if(key==='history'&&onlineView==='archiveGame')s.archive=onlineArchiveRoom?.id;
+   if(key==='online'&&['game','room'].includes(onlineView))s.room=onlineRoom?.id;
+   sessionStorage.setItem(reloadKey,JSON.stringify(s))
+  }catch{}
+ });
+ function restoreDetails(key){
+  const s=reload;if(!s||s.key!==key)return;
+  if(key==='profile'){
+   if(s.tab==='statistics'){setProfileTab(s.tab);if(s.recent==='online')setProfileRecentMode('online')}
+   if(s.collection)document.querySelector('.clubMore')?.click();
+   by('profileMainScroll').scrollTop=s.scroll||0
+  }else if(key==='settings'){
+   if(['notifications','privacy'].includes(s.settings))openSettings(s.settings);
+   if(s.guide)by(s.guide==='premium'?'settingsRemoveAds':'aboutBtn').click()
+  }else if(key==='games'){
+   if(s.saved?.id&&currentGameMode(s.saved.mode)&&readSave(s.saved.mode,s.saved.opponent,s.saved.id))resume(s.saved.mode,s.saved.opponent,s.saved.id);
+   else if(s.setup&&currentGameMode(s.setup))setup(s.setup)
+  }else if(key==='learn'&&Number.isInteger(s.lesson)){
+   if(!visible('tutorialPage'))openTutorial();
+   if(s.lesson>=0&&s.lesson<tutorialLessons().length&&s.lesson!==tutorialSession.index)navigateTutorial(s.lesson)
+  }else if(key==='friends'&&s.search)onlineShow('addFriend')
+ }
+ function openOnlineArchiveAfterReload(){
+  onlineShow('history');
+  if(onlineBusy){historyDeferred=true;return}
+  const id=pendingArchive;pendingArchive=null;onlineLoadDetail(id)
  }
  function syncRoute(){
   if(!routeReady||accountBusy||!active)return;
@@ -131,9 +189,9 @@
   history[replaceRoute?'replaceState':'pushState']({taflDesktop:true},'',u.pathname+u.search+u.hash);replaceRoute=false
  }
  function restoreRoute(){
-  if(!active||!safeHub()||accountBusy)return;
+  if(!safeHub()||accountBusy)return;
   const key=initialRoute;if(key===null)return;initialRoute=null;
-  replaceRoute=true;if(key!=='games')navigate(key);routeReady=true;syncRoute()
+  replaceRoute=true;if(key!=='games')navigate(key);if(!active&&key==='learn'){homeSection='games';openTutorial()};routeReady=true;syncRoute();restoreDetails(key)
  }
  window.addEventListener('popstate',()=>{if(!active)return;const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
  // A drag should scroll, not activate the day underneath the release.
@@ -161,11 +219,11 @@
   for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active;const label=document.querySelector('label[for="'+(active?id+'Picker':id)+'"]');if(label)label.htmlFor=active?id:id+'Picker'}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
   if(active){
-   signature='';savedSig='';if(!before&&!routeReady)initialRoute=reverse[location.pathname]||'games';
+   signature='';savedSig='';if(!before&&!routeReady)initialRoute=entry;
    // On initial desktop navigation the document is gated by the early head script.
    // Build the correct route, rail and content in this task, before the first visible frame.
    if(root.dataset.webBoot==='desktop'){update();delete root.dataset.webBoot}else schedule()
-  }else{toggleMenu(false);delete root.dataset.webBoot}
+  }else{toggleMenu(false);delete root.dataset.webBoot;if(!routeReady){initialRoute=entry;restoreRoute()}}
   requestAnimationFrame(()=>{try{syncBottomNav();if(visible('game'))syncLocalSeatWidth()}catch{}})
  }
  function counts(data){return {friends:(data.friends||[]).filter(f=>f.incoming&&f.status==='pending').length,invites:(data.invites||[]).filter(i=>i.incoming&&i.status==='pending').length}}
@@ -337,13 +395,15 @@
  }
 
  function update(){
-  frame=0;if(!active)return;restoreRoute();
-  if(historyDeferred&&onlineVisible()&&onlineView==='history'&&!onlineBusy){historyDeferred=false;onlineLoadArchive(false)}
+  frame=0;restoreRoute();
+  if(historyDeferred&&onlineVisible()&&onlineView==='history'&&!onlineBusy){historyDeferred=false;if(pendingArchive)openOnlineArchiveAfterReload();else onlineLoadArchive(false)}
+  if(pendingRoom&&!onlineBusy){const id=pendingRoom;pendingRoom=null;if(onlineVisible()&&onlineView==="hub"){const room=onlineRooms.find(r=>r.id===id);if(room)onlineOpenRoom(room)}}
+  if(!active)return;
   renderRail();renderLocal();renderLearn();renderLessonList();renderOnlineHub();renderSettings();syncRoute();
   if(visible('game'))moveLog(by('game'),'desktopGameLog',e,hist.at(-1));
   if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }
- function schedule(){if(active&&!frame)frame=requestAnimationFrame(update)}
+ function schedule(){if((active||!routeReady||historyDeferred||pendingRoom)&&!frame)frame=requestAnimationFrame(update)}
  const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopProfilePage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
  new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current','src']});
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
