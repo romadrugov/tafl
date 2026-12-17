@@ -870,36 +870,48 @@ const np=await browser.newPage();let registrations=[];await np.route('https://nz
 // completed daily without requiring the player to leave the puzzle hub.
 {
  const syncPage=await browser.newPage({viewport:{width:390,height:790},reducedMotion:'reduce'});
- let records={},writes=0;
+ const errors=[];syncPage.on('pageerror',e=>errors.push(String(e)));
+ const records={};
  await syncPage.route('https://nzwzqodtaizvdvrafdul.supabase.co/**',async route=>{
   const url=route.request().url();
   if(url.includes('/tafl_account_action')){
    const body=route.request().postDataJSON();
-   for(const p of body.payload.patch||[]){records[p.key]={rev:(records[p.key]?.rev||0)+1,value:p.value};writes++}
+   for(const p of body.payload.patch||[])records[p.key]={rev:(records[p.key]?.rev||0)+1,value:p.value};
    await route.fulfill({json:{entries:records,conflicts:[]}});return;
   }
   await route.fulfill({json:{}});
  });
  await syncPage.goto('http://127.0.0.1:'+server.address().port);
  await syncPage.evaluate(()=>{accountUser={id:'daily-sync-test',is_anonymous:false,identities:[{provider:'google'}]};onlineAuth=async()=>({access_token:'mock'});});
- await syncPage.locator('#puzzleOpen').click();
  const day=await syncPage.evaluate(()=>dailyPuzzleDay());
- records['puzzle-progress:daily-'+(day-1)]={rev:1,value:{status:'solved',day:day-1,at:(day-1)*86400000}};
- records['puzzle-progress:daily-'+day]={rev:1,value:{status:'solved',day,at:day*86400000}};
+ const solved=d=>({rev:1,value:{status:'solved',day:d,at:d*86400000}});
+ records['puzzle-progress:daily-'+(day-1)]=solved(day-1);
+ records['puzzle-progress:daily-'+day]=solved(day);
+ await syncPage.locator('#puzzleOpen').click();
+ // Ignore unrelated background puzzle generation in this sync fixture.
+ await syncPage.evaluate(()=>stopProcedural());
  assert(await syncPage.evaluate(()=>cloudSafe()));
- assert(await syncPage.evaluate(()=>cloudSync(null,accountUser,true)));
- assert.equal(await syncPage.evaluate(()=>dailyStreakSummary().current),2);
+ // Hub entry must schedule the download; no explicit sync or navigation.
+ await syncPage.waitForFunction(()=>dailyStreakSummary().current===2&&!cloudTask);
+ assert.equal(await syncPage.locator('#dailyHubStreakCount').textContent(),'2');
  assert(await syncPage.locator('#dailyPuzzleStart').isHidden());
  assert.equal(await syncPage.evaluate(()=>startDailyPuzzle()),false);
- // New local progress must upload without navigating to the games tab.
- await syncPage.evaluate(()=>{const d=dailyPuzzleDay()-2;proceduralStore.progress['daily-'+d]={status:'solved',day:d,at:d*86400000};saveProcedural();});
+ // Local progress must upload in the hub. Leave a one-day gap so the
+ // streak is unchanged until another device supplies the missing day.
+ await syncPage.evaluate(()=>{const d=dailyPuzzleDay()-3;proceduralStore.progress['daily-'+d]={status:'solved',day:d,at:d*86400000};saveProcedural();});
  assert(await syncPage.evaluate(()=>cloudSync(null,accountUser,true)));
- assert.equal(records['puzzle-progress:daily-'+(day-2)].value.status,'solved');
- assert.equal(await syncPage.locator('#dailyHubStreakCount').textContent(),'3');
- // A running puzzle must still be protected from replacing its state.
+ assert.equal(records['puzzle-progress:daily-'+(day-3)].value.status,'solved');
+ assert.equal(await syncPage.locator('#dailyHubStreakCount').textContent(),'2');
+ // Do not apply a remote change while a puzzle is active.
+ records['puzzle-progress:daily-'+(day-2)]=solved(day-2);
  await syncPage.evaluate(()=>{puzzleSession={};});assert.equal(await syncPage.evaluate(()=>cloudSafe()),false);
- await syncPage.evaluate(()=>{puzzleSession=null;});
- await syncPage.close();console.log('Daily cloud sync: hub download, upload and active-session isolation passed');
+ assert(await syncPage.evaluate(()=>cloudSync(null,accountUser,true)));
+ assert.equal(await syncPage.evaluate(()=>dailyStreakSummary().current),2);
+ await syncPage.evaluate(()=>{puzzleSession=null;renderPuzzleHub()});
+ await syncPage.waitForFunction(()=>dailyStreakSummary().current===4&&!cloudTask);
+ assert.equal(await syncPage.locator('#dailyHubStreakCount').textContent(),'4');
+ assert.deepEqual(errors,[]);
+ await syncPage.close();console.log('Daily cloud sync: automatic hub download, upload and active-session isolation passed');
 }
 
 // Wide tablet regression. Use actual screens, rotate without reinitializing games.
