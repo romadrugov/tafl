@@ -543,11 +543,11 @@ html[data-web-desktop=true] #statsPage .profileAchievements .achievementPreview{
 html[data-web-desktop=true] #statsPage .profileAchievements{display:flex;flex-direction:column}
 html[data-web-desktop=true] #statsPage #statsGamePanel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 16px;align-items:start}
 html[data-web-desktop=true] #statsPage #statsGamePanel>:not([hidden]){grid-column:1/-1;grid-row:auto;min-width:0;max-width:100%}
-html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard:not([hidden]){grid-column:1;grid-row:1;align-self:start;padding:12px 14px;min-height:0}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard:not([hidden]){grid-column:1;grid-row:auto;align-self:start;padding:12px 14px;min-height:0}
 html[data-web-desktop=true] #statsPage #profileChart{margin-top:0}
 html[data-web-desktop=true] #statsPage #profileRatingGraph{max-height:174px;height:auto;width:100%}
 html[data-web-desktop=true] #statsPage .profileGraphSelection{margin-top:6px;font-size:12px}
-html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants:not([hidden]){display:flex;flex-direction:column;gap:8px;grid-column:2;grid-row:1;min-width:0}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants:not([hidden]){display:flex;flex-direction:column;gap:8px;grid-column:2;grid-row:auto;min-width:0}
 html[data-web-desktop=true] #statsPage .webProfileVariants h3,html[data-web-desktop=true] #statsPage .webProfileAi h3,html[data-web-desktop=true] #statsPage .webProfileLocal h3{margin:0;font-size:15px}
 html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:transparent;border:0;box-shadow:none}
 html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow{background:var(--panel);border:1px solid var(--desktop-border);border-radius:9px;padding:10px 12px;min-height:58px;gap:6px;overflow-wrap:anywhere}
@@ -568,7 +568,7 @@ html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame{justify-c
 html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:first-child{flex:1;min-width:0;max-width:none;text-align:left;align-items:flex-start;font-weight:400}
 html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:first-child :is(strong,small){text-align:left;white-space:normal;overflow-wrap:anywhere}
 html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:last-child{flex:0 0 auto;text-align:right}
-@media(min-width:1360px){html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileAi:not([hidden]){grid-column:1}html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileLocal:not([hidden]){grid-column:2}}
+
 @media(min-width:1000px) and (max-width:1200px){html[data-web-desktop=true] #statsPage #statsGamePanel{grid-template-columns:minmax(0,1fr)}html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard:not([hidden]),html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants:not([hidden]){grid-column:1;grid-row:auto}html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Mouse-drag activity calendar; keep native touch and trackpad scrolling. */
@@ -848,3 +848,10 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
 .clubBadge.earned path:not(.clubFrame,.clubMark){color:#603810}
 .clubBadge.earned .clubSeal{fill:#285747;stroke:#fff7df}
 .clubBadge.earned .clubMark{stroke:white;stroke-width:2.6}
+
+#statsPage #statsGamePanel>.gamesSectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#statsPage #statsGamePanel #profileRecentModes{width:min(100%,430px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;min-width:0}
+#statsPage #profileRecentModes button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:8px 4px;min-height:36px}
+#statsPage #statsGamePanel [hidden],#statsFiltersModal .settingsLine[hidden]{display:none!important}
+#statsPage #statsGamePanel>h3[data-i18n=recentGames]{margin-top:6px}
+@media(max-width:620px){#statsPage #statsGamePanel #profileRecentModes{flex:1;width:auto}#statsPage #profileRecentModes button{font-size:12px}#statsFiltersOpen #statsFiltersLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}

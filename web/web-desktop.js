@@ -161,7 +161,7 @@
  function restoreDetails(key){
   const s=reload;if(!s||s.key!==key)return;
   if(key==='profile'){
-   if(s.tab==='statistics'){setProfileTab(s.tab);if(s.recent==='online')setProfileRecentMode('online')}
+   if(s.tab==='statistics'){setProfileTab(s.tab);if(['online','local'].includes(s.recent))setProfileRecentMode(s.recent)}
    if(s.collection)document.querySelector('.clubMore')?.click();
    by('profileMainScroll').scrollTop=s.scroll||0
   }else if(key==='settings'){
