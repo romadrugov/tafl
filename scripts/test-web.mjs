@@ -205,6 +205,12 @@ try{
    assert((await page.locator('#desktopRail').boundingBox()).width<=70);
    const stacked=await page.locator('#desktopUtility button').evaluateAll(bs=>bs.map(b=>({x:b.getBoundingClientRect().x,y:b.getBoundingClientRect().y})));assert(stacked[0].y<stacked[1].y&&stacked[1].y<stacked[2].y&&stacked[2].y<stacked[3].y&&Math.abs(stacked[0].x-stacked[3].x)<2);
    await page.locator('#desktopUtility [data-route=friends]').hover();assert(await page.locator('#desktopAccountMenu').isHidden());
+   const tip=page.locator('.desktopRailTip');
+   for(const selector of ['#desktopUtility [data-route=friends]','#desktopRail [data-route=puzzles]','#desktopThemeToggle','#desktopCollapse']){
+    const target=page.locator(selector);await target.hover();await tip.waitFor();
+    assert.equal(await tip.textContent(),await target.getAttribute('aria-label'));assert((await tip.boundingBox()).x>=(await page.locator('#desktopRail').boundingBox()).width)
+   }
+   await page.mouse.move(450,250);assert(await tip.isHidden());
    await page.reload();await page.locator('#desktopGallery .desktopGameCard').first().waitFor();
    assert.equal(await page.evaluate(()=>document.documentElement.dataset.webCollapsed),'true');
    await page.locator('#desktopCollapse').click();

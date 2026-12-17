@@ -234,20 +234,41 @@
  }
  setInterval(refreshBadge,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBadge()});
  let badgeOwner=null;
+ // Keep the label outside the rail's scrolling and clipping containers.
+ const tip=el('div','desktopRailTip');tip.hidden=true;tip.setAttribute('aria-hidden','true');document.body.append(tip);
+ let tipOwner=null;
+ function hideRailTip(){tipOwner=null;tip.hidden=true}
+ function showRailTip(b){
+  if(!active||!collapsed||rail.inert||!b.getClientRects().length)return hideRailTip();
+  tipOwner=b;setText(tip,b.getAttribute('aria-label'));tip.hidden=false;
+  const r=b.getBoundingClientRect();
+  tip.style.left=Math.round(rail.getBoundingClientRect().right+8)+'px';
+  tip.style.top=Math.round(Math.max(6,Math.min(innerHeight-tip.offsetHeight-6,r.top+(r.height-tip.offsetHeight)/2)))+'px'
+ }
+ for(const b of [brand,...Object.values(buttons),...Object.values(utilityButtons),themeButton,collapse]){
+  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showRailTip(b)});
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showRailTip(b)});
+  for(const event of ['pointerleave','blur','click'])b.addEventListener(event,()=>{if(tipOwner===b)hideRailTip()})
+ }
+ rail.addEventListener('scroll',hideRailTip,true);
+ window.addEventListener('resize',hideRailTip);
+ window.addEventListener('blur',hideRailTip);
+ window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&tipOwner){hideRailTip();ev.stopPropagation()}},true);
  function renderRail(){
   const current=section(),allowed=safeHub(),linked=accountLinked(),owner=linked?accountUser?.id:null;
   root.dataset.desktopSettingsView=settingsView;root.dataset.webHome=homeSection;root.dataset.webSection=current;root.dataset.webMatch=String(visible('game')||onlineVisible()&&onlineView==='game');
   rail.inert=modalIds.some(visible);if(!allowed)toggleMenu(false);
   const routeGroup=['history','join','families'].includes(current)?'online':current;
   brand.setAttribute('aria-disabled',String(!allowed));brand.tabIndex=allowed?0:-1;utility.setAttribute('aria-label',t('settings'));
-  for(const key of routes){const b=buttons[key];setText(b.lastElementChild,label(key));b.title=label(key);b.setAttribute('aria-label',label(key));if(key===routeGroup)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=!allowed}
-  const dark=root.dataset.theme==='dark',themeTarget=t(dark?'themeLight':'themeDark');themeButton.title=t('theme')+' · '+themeTarget;themeButton.setAttribute('aria-label',themeButton.title);themeButton.setAttribute('aria-pressed',String(dark));if(themeButton.dataset.mode!==root.dataset.theme){themeButton.dataset.mode=root.dataset.theme;themeButton.replaceChildren(icon(dark?'sun':'moon'))}
-  collapse.title=w(collapsed?5:4);collapse.setAttribute('aria-label',collapse.title);collapse.setAttribute('aria-expanded',String(!collapsed));
+  for(const key of routes){const b=buttons[key];setText(b.lastElementChild,label(key));b.title=collapsed?'':label(key);b.setAttribute('aria-label',label(key));if(key===routeGroup)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=!allowed}
+  const dark=root.dataset.theme==='dark',themeTarget=t(dark?'themeLight':'themeDark');themeButton.title=t('theme')+' · '+themeTarget;themeButton.setAttribute('aria-label',themeButton.title);if(collapsed)themeButton.title='';themeButton.setAttribute('aria-pressed',String(dark));if(themeButton.dataset.mode!==root.dataset.theme){themeButton.dataset.mode=root.dataset.theme;themeButton.replaceChildren(icon(dark?'sun':'moon'))}
+  collapse.title=w(collapsed?5:4);collapse.setAttribute('aria-label',collapse.title);if(collapsed)collapse.title='';collapse.setAttribute('aria-expanded',String(!collapsed));
   setText(userName,profileDisplayName());profile.title=pt('profile');profile.setAttribute('aria-label',pt('profile'));profile.disabled=!allowed;
   const src=by('profileGoogleAvatar');if(linked&&src&&!src.hidden&&src.getAttribute('src')){if(avatarImage.getAttribute('src')!==src.getAttribute('src'))avatarImage.src=src.getAttribute('src');avatarImage.hidden=false}else{avatarImage.hidden=true;avatarImage.removeAttribute('src')}
+  if(tipOwner)showRailTip(tipOwner);
   if(owner!==badgeOwner){badgeOwner=owner;badgeState={id:owner,friends:0,invites:0};if(owner)refreshBadge()}
   if(linked&&onlineVisible())badgeState={id:owner,...counts({friends:onlineFriends,invites:onlineInvites})};
-  for(const [key,b] of Object.entries(utilityButtons)){const n=linked?(key==='friends'?badgeState.friends:badgeState.invites):0,count=utilityBadges[key];b.title=label(key);b.setAttribute('aria-label',label(key)+(n?' · '+n:''));b.disabled=!allowed;if(current===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');count.hidden=!n;setText(count,n>99?'99+':n)}
+  for(const [key,b] of Object.entries(utilityButtons)){const n=linked?(key==='friends'?badgeState.friends:badgeState.invites):0,count=utilityBadges[key];b.title=collapsed?'':label(key);b.setAttribute('aria-label',label(key)+(n?' · '+n:''));b.disabled=!allowed;if(current===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');count.hidden=!n;setText(count,n>99?'99+':n)}
   for(const [key,b] of Object.entries(menuRows)){setText(b.querySelector('.desktopAccountLabel'),label(key));b.disabled=!allowed;}
  }
  function savedRow(d){
@@ -404,7 +425,7 @@
   if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }
  function schedule(){if((active||!routeReady||historyDeferred||pendingRoom)&&!frame)frame=requestAnimationFrame(update)}
- const own='#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopProfilePage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
+ const own='.desktopRailTip,#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopProfilePage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
  new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current','src']});
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
  mq.addEventListener('change',applyMode);window.addEventListener('resize',schedule);

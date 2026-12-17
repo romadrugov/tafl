@@ -855,3 +855,8 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
 #statsPage #statsGamePanel [hidden],#statsFiltersModal .settingsLine[hidden]{display:none!important}
 #statsPage #statsGamePanel>h3[data-i18n=recentGames]{margin-top:6px}
 @media(max-width:620px){#statsPage #statsGamePanel #profileRecentModes{flex:1;width:auto}#statsPage #profileRecentModes button{font-size:12px}#statsFiltersOpen #statsFiltersLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+
+.desktopRailTip{position:fixed;z-index:120;pointer-events:none;padding:7px 11px;border-radius:7px;background:#f7eedc;color:#30281f;font:600 13px/1.35 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #0002}
+.desktopRailTip::before{content:'';position:absolute;left:-4px;top:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);background:inherit}
+html[data-theme=light] .desktopRailTip{background:#352e26;color:#fff9ef}
+.desktopRailTip[hidden],html:not([data-web-collapsed=true][data-web-desktop=true]) .desktopRailTip{display:none!important}
