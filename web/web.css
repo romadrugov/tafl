@@ -64,7 +64,7 @@ html[data-web-desktop=true] #desktopGallery{display:grid;grid-template-columns:r
 html[data-web-desktop=true] .desktopIconButton{display:grid;place-items:center;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:1px solid var(--desktop-border);border-radius:6px;background:transparent;font-size:15px}
 .desktopIconButton svg{width:16px;height:16px}.desktopIconButton.isFavorite{color:var(--gold2)}
 .desktopGameActions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-html[data-web-desktop=true] .desktopGameActions button{padding:6px 11px;min-height:32px;border-radius:6px;font-size:12px;line-height:1.25}
+html[data-web-desktop=true] .desktopGameActions button{padding:8px 14px;min-height:38px;border-radius:9px;font-size:14px;line-height:1.25}
 .desktopEmpty{grid-column:1/-1;padding:28px;border:1px dashed var(--desktop-border);border-radius:10px;text-align:center;color:var(--muted)}
 /* Setup: keep options next to the preview, with ordinary compact controls. */
 html[data-web-desktop=true] #setupStage:not([hidden]){flex:1;min-height:0;gap:12px}
@@ -220,7 +220,7 @@ html[data-web-desktop=true] #desktopRail .desktopIdentity[aria-expanded=true]{ba
 html[data-web-desktop=true] #desktopRail .desktopIdentity{border-top-color:var(--desktop-border)!important}
 html[data-web-desktop=true] #desktopRail .desktopAccountItem:last-child{border-top-color:var(--desktop-border)!important}
 html[data-web-desktop=true] #desktopRail .desktopAccountItem{font-weight:500!important}
-html[data-web-desktop=true] :is(#desktopGallery,#desktopLearnHome,#setupActions) button.primary{background:var(--gold)!important;color:#292217!important;box-shadow:none!important}
+
 html[data-web-desktop=true] #desktopGallery .desktopGamePreview{background:transparent;padding:6px 0}
 html[data-web-desktop=true] .desktopLessonItem{background:transparent!important;border:0!important;box-shadow:none!important;font-weight:450!important}
 html[data-web-desktop=true] .desktopLessonItem[aria-current=step]{background:var(--panel2)!important;font-weight:650!important}
@@ -279,13 +279,13 @@ html[data-web-desktop=true] #desktopOnlineLobby button:is(.desktopLobbyButton,.d
  background:transparent!important;color:var(--text)!important;border:1px solid var(--desktop-border)!important;border-radius:6px;
  display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal;overflow-wrap:normal
 }
-html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyPrimary{background:var(--gold)!important;color:#292217!important;border-color:transparent!important;font-weight:650!important}
+
 html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyLink{padding:4px 0;min-height:28px;border:0!important;color:var(--muted)!important;font-size:12px!important}
 html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyUtility{justify-content:flex-start;min-height:34px;border:0!important;padding:6px 9px;color:var(--muted)!important}
 html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyInbox{justify-content:flex-start;background:var(--panel)!important;min-height:40px;padding:9px 12px}
 .desktopLobbyArrow{margin-left:auto}
 html[data-web-desktop=true] #desktopOnlineLobby button:not(:disabled):hover{background:var(--panel2)!important;color:var(--text)!important}
-html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyPrimary:not(:disabled):hover{background:var(--gold)!important;color:#292217!important;filter:brightness(1.05)}
+
 html[data-web-desktop=true] #desktopOnlineLobby .desktopLobbyFriend button{padding:5px 9px;min-height:30px;font-size:12px!important;flex-shrink:0}
 html[data-web-desktop=true] #desktopOnlineLobby .desktopLobbyAllFriends{margin:5px 12px 10px;align-self:flex-start}
 html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>.onlineNotice{font-size:12px;padding:0 3px;min-height:0}
@@ -782,3 +782,47 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
 .premiumBenefitCopy strong{font-size:16px}
 .premiumBenefitCopy small,.premiumNote{font-size:14px;color:var(--muted);line-height:1.5}
 .premiumNote{padding-inline:4px}
+
+/* Web action system. Use .primary for the next step, .secondary for
+   alternatives, .danger for destructive actions, .iconAction for tools.
+   Navigation, tabs, board squares and choice chips keep their own states.
+   Layered important declarations supersede legacy unlayered screen rules. */
+:root{
+ --action-fill:#a8d5ba;--action-hover:#bee4cc;--action-down:#91c5a6;--action-ink:#142e23;
+ --action-alert:#ffaaa0;--action-ring:#a8d5ba;--action-radius:9px;
+ --action-soft:color-mix(in srgb,var(--text) 6%,transparent);
+ --action-edge:color-mix(in srgb,var(--text) 20%,transparent);
+}
+:root[data-theme=light]{
+ --action-fill:#285747;--action-hover:#1d493b;--action-down:#15392f;--action-ink:#fffdf6;
+ --action-alert:#a42f27;--action-ring:#21644c;
+}
+@layer webActions{
+ button:is(.secondary,.desktopLobbyButton,.iconAction,.desktopIconButton,.onlineFriendMore,.onlineFriendPlay,.closeBtn,.danger,.primary,.desktopLobbyPrimary),
+ :is(.desktopGameActions,.sheetActions,.resultButtons,.galleryGameActions,.slideActions,.peerActions,.onlineLobbyActions,.onlineInviteActions,.puzzleFooter,#setupActions,#actionButtons) > button:not(.chip){
+  --fill:var(--action-soft);--ink:var(--text);--edge:var(--action-edge);
+  --over:color-mix(in srgb,var(--text) 11%,transparent);
+  --down:color-mix(in srgb,var(--text) 17%,transparent);
+  background:var(--fill)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;
+  border-radius:var(--action-radius)!important;font-weight:600!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+  &:is(.primary,.desktopLobbyPrimary){
+   --fill:var(--action-fill);--over:var(--action-hover);--down:var(--action-down);
+   --ink:var(--action-ink);--edge:transparent;
+  }
+  &:is(.desktopIconButton,.iconAction,.onlineFriendMore,.closeBtn){
+   --fill:transparent;border-radius:7px!important;
+  }
+  &.isFavorite{--ink:var(--action-ring);--edge:currentColor;--fill:color-mix(in srgb,currentColor 9%,transparent)}
+  &.danger{
+   --ink:var(--action-alert);--edge:color-mix(in srgb,currentColor 40%,transparent);
+   --fill:color-mix(in srgb,currentColor 6%,transparent);--over:color-mix(in srgb,currentColor 12%,transparent);--down:color-mix(in srgb,currentColor 18%,transparent)
+  }
+  @media(hover:hover){&:enabled:not([aria-disabled=true]):hover{background:var(--over)!important}}
+  &:enabled:not([aria-disabled=true]):active{background:var(--down)!important;transform:none!important}
+  &:is(:disabled,[aria-disabled=true]){opacity:.48!important;cursor:not-allowed;transform:none!important}
+  @media(prefers-reduced-motion:reduce){transition:none!important}
+ }
+ button:focus-visible{outline:2px solid var(--action-ring)!important;outline-offset:2px!important}
+}
