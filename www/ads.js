@@ -175,7 +175,36 @@ function billingSessionChanged(){
 
 function billingWord(k){return billingWords[k]?.[lang]||previewText(k)}
 function billingBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflBilling:null}
-function billingRender(){const b=$('settingsRemoveAds');if(!b)return;b.hidden=!billingBridge();b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=billingOwned?'✓':billingPrice}
+const premiumCopy={
+ en:['Premium','Active','One-time purchase','No ads','Play without banners or video ads.','Free undo','Undo moves in eligible offline games without watching ads.','Rated hints','One rated hint per puzzle without a video ad.','Purchase in the Android app. Web checkout and purchase verification are not available yet.'],
+ ru:['Премиум','Активен','Разовая покупка','Без рекламы','Играйте без баннеров и видеорекламы.','Отмена хода','Отменяйте ходы в доступных офлайн-играх без рекламы.','Рейтинговые подсказки','Одна рейтинговая подсказка на задачу без видеорекламы.','Покупка доступна в приложении Android. Оплата и проверка покупки в веб-версии пока недоступны.'],
+ es:['Premium','Activo','Compra única','Sin anuncios','Juega sin banners ni anuncios de video.','Deshacer gratis','Deshaz movimientos en partidas sin conexión compatibles sin anuncios.','Pistas con puntuación','Una pista con puntuación por problema sin video.','Compra en la app de Android. El pago y la verificación web aún no están disponibles.'],
+ de:['Premium','Aktiv','Einmaliger Kauf','Keine Werbung','Spiele ohne Banner und Videowerbung.','Kostenlos rückgängig','Züge in geeigneten Offline-Partien ohne Werbung zurücknehmen.','Gewertete Hinweise','Ein gewerteter Hinweis pro Aufgabe ohne Video.','Kauf in der Android-App. Web-Zahlung und Kaufprüfung noch nicht verfügbar.'],
+ fr:['Premium','Actif','Achat unique','Sans publicité','Jouez sans bannières ni vidéos publicitaires.','Annulation gratuite','Annulez des coups hors ligne compatibles sans publicité.','Indices avec classement','Un indice avec classement par énigme sans vidéo.','Achat dans l’application Android. Paiement et vérification web indisponibles pour le moment.'],
+ sv:['Premium','Aktiv','Engångsköp','Ingen reklam','Spela utan banners eller videoreklam.','Ångra gratis','Ångra drag i kompatibla offlinespel utan reklam.','Rankade ledtrådar','En rankad ledtråd per pussel utan video.','Köp i Android-appen. Webbköp och verifiering är ännu inte tillgängliga.'],
+ nb:['Premium','Aktiv','Engangskjøp','Ingen annonser','Spill uten bannere eller videoannonser.','Angre gratis','Angre trekk i støttede offlinepartier uten annonser.','Rangerte hint','Ett rangert hint per oppgave uten video.','Kjøp i Android-appen. Nettbetaling og verifisering er ikke tilgjengelig ennå.'],
+ da:['Premium','Aktiv','Engangskøb','Ingen reklamer','Spil uden bannere eller videoreklamer.','Fortryd gratis','Fortryd træk i understøttede offlinespil uden reklamer.','Ratede hints','Ét ratet hint pr. opgave uden video.','Køb i Android-appen. Webbetaling og verifikation er endnu ikke tilgængelige.'],
+ pl:['Premium','Aktywny','Jednorazowy zakup','Bez reklam','Graj bez banerów i reklam wideo.','Darmowe cofanie','Cofaj ruchy w obsługiwanych grach offline bez reklam.','Podpowiedzi rankingowe','Jedna podpowiedź rankingowa na zadanie bez wideo.','Zakup w aplikacji Android. Płatności i weryfikacja w sieci nie są jeszcze dostępne.'],
+ uk:['Преміум','Активний','Одноразова покупка','Без реклами','Грайте без банерів і відеореклами.','Скасування ходу','Скасовуйте ходи в доступних офлайн-іграх без реклами.','Рейтингові підказки','Одна рейтингова підказка на задачу без відео.','Покупка в застосунку Android. Оплата і перевірка покупки у вебверсії поки недоступні.']
+};
+function premiumText(){return premiumCopy[lang]||premiumCopy.en}
+function premiumCrown(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('class','premiumCrown');
+ svg.innerHTML='<path fill="currentColor" d="M2 6.5a.75.75 0 0 1 1.2-.72l4.6 3.6 3.56-6a.75.75 0 0 1 1.28 0l3.56 6 4.6-3.6a.75.75 0 0 1 1.2.72L20 17H4Z"/><rect fill="currentColor" x="4" y="19" width="16" height="2" rx="1"/>';
+ return svg;
+}
+function renderPremiumInfo(root){
+ const c=premiumText();root.replaceChildren();
+ const node=(tag,cls,txt)=>{const x=document.createElement(tag);x.className=cls;if(txt)x.textContent=txt;return x};
+ const icon=path=>{const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');p.setAttribute('d',path);svg.append(p);return svg};
+ const hero=node('div','premiumHero'),mark=node('div','premiumMark');mark.append(premiumCrown());hero.append(mark,node('strong','premiumBrand','Tafl Club Premium'),node('span','premiumPlan',billingOwned?c[1]:c[2]));root.append(hero);
+ const list=node('div','premiumBenefits');for(const [i,path] of [[3,'M3 3l18 18M9 5h10a2 2 0 0 1 2 2v8M3 7v10a2 2 0 0 0 2 2h10'],[5,'M9 14L4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2'],[7,'M9 18h6M10 22h4M8 15a6 6 0 1 1 8 0c-1 1-1 2-1 3h-6c0-1 0-2-1-3']]){const row=node('div','premiumBenefit'),mark=node('span','premiumBenefitIcon'),copy=node('div','premiumBenefitCopy');mark.append(icon(path));copy.append(node('strong','',c[i]),node('small','',c[i+1]));row.append(mark,copy);list.append(row)}root.append(list);
+ const manage=node('button','primary',billingWord(billingOwned?'Ads removed':'Remove ads')+(!billingOwned&&billingPrice?' · '+billingPrice:''));
+ manage.type='button';manage.onclick=billingDialog;manage.disabled=billingPending;root.append(manage);
+}
+function billingRender(){const b=$('settingsRemoveAds');if(!b)return;const web=!!billingBridge();b.hidden=!web;const content=document.querySelector?.('#guideScroll .premiumContent');if(content)renderPremiumInfo(content);b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=web?premiumText()[0]:billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=web?(billingOwned?premiumText()[1]:''):(billingOwned?'✓':billingPrice);if(web&&b.querySelector('svg')&&!b.querySelector('.premiumCrown')){const crown=premiumCrown();crown.classList.add('settingsIcon');b.querySelector('svg').replaceWith(crown)}}
 function billingAccept(state){if(!state)return;billingTestAllowed=state.qaAllowed===true;billingServerMode=state.serverMode===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();billingSessionChanged();if(state.serverAuthRequired===true)billingRecover(true);if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
 function billingDialog(){
  const bridge=billingBridge();if(!bridge||billingPending)return;const buttons=[];
@@ -185,7 +214,7 @@ function billingDialog(){
  const desc=billingWord('One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.')+(messages[billingMessage]?'\n\n'+billingWord(messages[billingMessage]):!billingOwned&&!billingReady?'\n\n'+billingWord('Purchase unavailable'):'');
  showAction(billingWord(billingOwned?'Ads removed':'Remove ads'),desc,buttons);$('actionModal').classList.add('billingDialog');$('closeAction').hidden=true;
 }
-function billingInit(){const bridge=billingBridge();if(!bridge||billingInitialized)return;billingInitialized=true;window.addEventListener('online',()=>billingRecover());document.addEventListener('visibilitychange',()=>{if(!document.hidden)billingRecover()});const b=$('settingsRemoveAds');if(b)b.onclick=()=>{billingDialog();billingRecover();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}
+function billingInit(){const bridge=billingBridge();if(!bridge||billingInitialized)return;billingInitialized=true;window.addEventListener('online',()=>billingRecover());document.addEventListener('visibilitychange',()=>{if(!document.hidden)billingRecover()});const b=$('settingsRemoveAds');if(b)b.onclick=()=>{if(window.openPremiumPage)window.openPremiumPage();else billingDialog();billingRecover();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}
 
 /* Deliberately hidden test gesture; the native billing plugin enforces eligibility. */
 function billingBindTestPremium(version){

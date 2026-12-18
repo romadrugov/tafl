@@ -1,0 +1,116 @@
+/* Daily calendar: a failed attempt is not a missed day. Keep geometry identical in every state. */
+.dailyResultDay .dailyResultDot{border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.dailyResultDay .dailyResultDot svg{width:65%;height:65%;display:block}
+.dailyResultDay.played .dailyResultDot{background:color-mix(in srgb,var(--gold2) 19%,var(--panel));border-color:var(--gold2);color:var(--gold2)}
+.dailyResultDay.failed .dailyResultDot{background:color-mix(in srgb,var(--lose) 13%,var(--panel));border-color:var(--lose);color:var(--lose)}
+.dailyResultDay.missed .dailyResultDot{background:transparent;border-color:var(--line);opacity:.75}
+.dailyResultDay.active .dailyResultDot,.dailyResultDay.available .dailyResultDot{background:var(--panel);border-color:var(--gold2);color:var(--gold2)}
+.dailyResultDay.future .dailyResultDot{background:transparent;border-style:dashed;opacity:.55}
+.dailyResultDay.today .dailyResultDot{outline:2px solid var(--gold2);outline-offset:2px}
+.dailyResultDay.today>span:first-child{color:var(--text);font-weight:750}
+#puzzleResultModal[data-daily=true][data-outcome=loss] .puzzleResultSheet{width:min(100%,400px);max-height:100%;overflow:auto}
+#puzzleResultModal[data-daily=true][data-outcome=loss] .dailyStreakMain>svg{color:var(--muted)}
+
+.premiumCrown{display:block;width:22px;height:22px;flex:none;color:var(--gold2);stroke:none}
+#desktopSetting_settingsRemoveAds .premiumCrown{margin-inline-end:10px}
+#desktopSetting_settingsRemoveAds .desktopSettingArrow{margin-inline-start:auto}
+#guideScroll .premiumContent{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;text-align:left;overflow-wrap:anywhere;line-height:1.45;color:var(--text)}
+.premiumHero{display:grid;justify-items:center;text-align:center;gap:5px;padding:26px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold2) 14%,var(--panel2)),var(--panel2))}
+.premiumMark .premiumCrown{width:44px;height:44px;margin-bottom:5px}
+.premiumBrand{font-size:clamp(20px,4vw,26px);line-height:1.2}
+.premiumPlan{font-size:14px;color:var(--muted)}
+.premiumBenefits{background:var(--panel2);border-radius:14px;padding-inline:clamp(12px,3vw,22px)}
+.premiumBenefit{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;padding-block:18px}
+.premiumBenefit+.premiumBenefit{border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.premiumBenefitIcon{display:grid;place-items:center;color:var(--gold2)}
+.premiumBenefitIcon svg{width:24px;height:24px}
+.premiumBenefitCopy{display:grid;gap:4px}
+.premiumBenefitCopy strong{font-size:16px}
+.premiumBenefitCopy small,.premiumNote{font-size:14px;color:var(--muted);line-height:1.5}
+.premiumNote{padding-inline:4px}
+
+/* Web action system. Use .primary for the next step, .secondary for
+   alternatives, .danger for destructive actions, .iconAction for tools.
+   Navigation, tabs, board squares and choice chips keep their own states.
+   Layered important declarations supersede legacy unlayered screen rules. */
+:root{
+ --action-fill:#a8d5ba;--action-hover:#bee4cc;--action-down:#91c5a6;--action-ink:#142e23;
+ --action-alert:#ffaaa0;--action-ring:#a8d5ba;--action-radius:9px;
+ --action-soft:color-mix(in srgb,var(--text) 6%,transparent);
+ --action-edge:color-mix(in srgb,var(--text) 20%,transparent);
+}
+:root[data-theme=light]{
+ --action-fill:#285747;--action-hover:#1d493b;--action-down:#15392f;--action-ink:#fffdf6;
+ --action-alert:#a42f27;--action-ring:#21644c;
+}
+@layer webActions{
+ button:is(.secondary,.desktopLobbyButton,.iconAction,.desktopIconButton,.onlineFriendMore,.onlineFriendPlay,.closeBtn,.danger,.primary,.desktopLobbyPrimary),
+ :is(.desktopGameActions,.sheetActions,.resultButtons,.galleryGameActions,.slideActions,.peerActions,.onlineLobbyActions,.onlineInviteActions,.puzzleFooter,#setupActions,#actionButtons) > button:not(.chip){
+  --fill:var(--action-soft);--ink:var(--text);--edge:var(--action-edge);
+  --over:color-mix(in srgb,var(--text) 11%,transparent);
+  --down:color-mix(in srgb,var(--text) 17%,transparent);
+  background:var(--fill)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;
+  border-radius:var(--action-radius)!important;font-weight:600!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+  &:is(.primary,.desktopLobbyPrimary){
+   --fill:var(--action-fill);--over:var(--action-hover);--down:var(--action-down);
+   --ink:var(--action-ink);--edge:transparent;
+  }
+  &:is(.desktopIconButton,.iconAction,.onlineFriendMore,.closeBtn){
+   --fill:transparent;border-radius:7px!important;
+  }
+  &.isFavorite{--ink:var(--action-ring);--edge:currentColor;--fill:color-mix(in srgb,currentColor 9%,transparent)}
+  &.danger{
+   --ink:var(--action-alert);--edge:color-mix(in srgb,currentColor 40%,transparent);
+   --fill:color-mix(in srgb,currentColor 6%,transparent);--over:color-mix(in srgb,currentColor 12%,transparent);--down:color-mix(in srgb,currentColor 18%,transparent)
+  }
+  @media(hover:hover){&:enabled:not([aria-disabled=true]):hover{background:var(--over)!important}}
+  &:enabled:not([aria-disabled=true]):active{background:var(--down)!important;transform:none!important}
+  &:is(:disabled,[aria-disabled=true]){opacity:.48!important;cursor:not-allowed;transform:none!important}
+  @media(prefers-reduced-motion:reduce){transition:none!important}
+ }
+ button:focus-visible{outline:2px solid var(--action-ring)!important;outline-offset:2px!important}
+}
+
+#profileAchievementPreview button.clubPreview,#profileAchievementsSoon button.clubMore{display:grid;justify-items:center;gap:6px;background:transparent!important;box-shadow:none!important;border:none!important;padding:2px;min-width:0;color:var(--text);overflow-wrap:anywhere;font-size:14px}
+#profileAchievementsSoon button.clubMore{margin:auto;color:var(--action-ring);min-height:36px;align-items:center}
+#profileAchievementPreview .clubPreview:hover small,.clubMore:hover{text-decoration:underline}
+.clubCollection{width:min(94vw,1080px);max-height:88dvh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:0;overscroll-behavior:contain}
+.clubCollection::backdrop{background:#17130ecc}
+.clubCollection header{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);z-index:2}
+.clubCollection h2{font-size:18px;margin:0}
+.clubCollection header button.closeBtn{position:static;width:36px;height:36px;min-height:36px;padding:0;font-size:22px}
+.clubGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;padding:14px}
+.clubGrid article{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:12px;border-radius:12px;padding:14px;background:var(--panel2);scroll-margin-top:78px;text-align:left;overflow-wrap:anywhere}
+.clubGrid article.clubSelected{box-shadow:inset 0 0 0 2px var(--action-ring)}
+.clubGrid strong{font-size:15px}
+.clubGrid small{display:block;margin:5px 0 9px;color:var(--muted);font-size:13px;line-height:1.35}
+.clubGrid progress{display:block;width:100%;height:6px;accent-color:var(--action-fill)}
+.clubGrid svg.clubBadge,#profileAchievementPreview svg.clubBadge{width:58px;height:66px;opacity:1;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+.clubFrame,.clubSeal{fill:var(--panel)}
+.clubPip{fill:currentColor;stroke:none}
+.clubBadge.earned .clubFrame{fill:#f5ce82;stroke:#966124;stroke-width:3}
+.clubBadge.earned path:not(.clubFrame,.clubMark){color:#603810}
+.clubBadge.earned .clubSeal{fill:#285747;stroke:#fff7df}
+.clubBadge.earned .clubMark{stroke:white;stroke-width:2.6}
+
+#statsPage #statsGamePanel>.gamesSectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#statsPage #statsGamePanel #profileRecentModes{width:min(100%,430px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;min-width:0}
+#statsPage #profileRecentModes button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:8px 4px;min-height:36px}
+#statsPage #statsGamePanel [hidden],#statsFiltersModal .settingsLine[hidden]{display:none!important}
+#statsPage #statsGamePanel>h3[data-i18n=recentGames]{margin-top:6px}
+@media(max-width:620px){#statsPage #statsGamePanel #profileRecentModes{flex:1;width:auto}#statsPage #profileRecentModes button{font-size:12px}#statsFiltersOpen #statsFiltersLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+
+
+.webProfileVariants,.webProfileAi,.webProfileLocal{display:contents}
+.matchReviewSheet{background:var(--bg);color:var(--text);width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:calc(10px + var(--tafl-top,0px)) calc(12px + var(--tafl-right,0px)) calc(10px + var(--tafl-bottom,0px)) calc(12px + var(--tafl-left,0px))}
+.matchReviewSheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(90px,30%);gap:10px}
+.matchReviewSheet header,.reviewControls{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.matchReviewSheet button{min-height:40px;width:auto;padding:6px 12px;font-size:14px}
+.matchReviewSheet .board{align-self:center;justify-self:center;width:min(100%,49dvh);max-height:100%;aspect-ratio:1}
+.reviewControls button,.matchReviewSheet header button:last-child{font-size:22px;min-width:42px}
+.reviewList{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:4px}
+.reviewList button{text-align:left;flex:none}
+.reviewList button[aria-current]{background:var(--action-fill)!important;color:var(--action-ink)!important}
+@media(orientation:landscape){.matchReviewSheet[open]{grid-template-columns:minmax(0,1fr) minmax(265px,40%);grid-template-rows:auto auto minmax(0,1fr)}.matchReviewSheet .board{grid-area:1/1/4/2;width:min(100%,82dvh)}}
