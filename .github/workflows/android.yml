@@ -223,7 +223,7 @@ jobs:
         run: python3 scripts/setup-play-remove-ads.py
 
   closed_161:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && github.event.before == 'abe1c3e7e3607d4e9e1060790fb027a90e092f96' && github.event.head_commit.message == 'Publish signed TAFL 0.23.1 to closed Alpha [play-closed-161] [ci-only]'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && github.event.before == 'c77a1975412158b68b6ce6266f20b03bb66aa5dc' && github.event.head_commit.message == 'Retry signed TAFL 0.23.1 to closed Alpha [play-closed-161] [ci-only]'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -252,7 +252,7 @@ jobs:
           gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" | jq -e --arg name "TAFL-$VERSION-signed" '[.artifacts[] | select(.name==$name and .expired==false)] | length==1'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: TAFL-'0.23.1'-signed
+          name: TAFL-0.23.1-signed
           path: signed
           run-id: '50351148503'
           github-token: ${{ github.token }}
