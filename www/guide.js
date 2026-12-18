@@ -45,30 +45,30 @@ const legalTexts={
  en:{titles:{privacy:'Privacy policy',terms:'Terms of use'},privacy:[
  ['Information used','TAFL Club stores your settings, profile, saved games, results, ratings and puzzle progress on your device. Online play uses an account identifier, public player ID, nickname, game moves, results, invitations and friendships. When you connect Google, your account information (including name, email and profile picture) is used for sign-in and profile features. If you choose a custom avatar it can be synced with your profile.'],
  ['Online services','Supabase provides authentication, multiplayer and cloud synchronization. Google Sign-In authenticates your Google account; Firebase Cloud Messaging uses a device token and notification preferences to deliver enabled notifications. Other players can see your public profile and online game information, not your private email.'],
- ['Your choices','Offline play does not require Google sign-in. You can change your nickname and avatar, sign out, or disable notifications in Settings. Uninstalling or clearing app data removes local information, but does not necessarily delete server records. For account deletion or privacy questions, contact the project maintainer at drugov.ro@gmail.com.'],
+ ['Your choices','Offline play does not require Google sign-in. You can change your nickname and avatar, sign out, or disable notifications in Settings. Uninstalling or clearing app data removes local information, but does not necessarily delete server records. For account deletion or privacy questions, contact the project maintainer at support.taflclub@gmail.com.'],
  ['Changes','This notice may be updated when features or data practices change.']],
  terms:[['Using TAFL Club','TAFL Club is provided for personal play and practice. Follow the game rules and applicable law. Do not abuse online services, impersonate others, harass players, cheat in online games or attempt unauthorized access.'],
  ['Accounts and progress','Keep your account secure. Ratings, results, saved games and online availability may change because of updates or technical issues. Do not rely on the app as the only copy of important information.'],
  ['Availability','The game and online services are provided as available, without a guarantee of uninterrupted access or permanent availability. These terms do not limit rights that cannot legally be waived.'],
- ['Changes and contact','Features and these terms may change. Contact the maintainer at drugov.ro@gmail.com with questions.']]},
+ ['Changes and contact','Features and these terms may change. Contact the maintainer at support.taflclub@gmail.com with questions.']]},
  ru:{titles:{privacy:'Политика конфиденциальности',terms:'Условия использования'},privacy:[
  ['Какие данные используются','TAFL Club хранит на устройстве настройки, профиль, сохранённые партии, результаты, рейтинги и прогресс головоломок. Онлайн-игра использует идентификатор аккаунта, публичный ID игрока, имя, ходы, результаты, приглашения и список друзей. При подключении Google данные аккаунта (в том числе имя, электронная почта и фотография) используются для входа и функций профиля. Выбранный пользователем аватар может синхронизироваться с профилем.'],
  ['Онлайн-сервисы','Supabase обеспечивает авторизацию, онлайн-игру и облачную синхронизацию. Google Sign-In используется для входа через Google, Firebase Cloud Messaging — для доставки включённых уведомлений с использованием токена устройства и настроек уведомлений. Другим игрокам видны публичный профиль и информация об онлайн-партиях, но не личная электронная почта.'],
- ['Управление данными','Для офлайн-игры вход через Google не требуется. В настройках можно изменить имя и аватар, выйти из аккаунта и отключить уведомления. Удаление приложения или очистка его данных удаляет локальную информацию, но не обязательно серверные записи. Для вопросов о конфиденциальности или удаления аккаунта обратитесь к разработчику по адресу drugov.ro@gmail.com.'],
+ ['Управление данными','Для офлайн-игры вход через Google не требуется. В настройках можно изменить имя и аватар, выйти из аккаунта и отключить уведомления. Удаление приложения или очистка его данных удаляет локальную информацию, но не обязательно серверные записи. Для вопросов о конфиденциальности или удаления аккаунта обратитесь к разработчику по адресу support.taflclub@gmail.com.'],
  ['Изменения','Политика может обновляться при изменении функций или порядка обработки данных.']],
  terms:[['Использование TAFL Club','Приложение предназначено для личной игры и тренировок. Соблюдайте правила игры и применимое законодательство. Запрещены злоупотребление онлайн-сервисами, выдача себя за других, оскорбления игроков, нечестная игра в онлайн-режиме и попытки несанкционированного доступа.'],
  ['Аккаунт и прогресс','Следите за безопасностью аккаунта. Рейтинги, результаты, сохранения и доступность онлайн-игры могут измениться из-за обновлений или технических неполадок. Не используйте приложение как единственное хранилище важной информации.'],
  ['Доступность','Игра и онлайн-сервисы предоставляются по мере доступности, без гарантии бесперебойной работы или постоянной доступности. Эти условия не ограничивают права, которые нельзя ограничить по закону.'],
- ['Изменения и связь','Функции и условия могут изменяться. С вопросами обращайтесь к разработчику по адресу drugov.ro@gmail.com.']]},
+ ['Изменения и связь','Функции и условия могут изменяться. С вопросами обращайтесь к разработчику по адресу support.taflclub@gmail.com.']]},
  es:{titles:{privacy:'Política de privacidad',terms:'Términos de uso'},privacy:[
  ['Datos utilizados','TAFL Club guarda en tu dispositivo los ajustes, perfil, partidas guardadas, resultados, puntuaciones y progreso de desafíos. El juego en línea utiliza un identificador de cuenta, ID público, nombre, jugadas, resultados, invitaciones y amistades. Al conectar Google, se utiliza la información de la cuenta (incluidos nombre, correo electrónico y foto) para iniciar sesión y gestionar el perfil. El avatar personalizado puede sincronizarse con tu perfil.'],
  ['Servicios en línea','Supabase proporciona autenticación, juego en línea y sincronización en la nube. Google Sign-In permite iniciar sesión con Google; Firebase Cloud Messaging usa un token del dispositivo y tus preferencias para enviar las notificaciones activadas. Otros jugadores pueden ver tu perfil público e información de partidas en línea, no tu correo privado.'],
- ['Tus opciones','No hace falta iniciar sesión con Google para jugar sin conexión. En los ajustes podés cambiar el nombre y avatar, cerrar sesión o desactivar notificaciones. Desinstalar la aplicación o borrar sus datos elimina la información local, pero no necesariamente los registros del servidor. Para consultas de privacidad o eliminación de cuenta, contactá al responsable en drugov.ro@gmail.com.'],
+ ['Tus opciones','No hace falta iniciar sesión con Google para jugar sin conexión. En los ajustes podés cambiar el nombre y avatar, cerrar sesión o desactivar notificaciones. Desinstalar la aplicación o borrar sus datos elimina la información local, pero no necesariamente los registros del servidor. Para consultas de privacidad o eliminación de cuenta, contactá al responsable en support.taflclub@gmail.com.'],
  ['Cambios','Este aviso puede actualizarse si cambian las funciones o el tratamiento de datos.']],
  terms:[['Uso de TAFL Club','La aplicación está destinada al juego y entrenamiento personal. Respetá las reglas y las leyes aplicables. No abuses de los servicios en línea, suplantes a otros, acoses a jugadores, hagas trampa en línea ni intentes accesos no autorizados.'],
  ['Cuenta y progreso','Protegé tu cuenta. Las puntuaciones, resultados, partidas guardadas y disponibilidad en línea pueden cambiar por actualizaciones o problemas técnicos. No uses la aplicación como única copia de información importante.'],
  ['Disponibilidad','El juego y los servicios en línea se ofrecen según disponibilidad, sin garantía de acceso continuo o permanente. Estos términos no limitan derechos irrenunciables por ley.'],
- ['Cambios y contacto','Las funciones y estos términos pueden cambiar. Contactá al responsable en drugov.ro@gmail.com si tenés preguntas.']]}
+ ['Cambios y contacto','Las funciones y estos términos pueden cambiar. Contactá al responsable en support.taflclub@gmail.com si tenés preguntas.']]}
 };
 Object.assign(legalTexts,{
  "de": {
@@ -87,7 +87,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Deine Wahlmöglichkeiten",
-    "Offline-Spielen erfordert keine Google-Anmeldung. Du kannst in den Einstellungen deinen Spitznamen und Avatar ändern, dich abmelden oder Benachrichtigungen deaktivieren. Eine Deinstallation oder das Löschen der App-Daten entfernt lokale Informationen, aber nicht unbedingt Serverdaten. Bei Kontolöschung oder Datenschutzfragen wende dich an den Projektbetreuer unter drugov.ro@gmail.com."
+    "Offline-Spielen erfordert keine Google-Anmeldung. Du kannst in den Einstellungen deinen Spitznamen und Avatar ändern, dich abmelden oder Benachrichtigungen deaktivieren. Eine Deinstallation oder das Löschen der App-Daten entfernt lokale Informationen, aber nicht unbedingt Serverdaten. Bei Kontolöschung oder Datenschutzfragen wende dich an den Projektbetreuer unter support.taflclub@gmail.com."
    ],
    [
     "Änderungen",
@@ -109,7 +109,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Änderungen und Kontakt",
-    "Funktionen und diese Bedingungen können sich ändern. Bei Fragen wende dich an den Betreuer unter drugov.ro@gmail.com."
+    "Funktionen und diese Bedingungen können sich ändern. Bei Fragen wende dich an den Betreuer unter support.taflclub@gmail.com."
    ]
   ]
  },
@@ -129,7 +129,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Vos choix",
-    "Le jeu hors ligne ne nécessite pas de connexion à Google. Dans les paramètres, vous pouvez modifier votre pseudonyme et votre avatar, vous déconnecter ou désactiver les notifications. Désinstaller l’application ou effacer ses données supprime les informations locales, mais pas nécessairement les enregistrements du serveur. Pour supprimer votre compte ou poser une question de confidentialité, contactez le responsable du projet à drugov.ro@gmail.com."
+    "Le jeu hors ligne ne nécessite pas de connexion à Google. Dans les paramètres, vous pouvez modifier votre pseudonyme et votre avatar, vous déconnecter ou désactiver les notifications. Désinstaller l’application ou effacer ses données supprime les informations locales, mais pas nécessairement les enregistrements du serveur. Pour supprimer votre compte ou poser une question de confidentialité, contactez le responsable du projet à support.taflclub@gmail.com."
    ],
    [
     "Modifications",
@@ -151,7 +151,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Modifications et contact",
-    "Les fonctionnalités et ces conditions peuvent changer. Pour toute question, contactez le responsable à drugov.ro@gmail.com."
+    "Les fonctionnalités et ces conditions peuvent changer. Pour toute question, contactez le responsable à support.taflclub@gmail.com."
    ]
   ]
  },
@@ -171,7 +171,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Dina val",
-    "Offlinespel kräver ingen Google-inloggning. Du kan ändra smeknamn och avatar, logga ut eller stänga av notiser i inställningarna. Avinstallation eller rensning av appdata tar bort lokal information, men inte nödvändigtvis serverposter. Kontakta projektansvarig på drugov.ro@gmail.com för kontoradering eller integritetsfrågor."
+    "Offlinespel kräver ingen Google-inloggning. Du kan ändra smeknamn och avatar, logga ut eller stänga av notiser i inställningarna. Avinstallation eller rensning av appdata tar bort lokal information, men inte nödvändigtvis serverposter. Kontakta projektansvarig på support.taflclub@gmail.com för kontoradering eller integritetsfrågor."
    ],
    [
     "Ändringar",
@@ -193,7 +193,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Ändringar och kontakt",
-    "Funktioner och dessa villkor kan ändras. Kontakta projektansvarig på drugov.ro@gmail.com vid frågor."
+    "Funktioner och dessa villkor kan ändras. Kontakta projektansvarig på support.taflclub@gmail.com vid frågor."
    ]
   ]
  },
@@ -213,7 +213,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Dine valg",
-    "Frakoblet spill krever ikke Google-innlogging. Du kan endre kallenavn og avatar, logge ut eller deaktivere varsler i innstillingene. Avinstallering eller sletting av appdata fjerner lokal informasjon, men ikke nødvendigvis serveroppføringer. Ved sletting av konto eller spørsmål om personvern, kontakt prosjektansvarlig på drugov.ro@gmail.com."
+    "Frakoblet spill krever ikke Google-innlogging. Du kan endre kallenavn og avatar, logge ut eller deaktivere varsler i innstillingene. Avinstallering eller sletting av appdata fjerner lokal informasjon, men ikke nødvendigvis serveroppføringer. Ved sletting av konto eller spørsmål om personvern, kontakt prosjektansvarlig på support.taflclub@gmail.com."
    ],
    [
     "Endringer",
@@ -235,7 +235,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Endringer og kontakt",
-    "Funksjoner og disse vilkårene kan endres. Kontakt prosjektansvarlig på drugov.ro@gmail.com ved spørsmål."
+    "Funksjoner og disse vilkårene kan endres. Kontakt prosjektansvarlig på support.taflclub@gmail.com ved spørsmål."
    ]
   ]
  },
@@ -255,7 +255,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Dine valg",
-    "Offlinespil kræver ikke Google-login. Du kan ændre kaldenavn og avatar, logge ud eller deaktivere notifikationer i indstillingerne. Afinstallation eller sletning af appdata fjerner lokale oplysninger, men ikke nødvendigvis serverposter. Ved sletning af konto eller spørgsmål om privatliv, kontakt den projektansvarlige på drugov.ro@gmail.com."
+    "Offlinespil kræver ikke Google-login. Du kan ændre kaldenavn og avatar, logge ud eller deaktivere notifikationer i indstillingerne. Afinstallation eller sletning af appdata fjerner lokale oplysninger, men ikke nødvendigvis serverposter. Ved sletning af konto eller spørgsmål om privatliv, kontakt den projektansvarlige på support.taflclub@gmail.com."
    ],
    [
     "Ændringer",
@@ -277,7 +277,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Ændringer og kontakt",
-    "Funktioner og disse vilkår kan ændres. Kontakt den projektansvarlige på drugov.ro@gmail.com ved spørgsmål."
+    "Funktioner og disse vilkår kan ændres. Kontakt den projektansvarlige på support.taflclub@gmail.com ved spørgsmål."
    ]
   ]
  },
@@ -297,7 +297,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Twoje wybory",
-    "Gra offline nie wymaga logowania przez Google. W ustawieniach możesz zmienić pseudonim i awatar, wylogować się lub wyłączyć powiadomienia. Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa informacje lokalne, ale niekoniecznie dane na serwerze. W sprawie usunięcia konta lub prywatności skontaktuj się z opiekunem projektu: drugov.ro@gmail.com."
+    "Gra offline nie wymaga logowania przez Google. W ustawieniach możesz zmienić pseudonim i awatar, wylogować się lub wyłączyć powiadomienia. Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa informacje lokalne, ale niekoniecznie dane na serwerze. W sprawie usunięcia konta lub prywatności skontaktuj się z opiekunem projektu: support.taflclub@gmail.com."
    ],
    [
     "Zmiany",
@@ -319,7 +319,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Zmiany i kontakt",
-    "Funkcje i niniejsze warunki mogą się zmieniać. W razie pytań skontaktuj się z opiekunem projektu: drugov.ro@gmail.com."
+    "Funkcje i niniejsze warunki mogą się zmieniać. W razie pytań skontaktuj się z opiekunem projektu: support.taflclub@gmail.com."
    ]
   ]
  },
@@ -339,7 +339,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Твій вибір",
-    "Офлайн-гра не потребує входу через Google. У налаштуваннях можна змінити псевдонім та аватар, вийти з облікового запису або вимкнути сповіщення. Видалення застосунку чи очищення його даних видаляє локальну інформацію, але не обов’язково серверні записи. Щодо видалення облікового запису або питань конфіденційності звертайся до відповідального за проєкт: drugov.ro@gmail.com."
+    "Офлайн-гра не потребує входу через Google. У налаштуваннях можна змінити псевдонім та аватар, вийти з облікового запису або вимкнути сповіщення. Видалення застосунку чи очищення його даних видаляє локальну інформацію, але не обов’язково серверні записи. Щодо видалення облікового запису або питань конфіденційності звертайся до відповідального за проєкт: support.taflclub@gmail.com."
    ],
    [
     "Зміни",
@@ -361,14 +361,14 @@ Object.assign(legalTexts,{
    ],
    [
     "Зміни й контакт",
-    "Функції та ці умови можуть змінюватися. З питаннями звертайся до відповідального за проєкт: drugov.ro@gmail.com."
+    "Функції та ці умови можуть змінюватися. З питаннями звертайся до відповідального за проєкт: support.taflclub@gmail.com."
    ]
   ]
  }
 });
 const deletionPolicy={"en":"Delete your account from Profile settings or taflclub.com/delete-account/. The account and associated server data are deleted; opponents retain anonymized game history. Local copies on offline devices cannot be erased remotely. Limited operational logs and backups expire under provider retention.","ru":"Удалить аккаунт можно в настройках профиля или на taflclub.com/delete-account/. Аккаунт и связанные серверные данные удаляются; у соперников остаётся обезличенная история партий. Локальные копии на отключённых от интернета устройствах нельзя стереть удалённо. Служебные журналы и резервные копии истекают согласно срокам хранения провайдера.","es":"Podés eliminar tu cuenta en los ajustes del perfil o en taflclub.com/delete-account/. Se eliminan la cuenta y los datos asociados del servidor; tus rivales conservan un historial anonimizado. No se pueden borrar a distancia las copias locales de dispositivos sin conexión. Los registros técnicos y copias de seguridad caducan según la retención del proveedor.","de":"Lösche dein Konto in den Profileinstellungen oder auf taflclub.com/delete-account/. Kontodaten auf dem Server werden gelöscht; Gegner behalten anonymisierte Spielverläufe. Lokale Kopien auf Offline-Geräten können nicht aus der Ferne gelöscht werden. Protokolle und Sicherungen unterliegen den Aufbewahrungsfristen des Anbieters.","fr":"Supprime ton compte dans les paramètres du profil ou sur taflclub.com/delete-account/. Le compte et les données associées du serveur sont supprimés ; les adversaires conservent un historique anonymisé. Les copies locales sur les appareils hors ligne ne peuvent pas être effacées à distance. Les journaux et sauvegardes expirent selon les délais du fournisseur.","sv":"Radera ditt konto i profilinställningarna eller på taflclub.com/delete-account/. Kontot och serverdata raderas; motståndare behåller anonymiserad spelhistorik. Lokala kopior på enheter utan internet kan inte raderas på distans. Loggar och säkerhetskopior upphör enligt leverantörens lagringstid.","nb":"Slett kontoen i profilinnstillingene eller på taflclub.com/delete-account/. Kontoen og tilhørende serverdata slettes; motspillere beholder anonymisert spillhistorikk. Lokale kopier på frakoblede enheter kan ikke slettes eksternt. Logger og sikkerhetskopier utløper etter leverandørens lagringstid.","da":"Slet din konto i profilindstillingerne eller på taflclub.com/delete-account/. Kontoen og serverdata slettes; modstandere beholder anonymiseret spilhistorik. Lokale kopier på enheder uden internet kan ikke slettes eksternt. Logfiler og sikkerhedskopier udløber efter udbyderens opbevaringsfrist.","pl":"Usuń konto w ustawieniach profilu lub na taflclub.com/delete-account/. Konto i powiązane dane serwera zostaną usunięte; przeciwnicy zachowają anonimową historię gier. Lokalnych kopii na urządzeniach offline nie można usunąć zdalnie. Logi i kopie zapasowe wygasają zgodnie z zasadami dostawcy.","uk":"Видали обліковий запис у налаштуваннях профілю або на taflclub.com/delete-account/. Обліковий запис і пов’язані серверні дані видаляються; суперники зберігають знеособлену історію партій. Локальні копії на пристроях без інтернету не можна стерти віддалено. Журнали й резервні копії зберігаються відповідно до строків провайдера."};
 const legalCopy=()=>legalTexts[lang]||legalTexts.en;
-const feedbackAddress='drugov.ro@gmail.com';
+const feedbackAddress='support.taflclub@gmail.com';
 const aboutLabels=()=>({en:{version:'Version',feedback:'Feedback',error:'Could not open the email app'},ru:{version:'Версия',feedback:'Обратная связь',error:'Не удалось открыть почтовое приложение'},es:{version:'Versión',feedback:'Contacto',error:'No se pudo abrir la aplicación de correo'}}[lang]||{version:'Version',feedback:'Feedback',error:'Could not open the email app'});
 const aboutIcons={privacy:`<svg class="settingsIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 5 8 8 9 3-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>`,terms:`<svg class="settingsIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7"/></svg>`,mail:`<svg class="settingsIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`};
 function feedbackLink(){
