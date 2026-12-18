@@ -302,7 +302,42 @@ const DAILY_WEEKLY_IDS=Object.freeze(["procedural-15catrt-1m8purt","procedural-c
 const DAILY_ELO_START=20808;
 const DAILY_ELO_IDS=Object.freeze(["procedural-ftxlci-1b4cob2","procedural-q67a56-1xhb0qq","procedural-12a0z3p-1tx30z9","procedural-n7gn3p-1jg8l3p","procedural-egkru9-rcdy8h","procedural-11b0p3c-10hx6p4","procedural-5c6dnj-4agd0f","procedural-qcisnr-603otb","procedural-1oa53oo-wqzn7s","procedural-15nf3j2-19z44ii","procedural-8msyvt-1vci8tx","procedural-1l5qywl-1xd763l","procedural-129acwi-1ty5rce","procedural-5hfmsn-oo6q53","procedural-1e7z46l-miwrm5","procedural-16wmfb8-1n4yegw","procedural-1riq734-7mccmc","procedural-1ieesis-1o11tmg","procedural-l6a91n-1lwfd23","procedural-1i6a72v-1m3eyz3","procedural-1e5s3qh-ybtled","procedural-1ugg1vv-1184yy3","procedural-1wwbsv7-19g2k0v","procedural-1rtx5xs-1r7skzo","procedural-1ym5jnv-1jez3cf","procedural-1yetnau-15tsibe","procedural-5h9g5v-moe42r","procedural-tirxbz-1d9xmkn","procedural-1iowfac-1duh80k","procedural-155n2yw-3z5chk","procedural-1a8gw3d-orto7t","procedural-ilyefx-18w0fsp","procedural-1ba50go-mkgo8s","procedural-1xrenll-1qjcg3x","procedural-1nnwdqt-1om5s9t","procedural-l80d0r-11adu3z","procedural-1i15lw6-vc6el6","procedural-1cbxo3u-5ybn1i","procedural-1aapbln-3f08jn","procedural-1n1hseb-14637a7","procedural-1nc1w0a-kh9jty","procedural-m6mdkt-1nbzg21","procedural-nsng4f-kjn82f","procedural-j1f1g1-1o6p6y9","procedural-jenrxx-1s860o9","procedural-1ae894p-c8rg25","procedural-4u0kx9-15zz5yd","procedural-j5vo6n-1bn97of","procedural-17tetcf-kujv6v","procedural-s0f9vv-1foojqj","procedural-1ur8ooe-13avple","procedural-1hmaqqa-prncbe","procedural-1ihted8-11ml3ss","procedural-1kgsh49-muuv8h","procedural-18mnfa3-i70crb","procedural-1tnw4fu-1rf1f8e","procedural-8v9ymi-16zzidm","procedural-rjdq5i-195suj6","procedural-1hcwxsg-1witui8","procedural-14rtgic-1vv9y5o","procedural-7pl4hs-18l9k5c","procedural-ufbr49-1x4n345","procedural-skhbfv-7u5dgv","procedural-1ijeere-51bmhu","procedural-2qlywx-13x5np","procedural-1ecrx7s-wxwbtg","procedural-1ad6p3c-1rfc1d8","procedural-x0rxvd-4dzigd","procedural-1rjlltj-1ty7div","procedural-10eyrld-i0a7t9","procedural-1prd68f-61a43b","procedural-s12u2e-eubw6u","procedural-12zmtau-5t32ge","procedural-1ntxtqz-2cdwuv","procedural-sruw81-176c0b9","procedural-e5cd1a-wfbeuq","procedural-bs7min-1kfomu3","procedural-1i24vnt-1hm5p4t","procedural-y77xxm-md41ca","procedural-vwbzey-xxm3j2","procedural-1f9n69b-wrc9mv","procedural-zrm7ly-xlh83u","procedural-3i2uam-dgfpc2","procedural-8wknlv-9kxkwb"]);
 const DAILY_ELO_RATINGS=Object.freeze([750,900,1050,1200,1350,1500,1700,750,900,1050,1200,1350,1500,1725,750,900,1050,1200,1350,1500,1675,750,900,1050,1200,1350,1500,1725,750,900,1050,1200,1350,1500,1675,750,900,1050,1200,1350,1475,1675,750,900,1050,1200,1350,1475,1650,775,900,1050,1200,1325,1475,1625,775,900,1050,1200,1325,1525,1600,775,900,1050,1200,1325,1475,1800,775,900,1050,1200,1375,1475,1575,775,900,1050,1200,1325,1475,1550]);
+// Web calendar v4. Entries contain a source opening, replacement suffix,
+// one proven line and a frozen rating. Never recycle a date.
+const ROYAL_START=20805;
+const ROYAL_DAYS=[["procedural-1o8ppr7-ceebjn",[[26,33],[37,35]],[[29,8],[17,31],[8,9]],950],["procedural-1j2nu33-7r962f",[],[[33,32],[26,25],[32,46],[25,26],[46,48]],1000],["procedural-8han5l-z9vowl",[],[[31,33],[8,9],[24,45],[23,44],[45,48]],1075],["procedural-1wt4b8x-niecth",[],[[32,4],[33,5],[4,0]],775],["procedural-155u8h7-1pqp60n",[],[[42,36],[19,18],[36,72]],800],["procedural-12iz58a-1giz9xq",[],[[8,29],[36,37],[29,36]],825],["procedural-pzb65x-1bqvtbh",[],[[22,18],[42,36],[18,0]],925],["procedural-1b7n3ap-1plg9h5",[],[[6,15],[2,1],[4,8]],950],["procedural-wu8xyo-1p4pe0g",[],[[22,36],[8,9],[36,35],[9,10],[35,42]],1000],["procedural-1gm3evw-1eih9n0",[],[[31,33],[1,2],[25,46],[2,1],[46,48]],1075],["procedural-1prd68f-61a43b",[],[[33,47],[36,43],[47,48]],775],["procedural-1mtkgdo-nzle9s",[],[[32,4],[26,5],[4,0]],800],["procedural-15catrt-1m8purt",[],[[24,21],[10,7],[21,42]],825],["procedural-tc4rhx-30frix",[],[[40,76],[5,77],[76,72]],925],["procedural-1pkjsjl-1khinf1",[],[[22,27],[40,41],[27,20],[3,4],[20,6]],950],["procedural-160c9xs-1wtb82s",[],[[26,27],[17,20],[27,34],[11,12],[34,48]],1025],["procedural-18mnfa3-i70crb",[[67,72]],[[78,52],[53,54],[158,67]],1300],["procedural-1vaknex-c07vct",[],[[32,4],[19,5],[4,0]],775],["procedural-14zu7l1-8jrg4x",[],[[58,54],[13,9],[54,72]],800],["procedural-1ptjfut-1cp7tt5",[],[[24,21],[36,35],[21,0]],825],["procedural-2uhv0z-1391v8z",[[26,22],[37,36]],[[22,8],[17,31],[8,9]],925],["procedural-154nwak-8ilsfk",[],[[40,41],[4,5],[41,77]],950],["procedural-g5qz5i-kxpe0i",[],[[6,15],[1,10],[4,8]],975],["procedural-1rtx5xs-1r7skzo",[],[[41,42],[5,6],[42,78],[4,5],[78,80]],1050],["procedural-1m6swrn-j397k3",[],[[40,36],[13,9],[36,72]],775],["procedural-1mzeq3o-6ezrnk",[],[[24,3],[23,2],[3,6]],800],["procedural-1pqalq2-1qibk9m",[],[[24,3],[18,4],[3,0]],825],["procedural-15x07h5-1419ukl",[[45,46],[25,23]],[[1,15],[23,25],[36,29]],900],["procedural-y7955s-14m7kss",[],[[40,41],[4,5],[41,77]],950],["procedural-wqytx7-vl0xzz",[],[[6,15],[1,10],[4,8]],975],["procedural-1hmaqqa-prncbe",[],[[16,9],[3,10],[17,14],[8,7],[14,42]],1050],["procedural-1ijeere-51bmhu",[],[[32,4],[19,5],[4,0]],775],["procedural-1nplyhi-1ug50vq",[],[[24,3],[18,4],[3,0]],800],["procedural-1eu10gk-29b2ao",[],[[24,3],[18,4],[3,0]],825],["procedural-fhrg63-1k2vr7n",[[16,15]],[[1,8],[15,16],[8,9]],925],["procedural-sz6fjk-wj1lv0",[],[[40,41],[4,5],[41,77]],950],["procedural-b9ykwc-1j7acdo",[],[[31,32],[13,12],[32,46],[12,13],[46,48]],1025],["procedural-vwbzey-xxm3j2",[],[[24,27],[11,13],[27,20],[3,4],[20,6]],1050],["procedural-13uyvbh-1nz2z6p",[],[[33,47],[31,45],[47,48]],775],["procedural-173ytaw-ua3oec",[],[[24,3],[19,5],[3,0]],800],["procedural-cvkgux-zfcawx",[],[[25,27],[19,20],[27,48]],825],["procedural-1o8ppr7-ceebjn",[[2,1],[29,36],[18,20]],[[36,8],[1,2],[8,9]],925],["procedural-sf6jra-l2yjyu",[],[[40,58],[29,56],[58,62]],950],["procedural-4wyteq-1krkqfy",[],[[24,22],[30,29],[22,1],[5,4],[1,0]],1025],["procedural-12zmtau-5t32ge",[],[[24,21],[11,7],[21,14],[1,2],[14,0]],1050],["procedural-1i24vnt-1hm5p4t",[],[[32,4],[36,1],[4,6]],775],["procedural-105bdyc-1secpls",[],[[24,27],[12,13],[27,48]],800],["procedural-qwqcc8-1gim304",[],[[24,21],[29,28],[21,0]],825],["procedural-ch9aar-1w3rgf",[],[[40,36],[10,9],[36,72]],925],["procedural-1j0ipov-ekaeir",[],[[40,42],[5,6],[42,78]],950],["procedural-1h63u5k-13s1n5k",[],[[24,22],[10,8],[22,43],[8,9],[43,42]],1025],["procedural-1bwfryn-k9ro87",[],[[26,40],[12,11],[40,39],[38,37],[45,44]],1100],["procedural-4pdw2p-b8hzl9",[],[[33,47],[3,45],[47,48]],775],["procedural-1h7joji-w1kc86",[],[[25,4],[23,2],[4,6]],825],["procedural-1gz5tp0-tgo0g8",[],[[49,4],[14,5],[4,0]],850],["procedural-2uhv0z-1391v8z",[[29,1],[18,32],[38,31],[32,34]],[[1,8],[34,33],[8,9]],925],["procedural-1cfk806-y2vjtm",[],[[40,58],[36,54],[58,62]],950],["procedural-82bbtc-qyok2c",[],[[24,26],[4,5],[26,47],[5,4],[47,48]],1025],["procedural-1q0nye4-1s6pano",[],[[53,64],[54,65],[64,57],[4,2],[57,112]],1100],["procedural-856x6r-r441a7",[],[[24,3],[37,2],[3,6]],775],["procedural-gfz95l-4e24lt",[],[[24,17],[4,18],[17,14]],825],["procedural-c7m98d-o4eld1",[],[[25,27],[19,20],[27,48]],850],["procedural-1x571mi-gbmfua",[],[[40,58],[37,55],[58,62]],925],["procedural-17hwgu-k3bi6i",[],[[40,58],[36,54],[58,62]],950],["procedural-jtdf25-1kpa6zd",[],[[25,27],[7,13],[27,20],[4,5],[20,6]],975],["procedural-ngik29-pdnm0t",[],[[10,8],[29,30],[36,29],[30,31],[8,15]],1125],["procedural-1oe3po4-j1t6dc",[],[[24,3],[18,4],[3,0]],775],["procedural-19f5g7v-326gv3",[],[[24,17],[4,18],[17,14]],825],["procedural-15x07h5-1419ukl",[],[[1,15],[23,25],[36,29]],875],["procedural-1b9fx1v-1c5xc53",[],[[40,58],[37,55],[58,62]],925],["procedural-1gsl4mn-1dk6zvv",[],[[40,42],[5,6],[42,78]],950],["procedural-z2tyos-1ylua88",[],[[24,17],[21,14],[17,15],[3,1],[15,43]],1025],["procedural-e72stl-6crhmd",[],[[40,4],[16,7],[4,2],[7,6],[2,0]],1150],["procedural-1vaknex-c07vct",[[32,25],[37,23]],[[25,4],[26,5],[4,0]],775],["procedural-1nplyhi-1ug50vq",[[17,16],[36,38]],[[24,3],[18,4],[3,0]],800],["procedural-gfz95l-4e24lt",[[26,33]],[[24,17],[4,18],[17,14]],825],["procedural-1u0qnc2-k7vi0e",[[48,46],[36,37]],[[40,22],[3,21],[22,26]],950],["procedural-ch9aar-1w3rgf",[[48,57],[43,61],[40,22],[44,17]],[[22,18],[10,9],[18,72]],975],["procedural-1ecrx7s-wxwbtg",[[21,14],[25,18],[3,4]],[[38,3],[29,1],[3,2],[4,5],[2,0]],1075],["procedural-18mnfa3-i70crb",[[19,18],[67,73],[26,39],[44,148]],[[39,52],[53,54],[158,67]],1300]];
+function royalPuzzle([id,suffix,line,rating]){
+ const seed=EXPANDED_RESERVE.find(p=>p.id===id);
+ const opening=suffix.length?seed.opening.slice(0,-suffix.length).concat(suffix):seed.opening;
+ const e=puzzleEngine(Engine,seed);
+ let g=e.start();
+ for(const m of opening)g=e.record(g,m);
+ const p={...seed,opening,board:g.b.join(''),turn:g.turn,objective:g.turn===1?'king':'escape',royalRating:rating,
+  depth:(line.length+1)/2,solutions:[line[0]],tree:{}};
+ p.key=proceduralKey(p);p.id='procedural-'+proceduralHash(p.key);p.motif=proceduralMotif(p);
+ let tree=p.tree;
+ for(let i=0;i<line.length;i+=2){
+  const branch=tree[line[i].join()]=i===line.length-1?{done:true}:{reply:line[i+1],solutions:[line[i+2]],tree:{}};
+  tree=branch.tree;
+ }
+ return p;
+}
+const royalCache=new Map();
+// Migrate only previews opened before the web rollout. Preserve real attempts.
+function untouchedLegacyDaily(a){
+ return a&&!a.p?.royalRating&&a.dailyLives===5&&!a.pending&&!a.assisted&&!a.hint&&!a.freeHintUsed&&!a.rewardedHintUsed&&
+  a.remaining===a.p?.depth&&a.g?.log?.length===a.p?.opening?.length&&a.g?.b?.join('')===a.p?.board;
+}
 function dailyPuzzleFor(day=dailyPuzzleDay()){
+ if(day<ROYAL_START||typeof window==='undefined'||window.Capacitor?.isNativePlatform?.())return legacyDailyPuzzleFor(day);
+ const active=proceduralStore.progress['daily-'+day];
+ if(active?.status==='active'&&validActive(active.state)&&!untouchedLegacyDaily(active.state))return active.state.p;
+ const row=ROYAL_DAYS[day-ROYAL_START];
+ if(!row)return null;
+ if(!royalCache.has(day))royalCache.set(day,royalPuzzle(row));
+ return royalCache.get(day);
+}
+function legacyDailyPuzzleFor(day){
  let id;
  if(day>=DAILY_ELO_START){
   const index=day-DAILY_ELO_START;
@@ -311,6 +346,7 @@ function dailyPuzzleFor(day=dailyPuzzleDay()){
  return ENDLESS_RESERVE.find(p=>p.id===id)||null;
 }
 function dailyPuzzleDifficulty(day,p){
+ if(p?.royalRating)return p.royalRating;
  const index=day-DAILY_ELO_START;
  return index>=0?(DAILY_ELO_RATINGS[index]??puzzleSnapshotData().calendar[day]?.rating??puzzleBaseDifficulty(p)):puzzleBaseDifficulty(p);
 }
@@ -379,5 +415,12 @@ function renderDailyPuzzle(){
  const e=puzzleEngine(Engine,p),g=puzzleState(p,e);root.replaceChildren();root.style.gridTemplateColumns='repeat('+e.n+',minmax(0,1fr))';root.dataset.puzzle=p.id;
  g.b.forEach((v,i)=>{const cell=document.createElement('div');cell.className='sq '+((i%e.n+Math.floor(i/e.n))%2?'alt ':'')+(e.goal(i)?'goal ':'')+(e.restricted(i)?'restricted ':'');cell.innerHTML=squareIcon(e,i)+(v?'<span class="piece '+pieceClass(v)+'">'+pieceIcon(v)+'</span>':'');root.append(cell)});dailyPreviewId=p.id;dailyPreviewTheme=theme;
 }
-function startDailyPuzzle(day=dailyPuzzleDay()){const p=dailyPuzzleFor(day);if(day!==dailyPuzzleDay()||!p||$('puzzlePage').hidden||dailyAttemptClosed(day))return false;stopProcedural();const active=proceduralStore.progress['daily-'+day];if(active?.status==='active'){if(active.state?.p?.id!==p.id||!resumeProceduralPuzzle(active.state))return false;return true}return startProceduralPuzzle(p,{dailyDay:day,difficulty:dailyPuzzleDifficulty(day,p),ratedEligible:false})}
+function startDailyPuzzle(day=dailyPuzzleDay()){const p=dailyPuzzleFor(day);if(day!==dailyPuzzleDay()||!p||$('puzzlePage').hidden||dailyAttemptClosed(day))return false;stopProcedural();const active=proceduralStore.progress['daily-'+day];if(active?.status==='active'){
+ if(p.royalRating&&untouchedLegacyDaily(active.state)){
+  const g=puzzleState(p,puzzleEngine(Engine,p));
+  const state={...active.state,p,g,remaining:p.depth,solutions:p.solutions,tree:p.tree,difficulty:p.royalRating,last:[],cap:[],offLine:false};
+  if(!resumeProceduralPuzzle(state))return false;
+  checkpointDaily(puzzleSession);return true;
+ }
+ if(active.state?.p?.id!==p.id||!resumeProceduralPuzzle(active.state))return false;return true}return startProceduralPuzzle(p,{dailyDay:day,difficulty:dailyPuzzleDifficulty(day,p),ratedEligible:false})}
 function leaveDailyPuzzle(){stopProcedural();clearPuzzleTimer();puzzleSession=null;renderPuzzleHub();proceduralActive=true;scheduleProcedural()}
