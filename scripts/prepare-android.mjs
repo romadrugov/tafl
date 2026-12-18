@@ -188,7 +188,7 @@ public class TaflAuthBrowser extends Plugin {
  }
  @PluginMethod public void openFeedback(PluginCall call) {
   try {
-   Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:drugov.ro@gmail.com"));
+   Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support.taflclub@gmail.com"));
    intent.putExtra(Intent.EXTRA_SUBJECT, "TAFL Club");
    getActivity().startActivity(intent); call.resolve();
   } catch (Exception e) { call.reject("Cannot open email app"); }
