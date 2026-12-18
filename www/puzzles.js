@@ -23,7 +23,23 @@ const tz=k=>(tacticsWords[lang]||tacticsWords.en)[k];
 function tacticsProgress(){try{const raw=JSON.parse(localStorage.getItem(TACTICS_KEY)||'{}');return Object.fromEntries(Object.entries(raw||{}).filter(([id,v])=>TACTICS_ARCHIVE.some(p=>p.id===id)&&v&&['solved','assisted'].includes(v.status)))}catch{return {}}}
 const TACTICS_ORDER=TACTICS_DATA;
 function tacticsQueue(){return TACTICS_ORDER.slice()}
+const dailyWinCopy={
+ en:['Win the game in one move','Win the game in two moves','Win the game in three moves'],
+ ru:['Выиграй партию за один ход','Выиграй партию за два хода','Выиграй партию за три хода'],
+ es:['Gana la partida en una jugada','Gana la partida en dos jugadas','Gana la partida en tres jugadas'],
+ de:['Gewinne in einem Zug','Gewinne in zwei Zügen','Gewinne in drei Zügen'],
+ fr:['Gagne la partie en un coup','Gagne la partie en deux coups','Gagne la partie en trois coups'],
+ sv:['Vinn partiet på ett drag','Vinn partiet på två drag','Vinn partiet på tre drag'],
+ nb:['Vinn partiet på ett trekk','Vinn partiet på to trekk','Vinn partiet på tre trekk'],
+ da:['Vind spillet i ét træk','Vind spillet i to træk','Vind spillet i tre træk'],
+ pl:['Wygraj partię w jednym ruchu','Wygraj partię w dwóch ruchach','Wygraj partię w trzech ruchach'],
+ uk:['Виграй партію за один хід','Виграй партію за два ходи','Виграй партію за три ходи']
+};
 function puzzleObjectiveText(p,remaining=p.depth,locale=lang){
+ if(p.strictDaily){
+  const label=(dailyWinCopy[locale]||dailyWinCopy.en)[Math.max(1,remaining)-1];
+  if(label)return label;
+ }
  if(TAFL_PREVIEW_LOCALES.includes(locale)){
   const n=Math.max(1,remaining),fmt=(text,values={})=>previewText(text,locale).replace(/\{(\w+)\}/g,(all,key)=>values[key]??all);
   if(p.goal?.kind==='hold')return fmt('Prevent defeat for {n} of your moves',{n});
