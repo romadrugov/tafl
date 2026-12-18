@@ -732,7 +732,8 @@ await pp.locator('#dailyPuzzleStart').click();
 
  // Daily: progressive hints, one attempt, preserved lives and assisted success.
  const dailyInitial=await pp.evaluate(()=>({board:puzzleSession.g.b.join(','),turn:puzzleSession.g.turn,remaining:puzzleSession.remaining,log:puzzleSession.g.log.length,rating:proceduralRating(),ledger:JSON.stringify(proceduralStore.ledger),count:profileSolvedCount()}));
- assert.match(await pp.locator('#puzzleTask').textContent(),/^(Escape with the king|Capture the king) /);
+ assert([2,3].includes(dailyInitial.remaining));
+ assert.equal(await pp.locator('#puzzleTask').textContent(),dailyInitial.remaining===2?'Win the game in two moves':'Win the game in three moves');
  assert.equal(await pp.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  assert(await pp.locator('#puzzleRestart').isHidden());assert(await pp.locator('#puzzleNext').isHidden());
  assert(await pp.locator('#dailyPlayControls #puzzleSolution').isVisible());
