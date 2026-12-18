@@ -15,7 +15,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.event.head_commit.message != 'Retry signed TAFL 0.23.1 to closed Alpha [play-closed-161] [ci-only]'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
