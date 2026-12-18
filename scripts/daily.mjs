@@ -104,3 +104,4 @@ for(let i=0;i<1200;i++){
 if(before===ROYAL_DAYS.length)throw Error('No verified week');
 writeFileSync(ui,source.replace(/const ROYAL_DAYS=.*;/,'const ROYAL_DAYS='+JSON.stringify(ROYAL_DAYS)+';'));
 console.log('Added',ROYAL_DAYS.length-before,'days');
+writeFileSync('www/index.html',read('www/index.html').replace(/procedural-ui\.js\?royal=\d+/, 'procedural-ui.js?royal='+ROYAL_DAYS.length));
