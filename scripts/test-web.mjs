@@ -115,7 +115,7 @@ try{
 
  // Daily mistakes never advance the board or deduct personal Elo.
  const dailyInitial=await page.evaluate(()=>({board:puzzleSession.g.b.join(','),turn:puzzleSession.g.turn,remaining:puzzleSession.remaining,log:puzzleSession.g.log.length,rating:proceduralRating(),ledger:JSON.stringify(proceduralStore.ledger),count:profileSolvedCount()}));
- assert.equal(await page.locator('#puzzleTask').textContent(),await page.evaluate(()=>puzzleObjectiveText(puzzleSession.p,puzzleSession.remaining)));
+ assert.equal(await page.locator('#puzzleTask').textContent(),await page.evaluate(()=>['Win the game in one move','Win the game in two moves','Win the game in three moves'][puzzleSession.remaining-1]));
  assert(await page.evaluate(()=>puzzleSession.p.strictDaily&&puzzleSession.solutions.length===1&&['king','escape'].includes(puzzleObjectiveKind(puzzleSession.p))));
  assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  assert(await page.locator('#puzzleRestart').isHidden());assert(await page.locator('#puzzleNext').isHidden());assert(await page.locator('#puzzleBack').isVisible());
