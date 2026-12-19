@@ -15,15 +15,19 @@ assert(manifest.files['web-banner.js']);
 assert(!/pagead2\.googlesyndication|adsbygoogle|doubleclick\.net/.test(html+source),'No advertising SDK');
 assert(!/\bfetch\b|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|createElement\(/.test(source),'Preview cannot request or persist data');
 
-function simulate(url,lang='en'){
+function simulate(url,lang='en',script=source){
  const slot={hidden:true,textContent:''},root={dataset:{},lang};let mutation;
- vm.runInNewContext(source,{URL,location:{href:url},document:{documentElement:root,getElementById:id=>id==='webAdPreview'?slot:null},
+ vm.runInNewContext(script,{URL,location:{href:url},document:{documentElement:root,getElementById:id=>id==='webAdPreview'?slot:null},
   MutationObserver:class{constructor(fn){mutation=fn}observe(){}}});
  return {slot,root,changeLanguage(l){root.lang=l;mutation?.()}};
 }
+const disabledSource=source.replace('SHOW_MOCK_BY_DEFAULT=true','SHOW_MOCK_BY_DEFAULT=false');
+assert.notEqual(source,disabledSource);
 for(const link of ['https://play.taflclub.com/','https://play.taflclub.com/?adPreview=0','https://play.taflclub.com/?adPreview=true','https://play.taflclub.com/#adPreview=1']){
- const v=simulate(link);assert.equal(v.slot.hidden,true);assert.equal(v.root.dataset.webAdPreview,undefined);
+ const v=simulate(link,'en',disabledSource);assert.equal(v.slot.hidden,true);assert.equal(v.root.dataset.webAdPreview,undefined);
 }
+assert.equal(simulate('https://play.taflclub.com/').slot.hidden,false);
+assert.equal(simulate('https://play.taflclub.com/?adPreview=0').slot.hidden,true);
 const v=simulate('https://play.taflclub.com/?adPreview=1','ru');
 assert.equal(v.slot.hidden,false);assert.equal(v.root.dataset.webAdPreview,'true');assert.match(v.slot.textContent,/Тестовый/);
 v.changeLanguage('es-AR');assert.match(v.slot.textContent,/Anuncio de prueba/);
@@ -35,4 +39,4 @@ for(const part of ['data-web-home=learn','data-web-match=true','main:not([inert]
 assert.match(css,/--web-ad-width,320px/);assert.match(css,/--web-ad-height,100px/);assert.match(css,/--web-ad-gap,40px/);
 assert.match(css,/--web-ad-width:728px;--web-ad-height:90px;--web-ad-gap:48px/);
 assert.match(css,/pointer-events:none;user-select:none/);
-console.log('Web banner: build, disabled default, opt-in preview, locale, screen gates, responsive CSS and no network: OK (no browser)');
+console.log('Web banner: build, temporary mock default, disable switch, opt-out and opt-in preview, locale, screen gates, responsive CSS and no network: OK (no browser)');

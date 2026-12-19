@@ -871,8 +871,8 @@ html[data-theme=light] .desktopRailTip{background:#352e26;color:#fff9ef}
 .desktopLogControls{flex:none;display:grid;grid-template-columns:1fr 1fr minmax(60px,1.8fr) 1fr 1fr;gap:4px;align-items:center;text-align:center;border-top:1px solid var(--desktop-border);padding-top:8px;font-size:12px;font-variant-numeric:tabular-nums}
 .desktopMoveLog .desktopLogControls button{width:100%;min-width:0;min-height:34px;height:34px;padding:0;font-size:21px;line-height:1}
 
-/* Web display-ad layout: only the explicitly requested, non-interactive mock can show.
-   No default reservation and no ad SDK. Keep it clear of game controls and all dialogs. */
+/* Web display-ad layout: only the non-interactive mock can show.
+   No reservation when disabled and no ad SDK. Keep it clear of game controls and all dialogs. */
 #webAdPreview{display:none}
 html[data-web-ad-preview=true]:not([data-startup]):not([data-web-home=learn]):not([data-web-match=true]) body:not(:has(
  #game:not([hidden]),#onlinePage:not([hidden]),#puzzlePage:not([hidden]),#setupStage:not([hidden]),
@@ -889,4 +889,12 @@ html[data-web-ad-preview=true]:not([data-startup]):not([data-web-home=learn]):no
 }
 @media(min-width:1000px){
  html[data-web-ad-preview=true]{--web-ad-width:728px;--web-ad-height:90px;--web-ad-gap:48px}
+}
+/* The catalog and mock scroll together on short phones/tablets, rather than
+   shrinking the game cards or pinning an ad next to the bottom navigation. */
+html[data-web-ad-preview=true]:not([data-startup]):not([data-web-home=learn]) #galleryStage:not([hidden]):has(> #webAdPreview:not([hidden])){
+ justify-content:flex-start;overflow-y:auto;min-height:0;
+}
+html[data-web-ad-preview=true]:not([data-web-home=learn]) #galleryStage:not([hidden]):has(> #webAdPreview:not([hidden])) #variants{
+ flex:0 0 auto;overflow-y:visible;
 }

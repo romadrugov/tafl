@@ -33,7 +33,7 @@ html[data-web-boot=desktop] body{opacity:0!important;pointer-events:none!importa
 html=html.replace('<meta name="tafl-version"',boot+'<meta name="tafl-version"');
 html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
 html=html.replace('</body>','<script src="web-desktop.js"></script><script src="web-banner.js"></script></body>');
-// Web-only disabled slot, after the catalog. Explicit preview mode never requests ads.
+// Web-only mock slot, after the catalog; hidden until web-banner.js enables preview.
 const bannerAnchor='<div class="carousel" id="variants" aria-label="Game variants" tabindex="0"></div>';
 assert(html.includes(bannerAnchor),'Web banner: catalog markup changed');
 html=html.replace(bannerAnchor,bannerAnchor+'<aside id="webAdPreview" hidden aria-live="off">Test advertisement — no real ads</aside>');

@@ -1,11 +1,14 @@
-// Web-only, opt-in visual preview. No ad provider or network requests.
+// Web-only visual preview; temporary public mock during layout testing. No ad provider or network requests.
 (()=>{
  'use strict';
  const slot=document.getElementById('webAdPreview');
  if(!slot)return;
  const root=document.documentElement;
- const preview=new URL(location.href).searchParams.get('adPreview')==='1';
- if(!preview)return; // Default remains hidden; no blank space or storage access.
+ // Switch to false after layout approval. The explicit preview URL remains available.
+ const SHOW_MOCK_BY_DEFAULT=true;
+ const requested=new URL(location.href).searchParams.get('adPreview');
+ const preview=requested==='1'||(SHOW_MOCK_BY_DEFAULT&&requested!=='0');
+ if(!preview)return; // No blank space or storage access when disabled.
  const labels={
   en:'Test advertisement — no real ads',
   ru:'Тестовый баннер — без рекламы',
