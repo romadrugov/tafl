@@ -1,5 +1,7 @@
 name: Google Play Publishing
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       operation:
@@ -218,3 +220,75 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: python3 scripts/setup-play-remove-ads.py
+
+  closed_162:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && github.event.before == 'd3e5340f76e3db2564ab166a8fe2c4dacd365232' && github.event.head_commit.message == 'Publish signed TAFL 0.23.2 to closed Alpha [play-closed-162] [ci-only]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validate publisher scripts
+        run: |
+          python3 scripts/test-play-internal.py
+          python3 scripts/test-play-closed.py
+      - name: Verify trusted successful build and artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: '50518130801'
+          VERSION: '0.23.2'
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e '.conclusion=="success" and .head_branch=="main" and (.path==".github/workflows/android-build.yml" or .path==".github/workflows/android.yml")'
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" | jq -e --arg name "TAFL-$VERSION-signed" '[.artifacts[] | select(.name==$name and .expired==false)] | length==1'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: TAFL-0.23.2-signed
+          path: signed
+          run-id: '50518130801'
+          github-token: ${{ github.token }}
+      - name: Verify signed artifact before authentication
+        env:
+          VERSION: '0.23.2'
+        run: |
+          set -euo pipefail
+          cd signed
+          sha256sum -c SHA256SUMS.txt
+          test -s "TAFL-${VERSION}.aab"
+          grep -F "name='com.taflclub'" package.txt
+          grep -F "versionName='${VERSION}'" package.txt
+          grep -F "versionCode='162'" package.txt
+          jarsigner -verify "TAFL-${VERSION}.aab"
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Publish only to selected testing track
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          VERSION: '0.23.2'
+          OPERATION: closed-alpha
+        run: |
+          set -euo pipefail
+          case "$OPERATION" in
+            internal) python3 scripts/publish-play-internal.py ;;
+            closed-alpha) python3 scripts/publish-play-closed.py ;;
+            *) exit 1 ;;
+          esac
+
