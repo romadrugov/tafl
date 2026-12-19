@@ -13,7 +13,7 @@ async function equal(a: string, b: string): Promise<boolean> {
 Deno.serve(async (req: Request) => {
   try {
     if (req.method !== "POST") return reply(405);
-    const token = Deno.env.get("TAFL_ADVERTISING_WRITE_TOKEN");
+    const token = Deno.env.get("TAFL_ADVERTISING_WRITE_TOKEN")?.trim();
     if (!token || !/^[a-f0-9]{64}$/.test(token)) return reply(503);
     const auth = req.headers.get("authorization") ?? "";
     if (!/^Bearer [a-f0-9]{64}$/.test(auth) || !(await equal(auth.slice(7), token))) return reply(401);
@@ -38,6 +38,16 @@ Deno.serve(async (req: Request) => {
       headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + key },
       body: JSON.stringify({ p_rows: body.rows, p_status: body.status }),
     });
-    return reply(response.ok ? 200 : 422);
+    if (!response.ok) {
+      // Log only a well-formed machine error code, never the payload or database message.
+      let code = "UNKNOWN";
+      try {
+        const result = await response.json();
+        if (typeof result.code === "string" && /^(?:[0-9A-Z]{5}|PGRST[0-9]{3})$/.test(result.code)) code = result.code;
+      } catch { /* no details */ }
+      console.warn("Advertising RPC rejected:", response.status, code);
+      return reply(422);
+    }
+    return reply(200);
   } catch { return reply(400); }
 });

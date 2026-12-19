@@ -47,7 +47,7 @@ class TestAdvertising(unittest.TestCase):
             return [{'header':{'localizationSettings':{'currencyCode':'USD'}}},{'row':{'dimensionValues':{'APP':{'value':a.APP},'AD_UNIT':{'value':'PRIVATE_UNIT'},'DATE':{'value':self.day.strftime('%Y%m%d')}},'metricValues':{'ESTIMATED_EARNINGS':{'microsValue':'812345'},'IMPRESSIONS':{'integerValue':'10'},'CLICKS':{'integerValue':'2'}}}},{'footer':{'matchingRowCount':'1'}}]
         if label == 'Private storage':
             self.assertEqual(url, a.INGEST)
-            self.assertEqual(token, 'TEST_WRITE_SECRET')
+            self.assertEqual(token, 'a'*64)
             self.payload = json.loads(data)
             return {'ok':True}
         self.fail('Unexpected API '+label)
@@ -56,7 +56,7 @@ class TestAdvertising(unittest.TestCase):
         with patch.dict(os.environ, self.env|{'OPERATION':op},clear=True),patch.object(a,'request',side_effect=self.api),contextlib.redirect_stdout(output):
             a.run()
         result=output.getvalue()
-        for text in ['SECRET_', 'PRIVATE_METRIC','PRIVATE_UNIT','0.812345','TEST_WRITE_SECRET', 'unrelated.example','UNRELATED_UNIT']:
+        for text in ['SECRET_', 'PRIVATE_METRIC','PRIVATE_UNIT','0.812345','a'*64, 'unrelated.example','UNRELATED_UNIT']:
             self.assertNotIn(text,result)
         return result
     def test_check(self):
@@ -76,12 +76,17 @@ class TestAdvertising(unittest.TestCase):
         self.assertIn('GETTING_READY',result)
         self.assertIn('AdMob report: retrieved',result)
     def test_storage(self):
-        self.env['WRITE_TOKEN']='TEST_WRITE_SECRET'
+        self.env['WRITE_TOKEN']='  '+ 'a'*64 +'\n'
         self.assertIn('Private storage: saved successfully',self.execute('report'))
         self.assertEqual(len(self.payload['rows']),2)
         self.assertEqual({r['platform'] for r in self.payload['rows']},{'adsense','admob'})
         self.assertTrue(all(r['earnings']=='0.812345' for r in self.payload['rows']))
         self.assertEqual(self.payload['status']['state'],'GETTING_READY')
+    def test_malformed_secret(self):
+        self.env['WRITE_TOKEN']='not-hex'
+        with self.assertRaisesRegex(SystemExit, 'write secret must be'):
+            self.execute('report')
+        self.assertFalse(any(call[0]=='Private storage' for call in self.calls))
     def test_no_secret(self):
         self.assertIn('missing write secret',self.execute('report'))
         self.assertFalse(any(call[0]=='Private storage' for call in self.calls))

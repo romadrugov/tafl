@@ -36,6 +36,7 @@ jobs:
           from decimal import Decimal
           import json
           import os
+          import re
           import urllib.error
           import urllib.parse
           import urllib.request
@@ -60,8 +61,12 @@ jobs:
                       return json.load(response)
               except urllib.error.HTTPError as e:
                   raise SystemExit(f'{label}: API HTTP {e.code}') from None
-              except Exception:
-                  raise SystemExit(f'{label}: API request failed') from None
+              except urllib.error.URLError as e:
+                  raise SystemExit(f'{label}: network error ({type(e.reason).__name__})') from None
+              except (ValueError, OSError) as e:
+                  raise SystemExit(f'{label}: request failed ({type(e).__name__})') from None
+              except Exception as e:
+                  raise SystemExit(f'{label}: API request failed ({type(e).__name__})') from None
 
 
           def run():
@@ -209,10 +214,12 @@ jobs:
                   keys = {(r['report_date'], r['platform'], r['ad_unit']) for r in rows}
                   if len(keys) != len(rows):
                       raise SystemExit('Duplicate report keys')
-                  write_token = os.environ.get('WRITE_TOKEN')
+                  write_token = os.environ.get('WRITE_TOKEN', '').strip()
                   if not write_token:
                       print('Private storage: not connected (missing write secret); values withheld')
                   else:
+                      if not re.fullmatch(r'[a-f0-9]{64}', write_token):
+                          raise SystemExit('Private storage: write secret must be 64 lowercase hex characters')
                       saved = request('Private storage', INGEST, write_token,
                                       json.dumps({'rows': rows, 'status': status}).encode(), 'application/json')
                       if saved != {'ok': True}:
