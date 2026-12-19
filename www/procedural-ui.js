@@ -342,7 +342,7 @@ function untouchedLegacyDaily(a){
 function dailyPlayKey(day){return day===20806?'daily-v2-'+day:'daily-'+day}
 function recordDailyResult(day,result){
  const progress=proceduralStore.progress;
- progress[dailyPlayKey(day)]=result;
+ if(day===20806)progress[dailyPlayKey(day)]={revisionResult:result.status,at:result.at};
  if(!dailyPuzzleSolved(day))progress['daily-'+day]=result;
 }
 function dailyPuzzleFor(day=dailyPuzzleDay()){
@@ -409,7 +409,7 @@ function renderDailyHubStreak(day){
 function dailyActivityRows(){return Object.entries(proceduralStore.progress).filter(([id,v])=>/^daily-\d+$/.test(id)&&v?.status==='solved'&&Number.isInteger(v.day)).map(([,v])=>({outcome:'solved',day:v.day,at:v.at}))}
 const dailyAttemptCopy={en:['Continue puzzle','Not solved','Puzzle rating'],ru:['Продолжить задачу','Не решено','Рейтинг головоломок'],es:['Continuar problema','Sin resolver','Puntuación de problemas'],de:['Aufgabe fortsetzen','Nicht gelöst','Aufgabenwertung'],fr:['Continuer','Non résolue','Classement des énigmes'],sv:['Fortsätt pusslet','Inte löst','Pusselbetyg'],nb:['Fortsett oppgaven','Ikke løst','Oppgavevurdering'],da:['Fortsæt opgaven','Ikke løst','Opgaverating'],pl:['Kontynuuj zadanie','Nie rozwiązano','Ranking zadań'],uk:['Продовжити задачу','Не розв’язано','Рейтинг задач']};
 function dailyAttemptWord(key){return (dailyAttemptCopy[lang]||dailyAttemptCopy.en)[{resume:0,failed:1,rating:2}[key]]}
-function dailyAttemptStatus(day){const v=proceduralStore.progress[day===20806&&dailyPuzzleDay()!==day?'daily-'+day:dailyPlayKey(day)];return ['solved','failed','active'].includes(v?.status)?v.status:'new'}
+function dailyAttemptStatus(day){const v=proceduralStore.progress[day===20806&&dailyPuzzleDay()!==day?'daily-'+day:dailyPlayKey(day)];if(day===20806&&['solved','failed'].includes(v?.revisionResult))return v.revisionResult;return ['solved','failed','active'].includes(v?.status)?v.status:'new'}
 function dailyAttemptClosed(day){return ['solved','failed'].includes(dailyAttemptStatus(day))}
 function checkpointDaily(s,pending=null){
  const key=dailyPlayKey(s.dailyDay),old=proceduralStore.progress[key];
