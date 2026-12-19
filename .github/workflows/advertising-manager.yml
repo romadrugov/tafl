@@ -1,84 +1,179 @@
 name: Advertising Manager
 on:
+  schedule:
+    - cron: '17 12 * * *'
   workflow_dispatch:
     inputs:
       operation:
         type: choice
         default: check
-        options: [check, sites, ad-units, report]
+        options: [check, sites, ad-units, ad-code, report]
       days:
         type: choice
         default: '7'
         options: ['1', '7', '30']
 permissions: {}
+concurrency:
+  group: tafl-advertising-manager
+  cancel-in-progress: false
 jobs:
   read:
     if: github.ref == 'refs/heads/main' && github.repository == 'romadrugov/tafl'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Read advertising APIs
+      - name: Read Tafl Club advertising APIs
         env:
           CLIENT_ID: ${{ secrets.GOOGLE_ADS_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
-          OPERATION: ${{ inputs.operation }}
-          DAYS: ${{ inputs.days }}
+          OPERATION: ${{ github.event_name == 'schedule' && 'daily' || inputs.operation }}
+          DAYS: ${{ github.event_name == 'schedule' && '7' || inputs.days }}
         run: |
           python3 - <<'PY'
-          import os, json, datetime, urllib.request, urllib.parse, urllib.error
-          def request(url, token=None, data=None):
-              req = urllib.request.Request(url, data=data, headers={'Authorization': 'Bearer '+token} if token else {})
+          import datetime as dt
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from zoneinfo import ZoneInfo
+
+          ADS = 'https://adsense.googleapis.com/v2/'
+          MOB = 'https://admob.googleapis.com/v1/'
+          ACCOUNT = 'accounts/pub-2460598908007697'
+          APP = 'ca-app-pub-2460598908007697~4623339814'
+          SLOT = ACCOUNT + '/adclients/ca-pub-2460598908007697/adunits/7723694577'
+          SITE = 'taflclub.com'
+          HOST = 'play.taflclub.com'
+
+
+          def request(label, url, token=None, data=None, content_type=None):
+              headers = {'Authorization': 'Bearer ' + token} if token else {}
+              if content_type:
+                  headers['Content-Type'] = content_type
               try:
-                  with urllib.request.urlopen(req, timeout=25) as response:
+                  with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=30) as response:
                       return json.load(response)
               except urllib.error.HTTPError as e:
-                  raise SystemExit('API HTTP '+str(e.code)) from None
+                  raise SystemExit(f'{label}: API HTTP {e.code}') from None
               except Exception:
-                  raise SystemExit('API request failed') from None
-          keys = ['CLIENT_ID','CLIENT_SECRET','REFRESH_TOKEN']
-          if not all(os.environ.get(k) for k in keys):
-              raise SystemExit('Missing advertising secrets')
-          token = request('https://oauth2.googleapis.com/token', data=urllib.parse.urlencode(dict(client_id=os.environ['CLIENT_ID'],client_secret=os.environ['CLIENT_SECRET'],refresh_token=os.environ['REFRESH_TOKEN'],grant_type='refresh_token')).encode())['access_token']
-          print('OAuth refresh: OK')
-          def get(url, params=None):
-              return request(url+('?' + urllib.parse.urlencode(params,doseq=True) if params else ''), token)
-          def pages(url, key):
-              params = {}
-              while True:
-                  obj = get(url,params)
-                  yield from obj.get(key,[])
-                  if not obj.get('nextPageToken'): break
-                  params['pageToken'] = obj['nextPageToken']
-          def emit(label, value):
-              print(label+': '+json.dumps(value,ensure_ascii=True))
-          ads = 'https://adsense.googleapis.com/v2/'
-          mob = 'https://admob.googleapis.com/v1/'
-          op = os.environ['OPERATION']
-          accounts = list(pages(ads+'accounts','accounts'))
-          emit('AdSense accounts',len(accounts))
-          for a in accounts:
-              name = a['name']
-              if op == 'sites':
-                  for s in pages(ads+name+'/sites','sites'):
-                      emit('Site',{k:s.get(k) for k in ('domain','state','autoAdsEnabled')})
+                  raise SystemExit(f'{label}: API request failed') from None
+
+
+          def run():
+              keys = ('CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN')
+              if not all(os.environ.get(k) for k in keys):
+                  raise SystemExit('Missing advertising secrets')
+              op = os.environ['OPERATION']
+              if op not in ('check', 'sites', 'ad-units', 'ad-code', 'report', 'daily'):
+                  raise SystemExit('Invalid advertising operation')
+              days = os.environ['DAYS']
+              if days not in ('1', '7', '30'):
+                  raise SystemExit('Invalid report period')
+              token = request('OAuth', 'https://oauth2.googleapis.com/token', data=urllib.parse.urlencode(dict(
+                  client_id=os.environ['CLIENT_ID'], client_secret=os.environ['CLIENT_SECRET'],
+                  refresh_token=os.environ['REFRESH_TOKEN'], grant_type='refresh_token')).encode(),
+                  content_type='application/x-www-form-urlencoded').get('access_token')
+              if not token:
+                  raise SystemExit('OAuth response missing access token')
+              print('OAuth refresh: OK')
+
+              def get(label, url, params=None):
+                  return request(label, url + ('?' + urllib.parse.urlencode(params, doseq=True) if params else ''), token)
+
+              def pages(label, url, key):
+                  params = {}
+                  seen = set()
+                  while True:
+                      obj = get(label, url, params)
+                      yield from obj.get(key, [])
+                      page = obj.get('nextPageToken')
+                      if not page:
+                          break
+                      if page in seen:
+                          raise SystemExit(f'{label}: repeated page token')
+                      seen.add(page)
+                      params['pageToken'] = page
+
+              def emit(label, value):
+                  print(label + ': ' + json.dumps(value, ensure_ascii=True))
+
+              def site_status():
+                  sites = [s for s in pages('AdSense sites', ADS + ACCOUNT + '/sites', 'sites') if s.get('domain') == SITE]
+                  if len(sites) != 1:
+                      raise SystemExit('Tafl Club site not uniquely found')
+                  s = sites[0]
+                  emit('Tafl Club site', {k: s.get(k) for k in ('domain', 'state', 'autoAdsEnabled')})
+
+              def verify_app():
+                  apps = [a for a in pages('AdMob apps', MOB + ACCOUNT + '/apps', 'apps') if a.get('appId') == APP]
+                  if len(apps) != 1 or apps[0].get('platform') != 'ANDROID':
+                      raise SystemExit('Tafl Club Android app not uniquely found')
+                  linked = apps[0].get('linkedAppInfo', {}).get('appStoreId')
+                  if linked and linked != 'com.taflclub':
+                      raise SystemExit('Tafl Club package mismatch')
+                  print('Tafl Club Android app: verified by configured app ID')
+
+              if op == 'check':
+                  for api, key, label in [(ADS, 'accounts', 'AdSense'), (MOB, 'account', 'AdMob')]:
+                      if not any(a.get('name') == ACCOUNT for a in pages(label, api + 'accounts', key)):
+                          raise SystemExit(f'{label}: configured publisher account not found')
+                      print(f'{label} account: OK')
+              if op in ('sites', 'daily'):
+                  site_status()
               if op == 'ad-units':
-                  for c in pages(ads+name+'/adclients','adClients'):
-                      for u in pages(ads+c['name']+'/adunits','adUnits'):
-                          emit('AdSense unit',{k:u.get(k) for k in ('name','displayName','state')})
-              if op == 'report':
-                  end = datetime.date.today()-datetime.timedelta(days=1)
-                  start = end-datetime.timedelta(days=int(os.environ['DAYS'])-1)
-                  params = {'dateRange':'CUSTOM','metrics':['ESTIMATED_EARNINGS','IMPRESSIONS','CLICKS','IMPRESSIONS_CTR','IMPRESSIONS_RPM']}
-                  for prefix,d in [('startDate',start),('endDate',end)]:
-                      params.update({prefix+'.year':d.year,prefix+'.month':d.month,prefix+'.day':d.day})
-                  emit('AdSense report',get(ads+name+'/reports:generate',params))
-          mobiles = list(pages(mob+'accounts','account'))
-          emit('AdMob accounts',len(mobiles))
-          for a in mobiles:
-              if op == 'ad-units':
-                  for u in pages(mob+a['name']+'/adUnits','adUnits'):
-                      emit('AdMob unit',{k:u.get(k) for k in ('adUnitId','displayName','adFormat')})
-          if op == 'report':
-              print('AdMob report not implemented; AdSense report only.')
+                  u = get('AdSense unit', ADS + SLOT)
+                  if u.get('name') != SLOT:
+                      raise SystemExit('Unexpected AdSense ad unit')
+                  emit('Tafl Club AdSense unit', {k: u.get(k) for k in ('name', 'displayName', 'state')})
+                  verify_app()
+                  for u in pages('AdMob units', MOB + ACCOUNT + '/adUnits', 'adUnits'):
+                      if u.get('appId') == APP:
+                          emit('Tafl Club AdMob unit', {k: u.get(k) for k in ('adUnitId', 'displayName', 'adFormat')})
+              if op == 'ad-code':
+                  code = get('AdSense ad code', ADS + SLOT + '/adcode').get('adCode')
+                  if not isinstance(code, str) or not code.strip():
+                      raise SystemExit('AdSense ad code missing')
+                  # This is a retrieval check, not an installation or execution of the snippet.
+                  emit('Tafl Club AdSense ad code (not installed)', code)
+              if op in ('report', 'daily'):
+                  end = dt.datetime.now(ZoneInfo('America/Buenos_Aires')).date() - dt.timedelta(days=1)
+                  start = end - dt.timedelta(days=int(days)-1)
+                  def date(d):
+                      return dict(year=d.year, month=d.month, day=d.day)
+                  params = {'dateRange': 'CUSTOM', 'filters': ['DOMAIN_CODE==' + HOST],
+                            'dimensions': ['DATE'], 'currencyCode': 'USD', 'metrics': [
+                                'ESTIMATED_EARNINGS', 'IMPRESSIONS', 'CLICKS', 'IMPRESSIONS_CTR', 'IMPRESSIONS_RPM']}
+                  for prefix, d in [('startDate', start), ('endDate', end)]:
+                      params.update({prefix + '.' + k: v for k, v in date(d).items()})
+                  web = get('AdSense report', ADS + ACCOUNT + '/reports:generate', params)
+                  if not isinstance(web, dict) or 'headers' not in web or 'error' in web:
+                      raise SystemExit('Unexpected AdSense report response')
+                  print('Tafl Club AdSense report: retrieved (values withheld)')
+                  verify_app()
+                  spec = {'dateRange': {'startDate': date(start), 'endDate': date(end)},
+                          'dimensions': ['DATE', 'APP'], 'dimensionFilters': [
+                              {'dimension': 'APP', 'matchesAny': {'values': [APP]}}],
+                          'metrics': ['ESTIMATED_EARNINGS', 'IMPRESSIONS', 'CLICKS', 'IMPRESSION_CTR', 'IMPRESSION_RPM'],
+                          'localizationSettings': {'currencyCode': 'USD', 'languageCode': 'en-US'}}
+                  mobile = request('AdMob report', MOB + ACCOUNT + '/networkReport:generate', token,
+                                   json.dumps({'reportSpec': spec}).encode(), 'application/json')
+                  if (not isinstance(mobile, list) or len(mobile) < 2 or 'header' not in mobile[0]
+                          or 'footer' not in mobile[-1] or any('error' in x for x in mobile)):
+                      raise SystemExit('Unexpected AdMob report response')
+                  for entry in mobile:
+                      if 'row' in entry and entry['row'].get('dimensionValues', {}).get('APP', {}).get('value') != APP:
+                          raise SystemExit('Unexpected app in AdMob report')
+                  # Public repo: no metrics, reports, or other apps' data in logs or artifacts.
+                  print('Tafl Club AdMob report: retrieved (values withheld)')
+
+
+          if __name__ == '__main__':
+              try:
+                  run()
+              except SystemExit:
+                  raise
+              except Exception:
+                  raise SystemExit('Unexpected advertising response; details withheld') from None
           PY
