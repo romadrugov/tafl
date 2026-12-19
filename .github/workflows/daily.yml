@@ -10,7 +10,7 @@ jobs:
   replenish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -22,6 +22,6 @@ jobs:
           node scripts/daily.mjs --verify
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add www/procedural-ui.js www/index.html
+          git add scripts/weekend/verified.json www/procedural-ui.js www/index.html
           git commit -m 'Extend verified web daily calendar [ci-only]'
           git push origin HEAD:web-0.21.12
