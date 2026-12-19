@@ -603,7 +603,7 @@ html #puzzlePage[data-daily-play=true] #dailyBoardArea:not([hidden]){
 html #puzzlePage[data-daily-play=true] #dailyBoardStack{
  display:grid;grid-template-columns:minmax(0,1fr);
  grid-template-rows:minmax(8px,1fr) auto minmax(8px,1fr) auto minmax(26px,1fr) auto minmax(26px,1fr) auto;
- align-items:start;flex:0 0 auto;height:100%;width:min(100%,560px,max(140px,calc(100cqh - 184px)))
+ align-items:start;flex:0 0 auto;height:100%;width:min(100%,560px,max(140px,calc(100cqh - 210px)))
 }
 html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleIntro{grid-column:1;grid-row:2;align-self:center;overflow:visible;max-height:none;margin:0}
 html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleObjective{align-items:center;justify-content:center;gap:10px}
