@@ -1,8 +1,9 @@
 // Web-only visual preview; temporary public mock during layout testing. No ad provider or network requests.
 (()=>{
  'use strict';
- const slot=document.getElementById('webAdPreview');
- if(!slot)return;
+ const ids=['webAdPreview','webAdOnline','webAdPuzzleHub','webAdResult','webAdMatch'];
+ const slots=ids.map(id=>document.getElementById(id)).filter(Boolean);
+ if(!slots.length)return;
  const root=document.documentElement;
  // Switch to false after layout approval. The explicit preview URL remains available.
  const SHOW_MOCK_BY_DEFAULT=true;
@@ -23,10 +24,10 @@
  };
  function localize(){
   const lang=(root.lang||'en').toLowerCase().split('-')[0];
-  slot.textContent=labels[lang==='no'?'nb':lang]||labels.en;
+  for(const slot of slots)slot.textContent=labels[lang==='no'?'nb':lang]||labels.en;
  }
  localize();
  new MutationObserver(localize).observe(root,{attributes:true,attributeFilter:['lang']});
  root.dataset.webAdPreview='true';
- slot.hidden=false;
+ for(const slot of slots)slot.hidden=false;
 })();

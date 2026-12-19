@@ -898,3 +898,61 @@ html[data-web-ad-preview=true]:not([data-startup]):not([data-web-home=learn]) #g
 html[data-web-ad-preview=true]:not([data-web-home=learn]) #galleryStage:not([hidden]):has(> #webAdPreview:not([hidden])) #variants{
  flex:0 0 auto;overflow-y:visible;
 }
+
+/* Additional preview placements. A single mock per screen; no provider SDK.
+   The match rail gets its own space, at least 150px from the entire game workspace. */
+.webAdMock{display:none}
+html[data-web-ad-preview=true] .webAdMock{
+ place-items:center;box-sizing:border-box;flex:0 0 auto;border:1px dashed var(--muted,#807568);
+ border-radius:12px;background:var(--panel2,#eee5d6);color:var(--text,#332c24);
+ font:600 13px/1.4 system-ui;text-align:center;padding:12px;overflow-wrap:anywhere;pointer-events:none;user-select:none;
+ width:min(100%,320px);height:100px;margin:48px auto 32px;
+}
+html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(
+ #game:not([hidden]),#puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),
+ #guidePage:not([hidden]),#constructorPage:not([hidden]),#tutorialPage:not([hidden]),
+ #resultModal:not([hidden]),#actionModal:not([hidden]),#historyModal:not([hidden]),
+ #ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
+)) main:not([inert]) #onlinePage[data-view=hub]:not([hidden])>#webAdOnline:not([hidden]){
+ display:grid;
+}
+html[data-web-ad-preview=true]:not([data-startup]) #onlinePage[data-view=hub]:not([hidden]):has(>#webAdOnline:not([hidden])){
+ overflow-y:auto;
+}
+html[data-web-ad-preview=true] #onlinePage[data-view=hub]:has(>#webAdOnline:not([hidden])) #onlineContent{
+ flex:0 0 auto;min-height:min(350px,55dvh);overflow:visible;
+}
+html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(
+ #game:not([hidden]),#onlinePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),
+ #guidePage:not([hidden]),#constructorPage:not([hidden]),#tutorialPage:not([hidden]),
+ #puzzleResultModal:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),#ruleModal:not([hidden]),dialog[open]
+)) #puzzlePage:not([hidden]) #puzzleHubView:not([hidden]) #puzzleHomeScroll>#webAdPuzzleHub:not([hidden]){
+ display:grid;grid-column:1/-1;
+}
+html[data-web-ad-preview=true] #puzzleHubView:not([hidden]) #puzzleHomeScroll:has(>#webAdPuzzleHub:not([hidden])){
+ grid-auto-rows:max-content;overflow-y:auto;
+}
+html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(#historyModal:not([hidden]),#actionModal:not([hidden]),#ruleModal:not([hidden]),dialog[open]))
+ #resultModal:not([hidden]) .resultSheet>#webAdResult:not([hidden]){
+ display:grid;margin-top:48px;margin-bottom:0;
+}
+@media(min-width:1000px){
+ html[data-web-ad-preview=true] :is(#webAdOnline,#webAdPuzzleHub):not([hidden]){width:min(100%,728px);height:90px}
+}
+@media(min-width:1600px) and (min-height:700px) and (hover:hover) and (pointer:fine){
+ /* Keep 165px separation (150px plus scrollbar/layout allowance), outside all board and control geometry. */
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) main.inGame #game:not([hidden]),
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) main #onlinePage[data-view=game]:not([hidden]){
+  max-width:calc(100% - 325px);margin-left:0;margin-right:auto;
+ }
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) body:has(
+  main:not([inert]).inGame #game:not([hidden]),main:not([inert]) #onlinePage[data-view=game]:not([hidden])
+ ):not(:has(
+  #puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),
+  #constructorPage:not([hidden]),#tutorialPage:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),
+  #historyModal:not([hidden]),#ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
+ ))>#webAdMatch:not([hidden]){
+  display:grid;position:fixed;right:clamp(16px,2.6vw,38px);top:50%;transform:translateY(-50%);
+  width:160px;height:600px;margin:0;z-index:0;
+ }
+}
