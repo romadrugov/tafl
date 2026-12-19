@@ -1,4 +1,6 @@
 import contextlib, io, json, os, unittest
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from urllib.parse import urlsplit, parse_qs
 from unittest.mock import patch
 # Test the exact Python embedded in the workflow, without network or secrets.
@@ -13,6 +15,7 @@ exec(compile(textwrap.dedent(embedded), 'advertising_manager', 'exec'), a.__dict
 class TestAdvertising(unittest.TestCase):
     def setUp(self):
         self.calls = []
+        self.day = (datetime.now(ZoneInfo('America/Buenos_Aires')).date()-timedelta(days=1))
         self.other = 'ca-app-pub-other~123'
         self.env = {'CLIENT_ID':'SECRET_ID','CLIENT_SECRET':'SECRET_VALUE','REFRESH_TOKEN':'SECRET_REFRESH','DAYS':'7'}
     def api(self,label,url,token=None,data=None,content_type=None):
@@ -36,19 +39,24 @@ class TestAdvertising(unittest.TestCase):
             q = parse_qs(urlsplit(url).query)
             self.assertEqual(q['filters'],['DOMAIN_CODE==play.taflclub.com'])
             self.assertIn('IMPRESSIONS_RPM', q['metrics'])
-            return {'headers':[{}],'rows':[{'cells':[{'value':'PRIVATE_METRIC'}]}]}
+            return {'headers':[{'name':k, **({'currencyCode':'USD'} if k=='ESTIMATED_EARNINGS' else {})} for k in ['DATE','AD_UNIT_ID','ESTIMATED_EARNINGS','IMPRESSIONS','CLICKS']], 'rows':[{'cells':[{'value':v} for v in [self.day.isoformat(),'PRIVATE_UNIT','0.812345','10','2']]}]}
         if label == 'AdMob report':
             spec = json.loads(data)['reportSpec']
             self.assertEqual(spec['dimensionFilters'],[{'dimension':'APP','matchesAny':{'values':[a.APP]}}])
             self.assertEqual(content_type,'application/json')
-            return [{'header':{}},{'row':{'dimensionValues':{'APP':{'value':a.APP}},'metricValues':{'PRIVATE_METRIC':{'microsValue':'100'}}}},{'footer':{}}]
+            return [{'header':{'localizationSettings':{'currencyCode':'USD'}}},{'row':{'dimensionValues':{'APP':{'value':a.APP},'AD_UNIT':{'value':'PRIVATE_UNIT'},'DATE':{'value':self.day.strftime('%Y%m%d')}},'metricValues':{'ESTIMATED_EARNINGS':{'microsValue':'812345'},'IMPRESSIONS':{'integerValue':'10'},'CLICKS':{'integerValue':'2'}}}},{'footer':{'matchingRowCount':'1'}}]
+        if label == 'Private storage':
+            self.assertEqual(url, a.INGEST)
+            self.assertEqual(token, 'TEST_WRITE_SECRET')
+            self.payload = json.loads(data)
+            return {'ok':True}
         self.fail('Unexpected API '+label)
     def execute(self, op):
         output=io.StringIO()
         with patch.dict(os.environ, self.env|{'OPERATION':op},clear=True),patch.object(a,'request',side_effect=self.api),contextlib.redirect_stdout(output):
             a.run()
         result=output.getvalue()
-        for text in ['SECRET_', 'PRIVATE_METRIC', 'unrelated.example','UNRELATED_UNIT']:
+        for text in ['SECRET_', 'PRIVATE_METRIC','PRIVATE_UNIT','0.812345','TEST_WRITE_SECRET', 'unrelated.example','UNRELATED_UNIT']:
             self.assertNotIn(text,result)
         return result
     def test_check(self):
@@ -67,6 +75,16 @@ class TestAdvertising(unittest.TestCase):
         result=self.execute('daily')
         self.assertIn('GETTING_READY',result)
         self.assertIn('AdMob report: retrieved',result)
+    def test_storage(self):
+        self.env['WRITE_TOKEN']='TEST_WRITE_SECRET'
+        self.assertIn('Private storage: saved successfully',self.execute('report'))
+        self.assertEqual(len(self.payload['rows']),2)
+        self.assertEqual({r['platform'] for r in self.payload['rows']},{'adsense','admob'})
+        self.assertTrue(all(r['earnings']=='0.812345' for r in self.payload['rows']))
+        self.assertEqual(self.payload['status']['state'],'GETTING_READY')
+    def test_no_secret(self):
+        self.assertIn('missing write secret',self.execute('report'))
+        self.assertFalse(any(call[0]=='Private storage' for call in self.calls))
     def test_invalid_input(self):
         with self.assertRaises(SystemExit): self.execute('bad')
         self.assertFalse(self.calls)

@@ -27,11 +27,13 @@ jobs:
           CLIENT_ID: ${{ secrets.GOOGLE_ADS_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
           REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
+          WRITE_TOKEN: ${{ secrets.TAFL_ADVERTISING_WRITE_TOKEN }}
           OPERATION: ${{ github.event_name == 'schedule' && 'daily' || inputs.operation }}
           DAYS: ${{ github.event_name == 'schedule' && '7' || inputs.days }}
         run: |
           python3 - <<'PY'
           import datetime as dt
+          from decimal import Decimal
           import json
           import os
           import urllib.error
@@ -46,6 +48,7 @@ jobs:
           SLOT = ACCOUNT + '/adclients/ca-pub-2460598908007697/adunits/7723694577'
           SITE = 'taflclub.com'
           HOST = 'play.taflclub.com'
+          INGEST = 'https://nzwzqodtaizvdvrafdul.supabase.co/functions/v1/tafl-advertising-ingest'
 
 
           def request(label, url, token=None, data=None, content_type=None):
@@ -105,6 +108,7 @@ jobs:
                       raise SystemExit('Tafl Club site not uniquely found')
                   s = sites[0]
                   emit('Tafl Club site', {k: s.get(k) for k in ('domain', 'state', 'autoAdsEnabled')})
+                  return {'observed_date': dt.datetime.now(ZoneInfo('America/Buenos_Aires')).date().isoformat(), 'state': s['state']}
 
               def verify_app():
                   apps = [a for a in pages('AdMob apps', MOB + ACCOUNT + '/apps', 'apps') if a.get('appId') == APP]
@@ -120,8 +124,9 @@ jobs:
                       if not any(a.get('name') == ACCOUNT for a in pages(label, api + 'accounts', key)):
                           raise SystemExit(f'{label}: configured publisher account not found')
                       print(f'{label} account: OK')
-              if op in ('sites', 'daily'):
-                  site_status()
+              status = None
+              if op in ('sites', 'daily', 'report'):
+                  status = site_status()
               if op == 'ad-units':
                   u = get('AdSense unit', ADS + SLOT)
                   if u.get('name') != SLOT:
@@ -143,7 +148,7 @@ jobs:
                   def date(d):
                       return dict(year=d.year, month=d.month, day=d.day)
                   params = {'dateRange': 'CUSTOM', 'filters': ['DOMAIN_CODE==' + HOST],
-                            'dimensions': ['DATE'], 'currencyCode': 'USD', 'metrics': [
+                            'dimensions': ['DATE', 'AD_UNIT_ID'], 'currencyCode': 'USD', 'metrics': [
                                 'ESTIMATED_EARNINGS', 'IMPRESSIONS', 'CLICKS', 'IMPRESSIONS_CTR', 'IMPRESSIONS_RPM']}
                   for prefix, d in [('startDate', start), ('endDate', end)]:
                       params.update({prefix + '.' + k: v for k, v in date(d).items()})
@@ -153,7 +158,7 @@ jobs:
                   print('Tafl Club AdSense report: retrieved (values withheld)')
                   verify_app()
                   spec = {'dateRange': {'startDate': date(start), 'endDate': date(end)},
-                          'dimensions': ['DATE', 'APP'], 'dimensionFilters': [
+                          'dimensions': ['DATE', 'APP', 'AD_UNIT'], 'dimensionFilters': [
                               {'dimension': 'APP', 'matchesAny': {'values': [APP]}}],
                           'metrics': ['ESTIMATED_EARNINGS', 'IMPRESSIONS', 'CLICKS', 'IMPRESSION_CTR', 'IMPRESSION_RPM'],
                           'localizationSettings': {'currencyCode': 'USD', 'languageCode': 'en-US'}}
@@ -165,8 +170,54 @@ jobs:
                   for entry in mobile:
                       if 'row' in entry and entry['row'].get('dimensionValues', {}).get('APP', {}).get('value') != APP:
                           raise SystemExit('Unexpected app in AdMob report')
-                  # Public repo: no metrics, reports, or other apps' data in logs or artifacts.
+                  # Public repo: no financial data in logs or artifacts.
                   print('Tafl Club AdMob report: retrieved (values withheld)')
+                  rows = []
+                  def add(day, platform, unit, earnings, impressions, clicks):
+                      date_value = dt.date.fromisoformat(day)
+                      if not start <= date_value <= end:
+                          raise SystemExit('Unexpected report date')
+                      amount = Decimal(str(earnings))
+                      if not amount.is_finite() or not unit:
+                          raise SystemExit('Invalid report value')
+                      rows.append(dict(report_date=day, platform=platform, ad_unit=unit,
+                                       currency='USD', earnings=str(amount), impressions=int(impressions), clicks=int(clicks)))
+                  headers = [h['name'] for h in web['headers']]
+                  required = {'DATE', 'AD_UNIT_ID', 'ESTIMATED_EARNINGS', 'IMPRESSIONS', 'CLICKS'}
+                  if not required.issubset(headers) or len(set(headers)) != len(headers):
+                      raise SystemExit('Unexpected AdSense report columns')
+                  usd = next(h.get('currencyCode') for h in web['headers'] if h['name']=='ESTIMATED_EARNINGS')
+                  if usd != 'USD':
+                      raise SystemExit('Unexpected AdSense report currency')
+                  if int(web.get('totalMatchedRows', len(web.get('rows', [])))) != len(web.get('rows', [])):
+                      raise SystemExit('Incomplete AdSense report')
+                  for row in web.get('rows', []):
+                      if len(row['cells']) != len(headers):
+                          raise SystemExit('Unexpected AdSense row')
+                      v = dict(zip(headers, [c['value'] for c in row['cells']]))
+                      add(v['DATE'], 'adsense', v['AD_UNIT_ID'], v['ESTIMATED_EARNINGS'], v['IMPRESSIONS'], v['CLICKS'])
+                  if mobile[0]['header'].get('localizationSettings', {}).get('currencyCode') != 'USD':
+                      raise SystemExit('Unexpected AdMob report currency')
+                  mobrows = [entry['row'] for entry in mobile if 'row' in entry]
+                  if int(mobile[-1]['footer'].get('matchingRowCount', len(mobrows))) != len(mobrows):
+                      raise SystemExit('Incomplete AdMob report')
+                  for row in mobrows:
+                      d, m = row['dimensionValues'], row['metricValues']
+                      day = dt.datetime.strptime(d['DATE']['value'], '%Y%m%d').date().isoformat()
+                      add(day, 'admob', d['AD_UNIT']['value'], Decimal(m['ESTIMATED_EARNINGS']['microsValue'])/1000000,
+                          m['IMPRESSIONS']['integerValue'], m['CLICKS']['integerValue'])
+                  keys = {(r['report_date'], r['platform'], r['ad_unit']) for r in rows}
+                  if len(keys) != len(rows):
+                      raise SystemExit('Duplicate report keys')
+                  write_token = os.environ.get('WRITE_TOKEN')
+                  if not write_token:
+                      print('Private storage: not connected (missing write secret); values withheld')
+                  else:
+                      saved = request('Private storage', INGEST, write_token,
+                                      json.dumps({'rows': rows, 'status': status}).encode(), 'application/json')
+                      if saved != {'ok': True}:
+                          raise SystemExit('Private storage did not confirm success')
+                      print('Private storage: saved successfully (values withheld)')
 
 
           if __name__ == '__main__':
