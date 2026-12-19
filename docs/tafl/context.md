@@ -10,11 +10,11 @@
 
 ## Лендинг
 
-romadrugov/tafl-website, main/docs, GitHub Pages. С 85200345 основной переход ведёт на https://play.taflclub.com/. EN, RU, ES. Android и iOS — независимые подписки в tafl_waitlist.entries, одна платформа за отправку, повторный адрес добавляет выбранную платформу без сброса другой. Отписавшихся исключать. Проверка кода — node scripts/test-landing.mjs. Перед использованием браузера спроси владельца.
+romadrugov/tafl-website, main/docs, GitHub Pages. С 85200345 основной переход ведёт на https://play.taflclub.com/. EN, RU, ES, DE, FR, SV, NB, DA, PL, UK (отдельные статические страницы, hreflang, sitemap; документы EN/RU/ES, остальные ведут на EN с пометкой). Вейтлист принимает все 10 локалей. Android и iOS — независимые подписки в tafl_waitlist.entries, одна платформа за отправку, повторный адрес добавляет выбранную платформу без сброса другой. Отписавшихся исключать. Проверка кода — node scripts/test-landing.mjs. Перед использованием браузера спроси владельца.
 
 ## Контакты
 
-Публичная поддержка — support.taflclub@gmail.com. Проверять www/guide.js (About и документы на 10 языках), scripts/prepare-android.mjs (нативная почта), scripts/screenshots.mjs в обеих ветках и romadrugov/tafl-website (docs, EN/RU/ES). Изменения Android после 161 требуют новой сборки. Контакты Play Console задаются отдельно.
+Публичная поддержка — support.taflclub@gmail.com. Проверять www/guide.js (About и документы на 10 языках), scripts/prepare-android.mjs (нативная почта), scripts/screenshots.mjs в обеих ветках и romadrugov/tafl-website (docs, 10 языков лендинга; правовые документы EN/RU/ES). Изменения Android после 161 требуют новой сборки. Контакты Play Console задаются отдельно.
 
 ## Где менять и что сохранять
 
