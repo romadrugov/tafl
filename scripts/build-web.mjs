@@ -33,6 +33,12 @@ html[data-web-boot=desktop] body{opacity:0!important;pointer-events:none!importa
 html=html.replace('<meta name="tafl-version"',boot+'<meta name="tafl-version"');
 html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
 html=html.replace('</body>','<script src="web-desktop.js"></script></body>');
+// Static metadata is available before JavaScript and independent of saved locale.
+const description='Play Hnefatafl (Viking chess) online at Tafl Club. Challenge friends or AI, solve daily puzzles, and learn Brandubh, Tablut and Copenhagen rules.';
+html=html.replace(/<title>[^<]*<\/title>/,'<title>Play Hnefatafl Online – Viking Chess | Tafl Club</title>');
+html=html.replace('</head>',`<meta name="description" content="${description}"><link rel="canonical" href="https://play.taflclub.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="Tafl Club"><meta property="og:title" content="Play Hnefatafl Online – Viking Chess"><meta property="og:description" content="${description}"><meta property="og:url" content="https://play.taflclub.com/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Play Hnefatafl Online – Viking Chess"><meta name="twitter:description" content="${description}"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tafl Club","url":"https://play.taflclub.com/","description":"${description}","applicationCategory":"GameApplication","operatingSystem":"Web browser","browserRequirements":"Requires JavaScript"}</script></head>`);
+html=html.replace('</body>','<noscript><section><h2>Play Hnefatafl online</h2><p>Explore Viking chess variants including Brandubh, Tablut and Copenhagen. Play against AI or friends, learn the rules and solve daily puzzles. Enable JavaScript to play.</p><p><a href="https://taflclub.com/">About Tafl Club</a></p></section></noscript></body>');
+
 await writeFile(join(out,'index.html'),html);
 // Normalize the public web brand in every shipped text asset, including localized strings.
 for(const file of await readdir(out)){if(!/\.(html|js|css|svg)$/.test(file))continue;const p=join(out,file),s=await readFile(p,'utf8'),normalized=s.replace(/\bTAFL( |%20|&nbsp;)(?:Club|CLUB)\b/g,'Tafl$1Club').replace(/\bTafl( |%20|&nbsp;)CLUB\b/g,'Tafl$1Club');if(normalized!==s)await writeFile(p,normalized)}
@@ -41,7 +47,12 @@ const routes=['local','online','puzzles','learn','profile','settings','account',
 await writeFile(join(out,'_redirects'),routes.flatMap(p=>['/'+p+' /index.html 200','/'+p+'/ /'+p+' 301']).join('\n')+'\n');
 await writeFile(join(out,'CNAME'),'play.taflclub.com\n');
 await writeFile(join(out,'.nojekyll'),'');
-await writeFile(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
+// Index the public game entry, not account screens or experimental tools.
+const origin='https://play.taflclub.com';
+await writeFile(join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
+await writeFile(join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+origin+'/</loc></url></urlset>\n');
+const nonPublic=['profile','settings','account','friends','invitations','online-history','join','online-new','daily-lab.html'];
+await writeFile(join(out,'_headers'),nonPublic.flatMap(p=>['/'+p+'\n  X-Robots-Tag: noindex, nofollow','/'+p+'/\n  X-Robots-Tag: noindex, nofollow']).join('\n')+'\n');
 const pkg=JSON.parse(await readFile('package.json','utf8'));
 const hashes={};
 for(const f of (await readdir(out)).sort())hashes[f]=createHash('sha256').update(await readFile(join(out,f))).digest('hex');
