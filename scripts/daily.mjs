@@ -95,12 +95,6 @@ function analyze(row,i){
  }
  return {i,counts,safe};
 }
-// These are estimates, not ratings calibrated on human solves.
-function grade(x,depth,[safe,now,later]){
- const total=safe+now+later,pressure=(now+later)/total;
- const rating=750+25*Math.floor(.500001+(450*pressure+300*later/total+220*(depth-2)+150*x.vary)/25);
- return {rating,pressure,delayed:later/total,total};
-}
 function playable(b){
  const n=Math.sqrt(b.length),max={7:8,9:16,11:24}[n],k=b.indexOf('3');
  if(!max||!/^[0123]+$/.test(b)||k<0||b.lastIndexOf('3')!==k||[0,n-1,b.length-n,b.length-1].some(i=>b[i]!=='0')||'12'.includes(b[(b.length-1)/2])||b.split('1').length-1>max||b.split('2').length-1>max/2)return false;
@@ -112,20 +106,69 @@ function playable(b){
  }
  return false;
 }
+function traps(e,b,s,correct){
+ let count=0;
+ const wins=z=>e.moves(z,s).some(m=>e.apply(z,m).win===s);
+ for(const m of e.moves(b,s)){
+  if(m.join()===correct.join())continue;
+  const z=e.apply(b,m);if(z.win||!wins(z.b))continue;
+  let blocks=0;
+  for(const r of e.moves(z.b,3-s)){
+   const t=e.apply(z.b,r);if(t.win===3-s){blocks=4;break}
+   if(!wins(t.b)&&++blocks>3)break;
+  }
+  if(blocks>0&&blocks<=3)count++;
+ }
+ return count;
+}
+function metrics(row){
+ const [n,o,t]=analyze(row).counts,total=n+o+t;
+ return {total,p:(o+t)/total,t:t/total};
+}
 function study(b,side,depth,d){
- if(!playable(b)||![2,3].includes(depth)||d>=5&&depth!==3)return;
+ if(!playable(b)||depth!==(d>=4?3:2))return;
  const x=inspect(b,side,depth);
- if(!x||d===6&&!x.vary)return;
- const row=['study',b,x.line,0],g=grade(x,depth,analyze(row).counts);
- if(g.total<6||g.pressure+1e-8<[0,.2,.4,.6,.75,.85,.95][d]||d>=4&&g.delayed<.08)return;
- row[3]=g.rating;return row;
+ if(!x||d>=5&&!x.vary)return;
+ const L=x.line,row=['study',b,L,0],m=metrics(row);
+ if(m.total<6||m.p<[0,.2,.4,.6,.75,.85,.85][d]||d>=4&&m.t<.08)return;
+ let score=750+(side===1?400:450)*m.p+300*m.t+75*x.vary;
+ if(d>=4){
+  const e=Engine(royalPuzzle(row).config,2),start=e.start().b,q=e.apply(start,L[0]).b,rs=e.moves(q,3-side);
+  let second,z;
+  // A fixed plan is allowed only on weekdays. Seek counterplay on move two.
+  for(const r of !x.vary&&!x.short?rs:[L[1]]){
+   const t=e.apply(q,r);
+   if(!x.vary&&!t.cap.length&&!e.moves(t.b,3-side).some(a=>e.apply(t.b,a).win===3-side))continue;
+   const g=metrics(['study',t.b.join(''),L.slice(2),0]);
+   if(g.total>=6&&g.p>=.78){second=g;z=t.b;L[1]=r;break}
+  }
+  if(!second)return;
+  score=1050+300*m.p+150*m.t+150*second.p+50*second.t;
+  if(d>=5){
+   if(rs.length<2||second.t<.5||d===6&&m.p<.95&&Math.min(m.p,second.p)<.9)return;
+   const first=traps(e,start,side,L[0]),next=traps(e,z,side,L[2]);
+   if(first<1||next<2)return;
+   const after=e.apply(z,L[2]).b,ends=new Set();let best=-1;
+   for(const r of e.moves(after,3-side)){
+    const t=e.apply(after,r),wins=e.moves(t.b,side).filter(a=>e.apply(t.b,a).win===side);
+    if(t.win||wins.length!==1)return;
+    ends.add(wins[0].join());
+    const value=10*Number(e.moves(t.b,3-side).some(a=>e.apply(t.b,a).win===3-side))+t.cap.length;
+    if(value>best){best=value;L[3]=r;L[4]=wins[0]}
+   }
+   if(ends.size<2)return;
+   score=1150+250*m.p+200*second.p+40*Math.min(first,4)+35*Math.min(next,3)+20*Math.min(ends.size,4);
+   if(Math.min(m.p,second.p)>=.9&&next>=4)score+=150;
+  }
+ }
+ row[3]=25*Math.round(score/25);return row;
 }
 const verify=process.argv.includes('--verify'),today=Math.floor(Date.now()/86400000);
 if(!verify&&ROYAL_START+ROYAL_DAYS.length>today+56&&!process.argv.includes('--force'))process.exit();
 const keys=new Set(),colors=[];
 function accept(row,i){
  const p=royalPuzzle(row),d=(ROYAL_START+i+3)%7;
- if(keys.has(p.key)||i&&d&&row[3]<=ROYAL_DAYS[i-1][3]||colors.at(-1)===p.turn&&colors.at(-2)===p.turn)throw Error('Calendar order or repeat '+i);
+ if(keys.has(p.key)||i&&d&&row[3]<=ROYAL_DAYS[i-1][3]||i>2&&colors.at(-1)===p.turn&&colors.at(-2)===p.turn)throw Error('Calendar order or repeat '+i);
  colors.push(p.turn);keys.add(p.key);
  if(d===6&&i>=6&&![3,4].includes(colors.slice(-7).filter(x=>x===1).length))throw Error('Week balance '+i);
  if(verify&&i&&JSON.stringify(study(row[1],p.turn,p.depth,d))!==JSON.stringify(row))throw Error('Invalid study '+i);
@@ -135,7 +178,7 @@ if((ROYAL_START+ROYAL_DAYS.length+3)%7)throw Error('Incomplete week');
 if(verify){console.log('Verified',colors.length,'calendar entries');process.exit()}
 const rand=proceduralSeed(ROYAL_START+colors.length),pick=a=>a[Math.floor(rand()*a.length)];
 // Append a complete week only. Reprove mutations, refusing weaker substitutes.
-const pattern=colors.filter(x=>x===1).length*2>colors.length?'2122121':'2121211';
+const pattern=colors.filter(x=>x===1).length*2>colors.length?'2212211':'2121211';
 for(let d=0;d<7;d++){
  const side=+pattern[d],bases=ROYAL_DAYS.filter((r,i)=>i&&(ROYAL_START+i+3)%7===d&&royalPuzzle(r).turn===side);
  let row;
@@ -146,11 +189,11 @@ for(let d=0;d<7;d++){
   const board=b.join(''),depth=(base[2].length+1)/2;
   let r;
   try{r=study(board,side,depth,d)}catch(err){if(err.message==='limit')continue;throw err}
-  if(r&&!keys.has(royalPuzzle(r).key)&&(!d||r[3]>ROYAL_DAYS.at(-1)[3])&&r[3]<=[875,1100,1325,1425,1600,1800,2000][d])row=r;
+  if(r&&!keys.has(royalPuzzle(r).key)&&(!d||r[3]>ROYAL_DAYS.at(-1)[3])&&r[3]<=[875,1025,1300,1425,1700,1875,2050][d])row=r;
  }
  if(!row)throw Error('No proven study for weekday '+d);
  accept(row,colors.length);ROYAL_DAYS.push(row);
 }
 writeFileSync(ui,source.replace(/const ROYAL_DAYS=.*;/,'const ROYAL_DAYS='+JSON.stringify(ROYAL_DAYS)+';'));
-writeFileSync('www/index.html',read('www/index.html').replace(/procedural-ui\.js\?royal=\d+/,'procedural-ui.js?royal='+(3000+ROYAL_DAYS.length)));
+writeFileSync('www/index.html',read('www/index.html').replace(/procedural-ui\.js\?royal=\d+/,'procedural-ui.js?royal='+(4000+ROYAL_DAYS.length)));
 console.log('Extended daily calendar to',ROYAL_DAYS.length);
