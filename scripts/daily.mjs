@@ -163,6 +163,78 @@ function study(b,side,depth,d){
  }
  row[3]=25*Math.round(score/25);return row;
 }
+// Read a legal game prefix and a proposed line. Never trust the mining shortcut.
+function proveTrial(raw){
+ const a=raw.trim().split(/ +/),board=a[10],side=+a[11],opp=3-side;
+ const pairs=v=>v.flatMap((x,i)=>i%2?[]:[[+x,+v[i+1]]]);
+ const opening=pairs(a.slice(14)),line=pairs([...a.slice(12,14),...a.slice(2,10)]);
+ const normal=Engine('brandubh',2);let g=normal.start();
+ for(const m of opening){if(g.win)return;g=normal.record(g,m)}
+ if(g.win||g.turn!==side||g.b.join('')!==board||board.split('2').length<3||board.split('1').length<6)return;
+ const row=['study',board,line,0],p=royalPuzzle(row),e=Engine(p.config,2);
+ const step=(b,m,s)=>{let t=e.apply(b,m);if(!t.win&&!t.b.some((v,i)=>e.S[v]===3-s&&e.dest(t.b,i).length))t.win=s;return t};
+ const memo=new Map();
+ function solve(b,d,all=false){
+ const key=d+':'+b.join('');
+ if(!all&&memo.has(key))return memo.get(key);
+ const out=[];
+ outer:for(const m of e.moves(b,side)){
+ const t=step(b,m,side);
+ if(t.win===opp)continue;
+ if(!t.win){
+ if(d===1)continue;
+ for(const r of e.moves(t.b,opp)){
+ const q=step(t.b,r,opp);
+ if(q.win===opp||(!q.win&&!solve(q.b,d-1).length))continue outer;
+ }
+ }
+ out.push(m);if(!all)break;
+ }
+ memo.set(key,out);return out;
+ }
+ let b=g.b;const stages=[];
+ for(let j=0;j<5;j+=2){
+ let d=3-j/2,m=line[j],wins=solve(b,d,true);
+ if(wins.length!==1||wins[0].join()!==m.join())return;
+ const t=step(b,m,side);
+ if(j===4){if(t.win!==side||(side===1?t.b.includes(3):!e.goal(t.b.indexOf(3))))return;break}
+ if(t.win)return;
+ let alternatives=0,distinct=new Set(),short=0;
+ for(const r of e.moves(t.b,opp)){
+ const z=step(t.b,r,opp);
+ if(z.win)return;
+ const v=solve(z.b,d-1,true);
+ if(!v.length)return;
+ if(d===3&&v.some(k=>step(z.b,k,side).win)){short++;continue}
+ if(!v.some(k=>k.join()===line[j+2].join()))alternatives++;
+ if(v.length===1)distinct.add(v[0].join())
+ }
+ if(!alternatives||distinct.size<2)return;
+ const options=[];
+ for(const f of e.moves(b,side)){
+ const z=step(b,f,side);if(z.win)continue;
+ const threat=e.moves(z.b,side).some(k=>step(z.b,k,side).win===side);
+ const r=e.moves(z.b,opp),instant=r.filter(k=>step(z.b,k,opp).win===opp);
+ const pos=z.b.indexOf(3),dist=Math.abs(pos%7-f[1]%7)+Math.abs((pos/7|0)-(f[1]/7|0));
+ let appeal=4*z.cap.length+3*Number(threat)+2*Number(side===1?dist<=1:b[f[0]]===3)-7*Number(!!instant.length);
+ options.push({f,z,r,appeal,instant});
+ }
+ let chosen=options.find(x=>x.f.join()===m.join()),plausible=options.filter(x=>x!==chosen&&!x.instant.length&&x.appeal>0).sort((a,b)=>b.appeal-a.appeal).slice(0,8);
+ let refs=[],near=0;
+ for(let x of plausible){
+ const stops=x.r.filter(k=>{const z=step(x.z.b,k,opp);return z.win===opp||!z.win&&!solve(z.b,d-1).length});
+ if(stops.length<=Math.max(3,x.r.length*.35))near++;
+ refs.push(stops.map(k=>k.join()))
+ }
+ const cover=Math.max(0,...[...new Set(refs.flat())].map(k=>refs.filter(r=>r.includes(k)).length));
+ const ranks=[0,1].map(l=>{const values=options.map(x=>l===0?x.z.cap.length:x.appeal);return values.filter(v=>v>=values[options.indexOf(chosen)]).length});
+ stages.push({alternatives,distinct:distinct.size,short,decoys:refs.length,near,cover,ranks});
+ g=normal.record(normal.record(g,m),line[j+1]);if(g.win)return;b=g.b;
+ }
+ if(normal.record(g,line[4]).win!==side)return;
+ return {row,key:p.key,side,stages,raw};
+}
+
 const verify=process.argv.includes('--verify'),today=Math.floor(Date.now()/86400000);
 if(!verify&&ROYAL_START+ROYAL_DAYS.length>today+56&&!process.argv.includes('--force'))process.exit();
 const keys=new Set(),colors=[];
@@ -171,7 +243,11 @@ function accept(row,i){
  if(keys.has(p.key)||i&&d&&row[3]<=ROYAL_DAYS[i-1][3]||i>2&&colors.at(-1)===p.turn&&colors.at(-2)===p.turn)throw Error('Calendar order or repeat '+i);
  colors.push(p.turn);keys.add(p.key);
  if(d===6&&i>=6&&![3,4].includes(colors.slice(-7).filter(x=>x===1).length))throw Error('Week balance '+i);
- if(verify&&i&&JSON.stringify(study(row[1],p.turn,p.depth,d))!==JSON.stringify(row))throw Error('Invalid study '+i);
+ if(verify&&(i===1||i===2)){
+  const {picks,benchmarks}=JSON.parse(read('scripts/weekend/report.json'));
+  const proof=proveTrial(benchmarks[picks[i-1]].raw);
+  if(!proof||!proof.stages.every(t=>t.near&&t.cover<t.decoys)||JSON.stringify(proof.row.slice(0,3))!==JSON.stringify(row.slice(0,3)))throw Error('Trial proof '+i);
+ }else if(verify&&i&&JSON.stringify(study(row[1],p.turn,p.depth,d))!==JSON.stringify(row))throw Error('Invalid study '+i);
 }
 ROYAL_DAYS.forEach(accept);
 if((ROYAL_START+ROYAL_DAYS.length+3)%7)throw Error('Incomplete week');
@@ -180,7 +256,7 @@ const rand=proceduralSeed(ROYAL_START+colors.length),pick=a=>a[Math.floor(rand()
 // Append a complete week only. Reprove mutations, refusing weaker substitutes.
 const pattern=colors.filter(x=>x===1).length*2>colors.length?'2212211':'2121211';
 for(let d=0;d<7;d++){
- const side=+pattern[d],bases=ROYAL_DAYS.filter((r,i)=>i&&(ROYAL_START+i+3)%7===d&&royalPuzzle(r).turn===side);
+ const side=+pattern[d],bases=ROYAL_DAYS.filter((r,i)=>i>2&&(ROYAL_START+i+3)%7===d&&royalPuzzle(r).turn===side);
  let row;
  for(let attempt=0;attempt<1500&&!row;attempt++){
   const base=pick(bases),b=[...base[1]],f=pick(b.flatMap((v,i)=>'12'.includes(v)?[i]:[])),t=Math.floor(rand()*b.length);
@@ -195,5 +271,5 @@ for(let d=0;d<7;d++){
  accept(row,colors.length);ROYAL_DAYS.push(row);
 }
 writeFileSync(ui,source.replace(/const ROYAL_DAYS=.*;/,'const ROYAL_DAYS='+JSON.stringify(ROYAL_DAYS)+';'));
-writeFileSync('www/index.html',read('www/index.html').replace(/procedural-ui\.js\?royal=\d+/,'procedural-ui.js?royal='+(4000+ROYAL_DAYS.length)));
+writeFileSync('www/index.html',read('www/index.html').replace(/procedural-ui\.js\?royal=\d+/,'procedural-ui.js?royal='+(5000+ROYAL_DAYS.length)));
 console.log('Extended daily calendar to',ROYAL_DAYS.length);
