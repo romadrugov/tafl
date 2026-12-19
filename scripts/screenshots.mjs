@@ -888,6 +888,9 @@ const np=await browser.newPage();let registrations=[];await np.route('https://nz
  const solved=d=>({rev:1,value:{status:'solved',day:d,at:d*86400000}});
  records['puzzle-progress:daily-'+(day-1)]=solved(day-1);
  records['puzzle-progress:daily-'+day]=solved(day);
+ // The replacement puzzle has its own attempt record, separate from streak credit.
+ const playKey=await syncPage.evaluate(d=>dailyPlayKey(d),day);
+ if(playKey!=='daily-'+day)records['puzzle-progress:'+playKey]={rev:1,value:{revisionResult:'solved',at:day*86400000}};
  await syncPage.locator('#puzzleOpen').click();
  // Ignore unrelated background puzzle generation in this sync fixture.
  await syncPage.evaluate(()=>stopProcedural());
