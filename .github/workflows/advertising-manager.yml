@@ -1,0 +1,84 @@
+name: Advertising Manager
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        default: check
+        options: [check, sites, ad-units, report]
+      days:
+        type: choice
+        default: '7'
+        options: ['1', '7', '30']
+permissions: {}
+jobs:
+  read:
+    if: github.ref == 'refs/heads/main' && github.repository == 'romadrugov/tafl'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read advertising APIs
+        env:
+          CLIENT_ID: ${{ secrets.GOOGLE_ADS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          python3 - <<'PY'
+          import os, json, datetime, urllib.request, urllib.parse, urllib.error
+          def request(url, token=None, data=None):
+              req = urllib.request.Request(url, data=data, headers={'Authorization': 'Bearer '+token} if token else {})
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit('API HTTP '+str(e.code)) from None
+              except Exception:
+                  raise SystemExit('API request failed') from None
+          keys = ['CLIENT_ID','CLIENT_SECRET','REFRESH_TOKEN']
+          if not all(os.environ.get(k) for k in keys):
+              raise SystemExit('Missing advertising secrets')
+          token = request('https://oauth2.googleapis.com/token', data=urllib.parse.urlencode(dict(client_id=os.environ['CLIENT_ID'],client_secret=os.environ['CLIENT_SECRET'],refresh_token=os.environ['REFRESH_TOKEN'],grant_type='refresh_token')).encode())['access_token']
+          print('OAuth refresh: OK')
+          def get(url, params=None):
+              return request(url+('?' + urllib.parse.urlencode(params,doseq=True) if params else ''), token)
+          def pages(url, key):
+              params = {}
+              while True:
+                  obj = get(url,params)
+                  yield from obj.get(key,[])
+                  if not obj.get('nextPageToken'): break
+                  params['pageToken'] = obj['nextPageToken']
+          def emit(label, value):
+              print(label+': '+json.dumps(value,ensure_ascii=True))
+          ads = 'https://adsense.googleapis.com/v2/'
+          mob = 'https://admob.googleapis.com/v1/'
+          op = os.environ['OPERATION']
+          accounts = list(pages(ads+'accounts','accounts'))
+          emit('AdSense accounts',len(accounts))
+          for a in accounts:
+              name = a['name']
+              if op == 'sites':
+                  for s in pages(ads+name+'/sites','sites'):
+                      emit('Site',{k:s.get(k) for k in ('domain','state','autoAdsEnabled')})
+              if op == 'ad-units':
+                  for c in pages(ads+name+'/adclients','adClients'):
+                      for u in pages(ads+c['name']+'/adunits','adUnits'):
+                          emit('AdSense unit',{k:u.get(k) for k in ('name','displayName','state')})
+              if op == 'report':
+                  end = datetime.date.today()-datetime.timedelta(days=1)
+                  start = end-datetime.timedelta(days=int(os.environ['DAYS'])-1)
+                  params = {'dateRange':'CUSTOM','metrics':['ESTIMATED_EARNINGS','IMPRESSIONS','CLICKS','IMPRESSIONS_CTR','IMPRESSIONS_RPM']}
+                  for prefix,d in [('startDate',start),('endDate',end)]:
+                      params.update({prefix+'.year':d.year,prefix+'.month':d.month,prefix+'.day':d.day})
+                  emit('AdSense report',get(ads+name+'/reports:generate',params))
+          mobiles = list(pages(mob+'accounts','account'))
+          emit('AdMob accounts',len(mobiles))
+          for a in mobiles:
+              if op == 'ad-units':
+                  for u in pages(mob+a['name']+'/adUnits','adUnits'):
+                      emit('AdMob unit',{k:u.get(k) for k in ('adUnitId','displayName','adFormat')})
+          if op == 'report':
+              print('AdMob report not implemented; AdSense report only.')
+          PY
