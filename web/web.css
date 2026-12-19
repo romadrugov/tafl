@@ -870,3 +870,23 @@ html[data-theme=light] .desktopRailTip{background:#352e26;color:#fff9ef}
 .desktopMoveLog .desktopLogList button.desktopLogRow[aria-current]{background:color-mix(in srgb,var(--action-fill) 20%,transparent)!important;box-shadow:inset 3px 0 var(--action-fill)!important}
 .desktopLogControls{flex:none;display:grid;grid-template-columns:1fr 1fr minmax(60px,1.8fr) 1fr 1fr;gap:4px;align-items:center;text-align:center;border-top:1px solid var(--desktop-border);padding-top:8px;font-size:12px;font-variant-numeric:tabular-nums}
 .desktopMoveLog .desktopLogControls button{width:100%;min-width:0;min-height:34px;height:34px;padding:0;font-size:21px;line-height:1}
+
+/* Web display-ad layout: only the explicitly requested, non-interactive mock can show.
+   No default reservation and no ad SDK. Keep it clear of game controls and all dialogs. */
+#webAdPreview{display:none}
+html[data-web-ad-preview=true]:not([data-startup]):not([data-web-home=learn]):not([data-web-match=true]) body:not(:has(
+ #game:not([hidden]),#onlinePage:not([hidden]),#puzzlePage:not([hidden]),#setupStage:not([hidden]),
+ #statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),#constructorPage:not([hidden]),#tutorialPage:not([hidden]),
+ #statsFiltersModal:not([hidden]),#profileEditModal:not([hidden]),#pickerModal:not([hidden]),#constructorModal:not([hidden]),
+ #streakModal:not([hidden]),#savedGamesModal:not([hidden]),#galleryManageModal:not([hidden]),#galleryGameModal:not([hidden]),
+ #nameModal:not([hidden]),#historyModal:not([hidden]),#resultModal:not([hidden]),#ruleModal:not([hidden]),#actionModal:not([hidden]),
+ #puzzleResultModal:not([hidden]),#puzzleWrongDialog:not([hidden]),#gallerySortModal:not([hidden]),dialog[open]
+)) main:not([inert]) #menu:not([hidden]) #galleryStage:not([hidden]) > #webAdPreview:not([hidden]){
+ display:grid;place-items:center;order:99;flex:0 0 auto;box-sizing:border-box;
+ width:min(100%,var(--web-ad-width,320px));height:var(--web-ad-height,100px);margin:var(--web-ad-gap,40px) auto 32px;padding:12px;
+ border:1px dashed var(--muted,#807568);border-radius:12px;background:var(--panel2,#eee5d6);color:var(--text,#332c24);
+ font:600 13px/1.4 system-ui;text-align:center;overflow-wrap:anywhere;pointer-events:none;user-select:none;
+}
+@media(min-width:1000px){
+ html[data-web-ad-preview=true]{--web-ad-width:728px;--web-ad-height:90px;--web-ad-gap:48px}
+}

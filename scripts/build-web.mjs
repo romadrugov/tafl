@@ -8,7 +8,7 @@ const allowed=new Set(['.html','.js','.css','.svg','.png','.webp','.ico','.woff2
 const files=(await readdir(source,{withFileTypes:true})).filter(x=>x.isFile()&&allowed.has(extname(x.name))).map(x=>x.name).sort();
 assert(files.includes('index.html')&&files.includes('account.js')&&files.includes('online.js')&&files.includes('expanded-reserve.js'));
 for(const f of files)await copyFile(join(source,f),join(out,f));
-for(const f of ['web-platform.js','web-ads.js','web-desktop.js','web.css'])await copyFile(join('web',f),join(out,f));
+for(const f of ['web-platform.js','web-ads.js','web-desktop.js','web-banner.js','web.css'])await copyFile(join('web',f),join(out,f));
 let html=await readFile(join(out,'index.html'),'utf8');
 assert(html.includes('</head>')&&html.includes('<meta name="tafl-version"'));
 // Set the browser layout and saved appearance before any body content can paint.
@@ -32,7 +32,11 @@ html[data-web-boot=desktop] body{opacity:0!important;pointer-events:none!importa
 </style>`;
 html=html.replace('<meta name="tafl-version"',boot+'<meta name="tafl-version"');
 html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
-html=html.replace('</body>','<script src="web-desktop.js"></script></body>');
+html=html.replace('</body>','<script src="web-desktop.js"></script><script src="web-banner.js"></script></body>');
+// Web-only disabled slot, after the catalog. Explicit preview mode never requests ads.
+const bannerAnchor='<div class="carousel" id="variants" aria-label="Game variants" tabindex="0"></div>';
+assert(html.includes(bannerAnchor),'Web banner: catalog markup changed');
+html=html.replace(bannerAnchor,bannerAnchor+'<aside id="webAdPreview" hidden aria-live="off">Test advertisement — no real ads</aside>');
 // Static metadata is available before JavaScript and independent of saved locale.
 const description='Play Hnefatafl (Viking chess) online at Tafl Club. Challenge friends or AI, solve daily puzzles, and learn Brandubh, Tablut and Copenhagen rules.';
 html=html.replace(/<title>[^<]*<\/title>/,'<title>Play Hnefatafl Online – Viking Chess | Tafl Club</title>');
