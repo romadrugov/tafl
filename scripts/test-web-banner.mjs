@@ -17,13 +17,23 @@ assert.equal((html.match(/id="webAdPreview"/g)||[]).length,1);
 assert.match(html,/<script src="web-banner\.js"><\/script>/);
 assert(manifest.files['web-banner.js']);
 assert(!/pagead2\.googlesyndication|adsbygoogle|doubleclick\.net/.test(html+source),'No advertising SDK');
-assert(!/\bfetch\b|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|createElement\(/.test(source),'Preview cannot request or persist data');
+assert(!/\bfetch\b|XMLHttpRequest|sendBeacon|localStorage|sessionStorage/.test(source),'Preview cannot request or persist data');
 
+assert.deepEqual([...source.matchAll(/createElement\(([^)]+)\)/g)].map(m=>m[1]),["'div'"]);
+function node(){
+ return {hidden:true,textContent:'',className:'',parentElement:null,children:[],
+  get classList(){return {contains:c=>this.className.split(' ').includes(c)}},
+  remove(){if(this.parentElement){const siblings=this.parentElement.children;siblings.splice(siblings.indexOf(this),1);this.parentElement=null}},
+  append(child){child.remove();this.children.push(child);child.parentElement=this},
+  before(child){const parent=this.parentElement;child.remove();parent.children.splice(parent.children.indexOf(this),0,child);child.parentElement=parent}
+ };
+}
 function simulate(url,lang='en',script=source){
- const slots=Object.fromEntries(ids.map(id=>[id,{hidden:true,textContent:''}])),slot=slots.webAdPreview,root={dataset:{},lang};let mutation;
- vm.runInNewContext(script,{URL,location:{href:url},document:{documentElement:root,getElementById:id=>slots[id]||null},
+ const slots=Object.fromEntries(ids.map(id=>[id,node()])),slot=slots.webAdPreview,root={dataset:{},lang},window={};let mutation;
+ const body=node();for(const s of Object.values(slots))body.append(s);
+ vm.runInNewContext(script,{URL,window,location:{href:url},document:{documentElement:root,getElementById:id=>slots[id]||null,createElement:tag=>{assert.equal(tag,'div');return node()}},
   MutationObserver:class{constructor(fn){mutation=fn}observe(){}}});
- return {slot,slots,root,changeLanguage(l){root.lang=l;mutation?.()}};
+ return {slot,slots,root,window,changeLanguage(l){root.lang=l;mutation?.()}};
 }
 const disabledSource=source.replace('SHOW_MOCK_BY_DEFAULT=true','SHOW_MOCK_BY_DEFAULT=false');
 assert.notEqual(source,disabledSource);
@@ -51,7 +61,23 @@ assert.match(css,/\.webAdMock\{display:none\}/);
 assert(css.includes('#onlinePage[data-view=hub]:not([hidden])>#webAdOnline:not([hidden])'));
 assert(css.includes('#puzzlePage:not([hidden]) #puzzleHubView:not([hidden]) #puzzleHomeScroll>#webAdPuzzleHub:not([hidden])'));
 assert(css.includes('#resultModal:not([hidden]) .resultSheet>#webAdResult:not([hidden])'));
-assert(css.includes('@media(min-width:1600px) and (min-height:700px) and (hover:hover) and (pointer:fine)'));
-assert(css.includes('max-width:calc(100% - 325px)'));assert(css.includes('width:160px;height:600px'));
-assert.equal(325-160,165);
-console.log('Web banner: build, temporary mock default, disable switch, opt-out and opt-in preview, locale, screen gates, responsive CSS and no network: OK (no browser)');
+assert.match(html,/<script src="web-banner\.js"><\/script><script src="web-desktop\.js"><\/script>/);
+const desktop=await readFile('dist/web/web-desktop.js','utf8');
+assert(desktop.includes('TAFL_WEB_BANNER?.attachMatch(panel,ended)'));
+assert(css.includes('.webAdMatchColumn{display:contents}'));
+assert(css.includes('@media(min-height:550px)'));
+assert(css.includes('#game .webAdMatchColumn{grid-row:4}'));
+assert(css.includes('#onlineContent .webAdMatchColumn{grid-row:3}'));
+assert(css.includes('gap:32px;min-width:0;min-height:0;grid-column:2'));
+assert(css.includes('width:min(100%,300px);height:100px;margin:0 auto'));
+assert(!css.includes('max-width:calc(100% - 325px)'));
+const match=v.slots.webAdMatch,api=v.window.TAFL_WEB_BANNER,local=node(),online=node(),log=node(),onlineLog=node();
+local.append(log);api.attachMatch(log);const wrapper=log.parentElement;
+assert.equal(wrapper.className,'webAdMatchColumn');assert.equal(wrapper.children[1],match);
+api.attachMatch(log);assert.equal(local.children.length,1);assert.equal(wrapper.children.length,2);
+api.attachMatch(log,true);assert(match.hidden);
+api.attachMatch(log);assert(!match.hidden);
+online.append(onlineLog);api.attachMatch(onlineLog);assert.equal(onlineLog.parentElement.children[1],match);assert.equal(wrapper.children.length,1);
+onlineLog.parentElement.remove();const newLog=node();online.append(newLog);api.attachMatch(newLog);assert.equal(newLog.parentElement.children[1],match);
+assert.equal(simulate('https://play.taflclub.com/?adPreview=0').window.TAFL_WEB_BANNER,undefined);
+console.log('Web banner: build, temporary mock default, disable switch, opt-out and opt-in preview, locale, screen gates, responsive CSS, match slot lifecycle and no network: OK (no browser)');

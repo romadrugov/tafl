@@ -900,7 +900,7 @@ html[data-web-ad-preview=true]:not([data-web-home=learn]) #galleryStage:not([hid
 }
 
 /* Additional preview placements. A single mock per screen; no provider SDK.
-   The match rail gets its own space, at least 150px from the entire game workspace. */
+   The match mock uses spare space under the desktop move log. */
 .webAdMock{display:none}
 html[data-web-ad-preview=true] .webAdMock{
  place-items:center;box-sizing:border-box;flex:0 0 auto;border:1px dashed var(--muted,#807568);
@@ -939,20 +939,25 @@ html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(#historyModal:n
 @media(min-width:1000px){
  html[data-web-ad-preview=true] :is(#webAdOnline,#webAdPuzzleHub):not([hidden]){width:min(100%,728px);height:90px}
 }
-@media(min-width:1600px) and (min-height:700px) and (hover:hover) and (pointer:fine){
- /* Keep 165px separation (150px plus scrollbar/layout allowance), outside all board and control geometry. */
- html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) main.inGame #game:not([hidden]),
- html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) main #onlinePage[data-view=game]:not([hidden]){
-  max-width:calc(100% - 325px);margin-left:0;margin-right:auto;
- }
- html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) body:has(
-  main:not([inert]).inGame #game:not([hidden]),main:not([inert]) #onlinePage[data-view=game]:not([hidden])
- ):not(:has(
+/* The preview follows the move log on desktop, without resizing the board.
+   Disabled, finished or narrow layouts retain the original grid. */
+.webAdMatchColumn{display:contents}
+@media(min-height:550px){
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) body:not(:has(
   #puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),
   #constructorPage:not([hidden]),#tutorialPage:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),
   #historyModal:not([hidden]),#ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
- ))>#webAdMatch:not([hidden]){
-  display:grid;position:fixed;right:clamp(16px,2.6vw,38px);top:50%;transform:translateY(-50%);
-  width:160px;height:600px;margin:0;z-index:0;
+ )) main:not([inert]) :is(#game:not([hidden]),#onlinePage[data-view=game]:not([hidden])) .webAdMatchColumn:has(>#webAdMatch:not([hidden])){
+  display:flex;flex-direction:column;gap:32px;min-width:0;min-height:0;grid-column:2;
+ }
+ #game .webAdMatchColumn{grid-row:4}
+ #onlineContent .webAdMatchColumn{grid-row:3}
+ .webAdMatchColumn>.desktopMoveLog{flex:1 1 0;min-height:90px}
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) body:not(:has(
+  #puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),
+  #constructorPage:not([hidden]),#tutorialPage:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),
+  #historyModal:not([hidden]),#ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
+ )) main:not([inert]) :is(#game:not([hidden]),#onlinePage[data-view=game]:not([hidden])) .webAdMatchColumn>#webAdMatch:not([hidden]){
+  display:grid;width:min(100%,300px);height:100px;margin:0 auto;
  }
 }

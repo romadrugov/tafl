@@ -427,11 +427,12 @@
   const online=id==='desktopOnlineLog',ended=online?!!onlineRoom?.winner:!!g.win,n=g.log.length;
   const key=JSON.stringify([online?onlineRoom.id:gameId,ended,n,lang,g.log.map(l=>[l.s,l.m,l.cap])]);
   let panel=by(id);
+  if(!panel){panel=el('section','desktopMoveLog');panel.id=id;container.append(panel)}
+  window.TAFL_WEB_BANNER?.attachMatch(panel,ended);
   if(panel?.dataset.signature===key){
    if(review?.key===key&&review.cell!==by(online?'onlineBoard':'board')?.firstElementChild)review.draw();
    return
   }
-  if(!panel){panel=el('section','desktopMoveLog');panel.id=id;container.append(panel)}
   panel.dataset.signature=key;
   const top=el('header','desktopLogHead'),copy=btn('',()=>copyMatch(copy,online),'desktopLogCopy iconAction');
   copy.title=logLabel();copy.setAttribute('aria-label',logLabel());copy.append(icon('copyLog'));
@@ -485,7 +486,7 @@
   if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }
  function schedule(){if((active||!routeReady||historyDeferred||pendingRoom)&&!frame)frame=requestAnimationFrame(update)}
- const own='.desktopRailTip,#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopProfilePage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools';
+ const own='.desktopRailTip,#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopProfilePage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools,.webAdMatchColumn';
  new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current','src']});
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
  mq.addEventListener('change',applyMode);window.addEventListener('resize',schedule);

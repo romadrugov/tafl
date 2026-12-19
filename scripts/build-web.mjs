@@ -32,7 +32,6 @@ html[data-web-boot=desktop] body{opacity:0!important;pointer-events:none!importa
 </style>`;
 html=html.replace('<meta name="tafl-version"',boot+'<meta name="tafl-version"');
 html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
-html=html.replace('</body>','<script src="web-desktop.js"></script></body>');
 // Web-only mock slot, after the catalog; hidden until web-banner.js enables preview.
 const bannerAnchor='<div class="carousel" id="variants" aria-label="Game variants" tabindex="0"></div>';
 assert(html.includes(bannerAnchor),'Web banner: catalog markup changed');
@@ -42,7 +41,7 @@ const placements=[
  ['<div id="onlineContent"></div></section>','<div id="onlineContent"></div>'+adMock('webAdOnline')+'</section>'],
  ['</section></div>\n</div><div id="puzzleJourneyView" hidden>','</section>'+adMock('webAdPuzzleHub')+'</div>\n</div><div id="puzzleJourneyView" hidden>'],
  ['<button id="menuGameAction" data-i18n="mainMenu" hidden></button></div></section></div>','<button id="menuGameAction" data-i18n="mainMenu" hidden></button></div>'+adMock('webAdResult')+'</section></div>'],
- ['</body>',adMock('webAdMatch')+'<script src="web-banner.js"></script></body>']
+ ['</body>',adMock('webAdMatch')+'<script src="web-banner.js"></script><script src="web-desktop.js"></script></body>']
 ];
 for(const [anchor,markup] of placements){assert.equal(html.split(anchor).length,2,'Web ad placement anchor changed');html=html.replace(anchor,markup)}
 

@@ -30,4 +30,18 @@
  new MutationObserver(localize).observe(root,{attributes:true,attributeFilter:['lang']});
  root.dataset.webAdPreview='true';
  for(const slot of slots)slot.hidden=false;
+ const match=document.getElementById('webAdMatch');
+ window.TAFL_WEB_BANNER=Object.freeze({
+  attachMatch(panel,ended=false){
+   if(!match||!panel.parentElement)return;
+   if(ended){if(match.parentElement===panel.parentElement)match.hidden=true;return}
+   let column=panel.parentElement;
+   if(!column.classList.contains('webAdMatchColumn')){
+    column=document.createElement('div');column.className='webAdMatchColumn';
+    panel.before(column);column.append(panel);
+   }
+   if(match.parentElement!==column)column.append(match);
+   if(match.hidden)match.hidden=false;
+  }
+ });
 })();
