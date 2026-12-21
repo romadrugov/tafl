@@ -986,3 +986,22 @@ html[data-web-ad-preview=true] #puzzleHubView:has(>#webAdPuzzleHub:not([hidden])
   display:grid;grid-column:2;grid-row:1;align-self:center;width:300px;height:250px;margin:0;
  }
 }
+
+/* Desktop tactics: task above board, compact actions directly below it. */
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView:not([hidden]){width:min(100%,820px)}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView>.puzzlePlayContent{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;
+ gap:10px;align-content:stretch;justify-items:center;
+}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView .puzzleIntro{grid-column:1;grid-row:1;width:min(100%,580px);align-self:start;max-height:none;overflow:visible}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView .puzzleObjective h3{min-height:0;margin:0}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView .puzzleBoardSlot{grid-column:1;grid-row:2;width:100%;min-height:0}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzleFeedback{grid-column:1;grid-row:3;width:100%}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzleStageReward{grid-column:1;grid-row:4}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView>.puzzleFooter{width:min(100%,580px);justify-self:center;align-self:center;justify-content:center;border-top:0;padding:0;gap:8px}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) .puzzleFooter button:not(#puzzleFinish){flex:0 1 auto;min-height:36px;padding:7px 16px;display:flex;align-items:center;justify-content:center;gap:6px}
+html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) .puzzleFooter #puzzleRestart svg{display:none}
+@media(min-width:1250px) and (min-height:700px){
+ html[data-web-ad-preview=true][data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView:not([hidden]):has(>#webAdPuzzlePlay:not([hidden])){width:min(100%,960px);grid-template-columns:minmax(0,1fr) 300px;gap:10px 24px}
+ html[data-web-ad-preview=true][data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView:has(>#webAdPuzzlePlay:not([hidden]))>.puzzleFooter{grid-column:1;grid-row:2}
+}
