@@ -1,7 +1,12 @@
 // Web-only visual preview; temporary public mock during layout testing. No ad provider or network requests.
 (()=>{
  'use strict';
- const ids=['webAdPreview','webAdOnline','webAdMatch'];
+ const ids=['webAdPreview','webAdOnline','webAdMatch','webAdPuzzleHub','webAdPuzzlePlay'];
+ for(const [id,parent] of [['webAdPuzzleHub','puzzleHubView'],['webAdPuzzlePlay','puzzlePlayView']]){
+  const host=document.getElementById(parent);if(!host)continue;
+  const slot=document.createElement('aside');slot.id=id;slot.className='webAdMock';slot.hidden=true;slot.setAttribute('aria-live','off');
+  if(id==='webAdPuzzlePlay')host.insertBefore(slot,host.querySelector('.puzzleFooter'));else host.append(slot);
+ }
  const slots=ids.map(id=>document.getElementById(id)).filter(Boolean);
  if(!slots.length)return;
  const root=document.documentElement;
@@ -24,7 +29,7 @@
  };
  function localize(){
   const lang=(root.lang||'en').toLowerCase().split('-')[0];
-  for(const slot of slots)slot.textContent=(labels[lang==='no'?'nb':lang]||labels.en)+' · '+(slot===document.getElementById('webAdMatch')?'300×250':(window.innerWidth>=1000?'728×90':'320×100'));
+  for(const slot of slots)slot.textContent=(labels[lang==='no'?'nb':lang]||labels.en)+' · '+(['webAdMatch','webAdPuzzlePlay'].includes(slot.id)?'300×250':(window.innerWidth>=1000?'728×90':'320×100'));
  }
  localize();
  window.addEventListener('resize',localize);
