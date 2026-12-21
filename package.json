@@ -7,7 +7,7 @@
     "android:prepare": "node scripts/prepare-android.mjs",
     "android:debug": "npm run android:prepare && cd android && ./gradlew assembleDebug",
     "android:release": "npm run android:prepare && cd android && ./gradlew assembleRelease bundleRelease",
-    "test": "node scripts/smoke.mjs && node scripts/rules-audit.mjs && node scripts/config-test.mjs && node scripts/puzzle-test.mjs && node scripts/procedural-test.mjs",
+    "test": "node scripts/test-save-discard.mjs && node scripts/smoke.mjs && node scripts/rules-audit.mjs && node scripts/config-test.mjs && node scripts/puzzle-test.mjs && node scripts/procedural-test.mjs",
     "screenshots": "node scripts/screenshots.mjs --screenshots",
     "test:families": "node scripts/family-balance.mjs",
     "test:ai": "node scripts/ai-test.mjs",

@@ -18,6 +18,7 @@ function cloudCollect(){
  put('avatar',cloudJson(AVATAR_KEY,null));
  for(const r of readResults())put('result:'+r.id,r);
  for(const d of savedGames())put('save:'+d.gameId,d);
+ for(const k of Object.keys(localStorage).filter(k=>k.startsWith(SAVE_ID+SAVE_DISCARD)))if(localStorage.getItem(k)==='true')put('save:'+k.slice(SAVE_ID.length),true);
  for(const r of Object.values(customGames))put('custom:'+r.id,r);
  const p=cloudJson(PROCEDURAL_KEY,{});
  for(const [k,v] of Object.entries(p.ledger||{})){const {before,delta,after,...entry}=v;put('puzzle-ledger:'+k,entry)}
@@ -47,6 +48,15 @@ function cloudPlan(local,remote,baseline,canApply){
  const patch=[],next=Object.create(null),conflicts=[];
  for(const k of new Set([...Object.keys(local),...Object.keys(remote),...Object.keys(baseline)])){
   if(!cloudKey(k))continue;const l=local[k]??null,r=remote[k]?.value??null,rev=remote[k]?.rev||0,prior=baseline[k],lh=cloudHash(l),rh=cloudHash(r);
+  // The separate immutable marker survives legacy clients, which only see a null save.
+  // A discard wins regardless of revision, clock, missing baseline or a concurrent edit.
+  const marker='save:'+SAVE_DISCARD;
+  if(k.startsWith(marker)&&(l===true||r===true)){
+   if(r!==true)patch.push({key:k,base:rev,value:true});next[k]=true;continue
+  }
+  if(k.startsWith('save:')&&!k.startsWith(marker)&&(local[marker+k.slice(5)]===true||remote[marker+k.slice(5)]?.value===true)){
+   if(r!==null)patch.push({key:k,base:rev,value:null});next[k]=null;continue
+  }
   let choice=r;
   if(!prior){if(!rev)choice=l;else if(l!==null&&lh!==rh)choice=cloudChoose(k,l,r,true)}
   else if(lh!==prior.hash){if(rev===prior.rev)choice=l;else if(lh===rh)choice=r;else{choice=cloudChoose(k,l,r);conflicts.push({k,v:cloudHash(choice)===lh?r:l})}}
@@ -66,8 +76,10 @@ function cloudApply(entries){
  if(values.profile){const p={...localProfile,name:cleanName(values.profile.name),ratingBase:values.profile.ratingBase===1000?1000:800};write(PROFILE_KEY,p);localProfile=p}
  write(AVATAR_KEY,values.avatar??null);
  const result=rows('result').filter(r=>r&&typeof r.id==='string').sort((a,b)=>(a.at||0)-(b.at||0)||a.id.localeCompare(b.id));write(RESULTS,result);
- const saves=map('save');for(const k of Object.keys(localStorage).filter(k=>k.startsWith(SAVE_ID)))if(!cloudOwn(saves,k.slice(SAVE_ID.length))||result.some(r=>r.id===k.slice(SAVE_ID.length)))localStorage.removeItem(k);
- for(const [id,d] of Object.entries(saves))if(validSaved(d)&&d.gameId===id&&!result.some(r=>r.id===id))write(SAVE_ID+id,d);
+ const saves=map('save');
+ for(const [id,v] of Object.entries(saves))if(id.startsWith(SAVE_DISCARD)&&v===true)write(SAVE_ID+id,true);
+ for(const k of Object.keys(localStorage).filter(k=>k.startsWith(SAVE_ID)&&!k.startsWith(SAVE_ID+SAVE_DISCARD))){const id=k.slice(SAVE_ID.length);if(!cloudOwn(saves,id)||saveDiscarded(id)||result.some(r=>r.id===id))localStorage.removeItem(k)}
+ for(const [id,d] of Object.entries(saves))if(!id.startsWith(SAVE_DISCARD)&&validSaved(d)&&d.gameId===id&&!saveDiscarded(id)&&!result.some(r=>r.id===id))write(SAVE_ID+id,d);
  const custom=rows('custom');if(cloudHash(custom)!==cloudHash(Object.values(customGames))){write(CUSTOM_KEY,custom);for(const k of Object.keys(customGames))delete customGames[k];loadCustomGames();if(!modes.includes(mode))mode='brandubh';if(typeof renderGallery==='function')renderGallery();else if(typeof renderVariants==='function')renderVariants()}
  const p=cloudJson(PROCEDURAL_KEY,{}),meta=values['puzzle-meta']||{},ledger=Object.entries(map('puzzle-ledger')).sort((a,b)=>(a[1].at||0)-(b[1].at||0)||a[0].localeCompare(b[0]));
  p.ratingVersion=PUZZLE_RATING_VERSION;p.ledger=Object.fromEntries(ledger);p.progress=map('puzzle-progress');
