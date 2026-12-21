@@ -922,27 +922,13 @@ html[data-web-ad-preview=true]:not([data-startup]) #onlinePage[data-view=hub]:no
 html[data-web-ad-preview=true] #onlinePage[data-view=hub]:has(>#webAdOnline:not([hidden])) #onlineContent{
  flex:0 0 auto;min-height:min(350px,55dvh);overflow:visible;
 }
-html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(
- #game:not([hidden]),#onlinePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),
- #guidePage:not([hidden]),#constructorPage:not([hidden]),#tutorialPage:not([hidden]),
- #puzzleResultModal:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),#ruleModal:not([hidden]),dialog[open]
-)) #puzzlePage:not([hidden]) #puzzleHubView:not([hidden]) #puzzleHomeScroll>#webAdPuzzleHub:not([hidden]){
- display:grid;grid-column:1/-1;
-}
-html[data-web-ad-preview=true] #puzzleHubView:not([hidden]) #puzzleHomeScroll:has(>#webAdPuzzleHub:not([hidden])){
- grid-auto-rows:max-content;overflow-y:auto;
-}
-html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(#historyModal:not([hidden]),#actionModal:not([hidden]),#ruleModal:not([hidden]),dialog[open]))
- #resultModal:not([hidden]) .resultSheet>#webAdResult:not([hidden]){
- display:grid;margin-top:48px;margin-bottom:0;
-}
 @media(min-width:1000px){
- html[data-web-ad-preview=true] :is(#webAdOnline,#webAdPuzzleHub):not([hidden]){width:min(100%,728px);height:90px}
+ html[data-web-ad-preview=true] #webAdOnline:not([hidden]){width:min(100%,728px);height:90px}
 }
 /* The preview follows the move log on desktop, without resizing the board.
    Disabled, finished or narrow layouts retain the original grid. */
 .webAdMatchColumn{display:contents}
-@media(min-height:550px){
+@media(min-height:700px){
  html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) body:not(:has(
   #puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),
   #constructorPage:not([hidden]),#tutorialPage:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),
@@ -958,6 +944,6 @@ html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(#historyModal:n
   #constructorPage:not([hidden]),#tutorialPage:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),
   #historyModal:not([hidden]),#ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
  )) main:not([inert]) :is(#game:not([hidden]),#onlinePage[data-view=game]:not([hidden])) .webAdMatchColumn>#webAdMatch:not([hidden]){
-  display:grid;width:min(100%,300px);height:100px;margin:0 auto;
+  display:grid;width:300px;max-width:100%;height:250px;margin:0 auto;
  }
 }

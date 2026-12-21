@@ -7,7 +7,7 @@ const css=await readFile('dist/web/web.css','utf8');
 const source=await readFile('dist/web/web-banner.js','utf8');
 const native=await readFile('www/index.html','utf8');
 const manifest=JSON.parse(await readFile('dist/web/build.json','utf8'));
-const ids=['webAdPreview','webAdOnline','webAdPuzzleHub','webAdResult','webAdMatch'];
+const ids=['webAdPreview','webAdOnline','webAdMatch'];
 for(const id of ids){
  assert(!native.includes(id),'Web slot must not enter shared native markup');
  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
@@ -29,7 +29,7 @@ function node(){
  };
 }
 function simulate(url,lang='en',script=source){
- const slots=Object.fromEntries(ids.map(id=>[id,node()])),slot=slots.webAdPreview,root={dataset:{},lang},window={};let mutation;
+ const slots=Object.fromEntries(ids.map(id=>[id,node()])),slot=slots.webAdPreview,root={dataset:{},lang},window={innerWidth:1200,addEventListener(){}};let mutation;
  const body=node();for(const s of Object.values(slots))body.append(s);
  vm.runInNewContext(script,{URL,window,location:{href:url},document:{documentElement:root,getElementById:id=>slots[id]||null,createElement:tag=>{assert.equal(tag,'div');return node()}},
   MutationObserver:class{constructor(fn){mutation=fn}observe(){}}});
@@ -54,22 +54,22 @@ assert.match(css,/--web-ad-width,320px/);assert.match(css,/--web-ad-height,100px
 assert.match(css,/--web-ad-width:728px;--web-ad-height:90px;--web-ad-gap:48px/);
 assert.match(css,/pointer-events:none;user-select:none/);
 assert.match(html,/<div id="onlineContent"><\/div><aside id="webAdOnline" class="webAdMock" hidden/);
-assert.match(html,/<aside id="webAdPuzzleHub" class="webAdMock" hidden[^>]*>[^<]*<\/aside><\/div>\s*<\/div><div id="puzzleJourneyView" hidden>/);
-assert.match(html,/<button id="menuGameAction"[^>]*><\/button><\/div><aside id="webAdResult" class="webAdMock" hidden/);
+assert(!html.includes('id="webAdPuzzleHub"')&&!html.includes('id="webAdResult"'));
+assert(!css.includes('#webAdPuzzleHub')&&!css.includes('#webAdResult'));
+assert.match(v.slot.textContent,/728×90/);
+assert.match(v.slots.webAdMatch.textContent,/300×250/);
 assert.match(html,/<aside id="webAdMatch" class="webAdMock" hidden[^>]*>[^<]*<\/aside><script src="web-banner\.js">/);
 assert.match(css,/\.webAdMock\{display:none\}/);
 assert(css.includes('#onlinePage[data-view=hub]:not([hidden])>#webAdOnline:not([hidden])'));
-assert(css.includes('#puzzlePage:not([hidden]) #puzzleHubView:not([hidden]) #puzzleHomeScroll>#webAdPuzzleHub:not([hidden])'));
-assert(css.includes('#resultModal:not([hidden]) .resultSheet>#webAdResult:not([hidden])'));
 assert.match(html,/<script src="web-banner\.js"><\/script><script src="web-desktop\.js"><\/script>/);
 const desktop=await readFile('dist/web/web-desktop.js','utf8');
 assert(desktop.includes('TAFL_WEB_BANNER?.attachMatch(panel,ended)'));
 assert(css.includes('.webAdMatchColumn{display:contents}'));
-assert(css.includes('@media(min-height:550px)'));
+assert(css.includes('@media(min-height:700px)'));
 assert(css.includes('#game .webAdMatchColumn{grid-row:4}'));
 assert(css.includes('#onlineContent .webAdMatchColumn{grid-row:3}'));
 assert(css.includes('gap:32px;min-width:0;min-height:0;grid-column:2'));
-assert(css.includes('width:min(100%,300px);height:100px;margin:0 auto'));
+assert(css.includes('width:300px;max-width:100%;height:250px;margin:0 auto'));
 assert(!css.includes('max-width:calc(100% - 325px)'));
 const match=v.slots.webAdMatch,api=v.window.TAFL_WEB_BANNER,local=node(),online=node(),log=node(),onlineLog=node();
 local.append(log);api.attachMatch(log);const wrapper=log.parentElement;

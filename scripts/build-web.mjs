@@ -39,8 +39,6 @@ html=html.replace(bannerAnchor,bannerAnchor+'<aside id="webAdPreview" hidden ari
 const adMock=id=>'<aside id="'+id+'" class="webAdMock" hidden aria-live="off">Test advertisement — no real ads</aside>';
 const placements=[
  ['<div id="onlineContent"></div></section>','<div id="onlineContent"></div>'+adMock('webAdOnline')+'</section>'],
- ['</section></div>\n</div><div id="puzzleJourneyView" hidden>','</section>'+adMock('webAdPuzzleHub')+'</div>\n</div><div id="puzzleJourneyView" hidden>'],
- ['<button id="menuGameAction" data-i18n="mainMenu" hidden></button></div></section></div>','<button id="menuGameAction" data-i18n="mainMenu" hidden></button></div>'+adMock('webAdResult')+'</section></div>'],
  ['</body>',adMock('webAdMatch')+'<script src="web-banner.js"></script><script src="web-desktop.js"></script></body>']
 ];
 for(const [anchor,markup] of placements){assert.equal(html.split(anchor).length,2,'Web ad placement anchor changed');html=html.replace(anchor,markup)}
