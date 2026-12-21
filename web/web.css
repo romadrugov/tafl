@@ -620,7 +620,7 @@ html #puzzlePage[data-daily-play=true] #puzzleTaskSteps.dailyLives{grid-column:1
 html #puzzlePage[data-daily-play=true] .dailyHeart{width:24px;height:24px;flex-basis:24px}
 html #puzzlePage[data-daily-play=true] .dailyHeart.alive{color:var(--lose)}
 html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden]){grid-column:1;grid-row:8;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 14px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;font-size:15px;font-weight:650}
-html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden])::before{content:'';display:block;width:18px;height:18px;background:currentColor;flex:0 0 18px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6m-5 4h4M8 14c-2-2-3-3.5-3-6a7 7 0 0 1 14 0c0 2.5-1 4-3 6l-1 2H9z'/%3E%3C/svg%3E") center/contain no-repeat}
+html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden])::before{content:'';display:block;width:18px;height:18px;background:currentColor;flex:0 0 18px;mask:url("data:image/svg+xml,%3Csvg%0A%20%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20width%3D%2224%22%0A%20%20height%3D%2224%22%0A%20%20viewBox%3D%220%200%2024%2024%22%0A%20%20fill%3D%22none%22%0A%20%20stroke%3D%22currentColor%22%0A%20%20stroke-width%3D%222%22%0A%20%20stroke-linecap%3D%22round%22%0A%20%20stroke-linejoin%3D%22round%22%0A%3E%0A%20%20%3Cpath%20d%3D%22M15%2014c.2-1%20.7-1.7%201.5-2.5%201-.9%201.5-2.2%201.5-3.5A6%206%200%200%200%206%208c0%201%20.2%202.2%201.5%203.5.7.7%201.3%201.5%201.5%202.5%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M9%2018h6%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M10%2022h4%22%20%2F%3E%0A%3C%2Fsvg%3E%0A") center/contain no-repeat}
 html #puzzlePage[data-daily-play=true] #puzzleFeedback{grid-column:1;grid-row:7;align-self:center;height:26px;min-height:26px;font-size:13px;line-height:1.25;padding:0;margin:0;overflow:visible}
 html #puzzlePage[data-daily-play=true] .puzzleFooter:not([hidden]){width:min(calc(100% - 32px),560px);align-self:center;padding:0 0 8px}
 html #puzzlePage[data-daily-play=true] :is(.puzzleFooter,#dailyPlayControls,#dailyBoardArea,.resultButtons)[hidden]{display:none!important}
@@ -769,7 +769,7 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
 #puzzleResultModal[data-daily=true][data-outcome=loss] .puzzleResultSheet{width:min(100%,400px);max-height:100%;overflow:auto}
 #puzzleResultModal[data-daily=true][data-outcome=loss] .dailyStreakMain>svg{color:var(--muted)}
 /* Premium is an information preview on web: no unverified entitlement or checkout. */
-.premiumCrown{display:block;width:22px;height:22px;flex:none;color:var(--gold2);stroke:none}
+.premiumCrown{display:block;width:22px;height:22px;flex:none;color:var(--gold2);stroke:currentColor}
 #desktopSetting_settingsRemoveAds .premiumCrown{margin-inline-end:10px}
 #desktopSetting_settingsRemoveAds .desktopSettingArrow{margin-inline-start:auto}
 #guideScroll .premiumContent{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;text-align:left;overflow-wrap:anywhere;line-height:1.45;color:var(--text)}

@@ -6,21 +6,21 @@
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
  const btn=(label,fn,cls='')=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b};
  const iconPaths={
-  games:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
-  online:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
-  puzzles:'<path d="M4 4h6v3a2 2 0 1 0 4 0V4h6v6h-3a2 2 0 1 0 0 4h3v6h-6v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4z"/>',
-  learn:'<path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/>',
-  editor:'<path d="M5 19h4L20 8l-4-4L5 15zM13 7l4 4"/>',
-  profile:'<circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-  streak:'<path d="M12 3c1 5 6 6 6 12a6 6 0 1 1-12 0c0-3 2-5 3-6 0 3 2 3 3 2 2-3 0-5 0-8z"/>',
-  settings:'<circle cx="12" cy="12" r="3"/><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/>'
+  games:'<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /><path d="M15 3v18" />',
+  online:'<circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />',
+  puzzles:'<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" />',
+  learn:'<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',
+  editor:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />',
+  profile:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
+  streak:'<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+  settings:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" />'
  };
- function icon(name){const wrap=el('span','desktopIcon');wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+iconPaths[name]+'</svg>';return wrap}
+ function icon(name){const wrap=el('span','desktopIcon');wrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+iconPaths[name]+'</svg>';return wrap}
 
- iconPaths.collapse='<path d="M5 4h14v16H5zM10 4v16m5-11-3 3 3 3"/>';
- iconPaths.friends='<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>';
- iconPaths.invitations='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>';
- iconPaths.logout='<path d="M10 4H4v16h6m4-12 4 4-4 4m-6-4h12"/>';
+ iconPaths.collapse='<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m16 15-3-3 3-3" />';
+ iconPaths.friends='<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" />';
+ iconPaths.invitations='<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" />';
+ iconPaths.logout='<path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />';
  const copy={
  en:['Local game','Online game','Puzzles','Learn','Collapse sidebar','Expand sidebar','New game','Saved games','My games','Account settings','Pending items','Rules','Lessons','Review rules','Game settings','Appearance','Guest','Start learning','Continue lesson','Select a variant'],
  ru:['Локальная игра','Онлайн игра','Головоломки','Обучение','Свернуть меню','Развернуть меню','Новая игра','Сохранённые партии','Мои игры','Настройки профиля','Требуют внимания','Правила','Уроки','Правила игры','Настройки игры','Внешний вид','Гость','Начать обучение','Продолжить урок','Выберите разновидность'],
@@ -44,14 +44,14 @@
  const footer=el('div','desktopRailFooter');footer.id='desktopAccountArea';
  const utility=el('nav','desktopUtility');utility.id='desktopUtility';const utilityButtons={},utilityBadges={};
  for(const key of ['friends','invitations']){const b=btn('',()=>{toggleMenu(false);navigate(key)},'desktopUtilityButton');b.dataset.route=key;const count=el('span','desktopUtilityBadge');count.hidden=true;b.append(icon(key),count);utilityButtons[key]=b;utilityBadges[key]=count;utility.append(b)}
- iconPaths.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
- iconPaths.moon='<path d="M20.5 14.4A9 9 0 0 1 9.6 3.5 9 9 0 1 0 20.5 14.4z"/>';
+ iconPaths.sun='<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />';
+ iconPaths.moon='<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />';
  const themeButton=btn('',()=>{toggleMenu(false);themePreference=root.dataset.theme==='dark'?'light':'dark';storeAppearance();schedule()},'desktopUtilityButton');themeButton.id='desktopThemeToggle';themeButton.append(icon('moon'));
  utility.append(themeButton,collapse);
  const profileZone=el('div','desktopProfileZone');
  const profile=btn('',()=>{toggleMenu(false);navigate('profile')},'desktopIdentity');profile.id='desktopProfileTrigger';profile.setAttribute('aria-haspopup','true');profile.setAttribute('aria-expanded','false');
  const avatar=el('span','desktopIdentityAvatar'),avatarImage=el('img');avatarImage.alt='';avatarImage.referrerPolicy='no-referrer';avatarImage.hidden=true;avatar.append(icon('profile'),avatarImage);
- const userName=el('strong','desktopUserName'),chevron=el('span','desktopProfileChevron','›');
+ const userName=el('strong','desktopUserName'),chevron=Object.assign(el('span','desktopProfileChevron'),{innerHTML:'<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>'});
  profile.append(avatar,userName,chevron);
  const menu=el('div','desktopAccountMenu');menu.id='desktopAccountMenu';menu.hidden=true;
  const menuRows={};
@@ -417,7 +417,7 @@
   setText(b,result?t('copied'):'✓');clearTimeout(b.copyTimeout);
   b.copyTimeout=setTimeout(()=>{delete b.dataset.copied;if(result)setText(b,logLabel());else b.replaceChildren(icon('copyLog'))},1500)
  }
- iconPaths.copyLog='<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/>';
+ iconPaths.copyLog='<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />';
  by('resultLog').onclick=()=>copyMatch(by('resultLog'),onlineResultContext());
  const resultLabel=()=>{const b=by('resultLog');if(!b.dataset.copied)setText(b,logLabel())};
  new MutationObserver(resultLabel).observe(by('resultModal'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});resultLabel();

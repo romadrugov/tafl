@@ -66,13 +66,13 @@ const ww=k=>(wrongWords[lang]||wrongWords.en)[k];
 let puzzleArea='hub',puzzleLevel=null,puzzleSession=null,puzzleTimer=null;
 const journeyState=()=>puzzleJourney(PUZZLE_DATA,puzzleProgress());
 const journeyIcon=(kind)=>({
- capture:'<path d="M5 6h14v12H5z"/><circle cx="12" cy="12" r="3"/><path d="M2 12h4m12 0h4"/>',
- escape:'<path d="M4 20V4h16v16M8 20v-7h8v7M12 10V3m-3 3 3-3 3 3"/>',
- king:'<path d="m4 7 4 4 4-7 4 7 4-4-2 12H6zM6 22h12"/>',
- double:'<path d="m5 4 6 8-6 8m8-16 6 8-6 8"/>',
- force:'<path d="m12 2 2.7 6.4 7 .6-5.3 4.6 1.6 6.9-6-3.6-6 3.6 1.6-6.9L2.3 9l7-.6z"/>',
- lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>',
- check:'<path d="m5 12 4 4 10-10"/>'
+ capture:'<circle cx="12" cy="12" r="10" /><line x1="22" x2="18" y1="12" y2="12" /><line x1="6" x2="2" y1="12" y2="12" /><line x1="12" x2="12" y1="6" y2="2" /><line x1="12" x2="12" y1="22" y2="18" />',
+ escape:'<path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />',
+ king:'<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /><path d="M5 21h14" />',
+ double:'<path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />',
+ force:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />',
+ lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
+ check:'<path d="M20 6 9 17l-5-5" />'
 })[kind];
 const journeySvg=kind=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+journeyIcon(kind)+'</svg>';
 function syncBottomNav(){
@@ -121,7 +121,7 @@ function renderJourney(){
   row.type='button';row.className='journeyStage';row.dataset.level=String(s.index+1);row.dataset.state=!s.unlocked?'locked':s.complete?'complete':'current';row.disabled=!s.unlocked;row.setAttribute('aria-label',jw('level')+' '+(s.index+1)+' · '+jw('stages')[s.index]+' · '+(!s.unlocked?jw('locked'):s.solved+' / '+s.total));
   node.className='journeyNode';node.innerHTML=journeySvg(!s.unlocked?'lock':s.complete?'check':s.kind);
   info.className='journeyStageInfo';num.className='journeyLevel';num.textContent=jw('level')+' '+(s.index+1);title.textContent=jw('stages')[s.index];desc.textContent=jw('desc')[s.index];meter.className='journeyStageMeter';fill.style.width=s.solved/s.total*100+'%';meter.append(fill);info.append(num,title,desc,meter);
-  status.className='journeyStageStatus';status.textContent=s.complete?'★':s.solved+'/'+s.total;
+  status.className='journeyStageStatus';if(s.complete)status.innerHTML='<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg>';else status.textContent=s.solved+'/'+s.total;
   row.append(node,info,status);row.onclick=()=>openPuzzleLevel(s.index);root.append(row);
  }
 }
@@ -156,7 +156,7 @@ function renderPuzzleList(){
   const row=document.createElement('button'),number=document.createElement('span'),left=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small'),state=document.createElement('span');
   row.type='button';row.className='puzzleRow';row.dataset.puzzle=p.id;row.dataset.status=progress[p.id]?.status||'new';
   number.className='puzzleNumber';number.textContent=String(index+1);title.textContent=variants[p.mode].title;meta.textContent=Math.sqrt(p.board.length)+'×'+Math.sqrt(p.board.length)+' · '+t(p.turn===1?'attack':'defend');left.append(title,meta);
-  state.className='puzzleRowState';state.textContent=progress[p.id]?.status==='solved'?'✓':progress[p.id]?.status==='assisted'?'◐':'›';state.setAttribute('aria-label',progress[p.id]?.status==='solved'?pz('solved'):progress[p.id]?.status==='assisted'?pz('assisted'):pz('one'));row.append(number,left,state);row.onclick=()=>startPuzzle(p.id);root.append(row)
+  state.className='puzzleRowState';state.innerHTML=progress[p.id]?.status==='solved'?'<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>':progress[p.id]?.status==='assisted'?'<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></svg>':'<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>';state.setAttribute('aria-label',progress[p.id]?.status==='solved'?pz('solved'):progress[p.id]?.status==='assisted'?pz('assisted'):pz('one'));row.append(number,left,state);row.onclick=()=>startPuzzle(p.id);root.append(row)
  }
 }
 function startPuzzle(id){
@@ -351,7 +351,7 @@ function renderPuzzle(){
  const steps=$('puzzleTaskSteps'),daily=s.dailyDay!=null;layoutDailyPuzzle(daily);steps.replaceChildren();steps.classList.toggle('dailyLives',daily);steps.hidden=s.tactical&&!s.procedural;
  if(daily){
   steps.setAttribute('aria-label',dailyChallengeText('lives').replace('{n}',String(s.dailyLives)));
-  for(let i=0;i<5;i++){const heart=document.createElement('span');heart.className='dailyHeart'+(i<s.dailyLives?' alive':'');heart.setAttribute('aria-hidden','true');heart.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21 3.7 12.7C-1.2 7.8 5.3 1.2 10 5.9L12 8l2-2.1c4.7-4.7 11.2 1.9 6.3 6.8Z"/></svg>';steps.append(heart)}
+  for(let i=0;i<5;i++){const heart=document.createElement('span');heart.className='dailyHeart'+(i<s.dailyLives?' alive':'');heart.setAttribute('aria-hidden','true');heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg>';steps.append(heart)}
  }else if(s.procedural){for(let i=0;i<p.depth;i++){const step=document.createElement('i');step.className=s.finished&&!s.failed?'solved':i<p.depth-s.remaining?'used':i===p.depth-s.remaining&&!s.finished?'current':'';steps.append(step)}steps.setAttribute('aria-label',pw('depthLabel')(s.remaining))}
  $('puzzleStageLabel').parentElement.hidden=s.tactical;
  if(s.procedural){const header=$('puzzleHeaderCount');header.textContent='';header.hidden=true;header.removeAttribute('aria-label')} else if(s.tactical){$('puzzleHeaderCount').textContent=TACTICS_DATA.filter(p=>progress[p.id]?.status==='solved').length+'/'+TACTICS_DATA.length;}
