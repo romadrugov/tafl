@@ -139,13 +139,25 @@ try{
   assert(Math.abs(header.left-board.left)<=1&&header.bottom<board.top&&Math.abs(intro.top-board.top)<=1,'header above board, task aligned to board top: '+JSON.stringify(g));
   assert(Math.abs(controls.left-intro.left)<=1&&controls.top-intro.bottom>=8&&controls.top-intro.bottom<=12,'controls directly under task: '+JSON.stringify(g));
   assert(g.labels.length===3&&g.labels[0].text===g.expectedFiles&&g.labels[1].text===g.expectedFiles,'engine file labels');
-  assert(g.buttons.length&&g.buttons.every(b=>b.title&&b.label===b.title&&b.size==='0px'&&b.rect.width>=44&&Math.abs(b.rect.height-46)<=1),'icon-only actions with localized titles: '+JSON.stringify(g.buttons));
+  assert(g.buttons.length&&g.buttons.every(b=>!b.title&&b.label&&b.size==='0px'&&b.rect.width>=44&&Math.abs(b.rect.height-46)<=1),'icon-only actions with localized labels and no duplicate native tooltip: '+JSON.stringify(g.buttons));
   if(!daily){const buttons=g.buttons;assert(Math.abs(buttons[0].rect.left-controls.left)<=1&&Math.abs(buttons.at(-1).rect.right-controls.right)<=1&&buttons.every(b=>Math.abs(b.rect.width-buttons[0].rect.width)<=1),'equal-width actions fill the panel')}
   if(adDisplay!=='none'){
    assert.equal(ad.width,300);assert.equal(ad.height,250);
    assert(ad.left>=intro.left-1&&ad.right<=intro.right+1&&ad.top-controls.bottom>=24&&Math.abs(ad.bottom-board.bottom)<=1,'ad aligned with board bottom: '+JSON.stringify(g));
   }
   if(daily)assert(await page.locator('#dailyPlayControls #puzzleTaskSteps').isVisible());
+  const tip=page.locator('.desktopRailTip');
+  const actions=page.locator('#puzzleBack,.puzzleFooter button:not([hidden]):enabled,#dailyPlayControls button:not([hidden]):enabled');
+  for(const target of await actions.all()){
+   if(!await target.isVisible())continue;
+   await target.hover();await tip.waitFor();
+   assert.equal(await tip.textContent(),await target.getAttribute('aria-label'));
+   const bounds=await tip.boundingBox(),button=await target.boundingBox();
+   assert(bounds.x>=0&&bounds.x+bounds.width<=w&&bounds.y>=0&&bounds.y+bounds.height<=h);
+   assert(bounds.y>=button.y+button.height||bounds.y+bounds.height<=button.y,'tooltip outside action');
+   await page.mouse.move(board.left+board.width/2,board.top+board.height/2);assert(await tip.isHidden());
+  }
+
  };
  const checkDailyLayout=async(w,h)=>{
   if(w>=1000){await checkDesktopPuzzleLayout(w,h,true);return}
@@ -494,3 +506,4 @@ try{
  assert.deepEqual(outcomes,{denied:{status:'unavailable'},earned:{status:'earned'},dismissed:{status:'dismissed'},missing:{status:'unavailable'},calls:3});
  await page.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
+

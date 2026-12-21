@@ -863,7 +863,10 @@ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[
 .desktopRailTip{position:fixed;z-index:120;pointer-events:none;padding:7px 11px;border-radius:7px;background:#f7eedc;color:#30281f;font:600 13px/1.35 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #0002}
 .desktopRailTip::before{content:'';position:absolute;left:-4px;top:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);background:inherit}
 html[data-theme=light] .desktopRailTip{background:#352e26;color:#fff9ef}
-.desktopRailTip[hidden],html:not([data-web-collapsed=true][data-web-desktop=true]) .desktopRailTip{display:none!important}
+.desktopRailTip[hidden],html:not([data-web-desktop=true]) .desktopRailTip,html:not([data-web-collapsed=true]) .desktopRailTip[data-position=rail]{display:none!important}
+.desktopRailTip:is([data-position=above],[data-position=below]){max-width:min(260px,calc(100vw - 12px));white-space:normal;overflow-wrap:anywhere;text-align:center}
+.desktopRailTip:is([data-position=above],[data-position=below])::before{left:calc(var(--tip-arrow-x,50%) - 4px);top:-4px}
+.desktopRailTip[data-position=above]::before{top:auto;bottom:-4px}
 
 .desktopLogHead strong{margin-right:auto}
 .desktopMoveLog button.desktopLogCopy{display:grid;place-items:center;width:30px;min-width:30px;height:30px;min-height:30px;padding:0}

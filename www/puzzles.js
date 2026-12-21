@@ -343,7 +343,7 @@ function renderWebPuzzleChrome(e){
  }
  for(const id of ['puzzleBack','puzzleRestart','puzzleSolution','puzzleRetry','puzzleNext','puzzleFinish','puzzleResultReopen']){
   const button=$(id),label=id==='puzzleBack'?button.getAttribute('aria-label'):button.textContent.trim();
-  if(label){button.title=label;button.setAttribute('aria-label',label)}
+  if(label){button.setAttribute('aria-label',label);if(document.documentElement.dataset.webDesktop==='true')button.removeAttribute('title');else button.title=label}
  }
 }
 function renderPuzzle(){

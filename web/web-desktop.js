@@ -216,6 +216,7 @@
  activityScroll.addEventListener('click',e=>{if(suppressActivityClick&&e.detail!==0){suppressActivityClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
  function applyMode(){
   const before=active;active=mq.matches;if(!active){endActivityDrag();if(review?.cell?.isConnected&&review.cell.getClientRects().length)review.draw()}root.dataset.webDesktop=String(active);rail.hidden=!active;root.dataset.webCollapsed=String(collapsed);
+  hideRailTip();for(const b of puzzleTipButtons){if(active)b.removeAttribute('title');else if(b.getAttribute('aria-label'))b.title=b.getAttribute('aria-label')}
   for(const id of selects){const s=by(id);if(!s)continue;s.hidden=!active;s.tabIndex=active?0:-1;if(active)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');by(id+'Picker').hidden=active;const label=document.querySelector('label[for="'+(active?id+'Picker':id)+'"]');if(label)label.htmlFor=active?id:id+'Picker'}
   for(const id of pages){const p=by(id);if(p&&p.getAttribute('role')==='dialog')p.setAttribute('aria-modal',active?'false':'true')}
   if(active){
@@ -234,23 +235,39 @@
  }
  setInterval(refreshBadge,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBadge()});
  let badgeOwner=null;
- // Keep the label outside the rail's scrolling and clipping containers.
+ // Share one floating label between the collapsed rail and desktop puzzle actions.
  const tip=el('div','desktopRailTip');tip.hidden=true;tip.setAttribute('aria-hidden','true');document.body.append(tip);
  let tipOwner=null;
+ const puzzleTipButtons=['puzzleBack','puzzleRestart','puzzleSolution','puzzleRetry','puzzleNext','puzzleFinish','puzzleResultReopen'].map(by).filter(Boolean);
  function hideRailTip(){tipOwner=null;tip.hidden=true}
  function showRailTip(b){
-  if(!active||!collapsed||rail.inert||!b.getClientRects().length)return hideRailTip();
-  tipOwner=b;setText(tip,b.getAttribute('aria-label'));tip.hidden=false;
-  const r=b.getBoundingClientRect();
-  tip.style.left=Math.round(rail.getBoundingClientRect().right+8)+'px';
-  tip.style.top=Math.round(Math.max(6,Math.min(innerHeight-tip.offsetHeight-6,r.top+(r.height-tip.offsetHeight)/2)))+'px'
+  const puzzle=puzzleTipButtons.includes(b),label=b.getAttribute('aria-label');
+  if(!active||!label||!b.getClientRects().length||
+    (puzzle?(!visible('puzzlePage')||by('puzzlePage').dataset.view!=='play'||modalIds.some(visible)):(!collapsed||rail.inert)))return hideRailTip();
+  tipOwner=b;setText(tip,label);
+  tip.dataset.position=puzzle?'below':'rail';
+  tip.hidden=false;
+  const r=b.getBoundingClientRect(),margin=6,gap=8;
+  if(puzzle){
+   const w=tip.offsetWidth,h=tip.offsetHeight,center=r.left+r.width/2;
+   const left=Math.max(margin,Math.min(innerWidth-w-margin,center-w/2));
+   const above=r.bottom+gap+h>innerHeight-margin&&r.top-gap-h>=margin;
+   tip.dataset.position=above?'above':'below';
+   tip.style.left=Math.round(left)+'px';
+   tip.style.top=Math.round(Math.max(margin,Math.min(innerHeight-h-margin,above?r.top-gap-h:r.bottom+gap)))+'px';
+   tip.style.setProperty('--tip-arrow-x',Math.round(Math.max(8,Math.min(w-8,center-left)))+'px');
+  }else{
+   tip.style.left=Math.round(rail.getBoundingClientRect().right+gap)+'px';
+   tip.style.top=Math.round(Math.max(margin,Math.min(innerHeight-tip.offsetHeight-margin,r.top+(r.height-tip.offsetHeight)/2)))+'px';
+  }
  }
- for(const b of [brand,...Object.values(buttons),...Object.values(utilityButtons),themeButton,collapse]){
+ for(const b of [brand,...Object.values(buttons),...Object.values(utilityButtons),themeButton,collapse,...puzzleTipButtons]){
   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showRailTip(b)});
   b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showRailTip(b)});
   for(const event of ['pointerleave','blur','click'])b.addEventListener(event,()=>{if(tipOwner===b)hideRailTip()})
  }
  rail.addEventListener('scroll',hideRailTip,true);
+ window.addEventListener('scroll',()=>{if(puzzleTipButtons.includes(tipOwner))hideRailTip()},true);
  window.addEventListener('resize',hideRailTip);
  window.addEventListener('blur',hideRailTip);
  window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&tipOwner){hideRailTip();ev.stopPropagation()}},true);
