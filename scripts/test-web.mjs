@@ -120,19 +120,38 @@ try{
  assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
  assert(await page.locator('#puzzleRestart').isHidden());assert(await page.locator('#puzzleNext').isHidden());assert(await page.locator('#puzzleBack').isVisible());
  assert(await page.locator('#dailyPlayControls #puzzleSolution').isVisible());assert.equal(await page.locator('#dailyPlayControls #puzzleTaskSteps').count(),1);
+ // Desktop puzzle and offline match geometry share the same workspace, board
+ // cap, and side panel. Check actual rectangles, not just CSS class names.
+ const checkDesktopPuzzleLayout=async(w,h,daily)=>{
+  const g=await page.evaluate(()=>{
+   const rect=selector=>document.querySelector(selector).getBoundingClientRect().toJSON(),root=$('puzzlePage'),style=getComputedStyle(root);
+   const board=rect('#puzzleBoard'),intro=rect('#puzzlePlayView .puzzleIntro'),header=rect('#puzzleMatchHeader');
+   const controls=rect(root.dataset.dailyPlay==='true'?'#dailyPlayControls':'.puzzleFooter');
+   const ad=rect('#webAdPuzzlePlay'),adDisplay=getComputedStyle($('webAdPuzzlePlay')).display;
+   const paddingX=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+   const expectedBoard=Math.min(600,Math.max(220,innerHeight-84),root.clientWidth-paddingX-parseFloat(style.columnGap)-intro.width);
+   return {board,intro,header,controls,ad,adDisplay,expectedBoard,rail:rect('#desktopRail'),page:rect('#puzzlePage'),bottomPadding:parseFloat(style.paddingBottom),taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize)};
+  });
+  const {board,intro,header,controls,ad,adDisplay}=g;
+  assert(Math.abs(board.width-board.height)<=1&&Math.abs(board.width-g.expectedBoard)<=2,'puzzle uses full match board scale: '+JSON.stringify(g));
+  assert(board.left>=g.rail.right-1&&board.top>=0&&board.bottom<=h+1&&intro.right<=w-1,'board and panel fit: '+JSON.stringify(g));
+  assert(intro.left-board.right>=19&&intro.width>=239&&intro.width<=311,'right-side match panel: '+JSON.stringify(g));
+  assert(Math.abs(header.left-intro.left)<=1&&Math.abs(controls.left-intro.left)<=1&&Math.abs(controls.right-intro.right)<=1,'right column alignment: '+JSON.stringify(g));
+  assert(intro.top-header.bottom>=8&&intro.top-header.bottom<=12&&controls.top-intro.bottom>=8&&controls.top-intro.bottom<=12&&controls.bottom<=h+1,'task and compact controls at top of panel: '+JSON.stringify(g));
+  assert(g.taskSize>=15&&g.taskSize<=17&&controls.height<=48,'compact UI sizes: '+JSON.stringify(g));
+  if(adDisplay!=='none'){
+   assert.equal(ad.width,300);assert.equal(ad.height,250);
+   assert(ad.left>=intro.left-1&&ad.right<=intro.right+1&&ad.top-controls.bottom>=96&&Math.abs(ad.bottom-(g.page.bottom-g.bottomPadding))<=2,'ad at bottom of right panel, clear of actions: '+JSON.stringify(g));
+  }
+  if(daily)assert(await page.locator('#dailyPlayControls #puzzleTaskSteps').isVisible());
+ };
  const checkDailyLayout=async(w,h)=>{
+  if(w>=1000){await checkDesktopPuzzleLayout(w,h,true);return}
   const g=await page.evaluate(()=>{const rect=id=>document.getElementById(id).getBoundingClientRect(),board=rect('puzzleBoard'),area=rect('dailyBoardArea'),intro=$('puzzlePlayView').querySelector('.puzzleIntro').getBoundingClientRect(),hearts=rect('puzzleTaskSteps'),hint=rect('puzzleSolution');return {left:board.left-area.left,right:area.right-board.right,boardLeft:board.left,boardRight:board.right,boardTop:board.top,boardBottom:board.bottom,heartsTop:hearts.top,heartsBottom:hearts.bottom,heartsCenter:(hearts.left+hearts.right)/2,hintTop:hint.top,hintBottom:hint.bottom,hintLeft:hint.left,hintRight:hint.right,areaTop:area.top,areaBottom:area.bottom,introTop:intro.top,introBottom:intro.bottom,taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize),variantSize:parseFloat(getComputedStyle($('puzzleTitle')).fontSize)}});
   assert(g.boardLeft>=15&&g.boardRight<=w-15,'daily board side gutters: '+JSON.stringify(g));
   assert(g.hintBottom<=h+1&&g.boardBottom<=g.heartsTop+1&&g.boardBottom<=g.hintTop+1,'controls below board and visible: '+JSON.stringify(g));
   assert(g.taskSize>=g.variantSize+6,'daily objective is primary: '+JSON.stringify(g));
-  if(w>=1000){
-   assert(g.boardTop-g.introBottom>=6&&g.boardTop-g.introBottom<=16,'desktop objective adjacent to board: '+JSON.stringify(g));
-   assert(g.heartsTop-g.boardBottom<=20&&g.hintTop-g.boardBottom<=20,'desktop controls directly below board: '+JSON.stringify(g));
-   assert(g.hintLeft>=g.boardLeft-1&&g.hintRight<=g.boardRight+1,'desktop hint inside board column: '+JSON.stringify(g));
-   assert(Math.abs(g.heartsTop-g.hintTop)<=10,'desktop lives and hint share a row: '+JSON.stringify(g));
-   const ad=await page.locator('#webAdPuzzlePlay').evaluate(el=>({display:getComputedStyle(el).display,...el.getBoundingClientRect().toJSON()}));
-   if(ad.display!=='none'){assert.equal(ad.width,300);assert.equal(ad.height,250);assert(ad.left-g.boardRight>=40&&ad.right<=w+1,'desktop puzzle ad clear of board')}
-  }else if(h>550||w<=h){
+  if(h>550||w<=h){
    assert(Math.abs((g.introTop-g.areaTop)-(g.boardTop-g.introBottom))<=2,'objective vertically centered above board: '+JSON.stringify(g));
    assert(Math.abs((g.heartsTop-g.boardBottom)-(g.hintTop-g.heartsBottom))<=2,'lives vertically centered between board and hint: '+JSON.stringify(g));
    assert(Math.abs(g.hintLeft-g.boardLeft)<=2&&Math.abs(g.hintRight-g.boardRight)<=2,'hint spans board width: '+JSON.stringify(g));
@@ -189,18 +208,8 @@ try{
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.waitForURL('**/puzzles');
    await page.locator('#proceduralStart').click();await page.locator('#puzzleBoard').waitFor();assert(await page.locator('#puzzleRestart').isVisible());assert(await page.locator('.puzzleFooter #puzzleSolution').isVisible());assert(await page.locator('.puzzleIntro #puzzleTaskSteps').isVisible());assert(await page.locator('#dailyPlayControls').isHidden());assert(await page.locator('#dailyBoardArea').isHidden());assert(await page.locator('.puzzlePlayContent > .puzzleBoardSlot #puzzleBoard').isVisible());
-   // Training geometry on desktop: no stretched row, aligned task and board, compact controls.
-   const trainingLayout=await page.evaluate(()=>{
-    const r=e=>e.getBoundingClientRect().toJSON(),board=r($('puzzleBoard')),intro=r($('puzzlePlayView').querySelector('.puzzleIntro')),footer=r($('puzzlePlayView').querySelector('.puzzleFooter')),ad=$('webAdPuzzlePlay');
-    return {board,intro,footer,ad:r(ad),adDisplay:getComputedStyle(ad).display,restartIcon:getComputedStyle($('puzzleRestart').querySelector('svg')).display}
-   });
-   if(desktop){
-    const {board,intro,footer,ad,adDisplay,restartIcon}=trainingLayout;
-    assert(Math.abs(board.width-board.height)<=1&&Math.abs(intro.left-board.left)<=1&&Math.abs(intro.right-board.right)<=1,'training board and objective aligned');
-    assert(board.top-intro.bottom>=6&&board.top-intro.bottom<=16&&footer.top-board.bottom>=6&&footer.top-board.bottom<=16,'training controls and objective close to board');
-    assert(footer.height<=48&&footer.bottom<=height+1&&restartIcon==='none','compact visible training controls');
-    if(adDisplay!=='none'){assert.equal(ad.width,300);assert.equal(ad.height,250);assert(ad.left-board.right>=40&&ad.right<=width+1,'training ad clear of board')}
-   }
+   await checkDesktopPuzzleLayout(width,height,false);
+   assert(await page.locator('#puzzleRestart svg').isHidden(),'consistent text-only training actions');
    const beforeHint=await page.evaluate(()=>({rating:proceduralRating(),board:puzzleSession.g.b.join(','),move:puzzleSession.solutions[0].slice()}));
    assert(await page.evaluate(()=>puzzleReveal()));assert.equal(await page.locator('#puzzleBoard .puzzleHintFrom').count(),1);assert.equal(await page.locator('#puzzleBoard .puzzleHintTo').count(),0);
    assert(await page.evaluate(()=>puzzleReveal()));assert.equal(await page.locator('#puzzleBoard .puzzleHintTo').count(),1);

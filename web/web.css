@@ -8,6 +8,10 @@ html[data-web-desktop=true]{
  --tablet-width:1200px;--tablet-gap:20px;
  --ui-control:34px;--ui-action:38px;--ui-radius:7px;--ui-card-radius:10px;--ui-sheet-radius:12px;
  --ui-body:13px;--ui-label:12px;--ui-heading:16px;--ui-title:20px;--ui-gutter:20px;
+ /* Shared desktop game geometry. Puzzles and offline matches use the same scale. */
+ --desktop-match-workspace:1200px;--desktop-match-panel:minmax(240px,310px);
+ --desktop-match-column-gap:20px;
+ --desktop-match-board-width:min(100%,600px,max(220px,calc(100dvh - 84px)));
 }
 html[data-web-desktop=true] body{font-size:14px;line-height:1.45;background:var(--desktop-bg);overflow:hidden}
 html[data-web-desktop=true] #desktopRail:not([hidden]){
@@ -80,9 +84,9 @@ html[data-web-desktop=true] #setupActions{width:min(100%,920px);padding:0;align-
 html[data-web-desktop=true] #setupActions #play{width:min(100%,340px);min-height:38px;font-size:14px}
  /* Match workspace: board left, seats, live notation and controls right. */
 html[data-web-desktop=true] main.inGame #game,html[data-web-desktop=true] main.inGame.resultGame #game{
- display:grid!important;grid-template-columns:minmax(0,1fr) minmax(240px,310px);grid-template-rows:auto auto auto minmax(90px,1fr) auto auto;
- gap:10px 20px;align-items:stretch;align-content:start;width:min(100%,1200px);max-width:none;height:100%;min-height:0;margin-inline:auto;overflow:auto;padding:0!important;position:relative;
- --match-board-width:min(100%,600px,max(220px,calc(100dvh - 84px)))
+ display:grid!important;grid-template-columns:minmax(0,1fr) var(--desktop-match-panel);grid-template-rows:auto auto auto minmax(90px,1fr) auto auto;
+ gap:10px var(--desktop-match-column-gap);align-items:stretch;align-content:start;width:min(100%,var(--desktop-match-workspace));max-width:none;height:100%;min-height:0;margin-inline:auto;overflow:auto;padding:0!important;position:relative;
+ --match-board-width:var(--desktop-match-board-width)
 }
 html[data-web-desktop=true] main.inGame #game #matchUpper,html[data-web-desktop=true] main.inGame #game #matchLower{display:contents}
 html[data-web-desktop=true] main.inGame #game .boardWrap{grid-column:1;grid-row:1/7;align-self:center;width:var(--match-board-width);max-width:100%;padding:0;margin:0 auto;flex:none}
@@ -969,116 +973,113 @@ html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(
 }
 html[data-web-ad-preview=true] #puzzleHubView:has(>#webAdPuzzleHub:not([hidden])){overflow-y:auto}
 html[data-web-ad-preview=true] #puzzleHubView:has(>#webAdPuzzleHub:not([hidden])) #puzzleHomeScroll{flex:1 0 auto;min-height:min(420px,55dvh)}
-/* Active web puzzles: one compact workspace, not a stretched viewport grid.
-   Keep the shared DOM (including daily reparenting) and all gameplay intact. */
-html[data-web-desktop=true] #puzzlePage:has(>#puzzlePlayView:not([hidden])){
- --puzzle-board-size:clamp(180px,calc(100dvh - 266px),740px);
- --puzzle-ad-extra:0px;
- --puzzle-workspace-width:min(100%,calc(var(--puzzle-board-size) + var(--puzzle-ad-extra) + 24px));
- gap:12px;
+/* Active web puzzles mirror the offline match: full-height board column,
+   compact game information and actions in the right column. The same shared
+   width/height limits apply even when the test advertisement is disabled.
+   Keep existing DOM, keyboard controls, and daily reparenting intact. */
+html[data-web-desktop=true] #puzzlePage[data-view=play]:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr) var(--desktop-match-panel);
+ grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto;
+ column-gap:var(--desktop-match-column-gap);row-gap:10px;
+ align-items:start;align-content:stretch;
+ padding-inline:max(clamp(18px,3vw,46px),calc((100vw - var(--desktop-rail) - var(--desktop-match-workspace))/2));
+ overflow:auto;
 }
-html[data-web-desktop=true] #puzzlePage:has(>#puzzlePlayView:not([hidden])) #puzzleMatchHeader{
- width:var(--puzzle-workspace-width);max-width:none;min-height:42px;
- grid-template-columns:34px minmax(0,1fr) auto;gap:12px;
- padding:0 12px 12px;align-items:center;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleMatchHeader{
+ grid-column:2;grid-row:1;display:grid;
+ grid-template-columns:minmax(0,1fr) auto var(--ui-control);gap:8px;
+ width:100%;max-width:none;min-height:38px;margin:0;padding:0;
+ border:0;background:transparent;align-items:center;
 }
-html[data-web-desktop=true] #puzzlePage:has(>#puzzlePlayView:not([hidden])) #puzzleMatchHeader h2{
- font-size:18px;text-align:left;line-height:1.25;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleMatchHeader h2{
+ grid-column:1;grid-row:1;margin:0;text-align:left;
+ font-size:18px;font-weight:720;line-height:1.3;color:var(--text);
+ overflow-wrap:anywhere;
 }
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true]:has(>#puzzlePlayView:not([hidden])) #puzzleMatchHeader h2{font-size:14px}
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView:not([hidden]){
- display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;
- align-content:start;align-items:start;gap:12px 48px;
- width:var(--puzzle-workspace-width);min-width:0;min-height:0;
- padding:0 12px 12px;margin:0 auto;overflow:auto;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleBack{
+ grid-column:3;grid-row:1;justify-self:end;
 }
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView .puzzleIntro{
- display:flex;flex-direction:column;gap:8px;overflow:visible;max-height:none;
- width:100%;min-width:0;margin:0;align-self:start;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleHeaderCount{
+ grid-column:2;grid-row:1;font-size:12px;
 }
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView .puzzleObjective{
- order:-1;align-items:center;justify-content:flex-start;gap:9px;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView:not([hidden]),
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzlePlayContent,
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyBoardArea:not([hidden]),
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyBoardStack{
+ display:contents;
 }
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView .puzzleObjective h3{
- font-size:20px;font-weight:720;line-height:1.25;min-height:0;min-width:0;
- margin:0;flex:1;text-align:left;overflow-wrap:anywhere;
-}
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView #puzzleVariant{
- width:21px;height:21px;flex:0 0 21px;margin:0;
-}
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView .puzzleTaskSteps{margin:0}
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView .puzzleTaskSteps i{height:5px}
-/* The board's width is the column's width. No competing height container. */
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView .puzzleBoardSlot{
- width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1;
+/* Desktop board uses precisely the offline board size and position. */
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleBoardSlot{
+ grid-column:1;grid-row:1/-1;align-self:center;justify-self:center;
+ width:var(--desktop-match-board-width);max-width:100%;
+ min-width:0;min-height:0;height:auto;aspect-ratio:1;margin:0;
  container-type:normal;display:block;
 }
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView #puzzleBoard{
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView #puzzleBoard{
  width:100%;max-width:100%;height:auto;aspect-ratio:1;margin:0;
- box-shadow:0 5px 12px #0002;
 }
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView #puzzleFeedback{
- width:100%;height:auto;min-height:22px;min-width:0;font-size:13px;
- line-height:1.3;padding:0;margin:0;overflow:visible;overflow-wrap:anywhere;
+/* Same compact panel treatment as the match's move log. */
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleIntro{
+ grid-column:2;grid-row:2;align-self:start;
+ display:flex;flex-direction:column;gap:12px;
+ width:100%;min-width:0;max-height:none;margin:0;
+ padding:12px;border:1px solid var(--desktop-border);border-radius:9px;
+ background:var(--desktop-surface);overflow:visible;
 }
-/* Training: objective, board, controls, and feedback are adjacent grid rows.
-   display:contents changes visual grouping only; DOM and listeners stay put. */
-html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView>.puzzlePlayContent{display:contents}
-html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView .puzzleIntro{grid-column:1;grid-row:1}
-html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView .puzzleBoardSlot{grid-column:1;grid-row:2}
-html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzlePlayView>.puzzleFooter{grid-column:1;grid-row:3}
-html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzleFeedback{grid-column:1;grid-row:4}
-html[data-web-desktop=true] #puzzlePage:not([data-daily-play=true]) #puzzleStageReward{grid-column:1;grid-row:5}
-/* Controls never stretch to fill unused space; no lone restart icon. */
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView>.puzzleFooter{
- width:100%;min-width:0;justify-self:stretch;align-self:start;
- justify-content:center;border:0;padding:0;margin:0;gap:8px;flex-wrap:wrap;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleObjective{
+ order:-1;align-items:flex-start;justify-content:flex-start;gap:8px;
 }
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView>.puzzleFooter>button{
- flex:0 1 auto;min-width:0;min-height:36px;padding:7px 15px;
- font-size:13px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleObjective h3{
+ font-size:16px;font-weight:650;line-height:1.4;letter-spacing:0;
+ min-height:0;min-width:0;margin:0;flex:1;text-align:left;
+ overflow-wrap:anywhere;
 }
-html[data-web-desktop=true] #puzzlePage #puzzlePlayView>.puzzleFooter #puzzleRestart svg{display:none}
-/* Daily uses the same board column but retains its existing life/hint DOM. */
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #puzzlePlayView>.puzzlePlayContent{
- grid-column:1;grid-row:1;display:block;width:100%;min-width:0;min-height:0;
- margin:0;padding:0;overflow:visible;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView #puzzleVariant{
+ width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;
 }
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyBoardArea:not([hidden]){
- display:block;height:auto;min-height:0;container-type:normal;overflow:visible;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleTaskSteps{margin:0}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleTaskSteps i{height:5px}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter{
+ grid-column:2;grid-row:3;align-self:start;
+ display:flex;flex-wrap:wrap;justify-content:stretch;gap:6px;
+ width:100%;min-width:0;padding:0;margin:0;border:0;
 }
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyBoardStack{
- display:grid;width:100%;height:auto;grid-template-columns:minmax(0,1fr);
- grid-template-rows:auto;grid-auto-rows:auto;gap:12px;align-items:start;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter>button{
+ flex:1 1 auto;min-width:0;min-height:34px;padding:6px 9px;
+ font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;
 }
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyBoardStack .puzzleIntro{grid-column:1;grid-row:1}
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyBoardStack .puzzleBoardSlot{grid-column:1;grid-row:2}
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyPlayControls:not([hidden]){
- grid-column:1;grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter #puzzleFinish{flex-basis:100%}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter #puzzleRestart svg{display:none}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView #puzzleFeedback{
+ grid-column:2;grid-row:5;width:100%;height:auto;min-height:22px;
+ min-width:0;padding:0 2px;margin:0;justify-content:flex-start;
+ font-size:13px;line-height:1.3;text-align:left;overflow:visible;overflow-wrap:anywhere;
 }
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyPlayControls #puzzleTaskSteps.dailyLives{
- height:24px;gap:9px;margin:0;
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleStageReward{
+ grid-column:2;grid-row:6;width:100%;min-width:0;
 }
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyPlayControls .dailyHeart{width:21px;height:21px;flex-basis:21px}
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyPlayControls #puzzleSolution:not([hidden]){
- width:auto;min-height:36px;padding:7px 15px;font-size:13px;border-radius:8px;
+/* Daily has the same workspace; its existing five lives and hint stay together. */
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls:not([hidden]){
+ grid-column:2;grid-row:3;display:flex;align-items:center;
+ justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;
 }
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #dailyBoardStack #puzzleFeedback{grid-column:1;grid-row:4}
-html[data-web-desktop=true] #puzzlePage[data-daily-play=true] #puzzlePlayView>.puzzleFooter{grid-column:1;grid-row:2}
-
-/* A real-format mock occupies exactly one fixed side column, with a deliberate
-   gap from the board. Opening a modal hides the mock without reflowing the board. */
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls #puzzleTaskSteps.dailyLives{
+ height:24px;gap:8px;margin:0;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls .dailyHeart{
+ width:20px;height:20px;flex-basis:20px;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls #puzzleSolution:not([hidden]){
+ width:auto;min-height:34px;padding:6px 12px;font-size:12px;border-radius:9px;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #puzzlePlayView>.puzzleFooter{grid-row:4}
+/* Same ad format as the match, at the bottom of the side panel, well away
+   from actions. A modal hides it without changing board geometry. */
 @media(min-width:1250px) and (min-height:700px){
- html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) #puzzlePage:has(>#puzzlePlayView:not([hidden])>#webAdPuzzlePlay:not([hidden])){
-  --puzzle-ad-extra:348px;
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) #puzzlePage[data-view=play] #puzzlePlayView:not([hidden])>#webAdPuzzlePlay:not([hidden]){
+  display:grid;grid-column:2;grid-row:8;align-self:end;justify-self:center;
+  width:300px;max-width:100%;height:250px;margin:24px 0 0;
  }
- html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) #puzzlePage #puzzlePlayView:not([hidden]):has(>#webAdPuzzlePlay:not([hidden])){
-  grid-template-columns:minmax(0,1fr) 300px;
- }
- html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) #puzzlePage #puzzlePlayView:not([hidden])>#webAdPuzzlePlay:not([hidden]){
-  display:grid;grid-column:2;grid-row:2;align-self:center;width:300px;height:250px;margin:0;
- }
- html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) #puzzlePage[data-daily-play=true] #puzzlePlayView:not([hidden])>#webAdPuzzlePlay:not([hidden]){grid-row:1}
  html[data-web-ad-preview=true][data-web-desktop=true] body:has(
   #puzzleResultModal:not([hidden]),#puzzleWrongDialog:not([hidden]),#settingsModal:not([hidden]),dialog[open]
  ) #webAdPuzzlePlay{visibility:hidden}
