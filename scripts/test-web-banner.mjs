@@ -19,9 +19,12 @@ assert(manifest.files['web-banner.js']);
 assert(!/pagead2\.googlesyndication|adsbygoogle|doubleclick\.net/.test(html+source),'No advertising SDK');
 assert(!/\bfetch\b|XMLHttpRequest|sendBeacon|localStorage|sessionStorage/.test(source),'Preview cannot request or persist data');
 
-assert.deepEqual([...source.matchAll(/createElement\(([^)]+)\)/g)].map(m=>m[1]),["'div'"]);
+assert.deepEqual([...source.matchAll(/createElement\(([^)]+)\)/g)].map(m=>m[1]),["'aside'","'div'"]);
 function node(){
  return {hidden:true,textContent:'',className:'',parentElement:null,children:[],
+  setAttribute(){},
+  querySelector(selector){return this.children.find(x=>'.'+x.className===selector)||null},
+  insertBefore(child,anchor){if(anchor)anchor.before(child);else this.append(child)},
   get classList(){return {contains:c=>this.className.split(' ').includes(c)}},
   remove(){if(this.parentElement){const siblings=this.parentElement.children;siblings.splice(siblings.indexOf(this),1);this.parentElement=null}},
   append(child){child.remove();this.children.push(child);child.parentElement=this},
@@ -29,10 +32,13 @@ function node(){
  };
 }
 function simulate(url,lang='en',script=source){
- const slots=Object.fromEntries(ids.map(id=>[id,node()])),slot=slots.webAdPreview,root={dataset:{},lang},window={innerWidth:1200,addEventListener(){}};let mutation;
- const body=node();for(const s of Object.values(slots))body.append(s);
- vm.runInNewContext(script,{URL,window,location:{href:url},document:{documentElement:root,getElementById:id=>slots[id]||null,createElement:tag=>{assert.equal(tag,'div');return node()}},
+ const slots=Object.fromEntries(ids.map(id=>[id,Object.assign(node(),{id})])),slot=slots.webAdPreview,root={dataset:{},lang},window={innerWidth:1200,addEventListener(){}};let mutation;
+ const body=node(),hub=node(),play=node(),footer=node();footer.className='puzzleFooter';play.append(footer);
+ const all={...slots,puzzleHubView:hub,puzzlePlayView:play};
+ for(const s of Object.values(all))body.append(s);
+ vm.runInNewContext(script,{URL,window,location:{href:url},document:{documentElement:root,getElementById:id=>all[id]||hub.children.find(x=>x.id===id)||play.children.find(x=>x.id===id)||null,createElement:tag=>{assert(['aside','div'].includes(tag));return node()}},
   MutationObserver:class{constructor(fn){mutation=fn}observe(){}}});
+ slots.webAdPuzzleHub=hub.children[0];slots.webAdPuzzlePlay=play.children[0];assert.equal(play.children[1],footer);
  return {slot,slots,root,window,changeLanguage(l){root.lang=l;mutation?.()}};
 }
 const disabledSource=source.replace('SHOW_MOCK_BY_DEFAULT=true','SHOW_MOCK_BY_DEFAULT=false');
@@ -50,12 +56,22 @@ assert.match(css,/#webAdPreview\{display:none\}/);
 const gate=css.slice(css.indexOf('html[data-web-ad-preview=true]:not([data-startup])'),css.indexOf('display:grid;place-items:center;order:99'));
 for(const id of ['game','onlinePage','puzzlePage','setupStage','statsPage','settingsModal','guidePage','constructorPage','tutorialPage'])assert(gate.includes('#'+id+':not([hidden])'));
 for(const part of ['data-web-home=learn','data-web-match=true','main:not([inert])','#menu:not([hidden])','#galleryStage:not([hidden])','dialog[open]'])assert(gate.includes(part),part);
-assert.match(css,/--web-ad-width,320px/);assert.match(css,/--web-ad-height,100px/);assert.match(css,/--web-ad-gap,40px/);
+assert.match(css,/--web-ad-width,320px/);assert.match(css,/--web-ad-height,100px/);assert.match(css,/margin-block:auto 12px/);
 assert.match(css,/--web-ad-width:728px;--web-ad-height:90px;--web-ad-gap:48px/);
 assert.match(css,/pointer-events:none;user-select:none/);
+const puzzleLayout=css.slice(css.indexOf('/* Active web puzzles:'));
+assert(puzzleLayout.includes('--puzzle-ad-extra:348px'));
+assert(puzzleLayout.includes('gap:12px 48px'));
+assert(puzzleLayout.includes('display:grid;grid-column:2;grid-row:2;align-self:center;width:300px;height:250px'));
+assert(puzzleLayout.includes('#webAdPuzzlePlay{visibility:hidden}'));
+assert(puzzleLayout.includes('@media(min-width:1250px) and (min-height:700px)'));
+assert(puzzleLayout.includes('>.puzzlePlayContent{display:contents}'));
+assert(puzzleLayout.includes('>.puzzleFooter{grid-column:1;grid-row:3}'));
 assert.match(html,/<div id="onlineContent"><\/div><aside id="webAdOnline" class="webAdMock" hidden/);
 assert(!html.includes('id="webAdPuzzleHub"')&&!html.includes('id="webAdResult"'));
-assert(!css.includes('#webAdPuzzleHub')&&!css.includes('#webAdResult'));
+assert(css.includes('#webAdPuzzleHub')&&css.includes('#webAdPuzzlePlay')&&!css.includes('#webAdResult'));
+assert.match(v.slots.webAdPuzzlePlay.textContent,/300×250/);
+assert.match(v.slots.webAdPuzzleHub.textContent,/728×90/);
 assert.match(v.slot.textContent,/728×90/);
 assert.match(v.slots.webAdMatch.textContent,/300×250/);
 assert.match(html,/<aside id="webAdMatch" class="webAdMock" hidden[^>]*>[^<]*<\/aside><script src="web-banner\.js">/);
