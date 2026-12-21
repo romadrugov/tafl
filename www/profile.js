@@ -227,7 +227,7 @@ function profileRenderAchievements(){
  $('profileAchievementsTitle').textContent=title;
  const root=$('profileAchievementPreview');root.replaceChildren();
  const launch=focus=>{
-  const dialog=onlineEl('dialog',undefined,'clubCollection'),head=onlineEl('header'),close=onlineEl('button','×','closeBtn');
+  const dialog=onlineEl('dialog',undefined,'clubCollection'),head=onlineEl('header'),close=onlineEl('button',undefined,'closeBtn');close.innerHTML='<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>';
   dialog.setAttribute('aria-label',title);close.setAttribute('aria-label',t('back'));close.onclick=()=>dialog.close();
   head.append(onlineEl('h2',title),close);dialog.append(head);
   const grid=onlineEl('div',undefined,'clubGrid');dialog.append(grid);
