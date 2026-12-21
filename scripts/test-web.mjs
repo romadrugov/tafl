@@ -128,20 +128,21 @@ try{
    const board=rect('#puzzleBoard'),intro=rect('#puzzlePlayView .puzzleIntro'),header=rect('#puzzleMatchHeader');
    const controls=rect(root.dataset.dailyPlay==='true'?'#dailyPlayControls':'.puzzleFooter');
    const ad=rect('#webAdPuzzlePlay'),adDisplay=getComputedStyle($('webAdPuzzlePlay')).display;
-   const paddingX=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
-   const expectedBoard=Math.min(600,Math.max(220,innerHeight-84),root.clientWidth-paddingX-parseFloat(style.columnGap)-intro.width);
-   return {board,intro,header,controls,ad,adDisplay,expectedBoard,rail:rect('#desktopRail'),page:rect('#puzzlePage'),bottomPadding:parseFloat(style.paddingBottom),taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize)};
+   const labels=Array.from(document.querySelectorAll('.puzzleCoordinates'),el=>({rect:el.getBoundingClientRect().toJSON(),text:el.textContent}));
+   const buttons=Array.from(document.querySelectorAll('.puzzleFooter button:not([hidden]),#dailyPlayControls button:not([hidden])')).filter(el=>el.getClientRects().length).map(el=>({rect:el.getBoundingClientRect().toJSON(),title:el.title,label:el.getAttribute('aria-label'),size:getComputedStyle(el).fontSize}));
+   return {board,intro,header,controls,ad,adDisplay,labels,buttons,rail:rect('#desktopRail'),taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize),n:puzzleSession.e.n,expectedFiles:Array.from({length:puzzleSession.e.n},(_,i)=>puzzleSession.e.name(i).replace(/\d+$/,'').toUpperCase()).join('')};
   });
   const {board,intro,header,controls,ad,adDisplay}=g;
-  assert(Math.abs(board.width-board.height)<=1&&Math.abs(board.width-g.expectedBoard)<=2,'puzzle uses full match board scale: '+JSON.stringify(g));
+  assert(Math.abs(board.width-board.height)<=1&&board.width<=560&&board.width>=180,'square reduced puzzle board: '+JSON.stringify(g));
   assert(board.left>=g.rail.right-1&&board.top>=0&&board.bottom<=h+1&&intro.right<=w-1,'board and panel fit: '+JSON.stringify(g));
-  assert(intro.left-board.right>=19&&intro.width>=239&&intro.width<=311,'right-side match panel: '+JSON.stringify(g));
-  assert(Math.abs(header.left-intro.left)<=1&&Math.abs(controls.left-intro.left)<=1&&Math.abs(controls.right-intro.right)<=1,'right column alignment: '+JSON.stringify(g));
-  assert(intro.top-header.bottom>=8&&intro.top-header.bottom<=12&&controls.top-intro.bottom>=8&&controls.top-intro.bottom<=12&&controls.bottom<=h+1,'task and compact controls at top of panel: '+JSON.stringify(g));
-  assert(g.taskSize>=15&&g.taskSize<=17&&controls.height<=48,'compact UI sizes: '+JSON.stringify(g));
+  assert(intro.left-board.right>=35&&Math.abs(intro.width-310)<=1,'right-side panel: '+JSON.stringify(g));
+  assert(Math.abs(header.left-board.left)<=1&&header.bottom<board.top&&Math.abs(intro.top-board.top)<=1,'header above board, task aligned to board top: '+JSON.stringify(g));
+  assert(Math.abs(controls.left-intro.left)<=1&&controls.top-intro.bottom>=8&&controls.top-intro.bottom<=12,'controls directly under task: '+JSON.stringify(g));
+  assert(g.labels.length===3&&g.labels[0].text===g.expectedFiles&&g.labels[1].text===g.expectedFiles,'engine file labels');
+  assert(g.buttons.length&&g.buttons.every(b=>b.title&&b.label===b.title&&b.size==='0px'&&Math.abs(b.rect.width-36)<=1&&Math.abs(b.rect.height-36)<=1),'icon-only actions with localized titles: '+JSON.stringify(g.buttons));
   if(adDisplay!=='none'){
    assert.equal(ad.width,300);assert.equal(ad.height,250);
-   assert(ad.left>=intro.left-1&&ad.right<=intro.right+1&&ad.top-controls.bottom>=96&&Math.abs(ad.bottom-(g.page.bottom-g.bottomPadding))<=2,'ad at bottom of right panel, clear of actions: '+JSON.stringify(g));
+   assert(ad.left>=intro.left-1&&ad.right<=intro.right+1&&ad.top-controls.bottom>=24&&Math.abs(ad.bottom-board.bottom)<=1,'ad aligned with board bottom: '+JSON.stringify(g));
   }
   if(daily)assert(await page.locator('#dailyPlayControls #puzzleTaskSteps').isVisible());
  };
