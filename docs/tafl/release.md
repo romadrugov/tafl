@@ -24,7 +24,8 @@ Workflow Web (.github/workflows/web-preview.yml) запускается на pul
 4. При использовании разрешённого разового запуска ограничь его одним точным родительским SHA, main, репозиторием, сообщением и конкретным проверенным артефактом. Сохрани все проверки, существующие разрешения и короткоживущую авторизацию. Проверь package, versionName, versionCode, подпись и хеши до загрузки. Не добавляй кавычки внутрь имени артефакта. Исключи повторный Android Build. После запуска верни исходные workflow, проверь diff и не затри параллельные правки. Не оставляй автопубликацию.
 5. Убедись по логу scripts/publish-play-closed.py, что Play принял нужный build после validate и commit. Отличай skipped от accepted, принятие от появления у тестеров. При неизвестном результате сначала проверь статус, затем решай, нужен ли повтор.
 
-## Последний проверенный релиз на 18.12.2026
+## Последний проверенный релиз на 23.12.2026
 
-- 0.23.1 (161), исходники abe1c3e7, [Android Build](https://github.com/romadrugov/tafl/actions/runs/50351148503), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.23.1).
-- [Google Play Publishing](https://github.com/romadrugov/tafl/actions/runs/50358089812) — closed Alpha accepted. После удаления разового запуска diff к исходникам пуст.
+- 0.23.3 (163), исходники 33ffa29a, [Android Build](https://github.com/romadrugov/tafl/actions/runs/51381814600), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.23.3).
+- [Google Play Publishing](https://github.com/romadrugov/tafl/actions/runs/51384576549) — closed Alpha accepted, обычный workflow_dispatch с operation=closed-alpha, без разового коммита.
+- Веб 0.23.3 из main b5d63f62, [публикация](https://github.com/romadrugov/tafl/actions/runs/51384648839) сверена с build.json.

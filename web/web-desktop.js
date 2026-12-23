@@ -193,7 +193,7 @@
   const key=initialRoute;if(key===null)return;initialRoute=null;
   replaceRoute=true;if(key!=='games')navigate(key);if(!active&&key==='learn'){homeSection='games';openTutorial()};routeReady=true;syncRoute();restoreDetails(key)
  }
- window.addEventListener('popstate',()=>{if(!active)return;const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
+ window.addEventListener('popstate',()=>{if(!active)return;document.querySelector('dialog.matchReviewSheet')?.close();const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
  // A drag should scroll, not activate the day underneath the release.
  const activityScroll=by('profileActivityScroll');
  let activityDrag=null,suppressActivityClick=false;
@@ -420,24 +420,9 @@
   for(const id of ['settingsAdPrivacy','settingsRemoveAds']){const b=by('desktopSetting_'+id);if(b)b.disabled=by(id).disabled}
  }
  // Desktop profile is rendered by shared profile.js; web.css provides the desktop layout.
- const logLabels={en:'Copy game log',ru:'Скопировать историю партии',es:'Copiar historial de la partida',de:'Partieverlauf kopieren',fr:'Copier la partie',sv:'Kopiera draglistan',nb:'Kopier trekklisten',da:'Kopiér træklisten',pl:'Kopiuj zapis partii',uk:'Скопіювати історію партії'};
- const logLabel=()=>logLabels[lang]||logLabels.en;
- async function copyMatch(b,online){
-  const value=online?onlineHistoryText():historyText();
-  let copied=false;
-  try{await navigator.clipboard.writeText(value);copied=true}catch{
-   const field=el('textarea');field.value=value;field.style.cssText='position:fixed;left:-9999px';document.body.append(field);
-   try{field.select();copied=document.execCommand('copy')}catch{}finally{field.remove();b.focus({preventScroll:true})}
-  }
-  if(!copied){window.prompt(t('manualCopy'),value);return}
-  const result=b===by('resultLog');b.dataset.copied='true';
-  setText(b,result?t('copied'):'✓');clearTimeout(b.copyTimeout);
-  b.copyTimeout=setTimeout(()=>{delete b.dataset.copied;if(result)setText(b,logLabel());else b.replaceChildren(icon('copyLog'))},1500)
- }
+ // Result buttons, the review window and copying come from the shared match-review.js.
+ const {label:logLabel,copy:copyMatch}=window.TAFL_MATCH_LOG;
  iconPaths.copyLog='<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />';
- by('resultLog').onclick=()=>copyMatch(by('resultLog'),onlineResultContext());
- const resultLabel=()=>{const b=by('resultLog');if(!b.dataset.copied)setText(b,logLabel())};
- new MutationObserver(resultLabel).observe(by('resultModal'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});resultLabel();
  let review=null;
  function moveLog(container,id,eng,g){
   if(!container||!eng||!g)return;
@@ -451,7 +436,7 @@
    return
   }
   panel.dataset.signature=key;
-  const top=el('header','desktopLogHead'),copy=btn('',()=>copyMatch(copy,online),'desktopLogCopy iconAction');
+  const top=el('header','desktopLogHead'),copy=btn('',()=>copyMatch(copy,online,()=>copy.replaceChildren(icon('copyLog'))),'desktopLogCopy iconAction');
   copy.title=logLabel();copy.setAttribute('aria-label',logLabel());copy.append(icon('copyLog'));
   top.append(el('strong','',t('gameLog')),el('small','',n+' '+t('moves')),copy);
   const list=el('div','desktopLogList');list.tabIndex=0;list.setAttribute('aria-label',t('gameLog'));

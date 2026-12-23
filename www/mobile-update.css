@@ -104,19 +104,3 @@
 
 
 .webProfileVariants,.webProfileAi,.webProfileLocal{display:contents}
-.matchReviewSheet{background:var(--bg);color:var(--text);width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:calc(10px + var(--tafl-top,0px)) calc(12px + var(--tafl-right,0px)) calc(10px + var(--tafl-bottom,0px)) calc(12px + var(--tafl-left,0px))}
-.matchReviewSheet[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto minmax(90px,30%);gap:10px}
-.matchReviewSheet header,.reviewControls{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.matchReviewSheet button{min-height:40px;width:auto;padding:6px 12px;font-size:14px}
-.matchReviewSheet .board{align-self:center;justify-self:center;width:min(100%,49dvh);max-height:100%;aspect-ratio:1}
-.reviewControls button,.matchReviewSheet header button:last-child{font-size:22px;min-width:42px}
-.reviewList{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:4px}
-.reviewList button{text-align:left;flex:none}
-.reviewList button[aria-current]{background:var(--action-fill)!important;color:var(--action-ink)!important}
-@media(orientation:landscape){.matchReviewSheet[open]{grid-template-columns:minmax(0,1fr) minmax(265px,40%);grid-template-rows:auto auto minmax(0,1fr)}.matchReviewSheet .board{grid-area:1/1/4/2;width:min(100%,82dvh)}}
-
-@media(max-height:550px) and (orientation:landscape){
- #resultModal .resultButtons{grid-template-columns:repeat(4,minmax(0,1fr))}
- #resultModal .resultButtons #matchReview{grid-column:auto;grid-row:1;min-height:44px;font-size:13px}
- #resultModal .resultButtons:has(#newGameAction[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
-}
