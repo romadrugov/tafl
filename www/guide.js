@@ -377,7 +377,7 @@ function feedbackLink(){
 }
 function about(){
  kind='about';scroll.classList.remove('ruleReference');scroll.replaceChildren();
- const hero=el('div','aboutBrand');const logo=el('img');logo.src='icon.svg';logo.alt='';const version=el('span','aboutVersion',previewText(aboutLabels().version)+' '+document.querySelector('meta[name="tafl-version"]').content);hero.append(logo,el('h1','','Tafl Club'),version);billingBindTestPremium(version);scroll.append(hero);
+ const hero=el('div',desktopProject()?'desktopProjectIntro':'aboutBrand');const logo=el('img');logo.src='icon.svg';logo.alt='';if(desktopProject()){const body=el('div');body.append(el('h1','','Tafl Club'),el('p','',L().intro));hero.append(logo,body)}else{const version=el('span','aboutVersion',previewText(aboutLabels().version)+' '+document.querySelector('meta[name="tafl-version"]').content);hero.append(logo,el('h1','','Tafl Club'),version);billingBindTestPremium(version)}scroll.append(hero);
  const links=el('div','settingsGroupCard aboutLinks'+(desktopProject()?' desktopProjectLinks':''));
  for(const id of ['privacy','terms']){const b=el('button','settingsNav legalNav');b.type='button';b.dataset.legal=id;b.innerHTML=aboutIcons[id];b.append(el('span','settingsNavLabel',previewText(legalCopy().titles[id])),Object.assign(el('span','settingsChevron'),{innerHTML:'<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>'}));b.onclick=()=>legalPage(id);links.append(b)}
  const website=websiteLink('home','settingsNav aboutWebsite','aboutFeedbackStatus');website.id='aboutWebsite';const icon=el('span');icon.innerHTML='<svg class="settingsIcon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>';const websiteText=el('span','aboutFeedbackText');websiteText.append(el('strong','',websiteWord('website')),el('small','','taflclub.com'));website.replaceChildren(icon.firstElementChild,websiteText,Object.assign(el('span','settingsChevron'),{innerHTML:'<svg class="taflUiIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>'}));links.append(website,feedbackLink());scroll.append(links);const status=el('p','aboutFeedbackStatus');status.id='aboutFeedbackStatus';status.setAttribute('role','status');scroll.append(status);show()
@@ -397,6 +397,8 @@ window.openPremiumPage=()=>{
  const content=el('div','premiumContent');renderPremiumInfo(content);scroll.replaceChildren(content);
  $('settingsModal').hidden=true;show();$('guideBack').focus({preventScroll:true});
 };
+// In the browser there is no store bridge to attach this handler.
+if(window.TAFL_WEB?.enabled&&!billingBridge())$('settingsRemoveAds').onclick=window.openPremiumPage;
 $('aboutBtn').onclick=()=>{source='settings';about();$('settingsModal').hidden=true};
 $('howToPlay').onclick=()=>{source='setup';rules(mode)};
 openRules=(k=mode)=>{source=$('game').hidden?'gallery':'game';rules(k)};

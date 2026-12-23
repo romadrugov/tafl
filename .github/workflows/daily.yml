@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: daily-puzzle-calendar
 jobs:
   replenish:
@@ -13,15 +14,17 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: web-0.21.12
       - run: node scripts/daily.mjs
-      - name: Verify and append to web calendar
+      - name: Verify and append to the shared calendar
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- www/procedural-ui.js; then exit 0; fi
           node scripts/daily.mjs --verify
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add scripts/weekend/verified.json www/procedural-ui.js www/index.html
-          git commit -m 'Extend verified web daily calendar [ci-only]'
-          git push origin HEAD:web-0.21.12
+          git add -u
+          git commit -m 'Extend verified daily calendar [ci-only]'
+          git push origin HEAD:main
+          # A push made with GITHUB_TOKEN starts no workflow, so start the web release here.
+          gh workflow run web-preview.yml --ref main

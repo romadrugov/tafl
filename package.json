@@ -16,7 +16,9 @@
     "generate:expanded": "node scripts/expand-puzzles.mjs",
     "test:expanded": "node scripts/expansion-test.mjs",
     "benchmark:puzzles": "node scripts/procedural-benchmark.mjs",
-    "test:ui": "node scripts/screenshots.mjs"
+    "test:ui": "node scripts/screenshots.mjs",
+    "web:build": "node scripts/build-web.mjs",
+    "web:test": "node scripts/test-web-banner.mjs && node scripts/test-web.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.4.3",

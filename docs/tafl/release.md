@@ -4,13 +4,17 @@
 
 ## Веб
 
-Ветка web-0.21.12. Проверь WEB-RELEASE.md, npm ci, node scripts/build-web.mjs, node scripts/test-web.mjs. Выход dist/web. Сборка Web preview в Actions и выкладка Cloudflare Pages — разные процессы. Сверяй https://play.taflclub.com/build.json с итоговым файлом, затем проверь изменённый экран. При расхождении проверь ветку, URL скрипта, кэш, старую сохранённую сессию и дату.
+Источник — main. Локально: npm ci, npm run web:build, npm run web:test. Выход dist/web, подробности в WEB-RELEASE.md.
+
+Workflow Web (.github/workflows/web-preview.yml) запускается на pull request и на push в main. После зелёных проверок job publish переносит проверенные исходники в web-0.21.12, Cloudflare Pages (проект tafl-play) публикует эту ветку, затем job сверяет https://play.taflclub.com/build.json со своей сборкой. Если сайт уже отдаёт ту же сборку, публикации нет. При красных тестах сайт не меняется. Прямой push в web-0.21.12 обходит проверки, не делай его. Папку .github в этой ветке публикация не обновляет.
+
+Ссылки разделов (/puzzles, /online и другие) обслуживает запасная выдача приложения Cloudflare Pages. Не добавляй 404.html и правила на /index.html: Cloudflare отвечает на них переходом на главную.
 
 ## APK без Google Play
 
 1. Проверь актуальные package.json, package-lock.json, www/index.html, scripts/prepare-android.mjs и .github/workflows/android-build.yml в main. Увеличь версию и androidVersionCode относительно уже использованных, включая загруженные в Play. Проверь meta tafl-version и тесты. Не меняй application ID и ключ подписи.
-2. Push в main запускает Android Build. Следи по SHA с event=push, затем по run ID, jobs и logs. Не отключай проверки. При изменении текста UI проверь ожидания тестов. Если упала только публикация, сначала проверь наличие подписанного артефакта.
-3. Проверь обе стадии build и publish, подпись и SHA256SUMS. Возьми фактический тег из логов, при совпадении версий возможен другой тег. APK — для установки, подписанный AAB — для Play.
+2. Android Build запускается на pull request (без подписи) и на push в main (с подписью), кроме изменений только веба и документации. Следи по SHA с event=push, затем по run ID, jobs и logs. Не отключай проверки. При изменении текста UI проверь ожидания тестов. Если упала только публикация, сначала проверь наличие подписанного артефакта.
+3. Проверь обе стадии build и publish, подпись и SHA256SUMS. Если тег версии уже есть, publish завершится без нового релиза: подними версию и androidVersionCode. APK — для установки, подписанный AAB — для Play.
 
 ## Google Play
 
