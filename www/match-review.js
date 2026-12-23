@@ -30,7 +30,7 @@
   dialog.setAttribute('aria-label',ow('replay'));dialog.tabIndex=-1;board.style.gridTemplateColumns='repeat('+eng.n+',1fr)';
   const button=(label,fn)=>{const b=onlineEl('button',label,'secondary');b.onclick=fn;return b};
   const copy=button(logLabel(),()=>copyMatch(copy,online)),exit=button('×',()=>dialog.close());exit.setAttribute('aria-label',t('back'));
-  header.append(copy,exit);dialog.append(header,board,controls,list);document.body.append(dialog);
+  header.append(copy,exit);const stage=onlineEl('div',undefined,'reviewBoard');stage.append(board);dialog.append(header,stage,controls,list);document.body.append(dialog);
   let ply=g.log.length;const count=onlineEl('span'),first=button('«',()=>seek(0)),prev=button('‹',()=>seek(ply-1)),next=button('›',()=>seek(ply+1)),last=button('»',()=>seek(g.log.length));
   for(const [b,label] of [[first,ow('move')+' 0'],[prev,ow('prev')],[next,ow('nextMove')],[last,ow('finalPosition')]])b.setAttribute('aria-label',label);
   controls.append(first,prev,count,next,last);

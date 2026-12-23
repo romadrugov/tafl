@@ -520,9 +520,10 @@ try{
     const box=q=>document.querySelector(q).getBoundingClientRect(),s=box('.matchReviewSheet'),b=box('.matchReviewSheet .board'),c=box('.reviewControls'),l=box('.reviewList'),h=box('.matchReviewSheet header');
     const inside=[b,c,l,h].every(r=>r.left>=s.left-1&&r.right<=s.right+1&&r.top>=s.top-1&&r.bottom<=s.bottom+1);
     const apart=[c,l,h].every(r=>r.left>=b.right-1||r.top>=b.bottom-1||r.bottom<=b.top+1);
-    return {screen:s.left>=-1&&s.top>=-1&&s.right<=innerWidth+1&&s.bottom<=innerHeight+1,inside,apart,square:Math.abs(b.width-b.height)<=2,large:b.width>=Math.min(innerWidth,innerHeight)*.45,list:l.height>=60}
+    return {screen:s.left>=-1&&s.top>=-1&&s.right<=innerWidth+1&&s.bottom<=innerHeight+1,inside,apart,square:Math.abs(b.width-b.height)<=2,large:b.width>=Math.min(innerWidth,innerHeight)*.45,list:l.height>=60,sizes:[s,b,c,l,h].map(r=>[r.width,r.height].map(Math.round).join('x')).join(' ')}
    });
-   assert.deepEqual(fit,{screen:true,inside:true,apart:true,square:true,large:true,list:true},name+' review layout '+width+'x'+height);
+   const {sizes,...ok}=fit;console.log('Review '+name+' '+width+'x'+height+': '+sizes);
+   assert.deepEqual(ok,{screen:true,inside:true,apart:true,square:true,large:true,list:true},name+' review layout '+width+'x'+height);
    await page.screenshot({path:'previews/web-desktop/review-'+name+'-'+width+'x'+height+'.png'});
    assert(await step(2).isDisabled()&&await step(3).isDisabled());
    await step(0).click();await shows(0,total);assert(await step(0).isDisabled()&&await step(1).isDisabled());
