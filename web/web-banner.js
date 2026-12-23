@@ -1,4 +1,4 @@
-// Web-only visual preview; temporary public mock during layout testing. No ad provider or network requests.
+// Web-only visual preview, opt-in with ?adPreview=1. No ad provider or network requests.
 (()=>{
  'use strict';
  const ids=['webAdPreview','webAdOnline','webAdMatch','webAdPuzzleHub','webAdPuzzlePlay'];
@@ -10,8 +10,8 @@
  const slots=ids.map(id=>document.getElementById(id)).filter(Boolean);
  if(!slots.length)return;
  const root=document.documentElement;
- // Switch to false after layout approval. The explicit preview URL remains available.
- const SHOW_MOCK_BY_DEFAULT=true;
+ // Layout approved; mocks stay available only through the explicit ?adPreview=1 URL.
+ const SHOW_MOCK_BY_DEFAULT=false;
  const requested=new URL(location.href).searchParams.get('adPreview');
  const preview=requested==='1'||(SHOW_MOCK_BY_DEFAULT&&requested!=='0');
  if(!preview)return; // No blank space or storage access when disabled.

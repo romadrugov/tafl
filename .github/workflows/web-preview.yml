@@ -2,6 +2,8 @@ name: Web preview
 on:
   push:
     branches: [web-0.21.12, web-desktop-redesign, web-experience-v2, web-desktop-shell-v3, web-online-lobby, web-sidebar-refine, web-settings-redesign, web-settings-polish, web-settings-followup, web-first-paint, web-profile-redesign, web-profile-polish, web-friend-score]
+  pull_request:
+    branches: [web-0.21.12]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +29,7 @@ jobs:
         run: |
           if command -v google-chrome >/dev/null; then echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install chromium --with-deps; fi
       - run: node scripts/build-web.mjs
+      - run: node scripts/test-web-banner.mjs
       - run: node scripts/test-web.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

@@ -10,6 +10,10 @@ const server=createServer(async(req,res)=>{try{let path=new URL(req.url,'http://
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 await mkdir('previews/web-desktop',{recursive:true});
+// Cloudflare Pages answers a rewrite to /index.html with a redirect to /, which
+// loses the section. Without a rule and without 404.html it serves the app itself.
+assert.doesNotMatch(await readFile(resolve(root,'_redirects'),'utf8'),/index\.html/,'Section links must not be rewritten to index.html');
+assert(!(await readdir(root)).includes('404.html'),'404.html would disable the app fallback for section links');
 for(const file of await readdir(root)){if(!/\.(html|js|css|svg)$/.test(file))continue;assert(!/\bTAFL(?: |%20|&nbsp;)(?:Club|CLUB)\b|\bTafl(?: |%20|&nbsp;)CLUB\b/.test(await readFile(resolve(root,file),'utf8')),'Noncanonical web brand in '+file)}
 let browser;
 try{
@@ -109,17 +113,6 @@ try{
   assert(hubGeometry.width>=70&&Math.abs(hubGeometry.width-hubGeometry.height)<=2&&hubGeometry.height<=hubGeometry.frame+2,'daily preview fits '+JSON.stringify(hubGeometry));
   if(width===390)assert(hubGeometry.scroll<=2,'mobile puzzle hub fits '+JSON.stringify(hubGeometry));
   await page.screenshot({path:'previews/web-desktop/puzzle-hub-'+width+'.png'});
-  if(width===390||width===1366){
-   const initial=await page.evaluate(()=>({id:dailyPuzzleFor().id,rating:proceduralRating(),count:profileSolvedCount(),active:JSON.stringify(proceduralStore.active),ledger:JSON.stringify(proceduralStore.ledger)}));
-   await page.locator('#dailyPuzzleStart').click();assert(await page.evaluate(id=>puzzleSession.p.id===id&&puzzleSession.dailyDay===dailyPuzzleDay()&&!puzzleSession.ratedEligible,initial.id));
-
- // Daily mistakes never advance the board or deduct personal Elo.
- const dailyInitial=await page.evaluate(()=>({board:puzzleSession.g.b.join(','),turn:puzzleSession.g.turn,remaining:puzzleSession.remaining,log:puzzleSession.g.log.length,rating:proceduralRating(),ledger:JSON.stringify(proceduralStore.ledger),count:profileSolvedCount()}));
- assert.equal(await page.locator('#puzzleTask').textContent(),await page.evaluate(()=>['Win the game in one move','Win the game in two moves','Win the game in three moves'][puzzleSession.remaining-1]));
- assert(await page.evaluate(()=>puzzleSession.p.strictDaily&&puzzleSession.solutions.length===1&&['king','escape'].includes(puzzleObjectiveKind(puzzleSession.p))));
- assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
- assert(await page.locator('#puzzleRestart').isHidden());assert(await page.locator('#puzzleNext').isHidden());assert(await page.locator('#puzzleBack').isVisible());
- assert(await page.locator('#dailyPlayControls #puzzleSolution').isVisible());assert.equal(await page.locator('#dailyPlayControls #puzzleTaskSteps').count(),1);
  // Desktop puzzle and offline match geometry share the same workspace, board
  // cap, and side panel. Check actual rectangles, not just CSS class names.
  const checkDesktopPuzzleLayout=async(w,h,daily)=>{
@@ -159,6 +152,17 @@ try{
   }
 
  };
+  if(width===390||width===1366){
+   const initial=await page.evaluate(()=>({id:dailyPuzzleFor().id,rating:proceduralRating(),count:profileSolvedCount(),active:JSON.stringify(proceduralStore.active),ledger:JSON.stringify(proceduralStore.ledger)}));
+   await page.locator('#dailyPuzzleStart').click();assert(await page.evaluate(id=>puzzleSession.p.id===id&&puzzleSession.dailyDay===dailyPuzzleDay()&&!puzzleSession.ratedEligible,initial.id));
+
+ // Daily mistakes never advance the board or deduct personal Elo.
+ const dailyInitial=await page.evaluate(()=>({board:puzzleSession.g.b.join(','),turn:puzzleSession.g.turn,remaining:puzzleSession.remaining,log:puzzleSession.g.log.length,rating:proceduralRating(),ledger:JSON.stringify(proceduralStore.ledger),count:profileSolvedCount()}));
+ assert.equal(await page.locator('#puzzleTask').textContent(),await page.evaluate(()=>['Win the game in one move','Win the game in two moves','Win the game in three moves'][puzzleSession.remaining-1]));
+ assert(await page.evaluate(()=>puzzleSession.p.strictDaily&&puzzleSession.solutions.length===1&&['king','escape'].includes(puzzleObjectiveKind(puzzleSession.p))));
+ assert.equal(await page.locator('#puzzleTaskSteps .dailyHeart.alive').count(),5);
+ assert(await page.locator('#puzzleRestart').isHidden());assert(await page.locator('#puzzleNext').isHidden());assert(await page.locator('#puzzleBack').isVisible());
+ assert(await page.locator('#dailyPlayControls #puzzleSolution').isVisible());assert.equal(await page.locator('#dailyPlayControls #puzzleTaskSteps').count(),1);
  const checkDailyLayout=async(w,h)=>{
   if(w>=1000){await checkDesktopPuzzleLayout(w,h,true);return}
   const g=await page.evaluate(()=>{const rect=id=>document.getElementById(id).getBoundingClientRect(),board=rect('puzzleBoard'),area=rect('dailyBoardArea'),intro=$('puzzlePlayView').querySelector('.puzzleIntro').getBoundingClientRect(),hearts=rect('puzzleTaskSteps'),hint=rect('puzzleSolution');return {left:board.left-area.left,right:area.right-board.right,boardLeft:board.left,boardRight:board.right,boardTop:board.top,boardBottom:board.bottom,heartsTop:hearts.top,heartsBottom:hearts.bottom,heartsCenter:(hearts.left+hearts.right)/2,hintTop:hint.top,hintBottom:hint.bottom,hintLeft:hint.left,hintRight:hint.right,areaTop:area.top,areaBottom:area.bottom,introTop:intro.top,introBottom:intro.bottom,taskSize:parseFloat(getComputedStyle($('puzzleTask')).fontSize),variantSize:parseFloat(getComputedStyle($('puzzleTitle')).fontSize)}});
