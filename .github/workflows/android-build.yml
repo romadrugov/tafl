@@ -2,6 +2,10 @@ name: Android Build
 on:
   push:
     branches: [main]
+    paths-ignore: ['web/**', 'docs/**', '**/*.md', 'scripts/build-web.mjs', 'scripts/test-web*.mjs', '.github/workflows/web-preview.yml']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['web/**', 'docs/**', '**/*.md', 'scripts/build-web.mjs', 'scripts/test-web*.mjs', '.github/workflows/web-preview.yml']
   workflow_dispatch:
     inputs:
       screenshots:
@@ -109,6 +113,7 @@ jobs:
         run: "$ANDROID_HOME/build-tools/36.0.0/apksigner verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk"
       - name: Sign production APK and AAB
         id: signing
+        if: github.event_name != 'pull_request'
         env:
           TAFL_KEYSTORE_BASE64: ${{ secrets.TAFL_KEYSTORE_BASE64 }}
           TAFL_KEYSTORE_PASSWORD: ${{ secrets.TAFL_KEYSTORE_PASSWORD }}
@@ -204,11 +209,11 @@ jobs:
           test -n "$BUILD"
           sha256sum "$APK" > "$APK.sha256"
 
-          # Never replace an existing release or move its tag.
-          # Additional successful builds of the same version receive unique tags.
+          # A version is released once. Later builds of it stay workflow artifacts.
           TAG="v${VERSION}"
           if gh release view "$TAG" --json tagName >/dev/null 2>&1 || gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent >/dev/null 2>&1; then
-            TAG="v${VERSION}-ci.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+            echo "::notice::$TAG is already released. Raise version and androidVersionCode in package.json for a new release."
+            exit 0
           fi
           {
             printf 'Signed Android test build.\n\n'

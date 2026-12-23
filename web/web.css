@@ -1,0 +1,1154 @@
+/* Real browser workspace; Android and narrow/touch-first browser layouts remain intact. */
+html[data-platform=web] button:focus-visible,html[data-platform=web] a:focus-visible,html[data-platform=web] input:focus-visible{outline:2px solid var(--gold2,#c4934b);outline-offset:3px}
+@media(hover:hover) and (pointer:fine){html[data-platform=web] button:not(:disabled),html[data-platform=web] a{cursor:pointer}html[data-platform=web] button:disabled{cursor:default}}
+#desktopRail,#desktopGallery,#desktopGalleryHeading,.desktopMoveLog{display:none}
+html[data-web-desktop=true]{
+ --desktop-rail:218px;--desktop-gap:24px;--desktop-border:color-mix(in srgb,var(--line) 72%,transparent);
+ --desktop-bg:var(--bg);--desktop-surface:var(--panel);--desktop-hover:var(--panel2);
+ --tablet-width:1200px;--tablet-gap:20px;
+ --ui-control:34px;--ui-action:38px;--ui-radius:7px;--ui-card-radius:10px;--ui-sheet-radius:12px;
+ --ui-body:13px;--ui-label:12px;--ui-heading:16px;--ui-title:20px;--ui-gutter:20px;
+ /* Shared desktop game geometry. Puzzles and offline matches use the same scale. */
+ --desktop-match-workspace:1200px;--desktop-match-panel:minmax(240px,310px);
+ --desktop-match-column-gap:20px;
+ --desktop-match-board-width:min(100%,600px,max(220px,calc(100dvh - 84px)));
+}
+html[data-web-desktop=true] body{font-size:14px;line-height:1.45;background:var(--desktop-bg);overflow:hidden}
+html[data-web-desktop=true] #desktopRail:not([hidden]){
+ display:flex;position:fixed;inset:0 auto 0 0;width:var(--desktop-rail);z-index:10;
+ flex-direction:column;padding:24px 14px 18px;gap:28px;background:var(--desktop-surface);border-right:1px solid var(--desktop-border);
+}
+.desktopBrand{display:flex;align-items:center;gap:10px;padding:0 8px}.desktopBrand img{width:34px;height:34px;border-radius:8px}.desktopBrand strong{font-size:19px;letter-spacing:-.45px}
+.desktopNav,.desktopRailFooter{display:grid;gap:3px}.desktopRailFooter{margin-top:auto}
+html[data-web-desktop=true] .desktopNavButton{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:40px;padding:8px 10px;color:var(--muted);background:none;border:1px solid transparent;border-radius:7px;box-shadow:none;font-size:13px;font-weight:600;line-height:1.3}
+.desktopIcon{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px}.desktopIcon svg{width:20px;height:20px}.desktopNavLabel{min-width:0;overflow-wrap:anywhere}
+html[data-web-desktop=true] .desktopNavButton:not(:disabled):hover{background:var(--desktop-hover);color:var(--text)}
+html[data-web-desktop=true] .desktopNavButton[aria-current=page]{background:color-mix(in srgb,var(--gold) 18%,var(--desktop-surface));color:var(--text);border-color:color-mix(in srgb,var(--gold2) 32%,transparent)}
+html[data-web-desktop=true] .desktopNavButton:disabled{opacity:.48}html[data-web-desktop=true] .desktopNavButton[aria-current=page]:disabled{opacity:1}
+.desktopIdentity{display:flex;align-items:center;gap:9px;border-top:1px solid var(--desktop-border);padding:14px 8px 8px;min-width:0}
+.desktopIdentityAvatar{display:grid;place-items:center;border:1px solid var(--desktop-border);width:32px;height:32px;border-radius:50%;flex-shrink:0}
+.desktopIdentityText{display:grid;min-width:0;gap:1px}.desktopIdentityText strong,.desktopIdentityText small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.desktopIdentityText strong{font-size:13px}.desktopIdentityText small{font-size:11px;color:var(--muted)}
+/* All desktop content lives next to the rail. Secondary pages are workspace panels, not viewport-sized mobile sheets. */
+html[data-web-desktop=true] main,html[data-web-desktop=true] main:not(.localGame),html[data-web-desktop=true] main.inGame.localGame{
+ margin:0 0 0 var(--desktop-rail)!important;width:calc(100% - var(--desktop-rail))!important;max-width:none!important;
+ height:100dvh;min-height:0;box-sizing:border-box;padding:24px clamp(18px,3vw,46px)!important;gap:14px;overflow:hidden
+}
+html[data-web-desktop=true] #brandHeader,html[data-web-desktop=true] #bottomNav{display:none!important}
+html[data-web-desktop=true] main #menu,html[data-web-desktop=true] main #onlinePage{width:min(100%,1200px);max-width:none;margin-inline:auto;flex:1;min-height:0}
+html[data-web-desktop=true] :is(#puzzlePage,#statsPage,#settingsModal,#guidePage,#constructorPage,#tutorialPage){left:var(--desktop-rail);right:0;padding:24px clamp(18px,3vw,46px);gap:14px}
+html[data-web-desktop=true] :is(#puzzlePage,#statsPage,#settingsModal,#guidePage,#constructorPage,#tutorialPage) :is(.guideHead,.constructorHead,.tutorialHeader,.puzzleHeader){width:min(100%,1080px);max-width:none;margin-inline:auto;padding:0 0 12px;border-bottom:1px solid var(--desktop-border);background:transparent}
+html[data-web-desktop=true] :is(#statsPage,#settingsModal,#guidePage,#constructorPage) :is(.guideHead,.constructorHead) h2{text-align:left;font-size:22px;margin:0;flex:1}
+html[data-web-desktop=true] :is(#statsPage,#settingsModal,#guidePage,#constructorPage) :is(.guideHead,.constructorHead) button{width:auto;min-width:34px;height:34px;min-height:34px;border-radius:7px}
+html[data-web-desktop=true] :is(#ruleModal,.modal):not([hidden]){place-items:center;padding:24px}
+html[data-web-desktop=true] :is(#ruleModal,.modal):not([hidden])>.sheet{max-height:calc(100dvh - 48px);width:min(100%,480px);margin:0;padding:20px;overflow:auto;border-radius:12px;box-shadow:0 18px 56px #0004}
+html[data-web-desktop=true] #historyModal>.sheet{width:min(100%,620px)}
+html[data-web-desktop=true] #resultModal>.sheet{width:min(100%,510px)}
+html[data-web-desktop=true] #pickerModal>.sheet{width:min(100%,360px)}
+html[data-web-desktop=true] .modal .sheet .sheetActions{gap:7px}
+html[data-web-desktop=true] .modal .sheet .sheetActions>button{min-height:36px;padding:8px 12px;font-size:13px}
+html[data-web-desktop=true] .modal .sheet h3{font-size:19px}
+html[data-web-desktop=true] button:not(.sq):not(.miniCell){font-size:13px}
+html[data-web-desktop=true] button:not(.sq):not(:disabled):hover{filter:brightness(1.04)}
+/* New desktop catalogue: direct actions, no swipe carousel or tile details step. */
+html[data-web-desktop=true] #galleryStage:not([hidden]){display:flex;flex:1;min-height:0;overflow:auto;gap:15px;justify-content:flex-start;max-width:none}
+html[data-web-desktop=true] #galleryStage #variants,html[data-web-desktop=true] #galleryView{display:none!important}
+html[data-web-desktop=true] #desktopGalleryHeading{display:flex;align-items:center;margin:0}
+#desktopGalleryHeading h1{font-size:26px;font-weight:720;letter-spacing:-.65px;margin:0}
+html[data-web-desktop=true] #galleryStage .galleryToolbar{justify-content:space-between;gap:16px;align-items:center;padding:0 0 6px}
+html[data-web-desktop=true] #galleryStage .galleryFilters{width:auto;max-width:none;flex:0 1 auto}
+html[data-web-desktop=true] #galleryStage .galleryFilters button{min-height:30px;padding:4px 14px;font-size:12px}
+html[data-web-desktop=true] #galleryStage .galleryTool{min-height:34px;height:34px;width:34px;min-width:34px}
+html[data-web-desktop=true] #desktopGallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-content:start;padding-bottom:16px}
+.desktopGameCard{display:grid;grid-template-columns:108px minmax(0,1fr);gap:15px;align-items:center;min-height:156px;padding:14px;border:1px solid var(--desktop-border);background:var(--desktop-surface);border-radius:10px;min-width:0}
+.desktopGamePreview{min-width:0;width:108px}.desktopGamePreview>.preview{width:100%!important;max-width:108px!important;margin:0!important;border-width:2px;box-shadow:none;aspect-ratio:1}
+.desktopGameInfo{display:flex;flex-direction:column;justify-content:space-between;gap:14px;height:100%;min-width:0}
+.desktopGameHead{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-width:0}
+.desktopGameText{min-width:0}.desktopGameText h2{font-size:17px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere;letter-spacing:-.2px}.desktopGameText p{font-size:12px;color:var(--muted);line-height:1.4;margin:0;overflow-wrap:anywhere}
+.desktopGameTools{display:flex;gap:4px;flex-shrink:0}
+html[data-web-desktop=true] .desktopIconButton{display:grid;place-items:center;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:1px solid var(--desktop-border);border-radius:6px;background:transparent;font-size:15px}
+.desktopIconButton svg{width:16px;height:16px}.desktopIconButton.isFavorite{color:var(--gold2)}
+.desktopGameActions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+html[data-web-desktop=true] .desktopGameActions button{padding:8px 14px;min-height:38px;border-radius:9px;font-size:14px;line-height:1.25}
+.desktopEmpty{grid-column:1/-1;padding:28px;border:1px dashed var(--desktop-border);border-radius:10px;text-align:center;color:var(--muted)}
+/* Setup: keep options next to the preview, with ordinary compact controls. */
+html[data-web-desktop=true] #setupStage:not([hidden]){flex:1;min-height:0;gap:12px}
+html[data-web-desktop=true] #setupStage .setupHead{width:100%;max-width:none;min-height:40px;padding:0 0 12px;border-bottom:1px solid var(--desktop-border)}
+html[data-web-desktop=true] #setupScroll{grid-template-columns:minmax(210px,1fr) minmax(300px,1.2fr);gap:24px;max-width:920px;width:100%;margin-inline:auto}
+html[data-web-desktop=true] #setupScroll #setupPreview{padding:18px;border:1px solid var(--desktop-border);border-radius:10px;background:var(--desktop-surface)}
+html[data-web-desktop=true] #setupScroll #setupPreview .preview{width:min(100%,320px);margin:0 auto}
+html[data-web-desktop=true] #setupCard{gap:14px;padding:18px}
+html[data-web-desktop=true] #setupCard :is(#opponents,#sides,#levels,#clockChoices,#familySizeChoices)>button.chip{min-height:34px;padding:6px 10px;border-radius:7px}
+html[data-web-desktop=true] #setupCard #opponents .opponentChoice{min-height:58px}
+html[data-web-desktop=true] #setupCard #opponents .opponentChoice small{font-size:11px;line-height:1.3}
+html[data-web-desktop=true] #setupActions{width:min(100%,920px);padding:0;align-items:flex-end}
+html[data-web-desktop=true] #setupActions #play{width:min(100%,340px);min-height:38px;font-size:14px}
+ /* Match workspace: board left, seats, live notation and controls right. */
+html[data-web-desktop=true] main.inGame #game,html[data-web-desktop=true] main.inGame.resultGame #game{
+ display:grid!important;grid-template-columns:minmax(0,1fr) var(--desktop-match-panel);grid-template-rows:auto auto auto minmax(90px,1fr) auto auto;
+ gap:10px var(--desktop-match-column-gap);align-items:stretch;align-content:start;width:min(100%,var(--desktop-match-workspace));max-width:none;height:100%;min-height:0;margin-inline:auto;overflow:auto;padding:0!important;position:relative;
+ --match-board-width:var(--desktop-match-board-width)
+}
+html[data-web-desktop=true] main.inGame #game #matchUpper,html[data-web-desktop=true] main.inGame #game #matchLower{display:contents}
+html[data-web-desktop=true] main.inGame #game .boardWrap{grid-column:1;grid-row:1/7;align-self:center;width:var(--match-board-width);max-width:100%;padding:0;margin:0 auto;flex:none}
+html[data-web-desktop=true] main.inGame #game .gameTop{grid-column:2;grid-row:1;position:static;width:100%;padding:0;align-self:center;min-height:38px}
+html[data-web-desktop=true] main.inGame #game .gameTop h2{font-size:18px;white-space:normal;overflow-wrap:anywhere}
+html[data-web-desktop=true] main.inGame #game :is(.aiTop,#localBlack){grid-column:2;grid-row:2}
+html[data-web-desktop=true] main.inGame #game :is(.aiBottom,#localWhite){grid-column:2;grid-row:3}
+html[data-web-desktop=true] main.inGame #game :is(.aiSeat,.localSeat){width:100%;min-width:0;max-width:none;margin:0;transform:none;padding:0}
+html[data-web-desktop=true] main.inGame #game .localSeat .seatInner{grid-template-columns:28px minmax(0,1fr);gap:8px;padding:9px;text-align:left}
+html[data-web-desktop=true] main.inGame #game .localSeat .seatInner::after{display:none}
+html[data-web-desktop=true] main.inGame #game #matchResult:not([hidden]){grid-column:2;grid-row:5;margin:0;align-self:start}
+html[data-web-desktop=true] main.inGame #game #gameActions:not([hidden]){grid-column:2;grid-row:6;width:100%;max-width:none;margin:0;align-self:end;position:static;min-height:0}
+html[data-web-desktop=true] main.inGame #game .historyIcon{height:34px;min-height:34px;width:34px;min-width:34px}
+html[data-web-desktop=true] .desktopMoveLog{display:flex;flex-direction:column;gap:6px;background:var(--desktop-surface);border:1px solid var(--desktop-border);border-radius:9px;padding:12px;min-height:90px;min-width:0;overflow:hidden}
+html[data-web-desktop=true] #desktopGameLog{grid-column:2;grid-row:4}
+.desktopLogHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;font-size:13px}.desktopLogHead small{font-size:11px;color:var(--muted)}
+.desktopLogList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column}
+.desktopLogRow{display:grid;grid-template-columns:25px 13px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:27px;padding:4px 6px;font-size:12px;font-variant-numeric:tabular-nums}
+.desktopLogRow:nth-child(odd){background:var(--desktop-hover);border-radius:4px}.desktopLogNumber,.desktopLogCapture{color:var(--muted)}.desktopLogNotation{overflow-wrap:anywhere}
+.desktopLogPiece{width:11px;height:11px;border-radius:50%;border:1px solid #999}.desktopLogPiece.black{background:#292929}.desktopLogPiece.white{background:#f5f3ec}
+html[data-web-desktop=true] #onlinePage[data-view=game] #onlineContent{width:100%;grid-template-columns:minmax(0,1fr) minmax(240px,310px);grid-template-rows:auto auto minmax(90px,1fr);gap:10px 20px;--online-board-width:min(100%,600px,max(220px,calc(100dvh - 128px)));padding:0;align-items:stretch}
+html[data-web-desktop=true] #onlinePage[data-view=game] .onlineBoardWrap{grid-row:1/4;grid-column:1}
+html[data-web-desktop=true] #onlinePage[data-view=game] .onlineMatchUpper{grid-column:2;grid-row:1}
+html[data-web-desktop=true] #onlinePage[data-view=game] .onlineMatchLower{grid-column:2;grid-row:2}
+html[data-web-desktop=true] #desktopOnlineLog{grid-column:2;grid-row:3}
+html[data-web-desktop=true] #onlineContent .onlineFamily{min-height:80px;padding:10px}
+html[data-web-desktop=true] #onlineContent .onlineFamily>.preview{width:58px;max-width:58px;flex-basis:58px}
+ /* Puzzles, lessons, editor and stats use an independent, bounded desktop workspace. */
+html[data-web-desktop=true] #puzzleHubView{width:min(100%,920px);padding:0;margin:0 auto;gap:16px;overflow:auto;flex:0 1 auto}
+html[data-web-desktop=true] #puzzleHubView .puzzleHomeScroll{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);align-content:start;gap:16px;flex:0 1 auto}
+html[data-web-desktop=true] #puzzleHubView .puzzleHomeMetrics>div{min-height:84px;padding:12px;border-radius:9px}
+html[data-web-desktop=true] #puzzleHubView .puzzleHomeAction{width:auto;align-self:flex-end;padding:0;background:none}
+html[data-web-desktop=true] #puzzleHubView .puzzleHomeAction button{min-height:38px;width:min(100%,280px);font-size:14px}
+html[data-web-desktop=true] #tutorialPage .tutorialContent{grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:14px 20px;padding:0;align-content:stretch}
+html[data-web-desktop=true] #tutorialPage #tutorialBoard{width:min(100%,580px,100cqh)}
+html[data-web-desktop=true] #puzzlePage .puzzleIntro h3,html[data-web-desktop=true] #tutorialPage .tutorialIntro h3{font-size:19px;line-height:1.3}
+html[data-web-desktop=true] #tutorialPage .tutorialIntro p{font-size:14px;line-height:1.5}
+html[data-web-desktop=true] #puzzlePage .puzzleFooter,html[data-web-desktop=true] #tutorialPage .tutorialFooter{padding:0;width:min(100%,1080px)}
+html[data-web-desktop=true] #constructorScroll{grid-template-columns:minmax(0,1fr) minmax(300px,390px);width:min(100%,1080px);padding:0;gap:16px}
+html[data-web-desktop=true] #constructorBoard{width:min(100%,480px,max(200px,calc(100dvh - 236px)))}
+html[data-web-desktop=true] #statsPage .statsScroll{width:min(100%,1080px);padding:0;scrollbar-width:thin}
+html[data-web-desktop=true] #statsPage>.profileIdentity,html[data-web-desktop=true] #statsPage>.profileTabs{width:min(100%,1080px);margin:0 auto}
+html[data-web-desktop=true] #statsPage>.profileTabs{max-width:360px;align-self:flex-start;margin-inline:max(0px,calc((100% - 1080px)/2)) auto}
+html[data-web-desktop=true] #profileOverview:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+html[data-web-desktop=true] #profileOverview .profileRatingPair{grid-column:1/-1}
+html[data-web-desktop=true] #profileMetrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+html[data-web-desktop=true] #statsPage .statGrid>div{min-height:65px;padding:10px}
+html[data-web-desktop=true] #statsPage .statGrid strong{font-size:22px}
+html[data-web-desktop=true] :is(#settingsModal,#statsPage) select:not([hidden]){display:block!important;appearance:auto;width:min(52%,210px);min-width:0;height:34px;padding:4px 8px;font:13px system-ui,sans-serif;color:var(--text);background:var(--desktop-hover);border:1px solid var(--desktop-border);border-radius:6px;box-shadow:none}
+html[data-web-desktop=true] #profileSettings{width:min(100%,640px)}
+html[data-web-desktop=true] #guidePage .guideScroll{width:min(100%,880px);padding:0}
+html[data-web-desktop=true] #guidePage .guideScroll.ruleReference{width:min(100%,1080px)}
+html[data-web-desktop=true] #guidePage .guideRuleList{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html[data-web-desktop=true] #guidePage .guideCard{padding:14px}
+@media(min-width:1000px) and (max-width:1199px){html[data-web-desktop=true]{--desktop-rail:188px}html[data-web-desktop=true] .desktopGameCard{grid-template-columns:88px minmax(0,1fr);gap:10px;padding:11px;min-height:140px}.desktopGamePreview{width:88px}html[data-web-desktop=true] #desktopGallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}}
+@media(max-height:640px){html[data-web-desktop=true] #desktopRail{gap:12px;padding-block:14px}html[data-web-desktop=true] .desktopNavButton{min-height:33px;padding-block:5px}html[data-web-desktop=true] main{padding-block:12px!important}html[data-web-desktop=true] :is(#puzzlePage,#statsPage,#settingsModal,#guidePage,#constructorPage,#tutorialPage){padding-block:12px}}
+
+
+/* Agreed desktop-only architecture, v3. No rules or native mobile styling changes. */
+#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineFriends,#desktopSettingsTabs,#desktopProfileTools{display:none}
+html[data-web-desktop=true]{--desktop-rail:208px;--desktop-gap:20px;--workspace:1180px}
+html[data-web-desktop=true][data-web-collapsed=true]{--desktop-rail:64px}
+html[data-web-desktop=true] #desktopRail:not([hidden]){inset:0 auto 0 0;gap:24px;padding:18px 10px 12px;box-sizing:border-box;overflow:visible;z-index:16}
+html[data-web-desktop=true] .desktopBrand{padding:0 5px;gap:8px;min-height:34px}
+html[data-web-desktop=true] .desktopBrand img{width:30px;height:30px;flex:0 0 30px}
+html[data-web-desktop=true] .desktopBrand strong{font-size:16px;white-space:nowrap;letter-spacing:-.3px}
+html[data-web-desktop=true] .desktopCollapse{display:grid;place-items:center;margin-left:auto;padding:0;min-width:26px;width:26px;min-height:30px;background:transparent;border:0;box-shadow:none;color:var(--muted)}
+html[data-web-desktop=true] .desktopNavButton{gap:10px;min-height:42px;padding:9px 10px;border-radius:7px;font-size:13px}
+html[data-web-desktop=true] .desktopNavButton[aria-current=page]{background:color-mix(in srgb,var(--gold) 13%,var(--panel));border-color:transparent;color:var(--text);box-shadow:inset 3px 0 0 var(--gold2,var(--gold))}
+html[data-web-desktop=true] .desktopRailFooter{position:relative;margin-top:auto;display:block}
+html[data-web-desktop=true] .desktopIdentity{position:relative;display:flex;width:100%;align-items:center;padding:10px 7px;gap:8px;background:transparent;border:1px solid transparent;border-top-color:var(--desktop-border);border-radius:7px;box-shadow:none;text-align:left;color:var(--text);min-height:48px}
+html[data-web-desktop=true] .desktopIdentity:hover,html[data-web-desktop=true] .desktopIdentity[aria-expanded=true]{background:var(--desktop-hover)}
+.desktopIdentityAvatar{position:relative;overflow:hidden;width:32px;height:32px;flex:0 0 32px}.desktopIdentityAvatar img:not([hidden]){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--panel)}
+.desktopUserName{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:13px}
+.desktopProfileChevron{color:var(--muted);font-size:17px}
+.desktopAttention:not([hidden]){display:grid;place-items:center;min-width:16px;height:16px;padding:0 3px;background:var(--gold2,#bc955b);color:#231f17;font-size:10px;border-radius:8px;font-weight:700}
+html[data-web-desktop=true] #desktopAccountMenu:not([hidden]){position:absolute;left:calc(100% + 6px);bottom:0;width:222px;background:var(--panel);border:1px solid var(--desktop-border);border-radius:9px;box-shadow:0 12px 36px #0004;padding:5px;display:grid;gap:1px;z-index:1}
+#desktopAccountMenu::before{content:'';position:absolute;left:-9px;top:0;bottom:0;width:9px}
+html[data-web-desktop=true] .desktopAccountItem{display:flex;align-items:center;gap:9px;min-height:35px;padding:7px 9px;background:transparent;border:0;box-shadow:none;border-radius:5px;text-align:left;color:var(--text);font-size:13px}
+html[data-web-desktop=true] .desktopAccountItem:hover,html[data-web-desktop=true] .desktopAccountItem:focus-visible{background:var(--desktop-hover)}
+.desktopAccountLabel{flex:1;min-width:0}.desktopAccountCount{font-size:11px;color:var(--gold2);font-weight:700}
+html[data-web-desktop=true] .desktopAccountItem:last-child{border-top:1px solid var(--desktop-border);margin-top:3px}
+html[data-web-desktop=true][data-web-collapsed=true] .desktopBrand{display:flex;flex-direction:column;gap:8px;padding:0}
+html[data-web-desktop=true][data-web-collapsed=true] .desktopBrand strong,html[data-web-desktop=true][data-web-collapsed=true] .desktopNavLabel,html[data-web-desktop=true][data-web-collapsed=true] .desktopUserName,html[data-web-desktop=true][data-web-collapsed=true] .desktopProfileChevron{display:none}
+html[data-web-desktop=true][data-web-collapsed=true] .desktopCollapse{margin:0;transform:scaleX(-1)}
+html[data-web-desktop=true][data-web-collapsed=true] .desktopNavButton{justify-content:center;padding:10px 0;min-width:42px}
+html[data-web-desktop=true][data-web-collapsed=true] .desktopIdentity{justify-content:center;padding:8px 0}
+html[data-web-desktop=true][data-web-collapsed=true] .desktopAttention:not([hidden]){position:absolute;top:3px;right:0}
+html[data-web-desktop=true] main,html[data-web-desktop=true] main:not(.localGame),html[data-web-desktop=true] main.inGame.localGame{padding:24px clamp(16px,2.6vw,38px)!important}
+html[data-web-desktop=true] main #menu,html[data-web-desktop=true] main #onlinePage{width:min(100%,var(--workspace))}
+html[data-web-desktop=true] #galleryStage:not([hidden]){gap:16px}
+html[data-web-desktop=true] #desktopGalleryHeading h1{font-size:26px}
+html[data-web-desktop=true] #desktopSavedSection:not([hidden]){display:flex;flex-direction:column;gap:10px}
+.desktopSectionTitle{font-size:16px;font-weight:700;margin:0;letter-spacing:-.2px}
+.desktopSavedGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.desktopSavedRow{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:12px;border:1px solid var(--desktop-border);border-radius:8px;background:var(--panel)}
+.desktopSavedText{display:flex;flex-direction:column;gap:3px;min-width:0}.desktopSavedText strong{font-size:13px;overflow-wrap:anywhere}.desktopSavedText small{font-size:11px;color:var(--muted)}
+html[data-web-desktop=true] .desktopTextAction{background:transparent;border:1px solid var(--desktop-border);color:var(--text);box-shadow:none;border-radius:6px;min-height:31px;padding:6px 10px;font-size:12px;line-height:1.3}
+html[data-web-desktop=true] #desktopGallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:13px}
+html[data-web-desktop=true] .desktopGameCard{display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:12px;min-height:0;box-shadow:none}
+html[data-web-desktop=true] .desktopGamePreview{width:100%;display:grid;place-items:center;background:var(--bg);border-radius:5px;padding:12px}
+html[data-web-desktop=true] .desktopGamePreview>.preview{width:min(100%,180px)!important;max-width:180px!important;box-shadow:none}
+.desktopGameHead{flex:1}.desktopGameText h2{font-size:17px}.desktopGameText p{font-size:12px}
+.desktopGameActions button.primary{flex:1}
+html[data-web-desktop=true][data-web-home=learn] #desktopGalleryHeading,html[data-web-desktop=true][data-web-home=learn] #desktopSavedSection,html[data-web-desktop=true][data-web-home=learn] #desktopGallery,html[data-web-desktop=true][data-web-home=learn] #galleryStage .galleryToolbar{display:none!important}
+html[data-web-desktop=true][data-web-home=learn] #desktopLearnHome{display:grid;gap:20px}
+.desktopCourse{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px;border-radius:10px;border:1px solid var(--desktop-border);background:var(--panel)}
+.desktopCourse h1{font-size:25px;margin:0 0 12px}.desktopCourse h2{font-size:17px;margin:0 0 4px}.desktopCourse p,.desktopMuted{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.desktopRulesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.desktopRulesGrid h2{grid-column:1/-1}
+html[data-web-desktop=true] .desktopRuleCard{display:flex;gap:12px;align-items:center;min-width:0;min-height:84px;padding:10px;text-align:left;background:var(--panel);border:1px solid var(--desktop-border);border-radius:8px;box-shadow:none}
+.desktopRuleCard .preview{width:64px;max-width:64px;flex:0 0 64px;margin:0}.desktopRuleCard div:not(.preview){min-width:0}.desktopRuleCard strong,.desktopRuleCard small{display:block}.desktopRuleCard small{color:var(--muted);font-size:11px}.desktopRuleCard>span{margin-left:auto}
+html[data-web-desktop=true] #tutorialPage:not(.constructorHelpMode) .tutorialContent{display:grid;grid-template-columns:minmax(140px,190px) minmax(0,1fr) minmax(170px,245px);grid-template-rows:minmax(0,1fr) auto;gap:12px;max-width:1180px;width:100%;margin-inline:auto}
+html[data-web-desktop=true] #tutorialPage:not(.constructorHelpMode) #desktopLessonList{display:flex;flex-direction:column;gap:4px;grid-column:1;grid-row:1/3;min-height:0;overflow:auto;border-right:1px solid var(--desktop-border);padding-right:8px}
+.desktopLessonList h3{font-size:14px;margin:0 0 6px}
+html[data-web-desktop=true] .desktopLessonItem{min-height:32px;font-size:11px;padding:6px;text-align:left;line-height:1.35;border:0;border-radius:5px;background:none;box-shadow:none;color:var(--muted);white-space:normal}
+html[data-web-desktop=true] .desktopLessonItem[aria-current=step]{background:var(--panel2);color:var(--text)}html[data-web-desktop=true] .desktopLessonItem:disabled{opacity:.5}
+html[data-web-desktop=true] #tutorialPage:not(.constructorHelpMode) .tutorialBoardSlot{grid-column:2;grid-row:1;min-width:0}
+html[data-web-desktop=true] #tutorialPage:not(.constructorHelpMode) .tutorialIntro{grid-column:3;grid-row:1}
+html[data-web-desktop=true] #tutorialPage:not(.constructorHelpMode) #tutorialFeedback{grid-column:2/4;grid-row:2}
+html[data-web-desktop=true] #tutorialPage:not(.constructorHelpMode) #tutorialBoard{width:min(100%,550px,max(140px,calc(100dvh - 185px)))}
+html[data-web-desktop=true] #desktopProfileTools{display:flex}
+@media(max-height:650px){html[data-web-desktop=true] #desktopRail:not([hidden]){gap:14px;padding-block:12px}html[data-web-desktop=true] .desktopNavButton{min-height:36px}html[data-web-desktop=true] main{padding-block:14px!important}}
+
+/* Keep shared mobile button resets out of the desktop navigation. */
+html[data-web-desktop=true] #desktopRail :is(.desktopNavButton,.desktopAccountItem,.desktopIdentity,.desktopCollapse){
+ background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:var(--text)!important;
+}
+html[data-web-desktop=true] #desktopRail .desktopNavButton{font-weight:550!important}
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page]{
+ background:color-mix(in srgb,var(--gold) 17%,var(--panel))!important;
+ box-shadow:inset 3px 0 0 var(--gold2,var(--gold))!important;font-weight:700!important;
+}
+html[data-web-desktop=true] #desktopRail :is(.desktopNavButton:not([aria-current=page]),.desktopAccountItem,.desktopIdentity,.desktopCollapse):not(:disabled):hover,
+html[data-web-desktop=true] #desktopRail .desktopIdentity[aria-expanded=true]{background:var(--panel2)!important}
+html[data-web-desktop=true] #desktopRail .desktopIdentity{border-top-color:var(--desktop-border)!important}
+html[data-web-desktop=true] #desktopRail .desktopAccountItem:last-child{border-top-color:var(--desktop-border)!important}
+html[data-web-desktop=true] #desktopRail .desktopAccountItem{font-weight:500!important}
+
+html[data-web-desktop=true] #desktopGallery .desktopGamePreview{background:transparent;padding:6px 0}
+html[data-web-desktop=true] .desktopLessonItem{background:transparent!important;border:0!important;box-shadow:none!important;font-weight:450!important}
+html[data-web-desktop=true] .desktopLessonItem[aria-current=step]{background:var(--panel2)!important;font-weight:650!important}
+
+
+/* Desktop online lobby: one self-contained flow, not a third child in the tablet grid. */
+#desktopOnlineLobby{display:none}
+html[data-web-desktop=true] #onlinePage[data-view=hub]{width:min(100%,1180px);padding:0;gap:0;overflow:auto;scrollbar-width:thin}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent{
+ display:flex;flex-direction:column;flex:0 0 auto;min-height:0;overflow:visible;padding:0 0 20px;gap:12px;
+ width:100%;grid-template-columns:none;grid-template-rows:none;align-items:stretch;justify-content:flex-start
+}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>.onlineActiveSection,
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>.onlineLobbyActions{display:none!important}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>#desktopOnlineLobby{display:flex;flex-direction:column;gap:18px;min-width:0;order:-1}
+.desktopLobbyHeader{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 0 3px}
+.desktopLobbyHeading h1{font-size:27px;letter-spacing:-.6px;margin:0;font-weight:700;line-height:1.2}
+.desktopLobbyActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.desktopLobbyColumns{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);align-items:start;gap:18px}
+.desktopLobbyGames,.desktopLobbyFriends{min-width:0;border:1px solid var(--desktop-border);border-radius:9px;background:var(--panel);overflow:hidden}
+html[data-web-desktop=true] #desktopOnlineLobby #desktopOnlineFriends{display:flex;flex-direction:column;min-width:0;gap:0;padding:0}
+.desktopLobbyAside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.desktopLobbySectionHead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:13px 15px;border-bottom:1px solid var(--desktop-border)}
+.desktopLobbySectionTitle{display:flex;align-items:center;gap:7px;min-width:0}
+html[data-web-desktop=true] #desktopOnlineLobby .desktopLobbySectionHead h2{font-size:15px;line-height:1.35;font-weight:650}
+.desktopLobbyCount{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.desktopLobbyRoomList{display:flex;flex-direction:column}
+.desktopLobbyRoom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px;min-width:0}
+.desktopLobbyRoom+.desktopLobbyRoom{border-top:1px solid var(--desktop-border)}
+.desktopLobbyRoomIdentity,.desktopLobbyRoomMeta{display:flex;align-items:center;gap:10px;min-width:0}
+.desktopLobbyRoomIdentity{flex:1}
+.desktopLobbyRoomIdentity>.onlineSideIcon{flex-shrink:0;width:27px;height:27px}
+.desktopLobbyRoomName{display:flex;flex-direction:column;gap:3px;min-width:0}
+.desktopLobbyRoomName strong{font-size:14px;overflow-wrap:anywhere}
+.desktopLobbyRoomName small{font-size:11px;overflow-wrap:anywhere}
+.desktopLobbyRoomMeta{flex-shrink:0;justify-content:flex-end;flex-wrap:wrap}
+.desktopLobbyStatus{font-size:12px;color:var(--muted)}
+.desktopLobbyStatus.yourTurn{color:var(--text);font-weight:650;display:flex;align-items:center;gap:5px}
+.desktopLobbyStatus.yourTurn:before{content:'';width:7px;height:7px;border-radius:50%;background:#729a68}
+.desktopLobbyEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 16px;min-height:148px;box-sizing:border-box;text-align:center;color:var(--muted)}
+.desktopLobbyEmpty .desktopIcon,.desktopLobbyEmpty .desktopIcon svg{width:30px;height:30px;opacity:.75}
+.desktopLobbyEmpty strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.desktopLobbyFriendList{display:flex;flex-direction:column}
+.desktopLobbyFriend{display:flex;align-items:center;gap:9px;padding:12px;min-width:0}
+.desktopLobbyFriend+.desktopLobbyFriend{border-top:1px solid var(--desktop-border)}
+.desktopLobbyFriend>.onlineFriendAvatar{width:31px;height:31px;flex:0 0 31px}
+.desktopLobbyFriendInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.desktopLobbyFriendInfo strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desktopLobbyPresence{font-size:11px;white-space:normal}
+.desktopLobbyPresence:before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:var(--muted)}
+.desktopLobbyPresence.connected:before{background:#729a68}
+html[data-web-desktop=true] #desktopOnlineLobby .desktopLobbyFriendEmpty{font-size:12px;padding:16px;margin:0}
+.desktopLobbyUtilities{display:flex;flex-direction:column;gap:2px}
+html[data-web-desktop=true] #desktopOnlineLobby button:is(.desktopLobbyButton,.desktopLobbyLink,.desktopLobbyUtility,.desktopLobbyInbox){
+ font:550 13px/1.3 system-ui,sans-serif!important;box-shadow:none!important;text-shadow:none!important;min-height:34px;padding:7px 12px;
+ background:transparent!important;color:var(--text)!important;border:1px solid var(--desktop-border)!important;border-radius:6px;
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal;overflow-wrap:normal
+}
+
+html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyLink{padding:4px 0;min-height:28px;border:0!important;color:var(--muted)!important;font-size:12px!important}
+html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyUtility{justify-content:flex-start;min-height:34px;border:0!important;padding:6px 9px;color:var(--muted)!important}
+html[data-web-desktop=true] #desktopOnlineLobby button.desktopLobbyInbox{justify-content:flex-start;background:var(--panel)!important;min-height:40px;padding:9px 12px}
+.desktopLobbyArrow{margin-left:auto}
+html[data-web-desktop=true] #desktopOnlineLobby button:not(:disabled):hover{background:var(--panel2)!important;color:var(--text)!important}
+
+html[data-web-desktop=true] #desktopOnlineLobby .desktopLobbyFriend button{padding:5px 9px;min-height:30px;font-size:12px!important;flex-shrink:0}
+html[data-web-desktop=true] #desktopOnlineLobby .desktopLobbyAllFriends{margin:5px 12px 10px;align-self:flex-start}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>.onlineNotice{font-size:12px;padding:0 3px;min-height:0}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>.onlineError{font-size:13px;margin:0}
+html[data-web-desktop=true] #onlinePage[data-view=hub] #onlineContent>button{align-self:flex-start;min-height:34px;border-radius:6px;padding:5px 12px}
+@media(max-width:1250px){html[data-web-desktop=true] .desktopLobbyColumns{grid-template-columns:minmax(0,1fr) minmax(220px,260px);gap:12px}.desktopLobbyRoom{flex-wrap:wrap}.desktopLobbyRoomMeta{flex:1;justify-content:space-between}}
+@media(max-width:1100px){html[data-web-desktop=true] .desktopLobbyColumns{grid-template-columns:minmax(0,1fr) minmax(210px,240px);gap:10px}.desktopLobbySectionHead{padding:10px 12px}.desktopLobbyRoom{padding:12px}.desktopLobbyFriend{padding:10px}}
+
+/* Desktop navigation refinement: brand link, three footer tools, separate account popover. */
+html[data-web-desktop=true] #desktopRail .desktopBrand{
+ color:var(--text);text-decoration:none;cursor:pointer;min-height:34px;align-self:stretch;
+}
+html[data-web-desktop=true] #desktopRail .desktopBrand strong{text-transform:none}
+html[data-web-desktop=true] #desktopRail .desktopBrand[aria-disabled=true]{cursor:default}
+html[data-web-desktop=true] #desktopRail .desktopBrand:focus-visible{outline-offset:3px;border-radius:5px}
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page],
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page]:not(:disabled):hover{
+ background:color-mix(in srgb,var(--gold) 17%,var(--panel))!important;
+ color:var(--text)!important;box-shadow:inset 3px 0 0 var(--gold2,var(--gold))!important;
+ filter:none!important;border-color:transparent!important;font-weight:700!important;
+}
+html[data-web-desktop=true] #desktopRail .desktopNavButton[aria-current=page]{cursor:default;transition:none!important;animation:none!important}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton[aria-current=page]{transition:none!important;animation:none!important}
+html[data-web-desktop=true] #desktopRail .desktopRailFooter{display:flex;flex-direction:column;gap:6px}
+html[data-web-desktop=true] #desktopRail .desktopUtility{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0 4px}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton{
+ position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:36px;min-height:36px;margin:0;padding:6px;
+ border:1px solid transparent!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;border-radius:6px;
+}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton .desktopIcon{width:20px;height:20px;flex:0 0 20px}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton:not(:disabled):hover{background:var(--panel2)!important;color:var(--text)!important;filter:none!important}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton[aria-current=page],
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton[aria-current=page]:not(:disabled):hover{
+ background:color-mix(in srgb,var(--gold) 17%,var(--panel))!important;color:var(--text)!important;filter:none!important
+}
+html[data-web-desktop=true] #desktopRail .desktopUtilityButton:disabled{opacity:.48}
+.desktopUtilityBadge:not([hidden]){
+ position:absolute;top:1px;right:3px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;
+ border-radius:8px;background:var(--gold2,#bc955b);color:#231f17;font-size:9px;font-weight:700;line-height:1;
+}
+.desktopProfileZone{position:relative;min-width:0}
+html[data-web-desktop=true] #desktopRail #desktopAccountMenu{bottom:0}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopBrand{align-items:center;justify-content:center;min-height:34px}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopUtility{grid-template-columns:1fr;gap:4px;padding:0}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopUtilityButton{height:36px;min-height:36px;transform:none}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail #desktopCollapse .desktopIcon{transform:scaleX(-1)}
+@media(max-height:550px){html[data-web-desktop=true] #desktopRail .desktopUtilityButton{height:30px;min-height:30px}}
+
+/* Desktop settings is a separate surface. Native controls remain mounted for shared preferences. */
+#desktopSettingsPage{display:none}
+html[data-web-desktop=true] #settingsModal:not([hidden]){padding:28px clamp(20px,4vw,54px);gap:20px;overflow:hidden}
+html[data-web-desktop=true] #settingsModal>.guideHead{width:min(100%,760px);margin-inline:auto;padding:0 0 12px;border-bottom:0;gap:10px}
+html[data-web-desktop=true] #settingsModal>.guideHead h2{font-size:26px;font-weight:700;letter-spacing:-.5px}
+html[data-web-desktop=true] #settingsModal>.guideHead #closeSettings{min-width:30px;width:30px;height:32px;min-height:32px;background:transparent!important;border:0!important;box-shadow:none!important;font-size:24px;color:var(--muted)}
+html[data-web-desktop=true] #settingsModal>.settingsScroll{width:min(100%,760px);max-width:760px;margin:0 auto;padding:0 0 24px;overflow:auto;scrollbar-width:thin;min-height:0;box-sizing:border-box}
+html[data-web-desktop=true] #settingsMain:not([hidden]){display:block;gap:0;padding:0}
+html[data-web-desktop=true] #settingsMain>:not(#desktopSettingsPage):not(#guestSignInCard){display:none!important}
+html[data-web-desktop=true] #desktopSettingsPage{display:flex;flex-direction:column;gap:26px;width:100%;min-width:0}
+.desktopSettingsGroup{display:flex;flex-direction:column;gap:10px;min-width:0}
+html[data-web-desktop=true] #desktopSettingsPage h2{margin:0;font-size:15px;line-height:1.4;font-weight:650;color:var(--text)}
+.desktopSettingsRows{border:1px solid var(--desktop-border);border-radius:9px;background:var(--panel);overflow:hidden}
+.desktopSettingsRow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:12px 18px;box-sizing:border-box}
+.desktopSettingsRows>*+*{border-top:1px solid var(--desktop-border)}
+.desktopSettingsLabel{font-size:14px;font-weight:500;line-height:1.4;min-width:0}
+html[data-web-desktop=true] #desktopSettingsPage select.desktopSettingsSelect{
+ display:block!important;width:190px;max-width:48%;height:34px;padding:5px 10px;appearance:auto;font:500 13px system-ui,sans-serif;
+ border:1px solid var(--desktop-border);border-radius:6px;background:var(--bg);color:var(--text);box-shadow:none
+}
+html[data-web-desktop=true] #desktopSettingsPage .desktopSettingsSwitch{
+ appearance:none;position:relative;flex:0 0 36px;width:36px;height:20px;margin:0;padding:0;border-radius:12px;
+ border:1px solid var(--line);background:var(--panel2);cursor:pointer;box-shadow:none
+}
+html[data-web-desktop=true] #desktopSettingsPage .desktopSettingsSwitch:before{
+ content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--muted)
+}
+html[data-web-desktop=true] #desktopSettingsPage .desktopSettingsSwitch:checked{background:var(--gold2);border-color:var(--gold2)}
+html[data-web-desktop=true] #desktopSettingsPage .desktopSettingsSwitch:checked:before{left:18px;background:#fff}
+html[data-web-desktop=true] #desktopSettingsPage button.desktopSettingsLink{
+ display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:12px 18px;text-align:left;
+ background:transparent!important;color:var(--text)!important;border:0!important;border-radius:0;box-shadow:none!important;font:500 14px system-ui,sans-serif!important;filter:none
+}
+html[data-web-desktop=true] #desktopSettingsPage button.desktopSettingsLink+button.desktopSettingsLink{border-top:1px solid var(--desktop-border)!important}
+html[data-web-desktop=true] #desktopSettingsPage button.desktopSettingsLink:hover{background:var(--panel2)!important}
+.desktopSettingArrow{color:var(--muted);font-size:20px;line-height:1}
+.desktopSettingsVersion{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;padding:0 2px}
+html[data-web-desktop=true] #settingsModal #profileSettings:not([hidden]){width:100%;max-width:560px;margin:0 auto;gap:16px;padding:0}
+html[data-web-desktop=true] #settingsModal .profileSettingsAvatarRow{padding:8px 0}
+html[data-web-desktop=true] #settingsModal .profileSettingsName{padding:14px 16px;border:1px solid var(--desktop-border);border-radius:9px;background:var(--panel)}
+html[data-web-desktop=true] #settingsModal #profileAccount{padding:18px;border:1px solid var(--desktop-border);border-radius:9px;background:var(--panel);gap:12px}
+html[data-web-desktop=true] #settingsModal #profileAccount button{min-height:36px;border-radius:6px;font-size:13px}
+html[data-web-desktop=true] #desktopRail .desktopProfileZone{border-top:1px solid var(--desktop-border);padding-top:10px}
+html[data-web-desktop=true] #desktopRail .desktopIdentity{border-top-color:transparent!important}
+html[data-web-desktop=true] #desktopRail .desktopUtility{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+html[data-web-desktop=true][data-web-collapsed=true] #desktopRail .desktopUtility{grid-template-columns:1fr}
+@media(max-height:650px){html[data-web-desktop=true] #settingsModal:not([hidden]){padding-block:16px;gap:10px}html[data-web-desktop=true] #desktopSettingsPage{gap:18px}.desktopSettingsRow{min-height:48px;padding-block:7px}html[data-web-desktop=true] #desktopRail .desktopProfileZone{padding-top:7px}}
+
+/* Desktop settings: no mobile back button on the main page, no inherited switch offset. */
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead #closeSettings{display:none!important}
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead{display:block}
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead::after{display:none}
+html[data-web-desktop=true][data-desktop-settings-view=main] #settingsModal>.guideHead h2{text-align:left}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]{
+ appearance:none!important;box-sizing:border-box!important;position:relative!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:22px!important;min-height:22px!important;
+ margin:0!important;padding:0!important;border-radius:11px!important;border:1px solid var(--line)!important;background:var(--panel2)!important;box-shadow:none!important;transform:none!important;cursor:pointer;
+}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]::before{
+ content:'';position:absolute!important;box-sizing:border-box!important;top:2px!important;left:2px!important;right:auto!important;bottom:auto!important;width:16px!important;height:16px!important;
+ border:0!important;border-radius:50%!important;background:var(--muted)!important;transform:none!important;box-shadow:none!important;transition:left 120ms ease!important;
+}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]:checked{background:var(--gold2)!important;border-color:var(--gold2)!important}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]:checked::before{left:20px!important;background:#fff!important;transform:none!important}
+html[data-web-desktop=true] #desktopSettingsPage input.desktopSettingsSwitch:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+html[data-web-desktop=true] #guidePage.guideFromSettings .guideScroll{width:min(100%,760px);max-width:760px;padding:0 0 24px}
+html[data-web-desktop=true] #guidePage.guideFromSettings .guideHead{width:min(100%,760px);margin-inline:auto}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:20px 0;border-bottom:1px solid var(--desktop-border)}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro img{width:54px;height:54px;border-radius:10px;flex:0 0 54px}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro h1{font-size:23px;margin:0 0 5px;font-weight:700;letter-spacing:-.4px;text-transform:none}
+html[data-web-desktop=true] #guidePage .desktopProjectIntro p{font-size:14px;line-height:1.5;color:var(--muted);margin:0}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks{padding:0;overflow:hidden;border-radius:9px}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 16px;font-size:14px;font-weight:500;text-decoration:none;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0;color:var(--text)!important}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav+.settingsNav{border-top:1px solid var(--desktop-border)!important}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsNav:hover{background:var(--panel2)!important}
+html[data-web-desktop=true] #guidePage .desktopProjectLinks .settingsIcon{width:20px;height:20px;flex:0 0 20px}
+
+/* The popover crosses the workspace boundary. Raise its stacking context only while open;
+   native-style dialogs still take precedence and make the navigation inert. */
+html[data-web-desktop=true] #desktopRail[data-account-open=true]:not([inert]):not([hidden]){z-index:60}
+
+/* Desktop profile: a single scroll surface with compact identity, real charts and tables. */
+#desktopProfilePage{display:none}
+html[data-web-desktop=true] #statsPage:not([hidden]){padding:24px clamp(18px,3vw,46px);overflow:hidden}
+
+html[data-web-desktop=true] #desktopProfilePage{display:block;flex:1;min-height:0;width:min(100%,1120px);margin-inline:auto;overflow:auto;padding:0 2px 24px;scrollbar-width:thin}
+.desktopProfileIdentity{display:flex;align-items:center;gap:16px;padding:4px 0 20px}
+.desktopProfileAvatar{width:68px;height:68px;flex:0 0 68px;border-radius:50%;background:var(--panel2);border:1px solid var(--desktop-border);display:grid;place-items:center;position:relative;overflow:hidden;color:var(--gold2)}
+.desktopProfileAvatar .desktopIcon,.desktopProfileAvatar .desktopIcon svg{width:34px;height:34px}
+.desktopProfileAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--panel)}
+.desktopProfileName{flex:1;min-width:0}.desktopProfileName h1{font-size:26px;line-height:1.2;margin:0 0 5px;overflow-wrap:anywhere;letter-spacing:-.5px}
+html[data-web-desktop=true] #desktopProfilePage button:is(.desktopProfileButton,.desktopProfileLink,.desktopProfileId,.desktopProfileMore,.desktopProfileTab,.desktopProfileVariant){background:transparent!important;color:var(--text)!important;border:1px solid var(--desktop-border)!important;border-radius:6px;box-shadow:none!important;font:550 13px/1.3 system-ui,sans-serif!important;padding:7px 12px;min-height:32px}
+html[data-web-desktop=true] #desktopProfilePage button:not(:disabled):hover{background:var(--panel2)!important;filter:none!important}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileId{font-size:11px!important;padding:2px 0;min-height:20px;border:0!important;color:var(--muted)!important}
+.desktopProfileNav{display:flex;gap:14px;border-bottom:1px solid var(--desktop-border);margin-bottom:18px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab{border:0!important;border-bottom:2px solid transparent!important;border-radius:0;min-height:40px;padding:9px 12px;color:var(--muted)!important}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab[aria-current=page]{border-bottom-color:var(--gold2)!important;color:var(--text)!important;font-weight:700!important;background:transparent!important}
+.desktopProfileContent{display:flex;flex-direction:column;gap:16px}
+.desktopProfileScores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileScore{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:17px 20px;background:var(--panel)!important;border:1px solid var(--desktop-border)!important;border-radius:9px;color:var(--text)!important;text-align:left;box-shadow:none!important;min-width:0}
+.desktopProfileScoreTitle{font-size:13px;color:var(--muted)}
+.desktopProfileScoreValue{display:flex;align-items:baseline;gap:10px}.desktopProfileScoreValue strong{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.desktopProfileScore small{font-size:12px;color:var(--muted)}.desktopProfileScoreArrow{position:absolute;right:18px;top:18px;color:var(--muted);font-size:22px}
+.desktopProfileCard{min-width:0;border:1px solid var(--desktop-border);border-radius:9px;background:var(--panel);padding:15px;display:flex;flex-direction:column;gap:12px}
+.desktopProfileCardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.desktopProfileCardHead h2{font-size:15px;font-weight:650;line-height:1.35;margin:0}
+.desktopProfileMuted{font-size:12px;color:var(--muted)}
+.desktopProfileMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:8px}
+.desktopProfileMetric{min-width:0;padding:8px 10px;background:var(--bg);border-radius:6px;display:flex;flex-direction:column;gap:5px}
+.desktopProfileMetric small{color:var(--muted);font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.desktopProfileMetric strong{font-size:20px;font-variant-numeric:tabular-nums;line-height:1.25}
+.desktopProfileActivity{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);align-items:center;gap:16px}
+.desktopProfileDays{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.desktopProfileDay{aspect-ratio:1;min-width:0;display:grid;place-items:center;border:1px solid var(--desktop-border);border-radius:4px;color:var(--muted);font-size:10px;background:var(--bg);font-variant-numeric:tabular-nums}
+.desktopProfileDay.played{background:color-mix(in srgb,var(--win) 22%,var(--panel));color:var(--win);font-weight:700}.desktopProfileDay.today{outline:2px solid var(--gold2);outline-offset:-2px}
+.desktopProfileDetailTop{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:14px;align-items:stretch}
+.desktopProfileDetailTop>.desktopProfileCard:first-child .desktopProfileMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.desktopProfileRanges{display:flex;gap:4px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileRanges button{padding:5px 9px;min-height:28px;font-size:11px!important}
+html[data-web-desktop=true] #desktopProfilePage button[aria-pressed=true]{background:var(--panel2)!important;border-color:var(--gold2)!important}
+.desktopProfilePlot{min-width:0;display:flex;flex-direction:column;gap:8px}
+.desktopProfilePlot svg{display:block;width:100%;height:auto;max-height:260px;overflow:visible;touch-action:pan-y}
+.desktopProfileChartReadout{display:flex;align-items:baseline;gap:9px;min-height:25px}.desktopProfileChartReadout strong{font-size:20px;font-variant-numeric:tabular-nums}.desktopProfileChartReadout small{color:var(--muted);font-size:11px}
+.desktopProfileTick{font-size:11px;fill:var(--muted)}.desktopProfileCrosshair{stroke:var(--muted);stroke-dasharray:3 4;opacity:.6;vector-effect:non-scaling-stroke}
+.desktopProfileVariants{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileVariant{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;text-align:left}.desktopProfileVariant strong{font-size:12px;overflow-wrap:anywhere}.desktopProfileVariant span{font-variant-numeric:tabular-nums}
+.desktopProfileFilters{display:flex;flex-wrap:wrap;align-items:end;gap:9px}
+.desktopProfileFilter{flex:1 1 105px;min-width:0;display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:11px}
+html[data-web-desktop=true] #desktopProfilePage select:not([hidden]){width:100%;max-width:none;height:33px;font-size:12px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileLink{border:0!important;color:var(--muted)!important;font-size:12px!important;padding:4px 5px}
+.desktopProfileTableWrap{overflow-x:auto;min-width:0}
+.desktopProfileTable{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+.desktopProfileTable th{color:var(--muted);font-size:11px;font-weight:550;padding:9px 8px;border-bottom:1px solid var(--desktop-border);white-space:normal}
+.desktopProfileTable td{padding:11px 8px;border-bottom:1px solid var(--desktop-border);vertical-align:middle;overflow-wrap:anywhere}
+.desktopProfileTable tr:last-child td{border-bottom:0}.desktopProfileTable tbody tr:hover{background:var(--panel2)}
+.desktopProfileTable td:last-child{white-space:nowrap;color:var(--muted);font-size:11px}
+.desktopProfileGameTitle{display:flex;flex-direction:column;gap:2px}.desktopProfileGameTitle small{color:var(--muted);font-size:11px}
+.desktopProfileEmpty{color:var(--muted);font-size:13px;text-align:center;padding:28px 8px;margin:0}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileMore{align-self:center}
+@media(max-width:1150px){.desktopProfileDetailTop{grid-template-columns:minmax(190px,1fr) minmax(0,1.6fr)}.desktopProfileActivity{grid-template-columns:1fr}.desktopProfileDays{grid-template-columns:repeat(14,minmax(0,1fr));max-width:540px}.desktopProfileCard{padding:12px}}
+@media(max-height:650px){html[data-web-desktop=true] #statsPage:not([hidden]){padding-block:14px}.desktopProfileIdentity{padding-bottom:12px}.desktopProfileAvatar{width:52px;height:52px;flex-basis:52px}}
+
+/* Compact profile segmented switch and directly actionable player ID. */
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileNav{display:inline-flex;width:fit-content;max-width:100%;gap:3px;margin:0 0 18px;padding:3px;border:1px solid var(--desktop-border);border-radius:8px;background:var(--panel2)}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab{min-width:100px;min-height:33px;border:1px solid transparent!important;border-radius:5px!important;background:transparent!important;color:var(--muted)!important;padding:6px 13px}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileTab[aria-pressed=true]{background:var(--panel)!important;color:var(--text)!important;border-color:var(--desktop-border)!important;box-shadow:0 1px 3px #0002!important;font-weight:700!important}
+.desktopProfileIdLine{display:flex;align-items:center;gap:8px;min-width:0}
+html[data-web-desktop=true] #desktopProfilePage .desktopProfileId{display:inline-flex;align-items:center;gap:5px}
+.desktopProfileId .desktopIcon,.desktopProfileId .desktopIcon svg{width:13px;height:13px;flex-basis:13px}
+.desktopProfileCopyStatus{font-size:11px;color:var(--muted)}
+
+/* Web 0.22.2 — shared profile with a workspace-scale layout. */
+html[data-web-desktop=true] #statsPage:not([hidden]){padding:20px clamp(20px,3vw,44px);gap:12px}
+html[data-web-desktop=true] #statsPage>.guideHead{width:min(100%,1120px);display:grid;grid-template-columns:44px 1fr 44px;gap:12px;padding:0 0 6px;border:0;background:transparent}
+html[data-web-desktop=true] #statsPage>.guideHead h2{font-size:24px;text-align:left}
+html[data-web-desktop=true] #statsPage>.guideHead :is(#statsBack,#profileQuickEdit){height:40px;width:40px;border-radius:9px;border:1px solid var(--desktop-border)}
+html[data-web-desktop=true] #statsPage>.statsScroll{width:min(100%,1120px);padding:2px 4px 28px;overflow:auto;scrollbar-width:thin;flex:1;min-height:0}
+html[data-web-desktop=true] #statsPage .profileIdentity{width:100%;max-width:none;display:grid;grid-template-columns:88px minmax(0,1fr) minmax(240px,1fr);grid-template-areas:'avatar name metrics';align-items:center;gap:20px;margin:0 0 20px;padding:20px;background:var(--panel);border:1px solid var(--desktop-border);border-radius:14px}
+html[data-web-desktop=true] #statsPage .profileHeroTop{display:contents}
+html[data-web-desktop=true] #statsPage .profileAvatar{grid-area:avatar;width:88px;height:88px}
+html[data-web-desktop=true] #statsPage .profileIdentityText{grid-area:name;min-width:0}
+html[data-web-desktop=true] #statsPage .profileIdentityText strong{font-size:clamp(22px,2vw,30px);overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage #profileMetrics{grid-area:metrics;gap:10px}
+html[data-web-desktop=true] #statsPage #profileMetrics>div{padding:14px 8px;min-height:76px;background:var(--bg);border-radius:10px}
+html[data-web-desktop=true] #statsPage #profileMetrics strong{font-size:27px}
+html[data-web-desktop=true] #statsPage #profileMetrics small{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage .profileTabs{width:min(100%,360px);max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border:1px solid var(--ui-stroke);background:var(--ui-control-fill);padding:3px;border-radius:var(--ui-radius);margin:0 0 14px;box-shadow:0 0 0 4px var(--bg)}
+html[data-web-desktop=true] #statsPage .profileTabs>button{min-height:38px;border-radius:9px}
+html[data-web-desktop=true] #statsPage .profileTabs:not(.segMotion)>button[aria-selected=true]{background:var(--ui-segment-fill);color:var(--ui-segment-ink)}
+html[data-web-desktop=true] #profileOverview:not([hidden]){display:flex;flex-direction:column;gap:16px}
+html[data-web-desktop=true] #statsPage .profileActivity,html[data-web-desktop=true] #statsPage .profileAchievements{padding:20px;border-radius:12px}
+html[data-web-desktop=true] #statsPage .profileActivity h3,html[data-web-desktop=true] #statsPage .profileAchievements h3{font-size:18px}
+html[data-web-desktop=true] #statsPage #profileActivityGrid{gap:4px;margin-left:auto;margin-right:auto}
+html[data-web-desktop=true] #statsPage .activityWeek{grid-template-rows:22px repeat(7,13px);width:13px;flex-basis:13px;gap:4px}
+html[data-web-desktop=true] #statsPage .activityCell{width:13px;height:13px}
+html[data-web-desktop=true] #statsPage .activityMonth{font-size:11px}
+html[data-web-desktop=true] #statsPage .activityFoot{font-size:13px;padding-top:12px}
+html[data-web-desktop=true] #statsPage .achievementPreview{max-width:480px;gap:22px;justify-items:center}
+html[data-web-desktop=true] #statsPage .achievementPreview svg{width:65px;height:72px}
+html[data-web-desktop=true] #statsPage #profileVariants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow{border:1px solid var(--desktop-border);border-radius:8px;padding:10px;min-width:0}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow strong{overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage #statsAi,html[data-web-desktop=true] #statsPage #statsLocal{grid-template-columns:repeat(5,minmax(0,1fr))}
+html[data-web-desktop=true] #statsPage #statsLocal{grid-template-columns:repeat(4,minmax(0,1fr))}
+html[data-web-desktop=true] #statsPage #statsAi>div:last-child{grid-column:auto}
+html[data-web-desktop=true] #statsPage #profileRecentModes{width:min(320px,100%)}
+html[data-web-desktop=true] #statsPage :is(#statsRecent,#profileFullHistoryList){padding-inline:18px}
+html[data-web-desktop=true] #statsPage .recentGame{min-height:66px;gap:14px}
+html[data-web-desktop=true] #statsPage .recentGame strong{font-size:15px}
+html[data-web-desktop=true] #statsPage .recentGame small{font-size:13px}
+html[data-web-desktop=true] #statsPage :is(#statsRecentMore,#profileFullHistoryMore){width:auto;justify-self:start;align-self:flex-start;min-width:150px}
+html[data-web-desktop=true] #statsFiltersModal>.sheet{width:min(100%,470px)}
+html[data-web-desktop=true] #statsFiltersModal .settingsLine select:not([hidden]){display:block;width:52%;height:36px}
+html[data-web-desktop=true] #settingsMain>#guestSignInCard:not([hidden]){display:grid!important;margin:0 0 20px;max-width:580px}
+@media(min-width:1400px){html[data-web-desktop=true] #statsPage #profileOverview:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}html[data-web-desktop=true] #statsPage #profileOverview>.profileActivity,html[data-web-desktop=true] #statsPage #profileOverview>.profileAchievements{grid-column:auto}html[data-web-desktop=true] #statsPage .achievementPreview{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}html[data-web-desktop=true] #statsPage .achievementPreview svg{width:48px;height:55px}}
+@media(min-width:1000px) and (max-width:1200px){html[data-web-desktop=true] #statsPage .profileIdentity{grid-template-columns:72px 1fr;grid-template-areas:'avatar name' 'metrics metrics';gap:14px;padding:16px}html[data-web-desktop=true] #statsPage .profileAvatar{width:72px;height:72px}html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact desktop profile — use the shared segmented controls and a two-column games workspace. */
+.webProfileVariants,.webProfileAi,.webProfileLocal{display:contents}
+html[data-web-desktop=true] #statsPage:has(#profileFullHistory[hidden])>.guideHead{display:none!important}
+html[data-web-desktop=true] #statsPage:has(#profileFullHistory:not([hidden]))>.guideHead{grid-template-columns:44px 1fr}
+html[data-web-desktop=true] #profileQuickEdit{display:none!important}
+html[data-web-desktop=true] #statsPage #profileMainScroll:has(#profileStatistics:not([hidden])){scrollbar-width:none;-ms-overflow-style:none}
+html[data-web-desktop=true] #statsPage #profileMainScroll:has(#profileStatistics:not([hidden]))::-webkit-scrollbar{display:none}
+html[data-web-desktop=true] #statsPage #profileOverview:not([hidden]){align-items:stretch}
+html[data-web-desktop=true] #statsPage #profileActivityGrid{margin-left:0;margin-right:0}
+html[data-web-desktop=true] #statsPage .profileAchievements .achievementPreview{margin:auto;max-width:100%;width:100%}
+html[data-web-desktop=true] #statsPage .profileAchievements{display:flex;flex-direction:column}
+html[data-web-desktop=true] #statsPage #statsGamePanel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 16px;align-items:start}
+html[data-web-desktop=true] #statsPage #statsGamePanel>:not([hidden]){grid-column:1/-1;grid-row:auto;min-width:0;max-width:100%}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard:not([hidden]){grid-column:1;grid-row:auto;align-self:start;padding:12px 14px;min-height:0}
+html[data-web-desktop=true] #statsPage #profileChart{margin-top:0}
+html[data-web-desktop=true] #statsPage #profileRatingGraph{max-height:174px;height:auto;width:100%}
+html[data-web-desktop=true] #statsPage .profileGraphSelection{margin-top:6px;font-size:12px}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants:not([hidden]){display:flex;flex-direction:column;gap:8px;grid-column:2;grid-row:auto;min-width:0}
+html[data-web-desktop=true] #statsPage .webProfileVariants h3,html[data-web-desktop=true] #statsPage .webProfileAi h3,html[data-web-desktop=true] #statsPage .webProfileLocal h3{margin:0;font-size:15px}
+html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:transparent;border:0;box-shadow:none}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow{background:var(--panel);border:1px solid var(--desktop-border);border-radius:9px;padding:10px 12px;min-height:58px;gap:6px;overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow strong{font-size:13px}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow small{font-size:11px}
+html[data-web-desktop=true] #statsPage #profileVariants .profileVariantRow>span:last-child{font-size:17px;font-weight:650}
+html[data-web-desktop=true] #statsPage .webProfileAi,html[data-web-desktop=true] #statsPage .webProfileLocal{display:flex;flex-direction:column;gap:7px;min-width:0}
+html[data-web-desktop=true] #statsPage #statsGamePanel :is(#statsAi,#statsLocal){gap:6px}
+html[data-web-desktop=true] #statsPage #statsGamePanel :is(#statsAi,#statsLocal)>div{min-height:54px;padding:8px 10px;gap:3px}
+html[data-web-desktop=true] #statsPage #statsGamePanel :is(#statsAi,#statsLocal) strong{font-size:20px}
+html[data-web-desktop=true] #statsPage #statsGamePanel :is(#statsAi,#statsLocal) small{font-size:11px}
+html[data-web-desktop=true] #statsPage #statsGamePanel>h3{margin:2px 0 0;font-size:15px}
+html[data-web-desktop=true] #statsPage :is(#statsRecent,#profileFullHistoryList){padding-inline:12px}
+html[data-web-desktop=true] #statsPage .recentGame{min-height:54px;padding-block:9px;gap:12px}
+html[data-web-desktop=true] #statsPage .recentGame strong{font-size:14px}
+html[data-web-desktop=true] #statsPage .recentGame small{font-size:12px}
+html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame{justify-content:space-between;text-align:left}
+html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:first-child{flex:1;min-width:0;max-width:none;text-align:left;align-items:flex-start;font-weight:400}
+html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:first-child :is(strong,small){text-align:left;white-space:normal;overflow-wrap:anywhere}
+html[data-web-desktop=true] #statsPage #statsRecent .profileOnlineGame>span:last-child{flex:0 0 auto;text-align:right}
+
+@media(min-width:1000px) and (max-width:1200px){html[data-web-desktop=true] #statsPage #statsGamePanel{grid-template-columns:minmax(0,1fr)}html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard:not([hidden]),html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants:not([hidden]){grid-column:1;grid-row:auto}html[data-web-desktop=true] #statsPage #profileVariants{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Mouse-drag activity calendar; keep native touch and trackpad scrolling. */
+html[data-web-desktop=true] #profileActivityScroll{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;user-select:none;-webkit-user-select:none;scroll-behavior:auto}
+html[data-web-desktop=true] #profileActivityScroll::-webkit-scrollbar{display:none}
+html[data-web-desktop=true] #profileActivityScroll.dragging,html[data-web-desktop=true] #profileActivityScroll.dragging *{cursor:grabbing!important}
+html[data-web-desktop=true] #profileActivityScroll .activityCell{cursor:inherit}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.profileGraphCard #profileRatingGraph{display:block;max-height:174px;max-width:100%}
+html[data-web-desktop=true] #statsPage #statsGamePanel>.webProfileVariants #profileVariants{min-width:0;max-width:100%}
+
+/* Daily puzzle hub: desktop users choose a mode instead of auto-starting a puzzle. */
+html[data-web-desktop=true] #puzzleHubView{width:min(100%,980px);flex:1 1 auto;min-height:0;overflow:hidden;gap:0}
+html[data-web-desktop=true] #puzzlePage #puzzleHomeScroll{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;align-content:start;gap:18px;flex:1 1 auto;padding:2px 2px 16px}
+html[data-web-desktop=true] #puzzlePage :is(.dailyPuzzleCard,.puzzleTrainingCard){padding:20px;gap:14px;border-radius:14px}
+html[data-web-desktop=true] #puzzlePage .dailyPuzzleBoard{width:min(100%,clamp(140px,33vh,270px));height:auto;aspect-ratio:1}
+html[data-web-desktop=true] #puzzlePage .dailyPuzzleHead h3,html[data-web-desktop=true] #puzzlePage .puzzleTrainingHead h3{font-size:22px}
+html[data-web-desktop=true] #puzzlePage .puzzleHomeAction{width:100%;align-self:stretch}
+html[data-web-desktop=true] #puzzlePage :is(#dailyPuzzleStart,#proceduralStart){width:100%;min-height:44px}
+@media(max-width:1200px){html[data-web-desktop=true] #puzzlePage :is(.dailyPuzzleCard,.puzzleTrainingCard){padding:14px;gap:9px}}
+
+/* Daily play: fill the available height. Board and task are a single group,
+   lives get their own row, and the hint action is anchored at the bottom. */
+html #puzzlePage[data-daily-play=true] #puzzleMatchHeader{gap:8px}
+html #puzzlePage[data-daily-play=true] #puzzleTitle{font-size:14px;font-weight:550;line-height:1.35;color:var(--muted);letter-spacing:.1px}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzlePlayContent{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ box-sizing:border-box;width:min(100%,592px);margin-inline:auto;padding:0 16px 16px;overflow:auto;flex:1 1 0;min-height:0
+}
+html #puzzlePage[data-daily-play=true] #dailyBoardArea:not([hidden]){
+ display:flex;align-items:center;justify-content:center;flex:1 1 0;min-height:0;width:100%;container-type:size;overflow:auto
+}
+html #puzzlePage[data-daily-play=true] #dailyBoardStack{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:minmax(8px,1fr) auto minmax(8px,1fr) auto minmax(26px,1fr) auto minmax(26px,1fr) auto;
+ align-items:start;flex:0 0 auto;height:100%;width:min(100%,560px,max(140px,calc(100cqh - 210px)))
+}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleIntro{grid-column:1;grid-row:2;align-self:center;overflow:visible;max-height:none;margin:0}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleObjective{align-items:center;justify-content:center;gap:10px}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleObjective h3{min-height:0;flex:0 1 auto;margin:0;font-size:clamp(22px,5.8vw,27px);font-weight:750;line-height:1.2;text-align:left;letter-spacing:-.35px}
+html #puzzlePage[data-daily-play=true] #puzzleVariant{margin:0;width:21px;height:21px;flex-basis:21px}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleBoardSlot{grid-column:1;grid-row:4;width:100%;aspect-ratio:1;min-height:0}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView #puzzleBoard{width:100%;height:auto;max-width:100%;aspect-ratio:1}
+html #puzzlePage[data-daily-play=true] #dailyPlayControls:not([hidden]){display:contents}
+html #puzzlePage[data-daily-play=true] #puzzleTaskSteps.dailyLives{grid-column:1;grid-row:6;align-self:center;display:flex;justify-content:center;align-items:center;margin:0;gap:12px;height:26px}
+html #puzzlePage[data-daily-play=true] .dailyHeart{width:24px;height:24px;flex-basis:24px}
+html #puzzlePage[data-daily-play=true] .dailyHeart.alive{color:var(--lose)}
+html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden]){grid-column:1;grid-row:8;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 14px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;font-size:15px;font-weight:650}
+html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden])::before{content:'';display:block;width:18px;height:18px;background:currentColor;flex:0 0 18px;mask:url("data:image/svg+xml,%3Csvg%0A%20%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20width%3D%2224%22%0A%20%20height%3D%2224%22%0A%20%20viewBox%3D%220%200%2024%2024%22%0A%20%20fill%3D%22none%22%0A%20%20stroke%3D%22currentColor%22%0A%20%20stroke-width%3D%222%22%0A%20%20stroke-linecap%3D%22round%22%0A%20%20stroke-linejoin%3D%22round%22%0A%3E%0A%20%20%3Cpath%20d%3D%22M15%2014c.2-1%20.7-1.7%201.5-2.5%201-.9%201.5-2.2%201.5-3.5A6%206%200%200%200%206%208c0%201%20.2%202.2%201.5%203.5.7.7%201.3%201.5%201.5%202.5%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M9%2018h6%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M10%2022h4%22%20%2F%3E%0A%3C%2Fsvg%3E%0A") center/contain no-repeat}
+html #puzzlePage[data-daily-play=true] #puzzleFeedback{grid-column:1;grid-row:7;align-self:center;height:26px;min-height:26px;font-size:13px;line-height:1.25;padding:0;margin:0;overflow:visible}
+html #puzzlePage[data-daily-play=true] .puzzleFooter:not([hidden]){width:min(calc(100% - 32px),560px);align-self:center;padding:0 0 8px}
+html #puzzlePage[data-daily-play=true] :is(.puzzleFooter,#dailyPlayControls,#dailyBoardArea,.resultButtons)[hidden]{display:none!important}
+@media(max-width:360px){
+ html #puzzlePage[data-daily-play=true] .dailyHeart{width:21px;height:21px;flex-basis:21px}
+ html #puzzlePage[data-daily-play=true] #puzzleTaskSteps.dailyLives{gap:10px}
+}
+/* Short landscape: retain a usable board, with the compact controls under it. */
+@media(max-height:550px) and (orientation:landscape){
+ html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzlePlayContent{width:min(100%,792px);padding:4px 16px 8px}
+ html #puzzlePage[data-daily-play=true] #dailyBoardStack{
+  width:100%;height:auto;grid-template-columns:minmax(140px,min(48%,max(140px,calc(100cqh - 52px)))) minmax(0,1fr);
+  grid-template-rows:auto auto;gap:8px 20px;align-items:center
+ }
+ html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleBoardSlot{grid-column:1;grid-row:1}
+ html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleIntro{grid-column:2;grid-row:1;align-self:center;margin:0}
+ html #puzzlePage[data-daily-play=true] #dailyPlayControls:not([hidden]){grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ html #puzzlePage[data-daily-play=true] #puzzleTaskSteps.dailyLives{height:24px;gap:3px}
+ html #puzzlePage[data-daily-play=true] .dailyHeart{width:16px;height:16px;flex-basis:16px}
+ html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden]){width:auto;min-height:34px;padding:5px 7px;font-size:12px;gap:4px}
+ html #puzzlePage[data-daily-play=true] #puzzleFeedback{grid-column:2;grid-row:2;height:28px;min-height:28px;font-size:12px}
+}
+
+/* Daily completion: a genuine success regardless of assistance. */
+#puzzleResultModal[data-daily=true][data-outcome=win] .puzzleResultSheet{width:min(100%,400px);padding:20px;gap:16px}
+#puzzleResultModal[data-daily=true][data-outcome=win] .resultHero{gap:8px;padding:0}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal{width:76px;height:76px;background:color-mix(in srgb,var(--win) 12%,var(--panel));border:0;color:var(--win);box-shadow:0 0 0 7px color-mix(in srgb,var(--win) 6%,transparent);margin:0 auto 8px}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal svg{width:46px;height:46px;stroke-width:3.6}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultTitle{color:var(--text);font-size:clamp(23px,6vw,29px);text-align:center}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMeta{font-size:14px;margin:0}
+#dailyResultStreak:not([hidden]){display:flex;flex-direction:column;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);width:100%;box-sizing:border-box}
+.dailyStreakMain{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold2)}
+.dailyStreakMain>svg{width:32px;height:32px;flex:none}
+.dailyStreakMain>div{display:flex;flex-direction:column;gap:2px;text-align:left}
+#dailyResultStreakCount{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--text)}
+#dailyResultStreakLabel{font-size:12px;color:var(--muted);font-weight:600}
+#dailyResultWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dailyResultDay{display:grid;justify-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.dailyResultDot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--muted)}
+.dailyResultDay.played .dailyResultDot{background:var(--gold);border-color:var(--gold);color:#292217}
+.dailyResultDay.today .dailyResultDot{outline:2px solid var(--gold2);outline-offset:2px}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultNext{min-height:48px;border-radius:12px}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) .puzzleResultSheet{animation:dailyResultEnter .28s ease-out both}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) #puzzleResultMedal{animation:dailyMedalPop .5s cubic-bezier(.2,.8,.3,1.35) both}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) .dailyResultDay.today .dailyResultDot{animation:dailyMedalPop .35s .2s ease-out both}
+@keyframes dailyResultEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes dailyMedalPop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#puzzleResultModal[data-daily=true][data-outcome=win] :is(.puzzleResultSheet,#puzzleResultMedal,.dailyResultDot){animation:none!important}}
+@media(max-height:550px) and (orientation:landscape){#puzzleResultModal[data-daily=true][data-outcome=win] .puzzleResultSheet{padding:12px 16px;gap:8px;max-height:100%;overflow:auto}#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal{display:none}#dailyResultStreak:not([hidden]){padding:8px 12px;gap:8px}.dailyStreakMain>svg{width:24px;height:24px}#dailyResultStreakCount{font-size:22px}}
+
+/* Web puzzle hub: daily habit and training are separate destinations.
+   Keep the daily preview flexible so the action stays reachable on short screens. */
+html #puzzlePage #puzzleHubView{width:min(100%,640px);min-height:0}
+html #puzzlePage #puzzleHomeScroll{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(326px,1fr) auto;align-content:stretch;align-items:stretch;gap:12px;min-height:0;padding:4px 1px 12px}
+html #puzzlePage .dailyPuzzleCard{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:stretch;gap:12px;padding:16px;border-radius:16px;min-width:0;min-height:0}
+html #puzzlePage .dailyPuzzleHead{align-items:flex-start;gap:8px}
+html #puzzlePage .dailyPuzzleHead h3{font-size:22px;font-weight:750;letter-spacing:-.3px}
+html #puzzlePage .dailyPuzzleHead small{font-size:12px;margin-top:3px}
+html #puzzlePage #dailyPuzzleStatus{align-self:center;font-size:12px;line-height:1.25;font-weight:600;max-width:42%}
+.dailyHubStreak{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-width:0}
+.dailyHubStreakHead{display:flex;align-items:center;gap:7px;line-height:1.2}
+.dailyHubStreakHead svg{width:20px;height:20px;color:var(--gold2);flex:none}
+#dailyHubStreakCount{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+#dailyHubStreakLabel{font-size:12px;color:var(--muted);font-weight:600}
+#dailyHubWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#dailyHubWeek .dailyResultDay{font-size:10px;gap:5px}
+#dailyHubWeek .dailyResultDot{width:25px;height:25px;font-size:11px;font-variant-numeric:tabular-nums}
+#dailyHubWeek .dailyResultDay.played .dailyResultDot{font-size:14px}
+.dailyResultDay.future .dailyResultDot{background:transparent;opacity:.55}
+.dailyHubPreview{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0;min-width:0}
+.dailyHubBoardFrame{display:grid;place-items:center;min-height:0;min-width:0;container-type:size}
+html #puzzlePage .dailyHubBoardFrame .dailyPuzzleBoard{width:min(100%,100cqh,246px);max-width:100%;height:auto;aspect-ratio:1;margin:0 auto}
+.dailyHubObjective{display:flex;justify-content:center;align-items:center;gap:7px;min-width:0}
+html #puzzlePage #dailyHubSide{position:relative;width:15px;height:15px;flex:0 0 15px;border:1px solid var(--line);box-shadow:0 1px 2px #0002}
+html #puzzlePage #dailyPuzzleObjective{font-size:13px;font-weight:700;text-align:center;line-height:1.25}
+html #puzzlePage #dailyPuzzleStart{min-height:46px;border-radius:11px;font-size:14px}
+html #puzzlePage .puzzleTrainingCard{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px}
+html #puzzlePage .puzzleTrainingHead h3{font-size:19px;letter-spacing:-.2px}
+html #puzzlePage .puzzleTrainingHead small{font-size:12px;margin-top:3px}
+.trainingHubMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trainingHubMetrics>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 12px;background:var(--panel2);border-radius:10px}
+.trainingHubMetrics strong{font-size:21px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.trainingHubMetrics small{font-size:11px;line-height:1.2;color:var(--muted)}
+html #puzzlePage #proceduralStart{min-height:44px;border-radius:11px}
+@media(max-height:720px) and (orientation:portrait){
+ html #puzzlePage #puzzleHomeScroll{gap:9px;grid-template-rows:minmax(300px,1fr) auto;padding-bottom:8px}
+ html #puzzlePage .dailyPuzzleCard,html #puzzlePage .puzzleTrainingCard{padding:12px;gap:9px}
+ html #puzzlePage .dailyPuzzleHead h3{font-size:20px}
+ .dailyHubStreak{padding:7px 9px;gap:6px}
+ #dailyHubWeek .dailyResultDot{width:22px;height:22px}
+ .trainingHubMetrics>div{padding:6px 10px}
+ .trainingHubMetrics strong{font-size:19px}
+ html #puzzlePage #dailyPuzzleStart,html #puzzlePage #proceduralStart{min-height:42px}
+}
+@media(orientation:landscape) and (min-width:620px), (min-width:1000px){
+ html #puzzlePage #puzzleHubView{width:min(100%,980px)}
+ html #puzzlePage #puzzleHomeScroll{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:minmax(330px,1fr);align-content:stretch;align-items:start;gap:18px}
+ html #puzzlePage .dailyPuzzleCard{height:min(100%,620px);box-sizing:border-box;gap:14px;padding:20px}
+ html #puzzlePage .puzzleTrainingCard{padding:20px;gap:16px}
+ html #puzzlePage .dailyHubBoardFrame .dailyPuzzleBoard{width:min(100%,100cqh,310px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ html #puzzlePage #puzzleHomeScroll{grid-template-rows:minmax(250px,1fr);gap:12px}
+ html #puzzlePage .dailyPuzzleCard,html #puzzlePage .puzzleTrainingCard{padding:12px;gap:8px}
+ html #puzzlePage .dailyPuzzleCard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ html #puzzlePage .dailyPuzzleHead{grid-column:1/-1}
+ html #puzzlePage .dailyHubStreak{grid-row:2;grid-column:2;align-self:center;padding:7px;gap:6px}
+ html #puzzlePage .dailyHubPreview{grid-row:2;grid-column:1;gap:4px}
+ html #puzzlePage #dailyPuzzleStart{grid-column:1/-1;min-height:38px}
+ #dailyHubWeek .dailyResultDot{width:18px;height:18px;font-size:10px}
+ #dailyHubWeek .dailyResultDay{gap:4px;font-size:9px}
+ .dailyHubStreakHead{gap:4px}
+ .dailyHubStreakHead svg{width:16px;height:16px}
+ #dailyHubStreakCount{font-size:16px}
+}
+
+/* The daily calendar is the only completion indicator; no replay or duplicate status. */
+html #puzzlePage .dailyPuzzleCard{grid-template-rows:auto auto minmax(0,1fr) auto}
+html #puzzlePage .dailyHubPreview{grid-template-rows:minmax(0,1fr);gap:0}
+html #puzzlePage .dailyPuzzleCard:is([data-state=solved],[data-state=failed]){height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-self:start;gap:12px}
+html #puzzlePage .dailyPuzzleCard:is([data-state=solved],[data-state=failed]) .dailyHubStreak{grid-column:1;grid-row:2;width:100%;box-sizing:border-box}
+html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[data-state=failed])){grid-template-rows:auto auto;align-content:start}
+.dailyResultDay.played .dailyResultDot{background:transparent;border-color:transparent;color:var(--gold2)}
+.dailyResultDot .streakFlame{width:21px;height:21px;fill:currentColor;stroke:none;display:block}
+.dailyResultDay.today .dailyResultDot{outline-color:var(--gold2)}
+.dailyResultDay.failed .dailyResultDot{color:var(--lose);border-color:var(--lose)}
+.dailyResultDay.future .dailyResultDot{background:transparent;opacity:.6}
+@media(orientation:landscape) and (min-width:620px),(min-width:1000px){
+ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[data-state=failed])){grid-template-rows:auto;align-items:start}
+}
+@media(orientation:landscape) and (max-height:550px){
+ html #puzzlePage .dailyPuzzleCard:not([data-state=solved]):not([data-state=failed]){grid-template-rows:auto minmax(0,1fr) auto}
+ .dailyResultDot .streakFlame{width:16px;height:16px}
+}
+
+/* Daily calendar: a failed attempt is not a missed day. Keep geometry identical in every state. */
+.dailyResultDay .dailyResultDot{border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.dailyResultDay .dailyResultDot svg{width:65%;height:65%;display:block}
+.dailyResultDay.played .dailyResultDot{background:color-mix(in srgb,var(--gold2) 19%,var(--panel));border-color:var(--gold2);color:var(--gold2)}
+.dailyResultDay.failed .dailyResultDot{background:color-mix(in srgb,var(--lose) 13%,var(--panel));border-color:var(--lose);color:var(--lose)}
+.dailyResultDay.missed .dailyResultDot{background:transparent;border-color:var(--line);opacity:.75}
+.dailyResultDay.active .dailyResultDot,.dailyResultDay.available .dailyResultDot{background:var(--panel);border-color:var(--gold2);color:var(--gold2)}
+.dailyResultDay.future .dailyResultDot{background:transparent;border-style:dashed;opacity:.55}
+.dailyResultDay.today .dailyResultDot{outline:2px solid var(--gold2);outline-offset:2px}
+.dailyResultDay.today>span:first-child{color:var(--text);font-weight:750}
+#puzzleResultModal[data-daily=true][data-outcome=loss] .puzzleResultSheet{width:min(100%,400px);max-height:100%;overflow:auto}
+#puzzleResultModal[data-daily=true][data-outcome=loss] .dailyStreakMain>svg{color:var(--muted)}
+/* Premium is an information preview on web: no unverified entitlement or checkout. */
+.premiumCrown{display:block;width:22px;height:22px;flex:none;color:var(--gold2);stroke:currentColor}
+#desktopSetting_settingsRemoveAds .premiumCrown{margin-inline-end:10px}
+#desktopSetting_settingsRemoveAds .desktopSettingArrow{margin-inline-start:auto}
+#guideScroll .premiumContent{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;text-align:left;overflow-wrap:anywhere;line-height:1.45;color:var(--text)}
+.premiumHero{display:grid;justify-items:center;text-align:center;gap:5px;padding:26px 14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold2) 14%,var(--panel2)),var(--panel2))}
+.premiumMark .premiumCrown{width:44px;height:44px;margin-bottom:5px}
+.premiumBrand{font-size:clamp(20px,4vw,26px);line-height:1.2}
+.premiumPlan{font-size:14px;color:var(--muted)}
+.premiumBenefits{background:var(--panel2);border-radius:14px;padding-inline:clamp(12px,3vw,22px)}
+.premiumBenefit{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;padding-block:18px}
+.premiumBenefit+.premiumBenefit{border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.premiumBenefitIcon{display:grid;place-items:center;color:var(--gold2)}
+.premiumBenefitIcon svg{width:24px;height:24px}
+.premiumBenefitCopy{display:grid;gap:4px}
+.premiumBenefitCopy strong{font-size:16px}
+.premiumBenefitCopy small,.premiumNote{font-size:14px;color:var(--muted);line-height:1.5}
+.premiumNote{padding-inline:4px}
+
+/* Web action system. Use .primary for the next step, .secondary for
+   alternatives, .danger for destructive actions, .iconAction for tools.
+   Navigation, tabs, board squares and choice chips keep their own states.
+   Layered important declarations supersede legacy unlayered screen rules. */
+:root{
+ --action-fill:#a8d5ba;--action-hover:#bee4cc;--action-down:#91c5a6;--action-ink:#142e23;
+ --action-alert:#ffaaa0;--action-ring:#a8d5ba;--action-radius:9px;
+ --action-soft:color-mix(in srgb,var(--text) 6%,transparent);
+ --action-edge:color-mix(in srgb,var(--text) 20%,transparent);
+}
+:root[data-theme=light]{
+ --action-fill:#285747;--action-hover:#1d493b;--action-down:#15392f;--action-ink:#fffdf6;
+ --action-alert:#a42f27;--action-ring:#21644c;
+}
+@layer webActions{
+ button:is(.secondary,.desktopLobbyButton,.iconAction,.desktopIconButton,.onlineFriendMore,.onlineFriendPlay,.closeBtn,.danger,.primary,.desktopLobbyPrimary),
+ :is(.desktopGameActions,.sheetActions,.resultButtons,.galleryGameActions,.slideActions,.peerActions,.onlineLobbyActions,.onlineInviteActions,.puzzleFooter,#setupActions,#actionButtons) > button:not(.chip){
+  --fill:var(--action-soft);--ink:var(--text);--edge:var(--action-edge);
+  --over:color-mix(in srgb,var(--text) 11%,transparent);
+  --down:color-mix(in srgb,var(--text) 17%,transparent);
+  background:var(--fill)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;
+  border-radius:var(--action-radius)!important;font-weight:600!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+  &:is(.primary,.desktopLobbyPrimary){
+   --fill:var(--action-fill);--over:var(--action-hover);--down:var(--action-down);
+   --ink:var(--action-ink);--edge:transparent;
+  }
+  &:is(.desktopIconButton,.iconAction,.onlineFriendMore,.closeBtn){
+   --fill:transparent;border-radius:7px!important;
+  }
+  &.isFavorite{--ink:var(--action-ring);--edge:currentColor;--fill:color-mix(in srgb,currentColor 9%,transparent)}
+  &.danger{
+   --ink:var(--action-alert);--edge:color-mix(in srgb,currentColor 40%,transparent);
+   --fill:color-mix(in srgb,currentColor 6%,transparent);--over:color-mix(in srgb,currentColor 12%,transparent);--down:color-mix(in srgb,currentColor 18%,transparent)
+  }
+  @media(hover:hover){&:enabled:not([aria-disabled=true]):hover{background:var(--over)!important}}
+  &:enabled:not([aria-disabled=true]):active{background:var(--down)!important;transform:none!important}
+  &:is(:disabled,[aria-disabled=true]){opacity:.48!important;cursor:not-allowed;transform:none!important}
+  @media(prefers-reduced-motion:reduce){transition:none!important}
+ }
+ button:focus-visible{outline:2px solid var(--action-ring)!important;outline-offset:2px!important}
+}
+
+#profileAchievementPreview button.clubPreview,#profileAchievementsSoon button.clubMore{display:grid;justify-items:center;gap:6px;background:transparent!important;box-shadow:none!important;border:none!important;padding:2px;min-width:0;color:var(--text);overflow-wrap:anywhere;font-size:14px}
+#profileAchievementsSoon button.clubMore{margin:auto;color:var(--action-ring);min-height:36px;align-items:center}
+#profileAchievementPreview .clubPreview:hover small,.clubMore:hover{text-decoration:underline}
+.clubCollection{width:min(94vw,1080px);max-height:88dvh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:0;overscroll-behavior:contain}
+.clubCollection::backdrop{background:#17130ecc}
+.clubCollection header{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);z-index:2}
+.clubCollection h2{font-size:18px;margin:0}
+.clubCollection header button.closeBtn{position:static;width:36px;height:36px;min-height:36px;padding:0;font-size:22px}
+.clubGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;padding:14px}
+.clubGrid article{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:12px;border-radius:12px;padding:14px;background:var(--panel2);scroll-margin-top:78px;text-align:left;overflow-wrap:anywhere}
+.clubGrid article.clubSelected{box-shadow:inset 0 0 0 2px var(--action-ring)}
+.clubGrid strong{font-size:15px}
+.clubGrid small{display:block;margin:5px 0 9px;color:var(--muted);font-size:13px;line-height:1.35}
+.clubGrid progress{display:block;width:100%;height:6px;accent-color:var(--action-fill)}
+.clubGrid svg.clubBadge,#profileAchievementPreview svg.clubBadge{width:58px;height:66px;opacity:1;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+.clubFrame,.clubSeal{fill:var(--panel)}
+.clubPip{fill:currentColor;stroke:none}
+.clubBadge.earned .clubFrame{fill:#f5ce82;stroke:#966124;stroke-width:3}
+.clubBadge.earned path:not(.clubFrame,.clubMark){color:#603810}
+.clubBadge.earned .clubSeal{fill:#285747;stroke:#fff7df}
+.clubBadge.earned .clubMark{stroke:white;stroke-width:2.6}
+
+#statsPage #statsGamePanel>.gamesSectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#statsPage #statsGamePanel #profileRecentModes{width:min(100%,430px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;min-width:0}
+#statsPage #profileRecentModes button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:8px 4px;min-height:36px}
+#statsPage #statsGamePanel [hidden],#statsFiltersModal .settingsLine[hidden]{display:none!important}
+#statsPage #statsGamePanel>h3[data-i18n=recentGames]{margin-top:6px}
+@media(max-width:620px){#statsPage #statsGamePanel #profileRecentModes{flex:1;width:auto}#statsPage #profileRecentModes button{font-size:12px}#statsFiltersOpen #statsFiltersLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+
+.desktopRailTip{position:fixed;z-index:120;pointer-events:none;padding:7px 11px;border-radius:7px;background:#f7eedc;color:#30281f;font:600 13px/1.35 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px #0002}
+.desktopRailTip::before{content:'';position:absolute;left:-4px;top:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);background:inherit}
+html[data-theme=light] .desktopRailTip{background:#352e26;color:#fff9ef}
+.desktopRailTip[hidden],html:not([data-web-desktop=true]) .desktopRailTip,html:not([data-web-collapsed=true]) .desktopRailTip[data-position=rail]{display:none!important}
+.desktopRailTip:is([data-position=above],[data-position=below]){max-width:min(260px,calc(100vw - 12px));white-space:normal;overflow-wrap:anywhere;text-align:center}
+.desktopRailTip:is([data-position=above],[data-position=below])::before{left:calc(var(--tip-arrow-x,50%) - 4px);top:-4px}
+.desktopRailTip[data-position=above]::before{top:auto;bottom:-4px}
+
+.desktopLogHead strong{margin-right:auto}
+.desktopMoveLog button.desktopLogCopy{display:grid;place-items:center;width:30px;min-width:30px;height:30px;min-height:30px;padding:0}
+.desktopLogCopy svg{width:16px;height:16px}
+.desktopMoveLog .desktopLogList button.desktopLogRow{flex:none;width:100%;height:auto;min-height:27px;padding:4px 6px;color:var(--text)!important;background:transparent!important;border:0!important;box-shadow:none!important;font:500 12px/1.35 system-ui;text-align:left;border-radius:5px;cursor:pointer}
+.desktopMoveLog .desktopLogList button.desktopLogRow:nth-child(odd){background:var(--desktop-hover)!important}
+.desktopMoveLog .desktopLogList button.desktopLogRow:hover{background:var(--panel2)!important}
+.desktopMoveLog .desktopLogList button.desktopLogRow[aria-current]{background:color-mix(in srgb,var(--action-fill) 20%,transparent)!important;box-shadow:inset 3px 0 var(--action-fill)!important}
+.desktopLogControls{flex:none;display:grid;grid-template-columns:1fr 1fr minmax(60px,1.8fr) 1fr 1fr;gap:4px;align-items:center;text-align:center;border-top:1px solid var(--desktop-border);padding-top:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.desktopMoveLog .desktopLogControls button{width:100%;min-width:0;min-height:34px;height:34px;padding:0;font-size:21px;line-height:1}
+
+/* Web display-ad layout: only the non-interactive mock can show.
+   No reservation when disabled and no ad SDK. Keep it clear of game controls and all dialogs. */
+#webAdPreview{display:none}
+html[data-web-ad-preview=true]:not([data-startup]):not([data-web-home=learn]):not([data-web-match=true]) body:not(:has(
+ #game:not([hidden]),#onlinePage:not([hidden]),#puzzlePage:not([hidden]),#setupStage:not([hidden]),
+ #statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),#constructorPage:not([hidden]),#tutorialPage:not([hidden]),
+ #statsFiltersModal:not([hidden]),#profileEditModal:not([hidden]),#pickerModal:not([hidden]),#constructorModal:not([hidden]),
+ #streakModal:not([hidden]),#savedGamesModal:not([hidden]),#galleryManageModal:not([hidden]),#galleryGameModal:not([hidden]),
+ #nameModal:not([hidden]),#historyModal:not([hidden]),#resultModal:not([hidden]),#ruleModal:not([hidden]),#actionModal:not([hidden]),
+ #puzzleResultModal:not([hidden]),#puzzleWrongDialog:not([hidden]),#gallerySortModal:not([hidden]),dialog[open]
+)) main:not([inert]) #menu:not([hidden]) #galleryStage:not([hidden]) > #webAdPreview:not([hidden]){
+ display:grid;place-items:center;order:99;flex:0 0 auto;box-sizing:border-box;
+ width:min(100%,var(--web-ad-width,320px));height:var(--web-ad-height,100px);margin:auto auto 12px;padding:12px;
+ border:1px dashed var(--muted,#807568);border-radius:12px;background:var(--panel2,#eee5d6);color:var(--text,#332c24);
+ font:600 13px/1.4 system-ui;text-align:center;overflow-wrap:anywhere;pointer-events:none;user-select:none;
+}
+@media(min-width:1000px){
+ html[data-web-ad-preview=true]{--web-ad-width:728px;--web-ad-height:90px;--web-ad-gap:48px}
+}
+/* The catalog and mock scroll together on short phones/tablets, rather than
+   shrinking the game cards or pinning an ad next to the bottom navigation. */
+html[data-web-ad-preview=true]:not([data-startup]):not([data-web-home=learn]) #galleryStage:not([hidden]):has(> #webAdPreview:not([hidden])){
+ justify-content:flex-start;overflow-y:auto;min-height:0;
+}
+html[data-web-ad-preview=true]:not([data-web-home=learn]) #galleryStage:not([hidden]):has(> #webAdPreview:not([hidden])) #variants{
+ flex:0 0 auto;overflow-y:visible;
+}
+
+/* Additional preview placements. A single mock per screen; no provider SDK.
+   The match mock uses spare space under the desktop move log. */
+.webAdMock{display:none}
+html[data-web-ad-preview=true] .webAdMock{
+ place-items:center;box-sizing:border-box;flex:0 0 auto;border:1px dashed var(--muted,#807568);
+ border-radius:12px;background:var(--panel2,#eee5d6);color:var(--text,#332c24);
+ font:600 13px/1.4 system-ui;text-align:center;padding:12px;overflow-wrap:anywhere;pointer-events:none;user-select:none;
+ width:min(100%,320px);height:100px;margin:auto auto 12px;
+}
+html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(
+ #game:not([hidden]),#puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),
+ #guidePage:not([hidden]),#constructorPage:not([hidden]),#tutorialPage:not([hidden]),
+ #resultModal:not([hidden]),#actionModal:not([hidden]),#historyModal:not([hidden]),
+ #ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
+)) main:not([inert]) #onlinePage[data-view=hub]:not([hidden])>#webAdOnline:not([hidden]){
+ display:grid;
+}
+html[data-web-ad-preview=true]:not([data-startup]) #onlinePage[data-view=hub]:not([hidden]):has(>#webAdOnline:not([hidden])){
+ overflow-y:auto;
+}
+html[data-web-ad-preview=true] #onlinePage[data-view=hub]:has(>#webAdOnline:not([hidden])) #onlineContent{
+ flex:0 0 auto;min-height:min(350px,55dvh);overflow:visible;
+}
+@media(min-width:1000px){
+ html[data-web-ad-preview=true] #webAdOnline:not([hidden]){width:min(100%,728px);height:90px}
+}
+/* The preview follows the move log on desktop, without resizing the board.
+   Disabled, finished or narrow layouts retain the original grid. */
+.webAdMatchColumn{display:contents}
+@media(min-height:700px){
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) body:not(:has(
+  #puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),
+  #constructorPage:not([hidden]),#tutorialPage:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),
+  #historyModal:not([hidden]),#ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
+ )) main:not([inert]) :is(#game:not([hidden]),#onlinePage[data-view=game]:not([hidden])) .webAdMatchColumn:has(>#webAdMatch:not([hidden])){
+  display:flex;flex-direction:column;gap:32px;min-width:0;min-height:0;grid-column:2;
+ }
+ #game .webAdMatchColumn{grid-row:4}
+ #onlineContent .webAdMatchColumn{grid-row:3}
+ .webAdMatchColumn>.desktopMoveLog{flex:1 1 0;min-height:90px}
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) body:not(:has(
+  #puzzlePage:not([hidden]),#statsPage:not([hidden]),#settingsModal:not([hidden]),#guidePage:not([hidden]),
+  #constructorPage:not([hidden]),#tutorialPage:not([hidden]),#resultModal:not([hidden]),#actionModal:not([hidden]),
+  #historyModal:not([hidden]),#ruleModal:not([hidden]),#streakModal:not([hidden]),#pickerModal:not([hidden]),dialog[open]
+ )) main:not([inert]) :is(#game:not([hidden]),#onlinePage[data-view=game]:not([hidden])) .webAdMatchColumn>#webAdMatch:not([hidden]){
+  display:grid;width:300px;max-width:100%;height:250px;margin:0 auto;
+ }
+}
+
+/* Lobby previews occupy the bottom of the workspace, in normal flow.
+   On short screens the content scrolls instead of covering navigation. */
+html[data-web-ad-preview=true] #galleryStage:not([hidden])>#webAdPreview:not([hidden]),
+html[data-web-ad-preview=true] #onlinePage[data-view=hub]:not([hidden])>#webAdOnline:not([hidden]){
+ margin-block:auto 12px;
+}
+html[data-web-ad-preview=true] #galleryStage:not([hidden]){flex:1 1 auto}
+html[data-web-ad-preview=true] #onlinePage[data-view=hub]:has(>#webAdOnline:not([hidden])) #onlineContent{min-height:0}
+html[data-web-ad-preview=true] #galleryStage:not([hidden])>#webAdPreview:not([hidden]),
+html[data-web-ad-preview=true] #onlinePage[data-view=hub]:not([hidden])>#webAdOnline:not([hidden]){
+ position:relative;top:0;
+}
+html[data-web-ad-preview=true]:not([data-startup]) body:not(:has(
+ #puzzleResultModal:not([hidden]),#puzzleWrongDialog:not([hidden]),#settingsModal:not([hidden]),
+ #statsPage:not([hidden]),#guidePage:not([hidden]),#constructorPage:not([hidden]),#tutorialPage:not([hidden]),dialog[open]
+)) #puzzlePage:not([hidden]) #puzzleHubView:not([hidden]):has(#puzzleHomeScroll:not([hidden]))>#webAdPuzzleHub:not([hidden]){
+ display:grid;width:min(100%,var(--web-ad-width,320px));height:var(--web-ad-height,100px);
+ margin:auto auto 12px;
+}
+html[data-web-ad-preview=true] #puzzleHubView:has(>#webAdPuzzleHub:not([hidden])){overflow-y:auto}
+html[data-web-ad-preview=true] #puzzleHubView:has(>#webAdPuzzleHub:not([hidden])) #puzzleHomeScroll{flex:1 0 auto;min-height:min(420px,55dvh)}
+/* Desktop puzzles: both columns share the exact board-height grid row. */
+.puzzleCoordinates{display:none}
+html[data-web-desktop=true] #puzzlePage[data-view=play]:not([hidden]){
+ --puzzle-gutter:clamp(26px,3vw,46px);
+ --puzzle-column-gap:36px;
+ --puzzle-board-size:min(560px,max(200px,calc(100dvh - 146px)),max(180px,calc(100vw - var(--desktop-rail) - var(--puzzle-gutter) - var(--puzzle-gutter) - 310px - var(--puzzle-column-gap))));
+ display:grid;grid-template-columns:var(--puzzle-board-size) 310px;
+ grid-template-rows:auto var(--puzzle-board-size);gap:28px var(--puzzle-column-gap);
+ align-content:center;justify-content:center;align-items:start;
+ padding-inline:var(--puzzle-gutter);overflow:auto;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleMatchHeader{
+ grid-column:1;grid-row:1;display:grid;
+ grid-template-columns:var(--ui-control) minmax(0,1fr) auto;gap:10px;
+ width:100%;max-width:none;min-height:38px;margin:0;padding:0;
+ border:0;background:transparent;align-items:center;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleMatchHeader h2{
+ grid-column:2;grid-row:1;margin:0;text-align:left;
+ font-size:18px;font-weight:720;line-height:1.3;color:var(--text);
+ overflow-wrap:anywhere;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleBack{grid-column:1;grid-row:1;justify-self:start;width:var(--ui-control);min-width:var(--ui-control);padding:0}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleHeaderCount{grid-column:3;grid-row:1;font-size:12px}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView:not([hidden]){
+ grid-column:1/-1;grid-row:2;display:grid;
+ grid-template-columns:var(--puzzle-board-size) 310px;
+ grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;
+ gap:10px var(--puzzle-column-gap);align-items:start;
+ width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;overflow:visible;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzlePlayContent,
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyBoardArea:not([hidden]),
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyBoardStack{display:contents}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleBoardSlot{
+ grid-column:1;grid-row:1/-1;align-self:start;justify-self:start;
+ position:relative;width:100%;max-width:100%;min-width:0;min-height:0;
+ height:auto;aspect-ratio:1;margin:0;container-type:normal;display:block;overflow:visible;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView #puzzleBoard{width:100%;max-width:100%;height:auto;aspect-ratio:1;margin:0}
+html[data-web-desktop=true] #puzzlePage[data-view=play] .puzzleCoordinates{
+ display:grid;position:absolute;align-items:center;justify-items:center;
+ color:var(--muted);font-size:11px;line-height:1;font-variant-numeric:tabular-nums;
+ user-select:none;pointer-events:none;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] .puzzleFiles{left:4px;right:4px;height:18px}
+html[data-web-desktop=true] #puzzlePage[data-view=play] .puzzleFilesTop{bottom:100%}
+html[data-web-desktop=true] #puzzlePage[data-view=play] .puzzleFilesBottom{top:100%}
+html[data-web-desktop=true] #puzzlePage[data-view=play] .puzzleRanks{right:100%;top:4px;bottom:4px;width:22px}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleIntro{
+ grid-column:2;grid-row:1;align-self:start;display:flex;flex-direction:column;gap:12px;
+ width:100%;min-width:0;max-height:none;margin:0;padding:12px;
+ border:1px solid var(--desktop-border);border-radius:9px;background:var(--desktop-surface);overflow:visible;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleObjective{order:-1;align-items:flex-start;justify-content:flex-start;gap:8px}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleObjective h3{
+ font-size:16px;font-weight:650;line-height:1.4;letter-spacing:0;min-height:0;min-width:0;margin:0;flex:1;text-align:left;overflow-wrap:anywhere;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView #puzzleVariant{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleTaskSteps{margin:0}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView .puzzleTaskSteps i{height:5px}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter{
+ grid-column:2;grid-row:2;align-self:start;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;
+ width:100%;min-width:0;padding:0;margin:0;border:0;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter>button,
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls #puzzleSolution:not([hidden]){
+ position:relative;flex:1 1 0;display:inline-grid;place-items:center;width:auto;height:46px;
+ min-width:44px;min-height:46px;padding:0;font-size:0;line-height:0;gap:0;border-radius:9px;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter #puzzleRestart svg,
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleRestartLabel{display:none}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView>.puzzleFooter>button::before,
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls #puzzleSolution:not([hidden])::before{
+ content:"";display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:24px;height:24px;background:currentColor;mask:var(--puzzle-icon) center/contain no-repeat;
+}
+/* Lucide icons — https://github.com/lucide-icons/lucide/tree/main/icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+html[data-web-desktop=true] #puzzlePage[data-view=play] :is(#puzzleRestart,#puzzleRetry){--puzzle-icon:url("data:image/svg+xml,%3Csvg%0A%20%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20width%3D%2224%22%0A%20%20height%3D%2224%22%0A%20%20viewBox%3D%220%200%2024%2024%22%0A%20%20fill%3D%22none%22%0A%20%20stroke%3D%22currentColor%22%0A%20%20stroke-width%3D%222%22%0A%20%20stroke-linecap%3D%22round%22%0A%20%20stroke-linejoin%3D%22round%22%0A%3E%0A%20%20%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%209-9%209.75%209.75%200%200%200-6.74%202.74L3%208%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M3%203v5h5%22%20%2F%3E%0A%3C%2Fsvg%3E%0A")}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleSolution{--puzzle-icon:url("data:image/svg+xml,%3Csvg%0A%20%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20width%3D%2224%22%0A%20%20height%3D%2224%22%0A%20%20viewBox%3D%220%200%2024%2024%22%0A%20%20fill%3D%22none%22%0A%20%20stroke%3D%22currentColor%22%0A%20%20stroke-width%3D%222%22%0A%20%20stroke-linecap%3D%22round%22%0A%20%20stroke-linejoin%3D%22round%22%0A%3E%0A%20%20%3Cpath%20d%3D%22M15%2014c.2-1%20.7-1.7%201.5-2.5%201-.9%201.5-2.2%201.5-3.5A6%206%200%200%200%206%208c0%201%20.2%202.2%201.5%203.5.7.7%201.3%201.5%201.5%202.5%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M9%2018h6%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M10%2022h4%22%20%2F%3E%0A%3C%2Fsvg%3E%0A")}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleNext{--puzzle-icon:url("data:image/svg+xml,%3Csvg%0A%20%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20width%3D%2224%22%0A%20%20height%3D%2224%22%0A%20%20viewBox%3D%220%200%2024%2024%22%0A%20%20fill%3D%22none%22%0A%20%20stroke%3D%22currentColor%22%0A%20%20stroke-width%3D%222%22%0A%20%20stroke-linecap%3D%22round%22%0A%20%20stroke-linejoin%3D%22round%22%0A%3E%0A%20%20%3Cpath%20d%3D%22M21%204v16%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M6.029%204.285A2%202%200%200%200%203%206v12a2%202%200%200%200%203.029%201.715l9.997-5.998a2%202%200%200%200%20.003-3.432z%22%20%2F%3E%0A%3C%2Fsvg%3E%0A")}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleFinish{--puzzle-icon:url("data:image/svg+xml,%3Csvg%0A%20%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20width%3D%2224%22%0A%20%20height%3D%2224%22%0A%20%20viewBox%3D%220%200%2024%2024%22%0A%20%20fill%3D%22none%22%0A%20%20stroke%3D%22currentColor%22%0A%20%20stroke-width%3D%222%22%0A%20%20stroke-linecap%3D%22round%22%0A%20%20stroke-linejoin%3D%22round%22%0A%3E%0A%20%20%3Cpath%20d%3D%22M20%206%209%2017l-5-5%22%20%2F%3E%0A%3C%2Fsvg%3E%0A")}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleResultReopen{--puzzle-icon:url("data:image/svg+xml,%3Csvg%0A%20%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%0A%20%20width%3D%2224%22%0A%20%20height%3D%2224%22%0A%20%20viewBox%3D%220%200%2024%2024%22%0A%20%20fill%3D%22none%22%0A%20%20stroke%3D%22currentColor%22%0A%20%20stroke-width%3D%222%22%0A%20%20stroke-linecap%3D%22round%22%0A%20%20stroke-linejoin%3D%22round%22%0A%3E%0A%20%20%3Cpath%20d%3D%22M10%2014.66V17a1%201%200%200%201-1%201%202%202%200%200%200-2%202v2%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M14%2014.66V17a1%201%200%200%200%201%201%202%202%200%200%201%202%202v2%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M17.916%2010H19.5A2.5%202.5%200%200%200%2022%207.5V5a1%201%200%200%200-1-1h-3%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M4%2022h16%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M6%209a6%206%200%200%200%2012%200V3a1%201%200%200%200-1-1H7a1%201%200%200%200-1%201z%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M6.084%2010H4.5A2.5%202.5%200%200%201%202%207.5V5a1%201%200%200%201%201-1h3%22%20%2F%3E%0A%3C%2Fsvg%3E%0A")}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzlePlayView #puzzleFeedback{
+ grid-column:2;grid-row:4;width:100%;height:auto;min-height:22px;min-width:0;padding:0 2px;margin:0;justify-content:flex-start;font-size:13px;line-height:1.3;text-align:left;overflow:visible;overflow-wrap:anywhere;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play] #puzzleStageReward{grid-column:2;grid-row:5;width:100%;min-width:0}
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls:not([hidden]){
+ grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0;
+}
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls #puzzleTaskSteps.dailyLives{height:24px;gap:8px;margin:0}
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #dailyPlayControls .dailyHeart{width:20px;height:20px;flex-basis:20px}
+html[data-web-desktop=true] #puzzlePage[data-view=play][data-daily-play=true] #puzzlePlayView>.puzzleFooter{grid-row:3}
+@media(min-width:1250px) and (min-height:700px){
+ html[data-web-ad-preview=true][data-web-desktop=true]:not([data-startup]) #puzzlePage[data-view=play] #puzzlePlayView:not([hidden])>#webAdPuzzlePlay:not([hidden]){
+  display:grid;grid-column:2;grid-row:7;align-self:end;justify-self:center;width:300px;max-width:100%;height:250px;margin:0;
+ }
+ html[data-web-ad-preview=true][data-web-desktop=true] body:has(#puzzleResultModal:not([hidden]),#puzzleWrongDialog:not([hidden]),#settingsModal:not([hidden]),dialog[open]) #webAdPuzzlePlay{visibility:hidden}
+}
+
+/* Portrait web training: the same hierarchy, touch-friendly compact actions.
+   Daily mobile and the existing short-landscape layout retain their own layout. */
+@media(orientation:portrait){
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzlePlayView:not([hidden]){
+  --training-width:min(100%,520px,max(180px,calc(100dvh - 230px)));
+  display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;
+  align-content:start;gap:10px;width:min(100%,560px);padding:8px 16px 12px;overflow:auto;
+ }
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzlePlayView>.puzzlePlayContent{display:contents}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzlePlayView .puzzleIntro{
+  grid-column:1;grid-row:1;width:var(--training-width);justify-self:center;
+  display:flex;flex-direction:column;gap:8px;overflow:visible;max-height:none;margin:0;
+ }
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) .puzzleObjective{order:-1;align-items:center;gap:8px}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzleTask{font-size:18px;min-height:0;margin:0;overflow-wrap:anywhere}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzleVariant{margin:0;width:20px;height:20px;flex-basis:20px}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzleTaskSteps{margin:0}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) .puzzleBoardSlot{
+  grid-column:1;grid-row:2;width:var(--training-width);justify-self:center;
+  display:block;container-type:normal;aspect-ratio:1;min-height:0;
+ }
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzleBoard{width:100%;max-width:100%;height:auto;aspect-ratio:1;margin:0}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzlePlayView>.puzzleFooter{
+  grid-column:1;grid-row:3;width:100%;justify-content:center;gap:6px;padding:0;margin:0;border:0;
+ }
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzlePlayView>.puzzleFooter>button{
+  flex:0 1 auto;min-width:0;min-height:44px;padding:7px 11px;font-size:13px;white-space:normal;overflow-wrap:anywhere;
+ }
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzleRestart svg{display:none}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzleFeedback{grid-column:1;grid-row:4;height:auto;min-height:22px;padding:0;overflow:visible}
+ html:not([data-web-desktop=true]) #puzzlePage:not([data-daily-play=true]) #puzzleStageReward{grid-column:1;grid-row:5}
+}
