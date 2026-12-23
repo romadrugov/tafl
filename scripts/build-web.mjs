@@ -7,8 +7,8 @@ await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 const allowed=new Set(['.html','.js','.css','.svg','.png','.webp','.ico','.woff2']);
 const files=(await readdir(source,{withFileTypes:true})).filter(x=>x.isFile()&&allowed.has(extname(x.name))).map(x=>x.name).sort();
 assert(files.includes('index.html')&&files.includes('account.js')&&files.includes('online.js')&&files.includes('expanded-reserve.js'));
-// Android-only layers: web.css and web-desktop.js carry the browser versions.
-const nativeOnly=['daily-puzzles.css','mobile-update.css','match-review.js'];
+// Android-only layers: web.css carries the browser versions.
+const nativeOnly=['daily-puzzles.css','mobile-update.css'];
 for(const f of nativeOnly)assert(files.includes(f),'Android-only file is missing: '+f);
 for(const f of files)if(!nativeOnly.includes(f))await copyFile(join(source,f),join(out,f));
 for(const f of ['web-platform.js','web-ads.js','web-desktop.js','web-banner.js','web.css','daily-lab.html'])await copyFile(join('web',f),join(out,f));
