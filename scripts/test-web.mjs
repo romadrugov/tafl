@@ -500,6 +500,77 @@ try{
   assert.deepEqual(errors,[],'browser exceptions '+width+'x'+height);
   await context.close();console.log('Web viewport passed: '+width+'x'+height);
  }
+ // The review window after a game: every layout, a local game and both sides of an online one.
+ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,600],[1100,1400],[1366,768]]){
+  const context=await browser.newContext({viewport:{width,height},locale:width===768?'ru-RU':'en-US'});
+  await context.route('https://**/*',r=>r.abort());
+  const page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));
+  const sheet=page.locator('.matchReviewSheet'),counter=page.locator('.reviewControls span'),step=n=>page.locator('.reviewControls button').nth(n);
+  // Compare the drawn board with the recorded position, in the orientation of the match.
+  const shows=async(ply,total)=>{
+   assert.equal(await counter.textContent(),ply+' / '+total);
+   assert(await page.evaluate(ply=>Array.from(document.querySelectorAll('.matchReviewSheet .board>.sq')).every((cell,j)=>{
+    const p=window.reviewBoards[ply][j],piece=cell.querySelector('.piece');return p?piece?.className==='piece '+pieceClass(p):!piece
+   }),ply),'position '+ply+' at '+width+'x'+height);
+   assert.equal(await page.locator('.reviewList [aria-current]').count(),ply?1:0)
+  };
+  const check=async(total,name)=>{
+   await page.locator('#matchReview').click();await sheet.waitFor();await shows(total,total);
+   const fit=await page.evaluate(()=>{
+    const box=q=>document.querySelector(q).getBoundingClientRect(),s=box('.matchReviewSheet'),b=box('.matchReviewSheet .board'),c=box('.reviewControls'),l=box('.reviewList'),h=box('.matchReviewSheet header');
+    const inside=[b,c,l,h].every(r=>r.left>=s.left-1&&r.right<=s.right+1&&r.top>=s.top-1&&r.bottom<=s.bottom+1);
+    const apart=[c,l,h].every(r=>r.left>=b.right-1||r.top>=b.bottom-1||r.bottom<=b.top+1);
+    return {screen:s.left>=-1&&s.top>=-1&&s.right<=innerWidth+1&&s.bottom<=innerHeight+1,inside,apart,square:Math.abs(b.width-b.height)<=2,large:b.width>=Math.min(innerWidth,innerHeight)*.45,list:l.height>=60}
+   });
+   assert.deepEqual(fit,{screen:true,inside:true,apart:true,square:true,large:true,list:true},name+' review layout '+width+'x'+height);
+   await page.screenshot({path:'previews/web-desktop/review-'+name+'-'+width+'x'+height+'.png'});
+   assert(await step(2).isDisabled()&&await step(3).isDisabled());
+   await step(0).click();await shows(0,total);assert(await step(0).isDisabled()&&await step(1).isDisabled());
+   await step(2).click();await shows(1,total);await step(3).click();await shows(total,total);await step(1).click();await shows(total-1,total);
+   await page.locator('.reviewList button').nth(1).click();await shows(2,total);
+   // The keyboard keeps working after it reaches either end.
+   await page.keyboard.press('ArrowRight');await shows(3,total);await page.keyboard.press('End');await page.keyboard.press('ArrowRight');await shows(total,total);
+   await page.keyboard.press('Home');await page.keyboard.press('ArrowLeft');await shows(0,total);
+   await page.locator('.matchReviewSheet header button').first().click();
+   await page.waitForFunction(()=>window.reviewCopy===(onlineResultContext()?onlineHistoryText():historyText()));
+   await page.keyboard.press('Escape');assert.equal(await sheet.count(),0);assert(await page.locator('#resultModal').isVisible());
+   await page.locator('#matchReview').click();await sheet.waitFor();await page.locator('.matchReviewSheet header button').last().click();
+   assert.equal(await sheet.count(),0);assert(await page.locator('#resultModal').isVisible())
+  };
+  const ready=async()=>{
+   await page.goto(origin+'/');await page.locator(await page.evaluate(()=>document.documentElement.dataset.webDesktop==='true')?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+   // Without the Clipboard API the text must still be copied while the modal is open.
+   await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined});
+    document.execCommand=()=>{window.reviewCopy=document.activeElement.value;return true};
+    window.reviewGame=eng=>{const states=[eng.start()];while(states.length<13){const g=states.at(-1),all=eng.moves(g.b,g.turn);states.push(eng.record(g,all[states.length*7%all.length]))}return states}
+   })
+  };
+  await ready();await page.evaluate(()=>setup('brandubh'));await page.locator('#opponents [data-value=local]').click();await page.locator('#play').click();
+  await page.waitForFunction(()=>!$('game').hidden&&!busy);
+  const total=await page.evaluate(()=>{
+   const states=window.reviewGame(e),end=states.findIndex(g=>g.win),game=end<0?states:states.slice(0,end+1);
+   if(!game.at(-1).win)game[game.length-1]={...game.at(-1),win:1,why:'Время вышло'};
+   window.reviewBoards=game.map(g=>flip?g.b.slice().reverse():g.b);hist.splice(0,hist.length,...game);window.reviewKept=JSON.stringify(hist);render();return game.length-1
+  });
+  assert(total>=4,'fixture game is long enough');
+  assert.equal(await page.locator('#matchReview').textContent(),await page.evaluate(()=>ow('replay')));
+  await page.locator('#resultModal .resultSheet').screenshot({path:'previews/web-desktop/review-result-'+width+'x'+height+'.png'});
+  await check(total,'local');assert(await page.evaluate(()=>JSON.stringify(hist)===window.reviewKept),'review must not change the match');
+  for(const host of [true,false]){
+   await ready();
+   const count=await page.evaluate(host=>{
+    const eng=familyEngine('brandubh',7,2),states=window.reviewGame(eng),end=states.findIndex(g=>g.win),game=end<0?states:states.slice(0,end+1);
+    window.reviewBoards=game.map(g=>host?g.b.slice().reverse():g.b);
+    $('menu').hidden=true;$('onlinePage').hidden=false;
+    onlineRoom={id:'review-'+host,family:'brandubh',board_size:7,clock_minutes:0,status:'paired',host_side:1,is_host:host,host_name:'Alpha',guest_name:'Beta',winner:2,finish_reason:'resigned',moves:game.at(-1).log.map(l=>l.m)};
+    onlineEnterGame();renderOnline();return game.length-1
+   },host);
+   await page.locator('#resultModal').waitFor();await check(count,host?'host':'guest')
+  }
+  assert.deepEqual(errors,[],'review exceptions '+width+'x'+height);
+  await context.close();console.log('Review window passed: '+width+'x'+height)
+ }
  // Test the rewarded interface without contacting ad networks or granting actual game rewards.
  const page=await browser.newPage();await page.route('https://**/*',r=>r.abort());await page.goto(origin+'/');
  const outcomes=await page.evaluate(async()=>{
