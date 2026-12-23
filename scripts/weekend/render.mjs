@@ -17,4 +17,4 @@ const pack=picks.map(i=>{
  }
  return {side,states,line:row[2]};
 });
-writeFileSync('www/daily-lab.html',read('www/daily-lab.html').replace(/const pack=.*?,el=id=>/,'const pack='+JSON.stringify(pack)+',el=id=>'));
+writeFileSync('web/daily-lab.html',read('web/daily-lab.html').replace(/const pack=.*?,el=id=>/,'const pack='+JSON.stringify(pack)+',el=id=>'));

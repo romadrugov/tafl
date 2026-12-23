@@ -1,0 +1,162 @@
+/* Daily play: fill the available height. Board and task are a single group,
+   lives get their own row, and the hint action is anchored at the bottom. */
+html #puzzlePage[data-daily-play=true] #puzzleMatchHeader{gap:8px}
+html #puzzlePage[data-daily-play=true] #puzzleTitle{font-size:14px;font-weight:550;line-height:1.35;color:var(--muted);letter-spacing:.1px}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzlePlayContent{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ box-sizing:border-box;width:min(100%,592px);margin-inline:auto;padding:0 16px 16px;overflow:auto;flex:1 1 0;min-height:0
+}
+html #puzzlePage[data-daily-play=true] #dailyBoardArea:not([hidden]){
+ display:flex;align-items:center;justify-content:center;flex:1 1 0;min-height:0;width:100%;container-type:size;overflow:auto
+}
+html #puzzlePage[data-daily-play=true] #dailyBoardStack{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:minmax(8px,1fr) auto minmax(8px,1fr) auto minmax(26px,1fr) auto minmax(26px,1fr) auto;
+ align-items:start;flex:0 0 auto;height:100%;width:min(100%,560px,max(140px,calc(100cqh - 184px)))
+}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleIntro{grid-column:1;grid-row:2;align-self:center;overflow:visible;max-height:none;margin:0}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleObjective{align-items:center;justify-content:center;gap:10px}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleObjective h3{min-height:0;flex:0 1 auto;margin:0;font-size:clamp(22px,5.8vw,27px);font-weight:750;line-height:1.2;text-align:left;letter-spacing:-.35px}
+html #puzzlePage[data-daily-play=true] #puzzleVariant{margin:0;width:21px;height:21px;flex-basis:21px}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleBoardSlot{grid-column:1;grid-row:4;width:100%;aspect-ratio:1;min-height:0}
+html #puzzlePage[data-daily-play=true] #puzzlePlayView #puzzleBoard{width:100%;height:auto;max-width:100%;aspect-ratio:1}
+html #puzzlePage[data-daily-play=true] #dailyPlayControls:not([hidden]){display:contents}
+html #puzzlePage[data-daily-play=true] #puzzleTaskSteps.dailyLives{grid-column:1;grid-row:6;align-self:center;display:flex;justify-content:center;align-items:center;margin:0;gap:12px;height:26px}
+html #puzzlePage[data-daily-play=true] .dailyHeart{width:24px;height:24px;flex-basis:24px}
+html #puzzlePage[data-daily-play=true] .dailyHeart.alive{color:var(--lose)}
+html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden]){grid-column:1;grid-row:8;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 14px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;font-size:15px;font-weight:650}
+html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden])::before{content:'';display:block;width:18px;height:18px;background:currentColor;flex:0 0 18px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6m-5 4h4M8 14c-2-2-3-3.5-3-6a7 7 0 0 1 14 0c0 2.5-1 4-3 6l-1 2H9z'/%3E%3C/svg%3E") center/contain no-repeat}
+html #puzzlePage[data-daily-play=true] #puzzleFeedback{grid-column:1;grid-row:7;align-self:center;height:26px;min-height:26px;font-size:13px;line-height:1.25;padding:0;margin:0;overflow:visible}
+html #puzzlePage[data-daily-play=true] .puzzleFooter:not([hidden]){width:min(calc(100% - 32px),560px);align-self:center;padding:0 0 8px}
+html #puzzlePage[data-daily-play=true] :is(.puzzleFooter,#dailyPlayControls,#dailyBoardArea,.resultButtons)[hidden]{display:none!important}
+@media(max-width:360px){
+ html #puzzlePage[data-daily-play=true] .dailyHeart{width:21px;height:21px;flex-basis:21px}
+ html #puzzlePage[data-daily-play=true] #puzzleTaskSteps.dailyLives{gap:10px}
+}
+/* Short landscape: retain a usable board, with the compact controls under it. */
+@media(max-height:550px) and (orientation:landscape){
+ html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzlePlayContent{width:min(100%,792px);padding:4px 16px 8px}
+ html #puzzlePage[data-daily-play=true] #dailyBoardStack{
+  width:100%;height:auto;grid-template-columns:minmax(140px,min(48%,max(140px,calc(100cqh - 52px)))) minmax(0,1fr);
+  grid-template-rows:auto auto;gap:8px 20px;align-items:center
+ }
+ html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleBoardSlot{grid-column:1;grid-row:1}
+ html #puzzlePage[data-daily-play=true] #puzzlePlayView .puzzleIntro{grid-column:2;grid-row:1;align-self:center;margin:0}
+ html #puzzlePage[data-daily-play=true] #dailyPlayControls:not([hidden]){grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:6px}
+ html #puzzlePage[data-daily-play=true] #puzzleTaskSteps.dailyLives{height:24px;gap:3px}
+ html #puzzlePage[data-daily-play=true] .dailyHeart{width:16px;height:16px;flex-basis:16px}
+ html #puzzlePage[data-daily-play=true] #puzzleSolution:not([hidden]){width:auto;min-height:34px;padding:5px 7px;font-size:12px;gap:4px}
+ html #puzzlePage[data-daily-play=true] #puzzleFeedback{grid-column:2;grid-row:2;height:28px;min-height:28px;font-size:12px}
+}
+
+/* Daily completion: a genuine success regardless of assistance. */
+#puzzleResultModal[data-daily=true][data-outcome=win] .puzzleResultSheet{width:min(100%,400px);padding:20px;gap:16px}
+#puzzleResultModal[data-daily=true][data-outcome=win] .resultHero{gap:8px;padding:0}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal{width:76px;height:76px;background:color-mix(in srgb,var(--win) 12%,var(--panel));border:0;color:var(--win);box-shadow:0 0 0 7px color-mix(in srgb,var(--win) 6%,transparent);margin:0 auto 8px}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal svg{width:46px;height:46px;stroke-width:3.6}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultTitle{color:var(--text);font-size:clamp(23px,6vw,29px);text-align:center}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMeta{font-size:14px;margin:0}
+#dailyResultStreak:not([hidden]){display:flex;flex-direction:column;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);width:100%;box-sizing:border-box}
+.dailyStreakMain{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold2)}
+.dailyStreakMain>svg{width:32px;height:32px;flex:none}
+.dailyStreakMain>div{display:flex;flex-direction:column;gap:2px;text-align:left}
+#dailyResultStreakCount{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--text)}
+#dailyResultStreakLabel{font-size:12px;color:var(--muted);font-weight:600}
+#dailyResultWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dailyResultDay{display:grid;justify-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.dailyResultDot{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:800;color:var(--muted)}
+.dailyResultDay.played .dailyResultDot{background:var(--gold);border-color:var(--gold);color:#292217}
+.dailyResultDay.today .dailyResultDot{outline:2px solid var(--gold2);outline-offset:2px}
+#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultNext{min-height:48px;border-radius:12px}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) .puzzleResultSheet{animation:dailyResultEnter .28s ease-out both}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) #puzzleResultMedal{animation:dailyMedalPop .5s cubic-bezier(.2,.8,.3,1.35) both}
+#puzzleResultModal[data-daily=true][data-outcome=win]:not([hidden]) .dailyResultDay.today .dailyResultDot{animation:dailyMedalPop .35s .2s ease-out both}
+@keyframes dailyResultEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes dailyMedalPop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#puzzleResultModal[data-daily=true][data-outcome=win] :is(.puzzleResultSheet,#puzzleResultMedal,.dailyResultDot){animation:none!important}}
+@media(max-height:550px) and (orientation:landscape){#puzzleResultModal[data-daily=true][data-outcome=win] .puzzleResultSheet{padding:12px 16px;gap:8px;max-height:100%;overflow:auto}#puzzleResultModal[data-daily=true][data-outcome=win] #puzzleResultMedal{display:none}#dailyResultStreak:not([hidden]){padding:8px 12px;gap:8px}.dailyStreakMain>svg{width:24px;height:24px}#dailyResultStreakCount{font-size:22px}}
+
+/* Web puzzle hub: daily habit and training are separate destinations.
+   Keep the daily preview flexible so the action stays reachable on short screens. */
+html #puzzlePage #puzzleHubView{width:min(100%,640px);min-height:0}
+html #puzzlePage #puzzleHomeScroll{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(326px,1fr) auto;align-content:stretch;align-items:stretch;gap:12px;min-height:0;padding:4px 1px 12px}
+html #puzzlePage .dailyPuzzleCard{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:stretch;gap:12px;padding:16px;border-radius:16px;min-width:0;min-height:0}
+html #puzzlePage .dailyPuzzleHead{align-items:flex-start;gap:8px}
+html #puzzlePage .dailyPuzzleHead h3{font-size:22px;font-weight:750;letter-spacing:-.3px}
+html #puzzlePage .dailyPuzzleHead small{font-size:12px;margin-top:3px}
+html #puzzlePage #dailyPuzzleStatus{align-self:center;font-size:12px;line-height:1.25;font-weight:600;max-width:42%}
+.dailyHubStreak{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-width:0}
+.dailyHubStreakHead{display:flex;align-items:center;gap:7px;line-height:1.2}
+.dailyHubStreakHead svg{width:20px;height:20px;color:var(--gold2);flex:none}
+#dailyHubStreakCount{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+#dailyHubStreakLabel{font-size:12px;color:var(--muted);font-weight:600}
+#dailyHubWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#dailyHubWeek .dailyResultDay{font-size:10px;gap:5px}
+#dailyHubWeek .dailyResultDot{width:25px;height:25px;font-size:11px;font-variant-numeric:tabular-nums}
+#dailyHubWeek .dailyResultDay.played .dailyResultDot{font-size:14px}
+.dailyResultDay.future .dailyResultDot{background:transparent;opacity:.55}
+.dailyHubPreview{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-height:0;min-width:0}
+.dailyHubBoardFrame{display:grid;place-items:center;min-height:0;min-width:0;container-type:size}
+html #puzzlePage .dailyHubBoardFrame .dailyPuzzleBoard{width:min(100%,100cqh,246px);max-width:100%;height:auto;aspect-ratio:1;margin:0 auto}
+.dailyHubObjective{display:flex;justify-content:center;align-items:center;gap:7px;min-width:0}
+html #puzzlePage #dailyHubSide{position:relative;width:15px;height:15px;flex:0 0 15px;border:1px solid var(--line);box-shadow:0 1px 2px #0002}
+html #puzzlePage #dailyPuzzleObjective{font-size:13px;font-weight:700;text-align:center;line-height:1.25}
+html #puzzlePage #dailyPuzzleStart{min-height:46px;border-radius:11px;font-size:14px}
+html #puzzlePage .puzzleTrainingCard{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px}
+html #puzzlePage .puzzleTrainingHead h3{font-size:19px;letter-spacing:-.2px}
+html #puzzlePage .puzzleTrainingHead small{font-size:12px;margin-top:3px}
+.trainingHubMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.trainingHubMetrics>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 12px;background:var(--panel2);border-radius:10px}
+.trainingHubMetrics strong{font-size:21px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.trainingHubMetrics small{font-size:11px;line-height:1.2;color:var(--muted)}
+html #puzzlePage #proceduralStart{min-height:44px;border-radius:11px}
+@media(max-height:720px) and (orientation:portrait){
+ html #puzzlePage #puzzleHomeScroll{gap:9px;grid-template-rows:minmax(300px,1fr) auto;padding-bottom:8px}
+ html #puzzlePage .dailyPuzzleCard,html #puzzlePage .puzzleTrainingCard{padding:12px;gap:9px}
+ html #puzzlePage .dailyPuzzleHead h3{font-size:20px}
+ .dailyHubStreak{padding:7px 9px;gap:6px}
+ #dailyHubWeek .dailyResultDot{width:22px;height:22px}
+ .trainingHubMetrics>div{padding:6px 10px}
+ .trainingHubMetrics strong{font-size:19px}
+ html #puzzlePage #dailyPuzzleStart,html #puzzlePage #proceduralStart{min-height:42px}
+}
+@media(orientation:landscape) and (min-width:620px), (min-width:1000px){
+ html #puzzlePage #puzzleHubView{width:min(100%,980px)}
+ html #puzzlePage #puzzleHomeScroll{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:minmax(330px,1fr);align-content:stretch;align-items:start;gap:18px}
+ html #puzzlePage .dailyPuzzleCard{height:min(100%,620px);box-sizing:border-box;gap:14px;padding:20px}
+ html #puzzlePage .puzzleTrainingCard{padding:20px;gap:16px}
+ html #puzzlePage .dailyHubBoardFrame .dailyPuzzleBoard{width:min(100%,100cqh,310px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ html #puzzlePage #puzzleHomeScroll{grid-template-rows:minmax(250px,1fr);gap:12px}
+ html #puzzlePage .dailyPuzzleCard,html #puzzlePage .puzzleTrainingCard{padding:12px;gap:8px}
+ html #puzzlePage .dailyPuzzleCard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ html #puzzlePage .dailyPuzzleHead{grid-column:1/-1}
+ html #puzzlePage .dailyHubStreak{grid-row:2;grid-column:2;align-self:center;padding:7px;gap:6px}
+ html #puzzlePage .dailyHubPreview{grid-row:2;grid-column:1;gap:4px}
+ html #puzzlePage #dailyPuzzleStart{grid-column:1/-1;min-height:38px}
+ #dailyHubWeek .dailyResultDot{width:18px;height:18px;font-size:10px}
+ #dailyHubWeek .dailyResultDay{gap:4px;font-size:9px}
+ .dailyHubStreakHead{gap:4px}
+ .dailyHubStreakHead svg{width:16px;height:16px}
+ #dailyHubStreakCount{font-size:16px}
+}
+
+/* The daily calendar is the only completion indicator; no replay or duplicate status. */
+html #puzzlePage .dailyPuzzleCard{grid-template-rows:auto auto minmax(0,1fr) auto}
+html #puzzlePage .dailyHubPreview{grid-template-rows:minmax(0,1fr);gap:0}
+html #puzzlePage .dailyPuzzleCard:is([data-state=solved],[data-state=failed]){height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-self:start;gap:12px}
+html #puzzlePage .dailyPuzzleCard:is([data-state=solved],[data-state=failed]) .dailyHubStreak{grid-column:1;grid-row:2;width:100%;box-sizing:border-box}
+html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[data-state=failed])){grid-template-rows:auto auto;align-content:start}
+.dailyResultDay.played .dailyResultDot{background:transparent;border-color:transparent;color:var(--gold2)}
+.dailyResultDot .streakFlame{width:21px;height:21px;fill:currentColor;stroke:none;display:block}
+.dailyResultDay.today .dailyResultDot{outline-color:var(--gold2)}
+.dailyResultDay.failed .dailyResultDot{color:var(--lose);border-color:var(--lose)}
+.dailyResultDay.future .dailyResultDot{background:transparent;opacity:.6}
+@media(orientation:landscape) and (min-width:620px),(min-width:1000px){
+ html #puzzlePage #puzzleHomeScroll:has(.dailyPuzzleCard:is([data-state=solved],[data-state=failed])){grid-template-rows:auto;align-items:start}
+}
+@media(orientation:landscape) and (max-height:550px){
+ html #puzzlePage .dailyPuzzleCard:not([data-state=solved]):not([data-state=failed]){grid-template-rows:auto minmax(0,1fr) auto}
+ .dailyResultDot .streakFlame{width:16px;height:16px}
+}

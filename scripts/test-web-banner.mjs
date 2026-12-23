@@ -41,12 +41,9 @@ function simulate(url,lang='en',script=source){
  slots.webAdPuzzleHub=hub.children[0];slots.webAdPuzzlePlay=play.children[0];assert.equal(play.children[1],footer);
  return {slot,slots,root,window,changeLanguage(l){root.lang=l;mutation?.()}};
 }
-const disabledSource=source.replace('SHOW_MOCK_BY_DEFAULT=true','SHOW_MOCK_BY_DEFAULT=false');
-assert.notEqual(source,disabledSource);
 for(const link of ['https://play.taflclub.com/','https://play.taflclub.com/?adPreview=0','https://play.taflclub.com/?adPreview=true','https://play.taflclub.com/#adPreview=1']){
- const v=simulate(link,'en',disabledSource);assert(Object.values(v.slots).every(s=>s.hidden));assert.equal(v.root.dataset.webAdPreview,undefined);
+ const v=simulate(link);assert(Object.values(v.slots).every(s=>s.hidden));assert.equal(v.root.dataset.webAdPreview,undefined);
 }
-assert(Object.values(simulate('https://play.taflclub.com/').slots).every(s=>!s.hidden));
 assert(Object.values(simulate('https://play.taflclub.com/?adPreview=0').slots).every(s=>s.hidden));
 const v=simulate('https://play.taflclub.com/?adPreview=1','ru');
 assert.equal(v.slot.hidden,false);assert.equal(v.root.dataset.webAdPreview,'true');assert.match(v.slot.textContent,/Тестовый/);
@@ -99,4 +96,4 @@ api.attachMatch(log);assert(!match.hidden);
 online.append(onlineLog);api.attachMatch(onlineLog);assert.equal(onlineLog.parentElement.children[1],match);assert.equal(wrapper.children.length,1);
 onlineLog.parentElement.remove();const newLog=node();online.append(newLog);api.attachMatch(newLog);assert.equal(newLog.parentElement.children[1],match);
 assert.equal(simulate('https://play.taflclub.com/?adPreview=0').window.TAFL_WEB_BANNER,undefined);
-console.log('Web banner: build, temporary mock default, disable switch, opt-out and opt-in preview, locale, screen gates, responsive CSS, match slot lifecycle and no network: OK (no browser)');
+console.log('Web banner: build, hidden by default, opt-in preview, locale, screen gates, responsive CSS, match slot lifecycle and no network: OK (no browser)');

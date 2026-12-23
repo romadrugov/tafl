@@ -333,7 +333,7 @@ function royalPosition(seed,opening,line,rating){
  return p;
 }
 const royalCache=new Map();
-// Migrate only previews opened before the web rollout. Preserve real attempts.
+// Migrate only previews opened before the calendar rollout. Preserve real attempts.
 function untouchedLegacyDaily(a){
  return a&&!a.p?.strictDaily&&a.dailyLives===5&&!a.pending&&!a.assisted&&!a.hint&&!a.freeHintUsed&&!a.rewardedHintUsed&&
   a.remaining===a.p?.depth&&a.g?.log?.length===a.p?.opening?.length&&a.g?.b?.join('')===a.p?.board;
@@ -346,7 +346,7 @@ function recordDailyResult(day,result){
  if(!dailyPuzzleSolved(day))progress['daily-'+day]=result;
 }
 function dailyPuzzleFor(day=dailyPuzzleDay()){
- if(day<ROYAL_START||typeof window==='undefined'||window.Capacitor?.isNativePlatform?.())return legacyDailyPuzzleFor(day);
+ if(day<ROYAL_START||typeof window==='undefined')return legacyDailyPuzzleFor(day);
  const active=proceduralStore.progress[dailyPlayKey(day)];
  if(active?.status==='active'&&validActive(active.state)&&!untouchedLegacyDaily(active.state))return active.state.p;
  const row=ROYAL_DAYS[day-ROYAL_START];

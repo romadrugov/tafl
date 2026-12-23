@@ -7,9 +7,16 @@ await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 const allowed=new Set(['.html','.js','.css','.svg','.png','.webp','.ico','.woff2']);
 const files=(await readdir(source,{withFileTypes:true})).filter(x=>x.isFile()&&allowed.has(extname(x.name))).map(x=>x.name).sort();
 assert(files.includes('index.html')&&files.includes('account.js')&&files.includes('online.js')&&files.includes('expanded-reserve.js'));
-for(const f of files)await copyFile(join(source,f),join(out,f));
-for(const f of ['web-platform.js','web-ads.js','web-desktop.js','web-banner.js','web.css'])await copyFile(join('web',f),join(out,f));
+// Android-only layers: web.css and web-desktop.js carry the browser versions.
+const nativeOnly=['daily-puzzles.css','mobile-update.css','match-review.js'];
+for(const f of nativeOnly)assert(files.includes(f),'Android-only file is missing: '+f);
+for(const f of files)if(!nativeOnly.includes(f))await copyFile(join(source,f),join(out,f));
+for(const f of ['web-platform.js','web-ads.js','web-desktop.js','web-banner.js','web.css','daily-lab.html'])await copyFile(join('web',f),join(out,f));
 let html=await readFile(join(out,'index.html'),'utf8');
+for(const f of nativeOnly){
+ const tag=f.endsWith('.css')?`<link rel="stylesheet" href="${f}">`:`<script src="${f}"></script>`;
+ assert.equal(html.split(tag).length,2,'Android-only tag changed: '+f);html=html.replace(tag,'');
+}
 assert(html.includes('</head>')&&html.includes('<meta name="tafl-version"'));
 // Set the browser layout and saved appearance before any body content can paint.
 // Release the desktop gate after the first complete synchronous shell render.
@@ -52,9 +59,10 @@ html=html.replace('</body>','<noscript><section><h2>Play Hnefatafl online</h2><p
 await writeFile(join(out,'index.html'),html);
 // Normalize the public web brand in every shipped text asset, including localized strings.
 for(const file of await readdir(out)){if(!/\.(html|js|css|svg)$/.test(file))continue;const p=join(out,file),s=await readFile(p,'utf8'),normalized=s.replace(/\bTAFL( |%20|&nbsp;)(?:Club|CLUB)\b/g,'Tafl$1Club').replace(/\bTafl( |%20|&nbsp;)CLUB\b/g,'Tafl$1Club');if(normalized!==s)await writeFile(p,normalized)}
-// Exact SPA routes; asset names and unknown paths are not redirected.
+// Section links rely on the Cloudflare Pages app fallback (no 404.html). An explicit
+// rewrite to /index.html would answer with a redirect to / and lose the section.
 const routes=['local','online','puzzles','learn','profile','settings','account','friends','invitations','online-history','join','online-new'];
-await writeFile(join(out,'_redirects'),routes.flatMap(p=>['/'+p+' /index.html 200','/'+p+'/ /'+p+' 301']).join('\n')+'\n');
+await writeFile(join(out,'_redirects'),routes.map(p=>'/'+p+'/ /'+p+' 301').join('\n')+'\n');
 await writeFile(join(out,'CNAME'),'play.taflclub.com\n');
 await writeFile(join(out,'.nojekyll'),'');
 // Index the public game entry, not account screens or experimental tools.
