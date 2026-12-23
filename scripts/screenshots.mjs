@@ -509,7 +509,7 @@ console.log('All 54 localized reference layouts and special piece diagrams verif
  await fp.locator('#savedGamesList .savedGameRow').filter({hasText:'7×7'}).locator('.savedGameDelete').click();await fp.locator('#savedGamesList .savedGameRow .danger').click();assert.equal(await fp.locator('#savedGamesList .savedGameRow').count(),1);await fp.locator('#savedGamesList .savedGameOpen').click();assert.equal(await fp.evaluate(()=>e.n),11);
  await fp.evaluate(()=>{menu();setup('brandubh');opponent='ai';ratedChoice=false;updateMenu()});await fp.locator('#randomSideChoice').click();assert.equal(await fp.locator('#randomSideChoice').getAttribute('aria-pressed'),'true');await fp.locator('#play').click();assert(await fp.evaluate(()=>[1,2].includes(human)&&!randomSide));await fp.evaluate(()=>{stop();menu()});
  // Migration of an actual old slot preserves the game ID, board and other saves.
- await fp.evaluate(()=>{const d=readSave('brandubh','local');localStorage.setItem(SAVE+'brandubh.local',JSON.stringify(d));deleteSaved(d.gameId)});
+ await fp.evaluate(()=>{const d=readSave('brandubh','local');localStorage.setItem(SAVE+'brandubh.local',JSON.stringify(d));deleteSaved(d.gameId,false)});
  await fp.reload();assert.equal(await fp.evaluate(()=>savedGames('brandubh','local').length),1);assert.equal(await fp.evaluate(()=>readSave('brandubh','local').boardSize),11);assert.equal(await fp.evaluate(()=>localStorage.getItem(SAVE+'brandubh.local')),null);
  // Use a real bot opening, then a terminal fixture to exercise the Rematch UI.
  await fp.evaluate(()=>{setup('brandubh');opponent='ai';human=2;level=0;ratedChoice=false;start()});
