@@ -534,9 +534,9 @@ try{
    await page.keyboard.press('Home');await page.keyboard.press('ArrowLeft');await shows(0,total);
    await page.locator('.matchReviewSheet header button').first().click();
    await page.waitForFunction(()=>window.reviewCopy===(onlineResultContext()?onlineHistoryText():historyText()));
-   await page.keyboard.press('Escape');assert.equal(await sheet.count(),0);assert(await page.locator('#resultModal').isVisible());
+   await page.keyboard.press('Escape');await sheet.waitFor({state:'detached'});assert(await page.locator('#resultModal').isVisible());
    await page.locator('#matchReview').click();await sheet.waitFor();await page.locator('.matchReviewSheet header button').last().click();
-   assert.equal(await sheet.count(),0);assert(await page.locator('#resultModal').isVisible())
+   await sheet.waitFor({state:'detached'});assert(await page.locator('#resultModal').isVisible())
   };
   const ready=async()=>{
    await page.goto(origin+'/');await page.locator(await page.evaluate(()=>document.documentElement.dataset.webDesktop==='true')?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
