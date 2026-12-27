@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const source=resolve('www'),out=resolve('dist/web');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
-const allowed=new Set(['.html','.js','.css','.svg','.png','.webp','.ico','.woff2']);
+const allowed=new Set(['.html','.js','.css','.svg','.png','.webp','.ico','.woff2','.txt']);
 const files=(await readdir(source,{withFileTypes:true})).filter(x=>x.isFile()&&allowed.has(extname(x.name))).map(x=>x.name).sort();
 assert(files.includes('index.html')&&files.includes('account.js')&&files.includes('online.js')&&files.includes('expanded-reserve.js'));
 // Android-only layers: web.css carries the browser versions.
@@ -33,12 +33,16 @@ const boot=`<script>
  }
 })();
 </script><style>
-html[data-web-boot=desktop]{background:#f6eddd}
-html[data-web-boot=desktop][data-theme=dark]{background:#1f1d19}
+html[data-web-boot=desktop]{background:#efece4}
+html[data-web-boot=desktop][data-theme=dark]{background:#1e1f1c}
 html[data-web-boot=desktop] body{opacity:0!important;pointer-events:none!important}
 </style>`;
 html=html.replace('<meta name="tafl-version"',boot+'<meta name="tafl-version"');
-html=html.replace('</head>','<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="web.css"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
+// calm.css is the final paint layer, so the browser styles go before it.
+const calmTag='<link rel="stylesheet" href="calm.css">';
+assert.equal(html.split(calmTag).length,2,'Calm layer tag changed');
+html=html.replace(calmTag,'<link rel="stylesheet" href="web.css">'+calmTag);
+html=html.replace('</head>','<meta name="referrer" content="no-referrer"><script src="web-platform.js"></script><script src="web-ads.js"></script></head>');
 // Web-only mock slot, after the catalog; hidden until web-banner.js enables preview.
 const bannerAnchor='<div class="carousel" id="variants" aria-label="Game variants" tabindex="0"></div>';
 assert(html.includes(bannerAnchor),'Web banner: catalog markup changed');

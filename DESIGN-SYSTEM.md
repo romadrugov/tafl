@@ -31,3 +31,11 @@ Browser tests cover actual rendered selection, switch geometry, form borders, me
 
 ## v2 segmented controls
 A single track with transparent segments and a moving pale gold selection (#ead4a5 light, #e3c68f dark). Selected ink #382c20. No individual segment borders. Boolean switches use a lighter gold fill. Legacy saved games are exposed only when present.
+
+## Calm look (December 2026)
+
+`www/calm.css` is the last stylesheet on Android and web (the web build puts `web.css` before it). It holds paint and shape only: palette, bundled Commissioner font, corner radii, board and stones. Layout stays in the feature styles. It supersedes the radius, selection and outline values above.
+
+- Wood appears on the board only. Panels are separated by tone, not by outlines or shadows.
+- No sharp corners: cards 22 px (18 on desktop), controls 15 px (12 on desktop), rounded cells and special-square marks.
+- One green accent for the main action and switches. Both themes define the same tokens.
