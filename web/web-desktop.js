@@ -55,7 +55,7 @@
  profile.append(avatar,userName,chevron);
  const menu=el('div','desktopAccountMenu');menu.id='desktopAccountMenu';menu.hidden=true;
  const menuRows={};
- for(const [key,glyph,action] of [['profile','profile',()=>navigate('profile')],['settings','settings',()=>navigate('settings')],['auth','logout',()=>{if(!safeHub())return;toggleMenu(false);clearSecondary();goHome();homeSection='games';openSettings(accountLinked()?'profile':'main');accountLinked()?accountAskLogout():accountAskLogin();schedule()}]]){
+ for(const [key,glyph,action] of [['profile','profile',()=>navigate('profile')],['settings','settings',()=>navigate('settings')],['auth','logout',()=>{if(!safeHub())return;toggleMenu(false);clearSecondary();goHome();homeView='home';openSettings(accountLinked()?'profile':'main');accountLinked()?accountAskLogout():accountAskLogin();schedule()}]]){
   const b=btn('',()=>{toggleMenu(false);action()},'desktopAccountItem');b.dataset.route=key;b.append(icon(glyph),el('span','desktopAccountLabel'));menuRows[key]=b;menu.append(b)
  }
  profileZone.append(profile,menu);footer.append(utility,profileZone);rail.append(brand,nav,footer);document.body.prepend(rail);
@@ -72,27 +72,27 @@
  const title=el('h1');heading.append(title);gallery.prepend(heading);
  const saved=el('section','desktopSavedSection');saved.id='desktopSavedSection';gallery.insertBefore(saved,gallery.querySelector('.galleryToolbar')||gallery.firstChild?.nextSibling||null);
  const catalog=el('div','desktopGallery');catalog.id='desktopGallery';gallery.append(catalog);
- const learn=el('section','desktopLearnHome');learn.id='desktopLearnHome';gallery.append(learn);
  const tutorialList=el('aside','desktopLessonList');tutorialList.id='desktopLessonList';by('tutorialPage').querySelector('.tutorialContent').prepend(tutorialList);
  const settingsPage=el('div','desktopSettingsPage');settingsPage.id='desktopSettingsPage';by('settingsMain').prepend(settingsPage);
 
- const modalIds=['statsFiltersModal','profileEditModal','pickerModal','constructorModal','streakModal','savedGamesModal','galleryManageModal','galleryGameModal','nameModal','historyModal','resultModal','ruleModal','actionModal','puzzleResultModal','puzzleWrongDialog','gallerySortModal'];
+ const modalIds=['statsFiltersModal','profileEditModal','pickerModal','constructorModal','streakModal','savedGamesModal','galleryManageModal','nameModal','historyModal','ruleModal','actionModal','puzzleResultModal','puzzleWrongDialog','gallerySortModal'];
  const pages=['statsPage','settingsModal','guidePage','constructorPage','tutorialPage','puzzlePage'];
  const selects=['language','themeSelect','statsVariant','statsSide','statsLevel','statsSize'];
- let active=false,frame=0,homeSection='games',signature='',savedSig='',learnSig='',lessonSig='',settingsSig='',settingsTab='appearance',initialRoute=null,routeReady=false,replaceRoute=false,historyDeferred=false;
+ let active=false,frame=0,signature='',savedSig='',lessonSig='',settingsSig='',settingsTab='appearance',initialRoute=null,routeReady=false,replaceRoute=false,historyDeferred=false;
  let badgeState={id:null,friends:0,invites:0},badgeBusy=false;
  const setText=(node,value)=>{if(node.textContent!==String(value))node.textContent=String(value)};
- function label(key){return ({games:w(0),online:w(1),puzzles:w(2),learn:w(3),profile:pt('profile'),settings:t('settings'),account:w(9),friends:ow('friends'),invitations:ow('invitations'),auth:aw(accountLinked()?'logout':'login')})[key]||key}
+ function label(key){return ({games:tn('play'),online:w(1),puzzles:hw('puzzles'),learn:w(3),profile:pt('profile'),settings:t('settings'),account:w(9),friends:ow('friends'),invitations:ow('invitations'),auth:aw(accountLinked()?'logout':'login')})[key]||key}
+ const homeSection=()=>homeView==='learn'?'learn':'games';
  function section(){
   if(visible('game'))return 'games';
   if(visible('constructorPage'))return 'games';
   if(visible('tutorialPage'))return 'learn';
-  if(visible('guidePage'))return by('guidePage').classList.contains('guideFromSettings')?'settings':homeSection;
+  if(visible('guidePage'))return by('guidePage').classList.contains('guideFromSettings')?'settings':homeSection();
   if(visible('settingsModal'))return settingsView==='profile'?'account':'settings';
   if(visible('statsPage'))return 'profile';
   if(visible('puzzlePage'))return 'puzzles';
   if(onlineVisible())return ({friends:'friends',addFriend:'friends',invitations:'invitations',history:'history',archiveGame:'history',join:'join',preview:'join',families:'families'})[onlineView]||'online';
-  return homeSection;
+  return homeSection();
  }
  function safeHub(){
   if(modalIds.some(visible)||(visible('guidePage')&&!by('guidePage').classList.contains('guideFromSettings'))||visible('tutorialPage')||visible('constructorPage')||visible('game')||stage!=='gallery'||accountBusy||onlineBusy)return false;
@@ -119,7 +119,7 @@
    if(onlineVisible())closeOnline();if(!visible('puzzlePage'))openPuzzles();
   }else{
    goHome();if(key==='profile')showStats();else if(key==='settings'||key==='account'){settingsTab='appearance';openSettings(key==='account'?'profile':'main')}
-   else{homeSection=key==='learn'?'learn':'games';signature='';savedSig='';learnSig='';}
+   else{signature='';savedSig='';goView(key==='learn'?'learn':'home')}
   }
   schedule();return true
  }
@@ -169,7 +169,7 @@
    if(s.guide)by(s.guide==='premium'?'settingsRemoveAds':'aboutBtn').click()
   }else if(key==='games'){
    if(s.saved?.id&&currentGameMode(s.saved.mode)&&readSave(s.saved.mode,s.saved.opponent,s.saved.id))resume(s.saved.mode,s.saved.opponent,s.saved.id);
-   else if(s.setup&&currentGameMode(s.setup))setup(s.setup)
+   else if(s.setup&&currentGameMode(s.setup)){selectHomeGame(s.setup);openOptions()}
   }else if(key==='learn'&&Number.isInteger(s.lesson)){
    if(!visible('tutorialPage'))openTutorial();
    if(s.lesson>=0&&s.lesson<tutorialLessons().length&&s.lesson!==tutorialSession.index)navigateTutorial(s.lesson)
@@ -191,7 +191,7 @@
  function restoreRoute(){
   if(!safeHub()||accountBusy)return;
   const key=initialRoute;if(key===null)return;initialRoute=null;
-  replaceRoute=true;if(key!=='games')navigate(key);if(!active&&key==='learn'){homeSection='games';openTutorial()};routeReady=true;syncRoute();restoreDetails(key)
+  replaceRoute=true;if(key!=='games')navigate(key);if(!active&&key==='learn')goView('learn');routeReady=true;syncRoute();restoreDetails(key)
  }
  window.addEventListener('popstate',()=>{if(!active)return;document.querySelector('dialog.matchReviewSheet')?.close();const key=reverse[location.pathname]||'games';replaceRoute=true;if(safeHub())navigate(key);syncRoute();schedule()});
  // A drag should scroll, not activate the day underneath the release.
@@ -225,7 +225,7 @@
    // Build the correct route, rail and content in this task, before the first visible frame.
    if(root.dataset.webBoot==='desktop'){update();delete root.dataset.webBoot}else schedule()
   }else{toggleMenu(false);delete root.dataset.webBoot;if(!routeReady){initialRoute=entry;restoreRoute()}}
-  requestAnimationFrame(()=>{try{syncBottomNav();if(visible('game'))syncLocalSeatWidth()}catch{}})
+  requestAnimationFrame(()=>{try{if(before!==active&&!visible('game')){if(homeSheet())showStage('gallery');else{homeLayout();updateMenu();scrollHome(false)}}syncBottomNav();if(visible('game'))syncLocalSeatWidth()}catch{}})
  }
  function counts(data){return {friends:(data.friends||[]).filter(f=>f.incoming&&f.status==='pending').length,invites:(data.invites||[]).filter(i=>i.incoming&&i.status==='pending').length}}
  async function refreshBadge(){
@@ -273,7 +273,7 @@
  window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&tipOwner){hideRailTip();ev.stopPropagation()}},true);
  function renderRail(){
   const current=section(),allowed=safeHub(),linked=accountLinked(),owner=linked?accountUser?.id:null;
-  root.dataset.desktopSettingsView=settingsView;root.dataset.webHome=homeSection;root.dataset.webSection=current;root.dataset.webMatch=String(visible('game')||onlineVisible()&&onlineView==='game');
+  root.dataset.desktopSettingsView=settingsView;root.dataset.webHome=homeSection();root.dataset.webSection=current;root.dataset.webMatch=String(visible('game')||onlineVisible()&&onlineView==='game');
   rail.inert=modalIds.some(visible);if(!allowed)toggleMenu(false);
   const routeGroup=['history','join','families'].includes(current)?'online':current;
   brand.setAttribute('aria-disabled',String(!allowed));brand.tabIndex=allowed?0:-1;utility.setAttribute('aria-label',t('settings'));
@@ -299,27 +299,18 @@
   const head=el('div','desktopGameHead'),name=el('div','desktopGameText');name.append(el('h2','',variants[k].title),el('p','',sub(k)));
   const tools=el('div','desktopGameTools'),star=favoriteButton(k);star.classList.add('desktopIconButton');
   const rules=btn('?',()=>openRules(k),'desktopIconButton');rules.title=t('rules');rules.setAttribute('aria-label',t('rules')+' '+variants[k].title);tools.append(star,rules);head.append(name,tools);
-  const actions=el('div','desktopGameActions');actions.append(btn(t('new'),()=>setup(k),'primary'));
+  const actions=el('div','desktopGameActions');actions.append(btn(hw('choose'),()=>{selectHomeGame(k);goView('home')}));
   if(isCustom(k))actions.append(btn(ct('edit'),()=>openConstructor(k),'desktopTextAction'));
   card.append(board,head,actions);return card
  }
  function renderLocal(){
-  if(!visible('galleryStage')||!visible('menu')||visible('puzzlePage')||homeSection!=='games')return;
-  setText(title,w(0));const saves=savedGames().filter(d=>currentGameMode(d.mode)),sig=JSON.stringify([lang,saves.map(d=>[d.gameId,d.updatedAt,d.moves.length])]);
+  if(!visible('galleryStage')||!visible('menu')||visible('puzzlePage'))return;
+  setText(title,hw('allGames'));const saves=savedGames().filter(d=>currentGameMode(d.mode)),sig=JSON.stringify([lang,saves.map(d=>[d.gameId,d.updatedAt,d.moves.length])]);
   saved.hidden=!saves.length;if(sig!==savedSig){savedSig=sig;saved.replaceChildren(el('h2','desktopSectionTitle',w(7)));const list=el('div','desktopSavedGrid');for(const d of saves)list.append(savedRow(d));saved.append(list)}
   const keys=visibleGames(),next=JSON.stringify([lang,galleryPrefs.filter,keys.map(k=>[k,variants[k]?.title]),galleryPrefs.favorites]);
   if(next===signature)return;signature=next;catalog.replaceChildren();
   for(const k of keys)catalog.append(buildCard(k));
   if(!keys.length){const empty=el('div','desktopEmpty');empty.append(el('p','',gt(galleryPrefs.filter==='my'?'emptyMy':galleryPrefs.filter==='favorites'?'empty':'emptyAll')),btn(galleryPrefs.filter==='my'?ct('create'):gt('all'),()=>galleryPrefs.filter==='my'?openConstructor():selectGalleryFilter('all'),'primary'));catalog.append(empty)}
- }
- function renderLearn(){
-  if(homeSection!=='learn'||!visible('galleryStage')||!visible('menu'))return;
-  const sig=JSON.stringify([lang,tutorialProgress]);if(sig===learnSig)return;learnSig=sig;learn.replaceChildren();
-  const course=el('section','desktopCourse'),copy=el('div');copy.append(el('h1','',w(3)),el('h2','',w(12)));
-  const list=tutorialLessons(),index=Math.max(0,list.findIndex(l=>l.id===tutorialProgress.next));copy.append(el('p','desktopMuted',tutorialProgress.done?tw('learned'):String(index+1)+' / '+list.length));
-  const action=btn(tutorialProgress.started?w(18):w(17),()=>{if(safeHub())openTutorial()},'primary');action.id='desktopLearnStart';course.append(copy,action);learn.append(course);
-  const rules=el('section','desktopRulesGrid');rules.append(el('h2','desktopSectionTitle',w(11)));
-  for(const k of FAMILY_MODES){const row=btn('',()=>openRules(k),'desktopRuleCard'),pic=preview(k),body=el('div');body.append(el('strong','',variants[k].title),el('small','',sub(k)));pic.setAttribute('aria-hidden','true');row.append(pic,body,el('span','','›'));rules.append(row)}learn.append(rules)
  }
  function renderLessonList(){
   if(!visible('tutorialPage')||tutorialHelpSession||!tutorialSession)return;
@@ -461,11 +452,7 @@
    ply=Math.max(0,Math.min(n,index));review.ply=ply;
    const board=by(online?'onlineBoard':'board'),state=states[ply],reverse=online?onlineSide()===1:flip;
    review.cell=board.firstElementChild;
-   for(const [j,cell] of Array.from(board.children).entries()){
-    const i=reverse?eng.L-1-j:j,p=state.b[i];
-    cell.classList.toggle('last',!!state.last?.includes(i));cell.classList.toggle('cap',!!state.cap?.includes(i));cell.classList.remove('sel');
-    cell.innerHTML=squareIcon(eng,i,j)+(p?'<span class="piece '+pieceClass(p)+'">'+pieceIcon(p)+'</span>':'')
-   }
+   drawPosition(board,eng,state,reverse);
    for(const side of [1,2]){
     const count=state.b.filter(x=>eng.S[x]===side&&x!==3).length+'/'+(side===1?eng.startA:eng.startW);
     if(online)setText(container.querySelector((side===onlineSide()?'.onlineMatchLower':'.onlineMatchUpper')+' .count'),count);
@@ -488,7 +475,7 @@
   if(onlineVisible()&&onlineView==='game'&&onlineEngine&&onlineState)moveLog(by('onlineContent'),'desktopOnlineLog',onlineEngine,onlineState)
  }
  function schedule(){if((active||!routeReady||historyDeferred||pendingRoom)&&!frame)frame=requestAnimationFrame(update)}
- const own='.desktopRailTip,#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLearnHome,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopProfilePage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools,.webAdMatchColumn';
+ const own='.desktopRailTip,#desktopRail,#desktopGallery,#desktopGalleryHeading,#desktopSavedSection,#desktopLessonList,#desktopOnlineLobby,#desktopOnlineFriends,#desktopSettingsPage,#desktopProfilePage,#desktopGameLog,#desktopOnlineLog,#desktopProfileTools,.webAdMatchColumn';
  new MutationObserver(records=>{if(records.some(r=>!(r.target instanceof Element?r.target:r.target.parentElement)?.closest(own)))schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-view','aria-current','src']});
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['lang','data-theme']});
  mq.addEventListener('change',applyMode);window.addEventListener('resize',schedule);

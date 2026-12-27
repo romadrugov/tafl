@@ -27,7 +27,7 @@ try{
   const ctx=await browser.newContext({viewport:{width,height:844}});
   await ctx.route('https://**/*',r=>r.abort());
   const page=await ctx.newPage();page.setDefaultTimeout(6000);
-  for(const [route,selector] of [['settings','#settingsMain'],['profile','#statsPage'],['puzzles','#puzzlePage'],['friends','#onlinePage[data-view=friends]'],['online','#onlinePage[data-view=hub]'],['learn',width===390?'#tutorialPage':'#desktopLearnStart']]){
+  for(const [route,selector] of [['settings','#settingsMain'],['profile','#statsPage'],['puzzles','#puzzlePage'],['friends','#onlinePage[data-view=friends]'],['online','#onlinePage[data-view=hub]'],['learn','#learnStage #learnStart']]){
    await page.goto(origin+'/'+route);await page.locator(selector).waitFor();
    if(route==='profile')await page.locator('#profileStatsTab').click();
    await page.reload();await page.locator(selector).waitFor();
@@ -81,7 +81,7 @@ try{
   const context=await browser.newContext({viewport:{width,height},locale:'en-US'});
   await context.route('https://**/*',r=>r.abort());
   const page=await context.newPage(),errors=[];const desktop=width>=1000;page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.goto(origin+'/');await page.locator('#homeStage .homeBoard').first().waitFor();
   assert.equal(await page.evaluate(()=>window.TAFL_WEB.enabled),true);
   assert.equal(await page.evaluate(()=>accountRedirect()),origin+'/');
   assert.equal(await page.evaluate(async()=>{const p=await accountPkce();return p.verifier.length===43&&p.challenge.length===43}),true);
@@ -99,7 +99,7 @@ try{
   assert.match(await page.locator('.premiumNote').textContent(),/not available yet/);
   assert(await page.locator('#guideScroll').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await page.locator('#guideBack').click();await premium.waitFor();assert(await page.locator('#guidePage').isHidden());
-  await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.goto(origin+'/');await page.locator('#homeStage .homeBoard').first().waitFor();
   await page.locator(desktop?'#desktopRail [data-route=puzzles]':'#puzzleOpen').click();await page.locator('#puzzlePage').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'puzzles overflow '+width);
   await page.locator('#dailyPuzzleStart').waitFor();assert(await page.locator('#puzzleHubView').isVisible());assert(await page.locator('#puzzleBoard').isHidden());assert(await page.locator('#dailyPuzzleBoard .sq').count()>=49);assert.equal(await page.evaluate(()=>new Set(DAILY_PUZZLE_IDS).size),346);assert.equal(await page.evaluate(()=>EXPANDED_RESERVE.length),600);assert.deepEqual(await page.evaluate(()=>[2,3,4,5].map(d=>EXPANDED_RESERVE.filter(p=>p.depth===d).length)),[360,180,42,18]);assert.equal(await page.evaluate(()=>new Set(DAILY_ELO_IDS).size),84);assert(await page.evaluate(()=>{const ids=DAILY_ELO_IDS,all=ids.map(id=>ENDLESS_RESERVE.find(p=>p.id===id));if(all.some(p=>!p))return false;for(let i=0;i<84;i+=7){const w=all.slice(i,i+7);if(w.some((p,j)=>puzzleBaseDifficulty(p)!==DAILY_ELO_RATINGS[i+j]||j&&puzzleBaseDifficulty(p)<=puzzleBaseDifficulty(w[j-1])))return false}return all.some((p,i)=>i%7&&p.depth<all[i-1].depth)&&dailyPuzzleFor(DAILY_WEEKLY_CUTOVER-1).id===DAILY_PUZZLE_IDS[(DAILY_WEEKLY_CUTOVER-1)%DAILY_PUZZLE_IDS.length]&&dailyPuzzleFor(DAILY_WEEKLY_CUTOVER).id===DAILY_WEEKLY_IDS[2]&&legacyDailyPuzzleFor(DAILY_ELO_START).id===ids[0]&&legacyDailyPuzzleFor(DAILY_ELO_START+84)===null}));assert(await page.evaluate(()=>DAILY_PUZZLE_IDS.every(id=>ENDLESS_RESERVE.some(p=>p.id===id))));assert(await page.evaluate(()=>dailyPuzzleFor(dailyPuzzleDay()).id!==dailyPuzzleFor(dailyPuzzleDay()+1).id));
@@ -234,7 +234,7 @@ try{
    assert(await page.evaluate(v=>puzzleSession.freeHintUsed&&puzzleSession.hint===2&&proceduralRating()===v.rating&&puzzleSession.g.b.join(',')===v.board&&proceduralStore.active.hint===2,beforeHint));
    await page.screenshot({path:'previews/web-desktop/puzzles-'+width+'.png'});
    await page.locator('#desktopRail [data-route=games]').click();
-   await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
+   await page.locator('#homeStage .homeBoard[data-variant=brandubh]').waitFor();
    await page.waitForURL('**/local');
    assert(await page.locator('#variants').isHidden());
    assert.equal(await page.locator('#desktopRail .desktopNavButton').count(),4);
@@ -260,7 +260,7 @@ try{
     assert.equal(await tip.textContent(),await target.getAttribute('aria-label'));assert((await tip.boundingBox()).x>=(await page.locator('#desktopRail').boundingBox()).width)
    }
    await page.mouse.move(450,250);assert(await tip.isHidden());
-   await page.reload();await page.locator('#desktopGallery .desktopGameCard').first().waitFor();
+   await page.reload();await page.locator('#homeStage .homeBoard').first().waitFor();
    assert.equal(await page.evaluate(()=>document.documentElement.dataset.webCollapsed),'true');
    await page.locator('#desktopCollapse').click();
    await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu').waitFor();
@@ -309,7 +309,7 @@ try{
    await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');assert(await page.locator('#profileStatistics').isVisible());
    await page.evaluate(()=>{localStorage.removeItem(RESULTS);renderProfile();renderStats()});
 
-   await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
+   await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');await page.locator('#homeStage .homeBoard[data-variant=brandubh]').waitFor();
    await page.locator('#desktopThemeToggle').click();const switchedTheme=await page.evaluate(()=>document.documentElement.dataset.theme);
    assert.equal(await page.evaluate(()=>localStorage.getItem('tafl.theme')),switchedTheme);
    await page.locator('#desktopProfileTrigger').hover();await page.locator('#desktopAccountMenu [data-route=settings]').click();
@@ -342,9 +342,9 @@ try{
    await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='false');assert(await page.locator('#desktopSettingsPage').isHidden());assert(await page.locator('#settingsProfile').isHidden());assert(await page.locator('#guestSignInCard').isVisible());
    await page.setViewportSize({width,height});await page.waitForFunction(()=>document.documentElement.dataset.webDesktop==='true');await page.locator('#desktopBrandLink').click();await page.waitForURL('**/local');
 
-   await page.locator('#desktopRail [data-route=learn]').click();await page.locator('#desktopLearnStart').waitFor();await page.waitForURL('**/learn');
+   await page.locator('#desktopRail [data-route=learn]').click();await page.locator('#learnStart').waitFor();await page.waitForURL('**/learn');
    await page.screenshot({path:'previews/web-desktop/learn-'+width+'.png'});
-   await page.locator('#desktopLearnStart').click();await page.locator('#desktopLessonList .desktopLessonItem').first().waitFor();
+   await page.locator('#learnStart').click();await page.locator('#desktopLessonList .desktopLessonItem').first().waitFor();
    await page.screenshot({path:'previews/web-desktop/lesson-'+width+'.png'});
    await page.locator('#tutorialBack').click();
    await page.goto(origin+'/online');await page.locator('#desktopOnlineLobby').waitFor();
@@ -383,10 +383,12 @@ try{
    assert(await page.locator('#desktopUtility [data-route=invitations] .desktopUtilityBadge').isHidden());
    await page.locator('#desktopUtility [data-route=friends]').click();
    await page.waitForURL('**/friends');await page.locator('.onlineFriendsList').waitFor();
-   await page.goto(origin+'/learn');await page.locator('#desktopLearnStart').waitFor();
+   await page.goto(origin+'/learn');await page.locator('#learnStart').waitFor();
 
-   await page.goto(origin+'/local');await page.locator('#desktopGallery [data-game=brandubh]').waitFor();
-   await page.locator('#desktopGallery [data-game=brandubh] .desktopGameActions .primary').click();
+   await page.goto(origin+'/local');await page.locator('#setupStage').waitFor();assert(await page.locator('#homeStage').isVisible(),'options stand beside the board');
+   const home=await page.evaluate(()=>{const b=document.querySelector('.homeBoard[data-variant='+homeMode()+'] .preview').getBoundingClientRect(),s=$('setupCard').getBoundingClientRect(),p=$('play').getBoundingClientRect();return {board:b.width>=300,beside:b.right<=s.left,tall:b.bottom<=innerHeight,play:p.bottom<=innerHeight+1,wide:s.right<=innerWidth}});
+   assert(Object.values(home).every(Boolean),'home board, options and Play fit '+width+' '+JSON.stringify(home));await page.screenshot({path:'previews/web-desktop/home-'+width+'.png'});
+   await page.locator('#homeAll').click();await page.locator('#desktopGallery [data-game=brandubh] .desktopGameActions button').click();assert.equal(await page.evaluate(()=>homeMode()),'brandubh');
    await page.locator('#setupStage').waitFor();
    await page.locator('#opponents [data-value=local]').click();
    await page.locator('#clockChoices [data-value="5"]').click();
@@ -410,7 +412,7 @@ try{
     clockHalt();const g=hist.at(-1),second=e.record(g,e.moves(g.b,g.turn)[0]);
     hist.push({...second,win:1,why:'Время вышло'});render()
    });
-   await page.locator('#resultLog').click();assert(await page.evaluate(()=>window.logCopy===historyText()&&$('historyModal').hidden));
+   assert(await page.locator('#resultLog').isHidden(),'the log beside the board has its own copy button');await page.evaluate(()=>{window.logCopy=''});await page.locator('#desktopGameLog .desktopLogCopy').click();assert(await page.evaluate(()=>window.logCopy===historyText()&&$('historyModal').hidden));
    await page.locator('#resultClose').click();
    await page.locator('#desktopGameLog button.desktopLogRow').first().click();
    assert.equal(await page.locator('.desktopLogControls span').textContent(),'1 / 2');
@@ -434,7 +436,7 @@ try{
   }
   // Paired room, both orientations. Simulate server snapshots without writing to a live game.
   if(desktop)for(const host of [true,false]){
-   await page.goto(origin+'/');await page.locator('#desktopGallery .desktopGameCard').first().waitFor();
+   await page.goto(origin+'/');await page.locator('#homeStage .homeBoard').first().waitFor();
    await page.evaluate(host=>{
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copiedLog=value}});
     const eng=familyEngine('brandubh',7,2),states=[eng.start()],moves=[];
@@ -449,8 +451,8 @@ try{
    assert(await page.evaluate(()=>window.copiedLog===onlineHistoryText()&&window.copiedLog.includes('Alpha')&&window.copiedLog.includes('Beta')));
    assert.equal(await log.locator('button.desktopLogRow,.desktopLogControls').count(),0);
    await page.evaluate(()=>{onlineRoom={...onlineRoom,winner:2,finish_reason:'resigned'};renderOnline();window.finalRoom=JSON.stringify(onlineRoom);window.copiedLog=null});
-   await page.locator('#resultLog').waitFor();assert.equal(await page.locator('#resultLog').textContent(),'Copy game log');
-   await page.locator('#resultLog').click();assert(await page.evaluate(()=>window.copiedLog===onlineHistoryText()&&$('historyModal').hidden));
+   await page.locator('#resultModal').waitFor();assert(await page.locator('#resultLog').isHidden());await page.evaluate(()=>{window.copiedLog=''});
+   await log.locator('.desktopLogCopy').click();assert(await page.evaluate(()=>window.copiedLog===onlineHistoryText()&&$('historyModal').hidden));
    await page.locator('#resultClose').click();
    const verifyPly=async ply=>{
     assert.equal(await log.locator('.desktopLogControls span').textContent(),ply+' / 3');
@@ -465,7 +467,7 @@ try{
    assert(await page.evaluate(()=>window.copiedLog===onlineHistoryText()));
   }
   // The full list uses the same score on desktop and mobile; unknown and pending scores are not fabricated.
-  await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.goto(origin+'/');await page.locator('#homeStage .homeBoard').first().waitFor();
   await page.evaluate(()=>openOnline());await page.waitForFunction(()=>!onlineBusy);
   await page.evaluate(()=>{onlineError='';onlineNotice='';onlineFriends=[{id:'score-a',status:'accepted',score:{wins:7,losses:2,draws:1},player:{name:'A',online:true}},{id:'score-b',status:'accepted',score:{wins:0,losses:0,draws:0},player:{name:'B',online:false}},{id:'score-c',status:'accepted',player:{name:'C',online:false}},{id:'score-d',status:'pending',score:{wins:9,losses:9,draws:0},player:{name:'D',online:false}}];onlineView='friends';renderOnline()});
   await page.locator('.onlineFriendCard').first().waitFor();assert.deepEqual(await page.locator('.onlineFriendCard .onlineFriendScore').allTextContents(),['7:2','0:0']);assert.equal(await page.locator('.onlineFriendCard').count(),3);
@@ -494,7 +496,7 @@ try{
   await page.locator('.peerProfile .recentGame').click();await page.locator('.onlineReplaySummary').waitFor();
   await page.locator('#onlineBack').click();await page.locator('.peerProfile').waitFor();
   await page.locator('#onlineBack').click();await page.locator('.onlineFriendsList').waitFor();
-  await page.goto(origin+'/?code=stale&keep=1');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+  await page.goto(origin+'/?code=stale&keep=1');await page.locator('#homeStage .homeBoard').first().waitFor();
   assert.equal(new URL(page.url()).searchParams.has('code'),false);
   assert.equal(new URL(page.url()).searchParams.get('keep'),'1');
   assert.deepEqual(errors,[],'browser exceptions '+width+'x'+height);
@@ -539,7 +541,7 @@ try{
    await sheet.waitFor({state:'detached'});assert(await page.locator('#resultModal').isVisible())
   };
   const ready=async()=>{
-   await page.goto(origin+'/');await page.locator(await page.evaluate(()=>document.documentElement.dataset.webDesktop==='true')?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();
+   await page.goto(origin+'/');await page.locator('#homeStage .homeBoard').first().waitFor();
    // Without the Clipboard API the text must still be copied while the modal is open.
    await page.evaluate(()=>{
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined});

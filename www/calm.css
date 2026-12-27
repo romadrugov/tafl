@@ -41,7 +41,7 @@
 
 /* Quiet controls */
 :root:root[data-theme] button:not(.sq,.miniCell,.primary,.danger){border-color:transparent;box-shadow:none}
-:root:root[data-theme] :is(.gear,#menuBtn,.galleryTool,.rulesMini,.historyIcon,.closeBtn){border-radius:50%!important}
+:root:root[data-theme] :is(.gear,#menuBtn,.galleryTool,.galleryStar,.rulesMini,.historyIcon,.closeBtn){border-radius:50%!important}
 :root:root[data-theme] #menuBtn:has(span){border-radius:var(--calm-control)!important}
 :root:root[data-theme] :is(.galleryFilters,.profileTabs,.progressModes,.choices){border-color:transparent;border-radius:var(--calm-control);background:var(--panel2)}
 :root:root[data-theme] :is(.galleryFilters,.profileTabs,.progressModes,.choices)>button{border-radius:var(--calm-inner)!important}

@@ -149,9 +149,8 @@ function openConstructor(k=null){
 }
 function finishConstructor(id){
  $('constructorPage').hidden=true;constructorDraft=null;
- if(id){galleryPrefs.filter='my';galleryPrefs.hidden=galleryPrefs.hidden.filter(k=>k!==id);saveGalleryPrefs()}
- settings();refreshSave();slideIndex=Math.max(0,galleryModes().indexOf(id));goSlide(slideIndex,false);
- if(id&&galleryPrefs.view==='grid')requestAnimationFrame(()=>$('variants').querySelector('[data-variant="'+id+'"]')?.scrollIntoView({block:'nearest'}));
+ if(id){galleryPrefs.filter='my';saveGalleryPrefs()}
+ settings();refreshSave();if(id){selectHomeGame(id);goView('home')}
 }
 function closeConstructor(){
  const exit=()=>{$('constructorPage').hidden=true;constructorDraft=null;$('constructorBtn').focus({preventScroll:true})};if(constructorDraft&&constructorOriginal!==constructorState())constructorConfirm('discard',exit,{trigger:$('constructorBack')});else exit();

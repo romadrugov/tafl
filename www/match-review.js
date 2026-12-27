@@ -1,6 +1,6 @@
 (()=>{
  const by=id=>document.getElementById(id),setText=(node,value)=>{if(node.textContent!==value)node.textContent=value};
- const launch=onlineEl('button',ow('replay'),'secondary');launch.id='matchReview';by('resultLog').after(launch);
+ const launch=onlineEl('button',ow('replay'));launch.id='matchReview';by('resultLog').after(launch);
   const logLabels={en:'Copy game log',ru:'Скопировать историю партии',es:'Copiar historial de la partida',de:'Partieverlauf kopieren',fr:'Copier la partie',sv:'Kopiera draglistan',nb:'Kopier trekklisten',da:'Kopiér træklisten',pl:'Kopiuj zapis partii',uk:'Скопіювати історію партії'};
  const logLabel=()=>logLabels[lang]||logLabels.en;
  async function copyMatch(b,online,restore=()=>setText(b,logLabel())){
