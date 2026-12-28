@@ -56,7 +56,7 @@ function playFrom(states,ply){
 function matchBalance(eng,states){
  const raw=states.map(s=>s.win?(s.win===1?1:s.win===2?-1:0):Math.tanh((eng.evaluate(s.b,s.turn,1))/190));
  const values=raw.map((v,i)=>i&&i<raw.length-1?(raw[i-1]+2*v+raw[i+1])/4:v);
- const keys=raw.map((v,i)=>[i?Math.abs(v-raw[i-1]):0,i]).filter(([d,i])=>i&&d>.3).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]).sort((a,b)=>a-b);
+ const keys=raw.map((v,i)=>[i?Math.abs(v-raw[i-1]):0,i]).filter(([d,i])=>i&&d>.3).sort((a,b)=>b[0]-a[0]).filter(([,i],k,all)=>!all.slice(0,k).some(x=>Math.abs(x[1]-i)<raw.length*.08)).slice(0,3).map(x=>x[1]).sort((a,b)=>a-b);
  return {values,keys};
 }
 assistButton('assistHint','hint',requestHint);

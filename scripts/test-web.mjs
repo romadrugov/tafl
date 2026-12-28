@@ -526,6 +526,16 @@ try{
   // Board flights leave nothing behind, also with motion switched off.
   await page.evaluate(()=>{$('constructorPage').hidden=true;constructorDraft=null;setup('brandubh')});await page.locator('#familySizeChoices [data-size="11"]').click();await page.waitForFunction(()=>!document.querySelector('.boardFlight'));
   await page.evaluate(()=>{animationPreference=false;storeAppearance()});await page.locator('#familySizeChoices [data-size="9"]').click();assert.equal(await page.locator('.boardFlight').count(),0);assert.equal(await page.locator('#setupPreview .miniCell').count(),81);
+  // One landscape follows the player; the lobby board opens as a real game and shows the saved one.
+  await page.evaluate(()=>{animationPreference=true;storeAppearance();menu()});await page.waitForFunction(()=>document.documentElement.dataset.place==='home');
+  assert.equal(await page.locator('#scene').count(),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'the lying board stays inside the window');
+  if(!mobile){
+   assert.equal(await page.locator('#desktopHero .preview').getAttribute('data-saved'),'true','the lobby board shows the saved game');
+   await page.locator('.desktopGameCard[data-game=tablut]').hover();await page.locator('#desktopHero .preview[data-game=tablut]').waitFor();
+   const inside=await page.evaluate(()=>{const a=document.querySelector('#desktopHero .preview').getBoundingClientRect(),b=$('galleryStage').getBoundingClientRect();return a.right<=b.right+1&&a.left>=b.left});assert(inside,'the lobby board is not cut');
+   await page.locator('.heroActions .primary').click();assert.equal(await page.evaluate(()=>mode),'tablut');
+  }else{await page.evaluate(()=>setup('tablut'))}
+  await page.waitForFunction(()=>document.documentElement.dataset.place==='setup');
   assert.deepEqual(errors,[],'browser exceptions in help '+width);await context.close();console.log('Casual help and motion passed: '+width+'x'+height);
  }
  // The review window after a game: every layout, a local game and both sides of an online one.

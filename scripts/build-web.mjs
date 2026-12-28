@@ -33,8 +33,8 @@ const boot=`<script>
  }
 })();
 </script><style>
-html[data-web-boot=desktop]{background:#efece4}
-html[data-web-boot=desktop][data-theme=dark]{background:#1e1f1c}
+html[data-web-boot=desktop]{background:#e4d8c1}
+html[data-web-boot=desktop][data-theme=dark]{background:#1d1713}
 html[data-web-boot=desktop] body{opacity:0!important;pointer-events:none!important}
 </style>`;
 html=html.replace('<meta name="tafl-version"',boot+'<meta name="tafl-version"');

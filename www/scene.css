@@ -1,0 +1,93 @@
+/* Landscape, lying boards and the braver paint over the same screens. */
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#scene svg{display:block;width:100%;height:100%;overflow:visible}
+.sceneSun circle{fill:var(--sun)}
+@keyframes sceneDrift{from{transform:translateX(calc(var(--far)*-1))}to{transform:translateX(var(--far))}}
+.sceneRidge path{animation:sceneDrift var(--drift) ease-in-out infinite alternate}
+@keyframes sceneFly{to{transform:translate(60px,-14px)}}
+.sceneBirds path{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;animation:sceneFly 38s ease-in-out infinite alternate}
+html[data-place=game] .sceneBirds,html[data-place=setup] .sceneBirds{opacity:0}
+:is(#puzzlePage,#statsPage,#tutorialPage)>#scene{position:absolute}
+:root:root[data-theme] :is(#onlinePage,.bottomNav,#galleryStage,#menu){background:transparent}
+:root:root[data-theme] #setupActions,:root:root[data-theme] #statsPage .guideHead{background:transparent}
+
+/* Lines run through the squares. --n is the side of the board. */
+:root:root[data-theme] :is(.board,.preview,.guidePosition,.dailyPuzzleBoard){--n:7}
+:root:root[data-theme] :is(.board,.preview,.guidePosition,.dailyPuzzleBoard):not(:has(>:nth-child(26))){--n:5}
+:root:root[data-theme] :is(.board,.preview,.guidePosition,.dailyPuzzleBoard):has(>:nth-child(81)){--n:9}
+:root:root[data-theme] :is(.board,.preview,.guidePosition,.dailyPuzzleBoard):has(>:nth-child(121)){--n:11}
+:root:root[data-theme] :is(.board,.preview,.guidePosition,.dailyPuzzleBoard):has(>:nth-child(169)){--n:13}
+:is(.board,.preview,.guidePosition,.dailyPuzzleBoard)::before{
+ --l:clamp(1px,.26vmin,1.6px);content:"";position:absolute;inset:calc(50%/var(--n));margin:calc(var(--l)/-2);pointer-events:none;
+ background:linear-gradient(90deg,var(--board-line) var(--l),transparent 0) 0 0/calc((100% - var(--l))/(var(--n) - 1)) 100%,linear-gradient(var(--board-line) var(--l),transparent 0) 0 0/100% calc((100% - var(--l))/(var(--n) - 1));opacity:.75
+}
+:root:root[data-theme] :is(.sq,.miniCell){position:relative;border-radius:30%}
+/* Goals and the throne are rings in seal red. */
+:is(.sq,.miniCell)>.squareIcon{color:var(--special-ink)!important;opacity:1!important}
+:is(.sq,.miniCell)>:is(.cornerMark,.throneMark,.edgeMark) *{display:none}
+:is(.sq,.miniCell)>:is(.cornerMark,.throneMark,.edgeMark){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important}
+:is(.sq,.miniCell)>.cornerMark{background:radial-gradient(circle,currentColor 0 11%,var(--tray) 12% 33%,currentColor 34% 38%,transparent 39%)}
+:is(.sq,.miniCell)>.throneMark{background:radial-gradient(circle,var(--tray) 0 14%,currentColor 15% 18%,var(--tray) 19% 30%,currentColor 31% 34%,transparent 35%)}
+:is(.sq,.miniCell)>.edgeMark{background:radial-gradient(circle,currentColor 0 9%,transparent 10%)}
+.constructorSquareToken :is(.cornerMark,.throneMark,.edgeMark){color:var(--special-ink)}
+
+/* Stones */
+:root:root[data-theme] :is(.sq,.miniCell) .piece.black:not(.commander){background:radial-gradient(circle at 50% 22%,#423934,#1d1917 70%)}
+:root:root[data-theme] :is(.sq,.miniCell) .piece.white:not(.knight),:root:root[data-theme] :is(.sq,.miniCell) .piece.king{background:radial-gradient(circle at 50% 22%,#fffdf8,#ece0cc 78%)}
+:root:root[data-theme] :is(.sq,.miniCell) .piece.king{color:#a8321a;box-shadow:inset 0 0 0 clamp(1px,.35vmin,2.6px) #a8321a,0 1px 3px #3b281055}
+
+/* A board that lies in front of the mountains */
+.lyingBoard,:root:root[data-theme] #galleryStage:not(.gridView) #variants .slide .preview,:root:root[data-theme] #desktopHero .preview{
+ --tilt:50;transform:perspective(var(--deep,1000px)) rotateX(50deg);
+ box-shadow:0 var(--slab,14px) 0 var(--board-edge),0 calc(var(--slab,14px) + 9px) 16px #2a1c0a40
+}
+:root:root[data-theme] :is(#galleryStage:not(.gridView) #variants .slide,#desktopHero) .preview .piece{box-shadow:0 var(--thick,4px) 0 #c3ad8c,0 calc(var(--thick,4px) + 2px) 5px #2a1c0a66}
+:root:root[data-theme] :is(#galleryStage:not(.gridView) #variants .slide,#desktopHero) .preview .piece.black{box-shadow:0 var(--thick,4px) 0 #0c0a09,0 calc(var(--thick,4px) + 2px) 5px #2a1c0a66}
+:root:root[data-theme] :is(#galleryStage:not(.gridView) #variants .slide,#desktopHero) .preview .piece.king{box-shadow:inset 0 0 0 2px #a8321a,0 var(--thick,4px) 0 #c3ad8c,0 calc(var(--thick,4px) + 2px) 5px #2a1c0a66}
+
+/* Phone: the same cards without frames */
+:root:root[data-theme] #galleryStage:not(.gridView) #variants .slide{background:none;box-shadow:none;border-color:transparent;overflow:visible;gap:0;padding-inline:6px}
+#galleryStage:not(.gridView) #variants .slide .preview{order:1;width:min(93%,360px,46dvh);margin:max(-6%,min(9dvh,calc((100dvh - 700px)*.4))) auto 0;--deep:1080px}
+#galleryStage:not(.gridView) #variants .slide .slideHead{order:2;margin-top:2px;align-items:center}
+#galleryStage:not(.gridView) #variants .slide .slideHead h2{font-size:27px;letter-spacing:-.01em}
+#galleryStage:not(.gridView) #variants .slide .slideActions{order:3;margin-top:16px}
+#galleryStage:not(.gridView) #variants .slideActions .primary{min-height:56px;font-size:17px;border-radius:28px!important}
+#galleryStage:not(.gridView) #variants .slideActions .primary~.primary:not([hidden]){background:var(--panel2);color:var(--text)}
+.aiSeat .playerInfo:has(>.takenStones>i){position:relative;min-width:112px}
+.takenStones{position:absolute;left:62px;bottom:2px;display:flex;height:10px}
+.takenStones i{width:10px;height:10px;border-radius:50%;margin-right:-5px;box-shadow:0 0 0 1px #2a1c0a40;animation:dotOpen .3s cubic-bezier(.2,.9,.3,1.4)}
+.takenStones .black{background:#2b2421}.takenStones .white{background:#fbf5ea}
+:root[data-theme=dark] .takenStones .black{box-shadow:0 0 0 1px #8b7d6c}
+
+/* Victory: the sun comes up */
+#resultMedal,#puzzleResultMedal{transition:none}
+:root:root[data-theme] :is(#resultModal[data-outcome=win] #resultMedal,#puzzleResultModal[data-outcome=win] #puzzleResultMedal){width:84px;height:84px;background:var(--sun);border-color:transparent;color:#fff4e2;animation:sunRise 1s cubic-bezier(.2,.9,.25,1.05) backwards}
+@keyframes sunRise{from{transform:translateY(46px) scale(.7);opacity:0}}
+
+/* Days of play glow like embers */
+:root:root[data-theme] :is(.activityCell,.activityLegend i)[data-intensity="1"]{background:#dcae72}
+:root:root[data-theme] :is(.activityCell,.activityLegend i)[data-intensity="2"]{background:#d08a4a}
+:root:root[data-theme] :is(.activityCell,.activityLegend i)[data-intensity="3"]{background:#bb5c33}
+:root:root[data-theme] :is(.activityCell,.activityLegend i)[data-intensity="4"]{background:#97321c}
+
+/* Computer */
+@media(max-width:1199px){html[data-web-desktop=true] #galleryStage #desktopGallery .desktopGameText h2{font-size:14px}html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) #desktopGallery .desktopGamePreview{width:52px}html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) #desktopGallery .desktopGameCard{grid-template-columns:52px minmax(0,1fr)}}
+html[data-web-desktop=true] #desktopGallery .desktopGameText h2{font-size:16px;overflow-wrap:normal}
+html[data-web-desktop=true] #desktopGallery .desktopGameText p{overflow-wrap:normal}
+html[data-web-desktop=true] #desktopGallery .desktopGameTools{gap:0;flex:0 0 auto}
+html[data-web-desktop=true] #desktopGallery .desktopGameTools button{width:28px;min-width:28px;padding:0}
+#desktopHero{display:none}
+html[data-web-desktop=true] #desktopHero:not([hidden]){display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.5fr);align-items:center;gap:20px;flex:0 0 auto;height:clamp(240px,calc(100dvh - 420px),640px);margin-bottom:12px}
+html[data-web-desktop=true][data-web-home=learn] #desktopHero{display:none!important}
+.heroText h2{font-size:clamp(34px,4.4vw,58px);line-height:1.04;letter-spacing:-.02em;margin:0}.heroText p{margin:8px 0 22px;color:var(--muted);font-size:16px}
+.heroActions{display:flex;gap:10px;flex-wrap:wrap}:root:root[data-theme] .heroActions button{min-height:54px;padding:0 30px;border-radius:27px;font-size:16px;width:auto}
+.heroBoard{height:100%;display:grid;place-items:center}
+:root:root[data-theme] #desktopHero .preview{width:min(86%,clamp(250px,calc((100dvh - 420px)*1.12),600px));margin:0;aspect-ratio:1;--deep:1500px;--slab:22px;--thick:7px}
+html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) .desktopGameCard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 12px;align-items:center;transition:transform .3s cubic-bezier(.2,.9,.25,1.1),background-color .3s}
+html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) .desktopGamePreview{width:64px;padding:0}
+html[data-web-desktop=true] .desktopGameCard .desktopGameActions{grid-column:1/-1}
+html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) #desktopGallery .desktopGameActions button.primary{--fill:var(--panel2)!important;--over:var(--line)!important;--ink:var(--text)!important}
+html[data-web-desktop=true] #galleryStage .desktopGameCard.chosen{background:var(--panel);outline:2px solid var(--action-ring);outline-offset:-2px}
+/* Thumbnails: faint lines, full-size stones */
+:is(.desktopGamePreview,.guideVariant,.gridView,#desktopLearnHome) .preview::before{opacity:.38}
+:root:root[data-theme] :is(.desktopGamePreview,.guideVariant,#desktopLearnHome) .preview .miniCell .piece{width:max(96%,3.4px);height:max(96%,3.4px);min-width:0;flex:none;border-width:0;box-shadow:none;margin:0}

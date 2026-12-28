@@ -16,17 +16,20 @@
  --royal-black:#2f302d;--royal-white:#f8f5ee;
 }
 :root:root[data-theme=light]{
- --bg:#efece4;--panel:#f8f6f0;--panel2:#e7e2d7;--text:#2f2d28;--muted:#6b655a;--line:#dbd5c8;
- --gold:#d9c19a;--gold2:#8f6f43;--gold3:#e6d4b4;--dark:#2f2d28;
- --action-fill:#3b5748;--action-hover:#314a3d;--action-down:#283d32;--action-ink:#fbf9f3;--action-ring:#3f6652;
- --action-soft:#e7e2d7;--desktop-border:transparent;
+ --bg:#e4d8c1;--panel:#f2eadb;--panel2:#dacbb0;--text:#2a2019;--muted:#5f4d39;--line:#cbb998;
+ --gold:#c9a26a;--gold2:#8a5a2b;--gold3:#e0c596;--dark:#2a2019;
+ --action-fill:#2b211b;--action-hover:#43342a;--action-down:#1a130f;--action-ink:#f6ecdb;--action-ring:#97321c;
+ --action-soft:#dacbb0;--desktop-border:transparent;
+ --tray:#d8ae71;--cell:transparent;--cell-last:#97321c26;--cell-sel:#97321c3d;--board-line:#86582a;--board-edge:#a67742;--special-ink:#97290f;
+ --ridge0:#cdbd9f;--ridge1:#b9a583;--ridge2:#9a8463;--ridge3:#776148;--sun:#b9452a
 }
 :root:root[data-theme=dark]{
- --bg:#1e1f1c;--panel:#282925;--panel2:#33342f;--text:#e9e5da;--muted:#aaa598;--line:#3d3e38;
- --gold:#c9ad80;--gold2:#c9ad80;--gold3:#dcc59d;--dark:#24231f;
- --action-fill:#b4cdb4;--action-hover:#c4d9c3;--action-down:#9fbb9f;--action-ink:#1d2a21;--action-ring:#b4cdb4;
- --action-soft:#33342f;--desktop-border:transparent;
- --tray:#7d5e3f;--cell:#ffe3b824;--cell-last:#b4cdb440;--cell-sel:#b4cdb480;--special-ink:#dfc59b;--cell-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%2378593b' d='M0 4C30 -2 60 10 100 2V7C62 17 30 4 0 9Z'/%3E%3Cpath fill='%23826345' d='M0 17C30 11 60 23 100 15V17.5C62 27.5 30 14.5 0 19.5Z'/%3E%3Cpath fill='%2378593b' d='M0 30C30 24 60 36 100 28V37C62 47 30 34 0 39Z'/%3E%3Cpath fill='%23826345' d='M0 50C30 44 60 56 100 48V51C62 61 30 48 0 53Z'/%3E%3Cpath fill='%2378593b' d='M0 63C30 57 60 69 100 61V71C62 81 30 68 0 73Z'/%3E%3Cpath fill='%23826345' d='M0 84C30 78 60 90 100 82V85.5C62 95.5 30 82.5 0 87.5Z'/%3E%3C/svg%3E");
+ --bg:#1d1713;--panel:#2a221c;--panel2:#3a3027;--text:#f2e8d9;--muted:#bba893;--line:#4b3f34;
+ --gold:#c9a26a;--gold2:#d9b582;--gold3:#e6cba0;--dark:#241b15;
+ --action-fill:#ebddc6;--action-hover:#f7ecd9;--action-down:#d5c5aa;--action-ink:#2a1d14;--action-ring:#eb8e6e;
+ --action-soft:#3a3027;--desktop-border:transparent;
+ --tray:#94704f;--cell:transparent;--cell-last:#ffd9a82e;--cell-sel:#ffd9a852;--board-line:#5f4329;--board-edge:#6b4d33;--special-ink:#ffe6c4;
+ --ridge0:#2c241e;--ridge1:#372d25;--ridge2:#46392f;--ridge3:#57473a;--sun:#c25a3c
 }
 :root:root[data-theme] body{background:var(--bg);font-family:var(--calm-font)}
 :root:root[data-theme] body :not(#log,svg,svg *){font-family:inherit!important}
@@ -48,9 +51,9 @@
 :root:root[data-theme] .segMotion::before{border-radius:var(--calm-inner)!important;box-shadow:none}
 :root:root[data-theme] .bottomNav{border-color:transparent}
 
-/* Board: one plank, rounded cells, no checkerboard. */
+/* Board: one plank, stones stand on the crossings of thin lines. */
 :root:root[data-theme] :is(.board,.preview,.guidePosition,.onlineBoard,.dailyPuzzleBoard,#tutorialBoard,#constructorBoard,#puzzleBoard){
- border-color:var(--tray);background:var(--cell-grain) 0 0/100% 100% no-repeat border-box var(--tray);border-radius:clamp(9px,4.5%,20px);box-shadow:none
+ border-color:transparent;background:var(--tray);border-radius:clamp(9px,5%,24px);box-shadow:0 4px 0 var(--board-edge),0 10px 24px #2a1c0a2e;position:relative
 }
 :root:root[data-theme] :is(.sq,.miniCell){
  border:clamp(.6px,.16vmin,1.5px) solid transparent;border-radius:20%;background-color:var(--cell);background-clip:padding-box!important;box-shadow:none
@@ -63,8 +66,8 @@
 :root:root[data-theme] :is(.sq,.miniCell) .piece.king .pieceIcon{fill:currentColor;stroke-width:2}
 
 /* Selection is a raised sheet, so wood stays on the board only. */
-:root:root[data-theme=light]{--ui-segment-fill:#fbf9f4;--ui-segment-ink:#2f2d28;--ui-switch-fill:#3b5748}
-:root:root[data-theme=dark]{--ui-segment-fill:#4a4b44;--ui-segment-ink:#f1ede2;--ui-switch-fill:#8fab90;--royal-black:#22231f}
+:root:root[data-theme=light]{--ui-segment-fill:#faf4e8;--ui-segment-ink:#2a2019;--ui-switch-fill:#97321c}
+:root:root[data-theme=dark]{--ui-segment-fill:#54453a;--ui-segment-ink:#f2e8d9;--ui-switch-fill:#b4553a;--royal-black:#22231f}
 :root:root[data-theme] .bottomNav{--ui-segment-fill:var(--panel2)}
 :root:root[data-theme] :is(button:not(.sq,.miniCell,.primary,.danger),select){background-color:var(--panel2)}
 :root:root[data-theme] :is(.choices,.galleryFilters,.profileTabs,.progressModes,.bottomNav,.desktopNav)>button:not(.primary){background-color:transparent}
@@ -87,8 +90,8 @@ html:root[data-web-desktop=true][data-theme] :is(.desktopLobbyGames,.desktopLobb
 :root:root[data-theme] input[type=checkbox][role=switch]{border-color:transparent!important;background:color-mix(in srgb,var(--text) 16%,var(--panel))!important}
 :root:root[data-theme] input[type=checkbox][role=switch]:checked{background:var(--ui-switch-fill)!important}
 :root:root[data-theme] input[type=checkbox][role=switch]::before{background:var(--calm-knob)!important;box-shadow:none}
-:root:root[data-theme=light]{--calm-knob:#fbf9f4;--cell-mark:#a9ba9b}
-:root:root[data-theme=dark]{--calm-knob:#f1ede2;--cell-mark:#6f7f5f;--ui-switch-fill:#6f8f74}
+:root:root[data-theme=light]{--calm-knob:#fbf9f4;--cell-mark:#cf9a7c}
+:root:root[data-theme=dark]{--calm-knob:#f1ede2;--cell-mark:#a5735a;--ui-switch-fill:#b4553a}
 :root:root[data-theme] :is(.choices,.settingPicker,#constructorName,#profileMetrics>*,.galleryTool,.galleryStar,.rulesMini,#constructorBack,#guideBack,#statsBack,#setupBack,#profileQuickEdit){border-color:transparent!important}
 /* Dark stones need an edge once they leave the wood. */
 :root:root[data-theme=dark] :is(.resultToken,.constructorToken .piece,#puzzleVariant,.desktopLogPiece,.onlineSideIcon).black{border:1px solid #85857a!important}

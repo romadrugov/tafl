@@ -22,8 +22,9 @@ function motionKey(el){
  return null;
 }
 function motionPick(target,ignoreCover=false){
- const near=target?.closest?.('.slide,.desktopGameCard,.dailyPuzzleCard,.desktopRuleCard,.onlineFamily,.galleryGameActions,#setupStage,article')?.querySelector(MOTION_BOARDS);
+ const near=target?.closest?.('.slide,#desktopHero,.desktopGameCard,.dailyPuzzleCard,.desktopRuleCard,.onlineFamily,.galleryGameActions,#setupStage,article')?.querySelector(MOTION_BOARDS);
  if(near&&motionShown(near))return near;
+ const hero=document.querySelector('#desktopHero .preview');if(hero&&motionShown(hero))return hero;
  const wanted=document.querySelector('#galleryStage [data-variant="'+CSS.escape(mode)+'"] .preview'),desktop=document.querySelector('#desktopGallery [data-game="'+CSS.escape(mode)+'"] .preview');
  for(const el of [desktop,wanted])if(el){const r=motionShown(el);if(r&&r.left>=-r.width/2&&r.right<=innerWidth+r.width/2&&motionTop(el,r))return el}
  let best=null,size=0;
@@ -41,20 +42,27 @@ function motionLook(node){
  if(icon){const c=getComputedStyle(icon);for(const k of ['width','height','fill','stroke','strokeWidth','position','inset','margin'])to.style[k]=c[k]}
  return copy;
 }
+// Places are measured on the plank itself, so a board lying in perspective works too.
 function motionPieces(el){
- return Array.from(el.querySelectorAll('.piece:not(.capturedGhost)'),node=>{const r=node.getBoundingClientRect();return {node,side:/\b(king|black|white)\b/.exec(node.className)?.[1]||'white',x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,copy:motionLook(node)}}).filter(p=>p.w>1);
+ const cells=Array.from(el.querySelectorAll('.sq,.miniCell')),n=Math.round(Math.sqrt(cells.length)),W=el.offsetWidth||1,list=[];
+ cells.forEach((cell,i)=>{const node=cell.querySelector('.piece:not(.capturedGhost)');if(!node||!node.offsetWidth)return;
+  list.push({node,side:/\b(king|black|white)\b/.exec(node.className)?.[1]||'white',u:(el.clientLeft+(i%n+.5)*el.clientWidth/n)/W,v:(el.clientTop+(Math.floor(i/n)+.5)*el.clientHeight/n)/(el.offsetHeight||1),w:node.offsetWidth/W,copy:motionLook(node)})});
+ return list;
 }
+function motionTilt(el){return parseFloat(getComputedStyle(el).getPropertyValue('--tilt'))||0}
 function motionSnapshot(el){
- const rect=el&&motionShown(el);if(!rect)return null;
- return {el,rect,key:motionKey(el),cells:el.querySelectorAll('.sq,.miniCell').length,pieces:motionPieces(el),plank:motionPlank(el,rect)};
+ const seen=el&&motionShown(el);if(!seen)return null;
+ const cells=el.querySelectorAll('.sq,.miniCell'),tilt=motionTilt(el),width=el.offsetWidth,height=el.offsetHeight;
+ // The middle square stays in the centre of the plank whatever the perspective is.
+ const mid=(tilt?cells[(cells.length-1)/2]:el).getBoundingClientRect();
+ return {el,tilt,cx:mid.left+mid.width/2,cy:mid.top+mid.height/2,width,height,key:motionKey(el),cells:cells.length,pieces:motionPieces(el),plank:motionPlank(el,{width,height})};
 }
 // The plank without stones, detached from the styles of its screen.
 function motionPlank(el,rect){
- const copy=el.cloneNode(true),css=getComputedStyle(el);copy.removeAttribute('id');copy.removeAttribute('data-puzzle');
- for(const n of copy.querySelectorAll('.piece,.dot,svg.helpMoveArrow'))n.remove();
- for(const n of copy.querySelectorAll('.sq,.miniCell')){n.className=n.className.replace(/\b(last|sel|cap|tutorialTarget|puzzleHint\w+|movingCell)\b/g,'');n.removeAttribute('data-cell');n.removeAttribute('aria-label')}
- const n=Math.round(Math.sqrt(copy.querySelectorAll('.sq,.miniCell').length))||1;
- Object.assign(copy.style,{position:'absolute',left:'0',top:'0',margin:'0',maxWidth:'none',minWidth:'0',maxHeight:'none',boxSizing:'border-box',display:'grid',transform:'none',width:rect.width+'px',height:rect.height+'px',border:css.border,borderRadius:css.borderRadius,padding:css.padding,gap:css.gap,background:css.background,gridTemplateColumns:'repeat('+n+',minmax(0,1fr))',gridTemplateRows:'repeat('+n+',minmax(0,1fr))'});
+ const copy=el.cloneNode(true),css=getComputedStyle(el),n=Math.round(Math.sqrt(copy.querySelectorAll('.sq,.miniCell').length))||1;copy.removeAttribute('id');copy.removeAttribute('data-puzzle');copy.removeAttribute('data-game');
+ for(const x of copy.querySelectorAll('.piece,.dot,svg.helpMoveArrow'))x.remove();
+ for(const x of copy.querySelectorAll('.sq,.miniCell')){x.className=x.className.replace(/\b(last|sel|cap|tutorialTarget|puzzleHint\w+|movingCell|threatCell|dangerCell|hintFrom|hintTo)\b/g,'');x.removeAttribute('data-cell');x.removeAttribute('aria-label')}
+ Object.assign(copy.style,{position:'absolute',left:'0',top:'0',margin:'0',maxWidth:'none',minWidth:'0',maxHeight:'none',boxSizing:'border-box',display:'grid',transform:'none',width:rect.width+'px',height:rect.height+'px',border:css.border,borderRadius:css.borderRadius,padding:css.padding,gap:css.gap,background:css.background,boxShadow:css.boxShadow,gridTemplateColumns:'repeat('+n+',minmax(0,1fr))',gridTemplateRows:'repeat('+n+',minmax(0,1fr))'});
  return copy;
 }
 // Closest pairs first, so every stone takes the shortest way.
@@ -64,25 +72,25 @@ function motionMatch(from,to){
  for(const [,q,p] of ways.sort((a,b)=>a[0]-b[0]))if(!used.has(q)&&!taken.has(p)){used.add(q);taken.set(p,q)}
  return {pairs:to.map(p=>[taken.get(p)||null,p]),left:from.filter(q=>!used.has(q))};
 }
-function flyBoard(from,target,ms=560){
+function flyBoard(from,target,ms=620){
  boardFlightStop?.();
  const to=motionSnapshot(target);if(!from||!to||!motionOn())return;
- const place=(s,p)=>({...p,u:(p.x-s.rect.left)/s.rect.width,v:(p.y-s.rect.top)/s.rect.height});
- const a=from.pieces.map(p=>place(from,p)),b=to.pieces.map(p=>place(to,p)),same=from.cells===to.cells;
- const {pairs,left}=motionMatch(a,b),scale=from.rect.width/to.rect.width,dx=from.rect.left-to.rect.left,dy=from.rect.top-to.rect.top;
- if(same&&Math.hypot(dx,dy)<3&&Math.abs(scale-1)<.01&&!left.length&&pairs.every(([q,p])=>q&&Math.hypot(q.u-p.u,q.v-p.v)<.01))return;
- const layer=document.createElement('div'),batch=[];layer.className='boardFlight';layer.setAttribute('aria-hidden','true');layer.inert=true;
- Object.assign(layer.style,{left:to.rect.left+'px',top:to.rect.top+'px',width:to.rect.width+'px',height:to.rect.height+'px'});
+ const same=from.cells===to.cells,{pairs,left}=motionMatch(from.pieces,to.pieces),scale=from.width/to.width,dx=from.cx-to.cx,dy=from.cy-to.cy;
+ if(same&&from.tilt===to.tilt&&Math.hypot(dx,dy)<3&&Math.abs(scale-1)<.01&&!left.length&&pairs.every(([q,p])=>q&&Math.hypot(q.u-p.u,q.v-p.v)<.01))return;
+ const W=to.width,H=to.height,layer=document.createElement('div'),batch=[];layer.className='boardFlight';layer.setAttribute('aria-hidden','true');layer.inert=true;
+ Object.assign(layer.style,{left:to.cx-W/2+'px',top:to.cy-H/2+'px',width:W+'px',height:H+'px'});
  const run=(node,frames,options)=>{const m=node.animate(frames,{duration:ms,easing:MOTION_EASE,fill:'both',...options});batch.push(m);return m};
- to.plank.style.transformOrigin='0 0';layer.append(to.plank);
- run(to.plank,[{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:same?1:0},{transform:'none',opacity:1}]);
- if(!same){const old=from.plank;old.style.transformOrigin='0 0';layer.prepend(old);run(old,[{transform:'translate('+dx+'px,'+dy+'px)',opacity:1},{transform:'scale('+1/scale+')',opacity:1}])}
- const clone=p=>{const n=p.copy;Object.assign(n.style,{position:'absolute',margin:'0',transform:'none',animation:'none',right:'auto',bottom:'auto',left:p.x-to.rect.left-p.w/2+'px',top:p.y-to.rect.top-p.w/2+'px',width:p.w+'px',height:p.w+'px'});layer.append(n);return n};
- for(const q of left){const n=clone(q);run(n,[{transform:'scale(1)',opacity:1},{transform:'translate('+((q.u-.5)*to.rect.width+to.rect.left+to.rect.width/2-q.x)+'px,'+((q.v-.5)*to.rect.height+to.rect.top+to.rect.height/2-q.y)+'px) scale(0)',opacity:0}],{duration:ms*.6})}
+ // The whole plank travels, turns and stands up or lies down as one body.
+ const pose=(x,y,k,tilt)=>'translate('+x+'px,'+y+'px) scale('+k+') perspective('+W*3+'px) rotateX('+tilt+'deg)';
+ run(layer,[{transform:pose(dx,dy,scale,from.tilt)},{transform:pose(0,0,1,to.tilt)}]);
+ layer.append(to.plank);
+ if(!same){const old=from.plank;old.style.transformOrigin='0 0';old.style.transform='scale('+W/from.width+')';layer.prepend(old);run(to.plank,[{opacity:0},{opacity:1}],{duration:ms*.8})}
+ const put=p=>{const n=p.copy,w=p.at.w*W;Object.assign(n.style,{position:'absolute',margin:'0',transform:'none',animation:'none',right:'auto',bottom:'auto',left:p.at.u*W-w/2+'px',top:p.at.v*H-w/2+'px',width:w+'px',height:w+'px'});layer.append(n);return n};
+ for(const q of left)run(put({copy:q.copy,at:q}),[{transform:'scale(1)',opacity:1},{transform:'scale(0)',opacity:0}],{duration:ms*.6});
  for(const [q,p] of pairs){
-  const n=clone(p),ring=Math.max(Math.abs(p.u-.5),Math.abs(p.v-.5));
-  if(q)run(n,[{transform:'translate('+(q.x-p.x)+'px,'+(q.y-p.y)+'px) scale('+q.w/p.w+')'},{transform:'none'}],{delay:same?0:ring*70});
-  else run(n,[{transform:'scale(0)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:300,delay:ms*.45+ring*220,easing:'ease-out'});
+  const n=put({copy:p.copy,at:p}),ring=Math.max(Math.abs(p.u-.5),Math.abs(p.v-.5));
+  if(!q)run(n,[{transform:'scale(0)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:300,delay:ms*.45+ring*220,easing:'ease-out'});
+  else if(!same||Math.hypot(q.u-p.u,q.v-p.v)>.005)run(n,[{transform:'translate('+(q.u-p.u)*W+'px,'+(q.v-p.v)*H+'px) scale('+q.w/p.w+')'},{transform:'none'}],{delay:ring*70});
  }
  // A modal dialog lives in the top layer, so its board flies inside it.
  (target.closest('dialog[open]')||document.body).append(layer);
@@ -106,7 +114,7 @@ const MOTION_SCREENS=[
  ['#game','#game .playerCard,#game .seatInner,.gameTop,#desktopGameLog'],
  ['#setupStage','.setupHead,#setupCard,#setupActions'],
  ['#desktopLearnHome','.desktopCourse,.desktopRuleCard'],
- ['#galleryStage','.galleryToolbar,#variants .slide,#desktopGallery .desktopGameCard,#desktopSavedSection']
+ ['#galleryStage','.galleryToolbar,#variants .slide,#desktopHero .heroText,#desktopGallery .desktopGameCard,#desktopSavedSection']
 ];
 function motionScreen(){for(const row of MOTION_SCREENS){const el=document.querySelector(row[0]);if(el&&el.getClientRects().length)return row}return null}
 function settleScreen(row,board){
@@ -183,6 +191,5 @@ addEventListener('pointerup',boardDragEnd,true);addEventListener('pointercancel'
 // First appearance: stones are set on the board of the open screen.
 addEventListener('load',()=>requestAnimationFrame(()=>{
  if(!motionOn()||document.documentElement.dataset.startup)return;const el=motionPick();if(!el||!motionTopmost(el))return;
- const r=el.getBoundingClientRect();
- for(const p of motionPieces(el)){const d=Math.max(Math.abs((p.x-r.left)/r.width-.5),Math.abs((p.y-r.top)/r.height-.5));p.node.animate([{opacity:0,transform:'translateY(-40%) scale(1.25)'},{opacity:1,transform:'none'}],{duration:380,delay:80+d*620,easing:MOTION_EASE,fill:'backwards'})}
+ for(const p of motionPieces(el)){const d=Math.max(Math.abs(p.u-.5),Math.abs(p.v-.5));p.node.animate([{opacity:0,transform:'translateY(-40%) scale(1.25)'},{opacity:1,transform:'none'}],{duration:380,delay:80+d*620,easing:MOTION_EASE,fill:'backwards'})}
 }));

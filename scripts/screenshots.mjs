@@ -18,7 +18,7 @@ await page.locator('#menuBtn').click();await page.locator('#actionButtons button
 // Appearance preferences: explicit, live system changes, reload persistence and guide colors.
 await chooseSetting('themeSelect','light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
 await capture(page,{path:'previews/light-settings.png'});
-await page.locator('#aboutBtn').click();assert.equal(await page.locator('#guidePage').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(239, 236, 228)');await page.locator('#guideBack').click();
+await page.locator('#aboutBtn').click();assert.equal(await page.locator('#guidePage').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(228, 216, 193)');await page.locator('#guideBack').click();
 await chooseSetting('themeSelect','dark');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
 await chooseSetting('themeSelect','system');await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
 await chooseSetting('themeSelect','light');await page.locator('#animationEnabled').uncheck();await page.reload();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');assert.equal(await page.locator('html').getAttribute('data-motion'),'off');
@@ -55,7 +55,7 @@ console.log('Local two-player mode, nine variants, separate autosaves, single-tu
 for(const k of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){
  await page.evaluate(k=>{mode=k;opponent='local';(ratedChoice=false,clearSave(mode,opponent),start())},k);
  const actual=await page.evaluate(()=>({goals:document.querySelectorAll('#board .goal .squareIcon').length,expected:Array.from({length:e.L},(_,i)=>i).filter(e.goal).length,throne:document.querySelectorAll('#board .throneMark').length,hasThrone:e.restricted(e.T),king:document.querySelectorAll('#board .king .pieceIcon').length,officers:document.querySelectorAll('#board .commander .pieceIcon,#board .knight .pieceIcon').length,plainSpecials:[...document.querySelectorAll('#board .goal,#board .restricted')].every(s=>getComputedStyle(s).backgroundColor===getComputedStyle(document.querySelector('#board .sq:not(.goal):not(.restricted):not(.last):not(.sel):not(.cap)')).backgroundColor),ink:getComputedStyle(document.querySelector('#board .goal .squareIcon')).color}));
- assert.equal(actual.goals,actual.expected);assert.equal(actual.throne,Number(actual.hasThrone));assert.equal(actual.king,1);assert.equal(actual.officers,k==='berserk'?5:0);assert.equal(actual.plainSpecials,true);assert.equal(actual.ink,'rgb(116, 87, 56)');
+ assert.equal(actual.goals,actual.expected);assert.equal(actual.throne,Number(actual.hasThrone));assert.equal(actual.king,1);assert.equal(actual.officers,k==='berserk'?5:0);assert.equal(actual.plainSpecials,true);assert.equal(actual.ink,'rgb(151, 41, 15)');
  await capture(page,{path:'previews/royal-'+k+'.png'});
 }
 console.log('Royal board SVG symbols on ordinary checkerboard squares verified in all nine variants');
@@ -491,7 +491,7 @@ console.log('All 54 localized reference layouts and special piece diagrams verif
   await fp.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   for(const id of ['opponents','familySizeChoices','sides','levels','clockChoices']){
    const style=await fp.locator('#'+id).evaluate(group=>{const active=group.querySelector('.active'),inactive=group.querySelector('button:not(.active)'),a=getComputedStyle(active),i=getComputedStyle(inactive),pill=getComputedStyle(group,'::before');return {active:a.color,inactive:i.color,border:i.borderTopWidth,background:i.backgroundColor,pill:pill.backgroundColor,width:parseFloat(pill.width)}});
-   assert.equal(style.border,'0px',id);assert.equal(style.background,'rgba(0, 0, 0, 0)',id);assert.equal(style.pill,theme==='light'?'rgb(251, 249, 244)':'rgb(74, 75, 68)',id);assert(style.width>0,id);
+   assert.equal(style.border,'0px',id);assert.equal(style.background,'rgba(0, 0, 0, 0)',id);assert.equal(style.pill,theme==='light'?'rgb(250, 244, 232)':'rgb(84, 69, 58)',id);assert(style.width>0,id);
   }
  }
  await fp.locator('#opponents [data-value=local]').click();await fp.locator('#play').click();
