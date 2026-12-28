@@ -533,7 +533,7 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 .guidePosition{width:100%;aspect-ratio:1;position:relative;display:grid;border:3px solid #765337;border-radius:6px;overflow:hidden;background:#d6b585}
 .guidePosition .miniCell{position:relative;min-width:0;min-height:0}
 .guidePosition .piece{width:76%;height:76%;z-index:1}
-.guidePosition .guideMarked,.guidePosition .guideMoved{background:#b6c4a5!important}
+.guidePosition .guideMarked,.guidePosition .guideMoved{background:var(--cell-mark)!important}
 .guidePosition .guideCaptured{box-shadow:inset 0 0 0 2px #a13e36!important}
 .guideMoveArrow{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .guideFrame figcaption{text-align:center;font-size:13px;color:var(--muted);margin-top:5px}

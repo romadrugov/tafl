@@ -500,6 +500,49 @@ try{
   assert.deepEqual(errors,[],'browser exceptions '+width+'x'+height);
   await context.close();console.log('Web viewport passed: '+width+'x'+height);
  }
+ // Casual help, dragging and continuing from a reviewed position.
+ for(const [width,height,mobile] of [[360,640,true],[390,844,true],[1366,768,false]]){
+  const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',hasTouch:mobile,isMobile:mobile});await context.route('https://**/*',r=>r.abort());
+  const page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));await page.goto(origin);
+  const begin=rated=>page.evaluate(rated=>{setup('brandubh');ratedChoice=rated;human=1;start()},rated),at=i=>page.evaluate(i=>{const q=$('board').children[i].getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]},i);
+  await begin(true);assert(await page.evaluate(()=>!!matchRating&&$('assistHint').hidden&&$('assistThreats').hidden),'rated games have no help');
+  await page.evaluate(()=>menu());await begin(false);
+  const fit=await page.evaluate(()=>{const a=$('blackCard').getBoundingClientRect(),b=$('moveControls').getBoundingClientRect();return a.right<=b.left+1&&b.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1});assert(fit,'match tools fit '+width);
+  await page.locator('#assistHint').click();await page.locator('.sq.hintFrom').waitFor();assert.equal(await page.locator('.sq.hintTo').count(),1);
+  const move=await page.evaluate(()=>e.moves(hist.at(-1).b,1)[0]),from=await at(move[0]),to=await at(move[1]);
+  await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(from[0]+10,from[1]+4);await page.mouse.move(2,2,{steps:3});await page.mouse.up();
+  await page.waitForFunction(()=>!document.querySelector('.dragGhost'));assert(await page.evaluate(()=>hist.length===1&&sel===-1),'a stone dropped outside returns');
+  await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(from[0]+10,from[1]+4);await page.mouse.move(...to,{steps:4});await page.mouse.up();
+  assert.deepEqual(await page.evaluate(()=>hist[1]?.log.at(-1).m),move,'dragging plays the move');
+  await page.waitForFunction(()=>!busy&&hist.length===3,null,{timeout:20000});
+  // One white stone stands between two attackers' lines: it is marked, its neighbours are not.
+  assert.deepEqual(await page.evaluate(()=>{const eng=Engine('brandubh'),b=Array(49).fill(0);b[24]=3;b[9]=2;b[8]=1;b[45]=1;b[10]=0;b[3]=1;b[38]=2;return [...threatenedCells(eng,b,2)]}),[9],'threatened stones');
+  await page.evaluate(()=>{stop();let g=hist.at(-1),k=0;while(!g.win&&k++<200){g=e.record(g,e.choose(g,0).m||e.moves(g.b,g.turn)[0]);hist.push(stampClock(g))}busy=false;render()});
+  await page.locator('#matchReview').click();await page.locator('.reviewLine input').fill('2');assert.match(await page.locator('.reviewControls span').textContent(),/^2 /);
+  await page.locator('.reviewHere').click();assert(await page.evaluate(()=>hist.length===3&&!matchRating&&!$('game').hidden&&$('resultModal').hidden&&!hist.at(-1).win),'play from a reviewed position');
+  await page.waitForFunction(()=>!document.querySelector('.boardFlight'));
+  await page.evaluate(()=>{menu();openConstructor()});await page.locator('#constructorSymmetry').click();await page.locator('#constructorBoard [data-index="1"]').click();
+  assert.equal(await page.evaluate(()=>constructorDraft.config.initialBoard.filter(Boolean).length),4,'symmetry sets four stones');
+  // Board flights leave nothing behind, also with motion switched off.
+  await page.evaluate(()=>{$('constructorPage').hidden=true;constructorDraft=null;setup('brandubh')});await page.locator('#familySizeChoices [data-size="11"]').click();await page.waitForFunction(()=>!document.querySelector('.boardFlight'));
+  await page.evaluate(()=>{animationPreference=false;storeAppearance()});await page.locator('#familySizeChoices [data-size="9"]').click();assert.equal(await page.locator('.boardFlight').count(),0);assert.equal(await page.locator('#setupPreview .miniCell').count(),81);
+  // A wave crosses the board and leaves it as it was.
+  await page.evaluate(()=>{animationPreference=true;storeAppearance();start();boardWave($('board'),$('board').children[0],'move')});await page.locator('#board .waveCanvas').waitFor();
+  assert.equal(await page.evaluate(()=>$('board').children.length),await page.evaluate(()=>e.L));
+  await page.waitForFunction(()=>!waveBoards.size&&!document.querySelector('.waveCanvas,[data-waving]'));
+  assert(await page.evaluate(()=>[...$('board').querySelectorAll('.piece,.squareIcon')].every(x=>!x.style.translate)),'stones return to their squares');
+  // One landscape follows the player; the lobby board opens as a real game and shows the saved one.
+  await page.evaluate(()=>{animationPreference=true;storeAppearance();menu()});await page.waitForFunction(()=>document.documentElement.dataset.place==='home');
+  assert.equal(await page.locator('#scene').count(),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'the lying board stays inside the window');
+  if(!mobile){
+   assert.equal(await page.locator('#desktopHero .preview').getAttribute('data-saved'),'true','the lobby board shows the saved game');
+   await page.locator('.desktopGameCard[data-game=tablut]').hover();await page.locator('#desktopHero .preview[data-game=tablut]').waitFor();
+   const inside=await page.evaluate(()=>{const a=document.querySelector('#desktopHero .preview').getBoundingClientRect(),b=$('galleryStage').getBoundingClientRect();return a.right<=b.right+1&&a.left>=b.left});assert(inside,'the lobby board is not cut');
+   await page.locator('.heroActions .primary').click();assert.equal(await page.evaluate(()=>mode),'tablut');
+  }else{await page.evaluate(()=>setup('tablut'))}
+  await page.waitForFunction(()=>document.documentElement.dataset.place==='setup');
+  assert.deepEqual(errors,[],'browser exceptions in help '+width);await context.close();console.log('Casual help and motion passed: '+width+'x'+height);
+ }
  // The review window after a game: every layout, a local game and both sides of an online one.
  for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,600],[1100,1400],[1366,768]]){
   const context=await browser.newContext({viewport:{width,height},locale:width===768?'ru-RU':'en-US'});
@@ -507,7 +550,9 @@ try{
   const page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));
   const sheet=page.locator('.matchReviewSheet'),counter=page.locator('.reviewControls span'),step=n=>page.locator('.reviewControls button').nth(n);
   // Compare the drawn board with the recorded position, in the orientation of the match.
+  const settled=()=>page.waitForFunction(()=>!document.querySelector('.boardFlight,.capturedGhost')&&!document.getAnimations().some(a=>a.playState==='running'&&a.effect?.target?.closest?.('.matchReviewSheet')));
   const shows=async(ply,total)=>{
+   await settled();
    assert.equal(await counter.textContent(),ply+' / '+total);
    assert(await page.evaluate(ply=>Array.from(document.querySelectorAll('.matchReviewSheet .board>.sq')).every((cell,j)=>{
     const p=window.reviewBoards[ply][j],piece=cell.querySelector('.piece');return p?piece?.className==='piece '+pieceClass(p):!piece
