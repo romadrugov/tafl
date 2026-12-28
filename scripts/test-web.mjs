@@ -526,6 +526,11 @@ try{
   // Board flights leave nothing behind, also with motion switched off.
   await page.evaluate(()=>{$('constructorPage').hidden=true;constructorDraft=null;setup('brandubh')});await page.locator('#familySizeChoices [data-size="11"]').click();await page.waitForFunction(()=>!document.querySelector('.boardFlight'));
   await page.evaluate(()=>{animationPreference=false;storeAppearance()});await page.locator('#familySizeChoices [data-size="9"]').click();assert.equal(await page.locator('.boardFlight').count(),0);assert.equal(await page.locator('#setupPreview .miniCell').count(),81);
+  // A wave crosses the board and leaves it as it was.
+  await page.evaluate(()=>{animationPreference=true;storeAppearance();start();boardWave($('board'),$('board').children[0],'move')});await page.locator('#board .waveCanvas').waitFor();
+  assert.equal(await page.evaluate(()=>$('board').children.length),await page.evaluate(()=>e.L));
+  await page.waitForFunction(()=>!waveBoards.size&&!document.querySelector('.waveCanvas,[data-waving]'));
+  assert(await page.evaluate(()=>[...$('board').querySelectorAll('.piece,.squareIcon')].every(x=>!x.style.translate)),'stones return to their squares');
   // One landscape follows the player; the lobby board opens as a real game and shows the saved one.
   await page.evaluate(()=>{animationPreference=true;storeAppearance();menu()});await page.waitForFunction(()=>document.documentElement.dataset.place==='home');
   assert.equal(await page.locator('#scene').count(),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'the lying board stays inside the window');

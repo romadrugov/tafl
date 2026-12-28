@@ -91,3 +91,7 @@ html[data-web-desktop=true] #galleryStage .desktopGameCard.chosen{background:var
 /* Thumbnails: faint lines, full-size stones */
 :is(.desktopGamePreview,.guideVariant,.gridView,#desktopLearnHome) .preview::before{opacity:.38}
 :root:root[data-theme] :is(.desktopGamePreview,.guideVariant,#desktopLearnHome) .preview .miniCell .piece{width:max(96%,3.4px);height:max(96%,3.4px);min-width:0;flex:none;border-width:0;box-shadow:none;margin:0}
+/* A wave draws the lines itself, from inside the first square */
+.waveCanvas{position:absolute;z-index:-1;pointer-events:none;max-width:none}
+:is(.sq,.miniCell):has(>.waveCanvas){overflow:visible!important}
+[data-waving]::before{visibility:hidden}

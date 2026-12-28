@@ -46,6 +46,7 @@ A single track with transparent segments and a moving pale gold selection (#ead4
 
 - **Board flights:** a real click records the visible board. If another board is visible afterwards, a copy flies to it and stones take the shortest way to their new squares. The finished screen is already underneath and stays usable, and the computer answers after the landing. New screens need no code for this, only a `.board` or `.preview`. Boards that show a session (match, puzzle, lesson) have a key in `motionKey`, so moves inside it are not flights.
 - **Moves:** `animateBoardMove` lifts, carries and sets down a stone. The review window uses it in both directions.
+- **Waves and sound:** `www/waves.js` sways the lines and stones around a landing, rings a taken stone and runs a wide wave at the end. The drawing is a canvas inside the first square, so the board keeps exactly its own children. Sounds are wooden knocks made in Web Audio, and `toneLanding` times them to the landing.
 - **Dragging:** drives the ordinary taps on `button.sq`, so rules stay in the tap handlers.
 - **Motion off:** the app setting and the system preference switch all of this off.
 

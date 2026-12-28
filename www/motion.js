@@ -59,8 +59,8 @@ function motionSnapshot(el){
 }
 // The plank without stones, detached from the styles of its screen.
 function motionPlank(el,rect){
- const copy=el.cloneNode(true),css=getComputedStyle(el),n=Math.round(Math.sqrt(copy.querySelectorAll('.sq,.miniCell').length))||1;copy.removeAttribute('id');copy.removeAttribute('data-puzzle');copy.removeAttribute('data-game');
- for(const x of copy.querySelectorAll('.piece,.dot,svg.helpMoveArrow'))x.remove();
+ const copy=el.cloneNode(true),css=getComputedStyle(el),n=Math.round(Math.sqrt(copy.querySelectorAll('.sq,.miniCell').length))||1;copy.removeAttribute('id');copy.removeAttribute('data-puzzle');copy.removeAttribute('data-game');copy.removeAttribute('data-waving');
+ for(const x of copy.querySelectorAll('.piece,.dot,svg.helpMoveArrow,.waveCanvas'))x.remove();
  for(const x of copy.querySelectorAll('.sq,.miniCell')){x.className=x.className.replace(/\b(last|sel|cap|tutorialTarget|puzzleHint\w+|movingCell|threatCell|dangerCell|hintFrom|hintTo)\b/g,'');x.removeAttribute('data-cell');x.removeAttribute('aria-label')}
  Object.assign(copy.style,{position:'absolute',left:'0',top:'0',margin:'0',maxWidth:'none',minWidth:'0',maxHeight:'none',boxSizing:'border-box',display:'grid',transform:'none',width:rect.width+'px',height:rect.height+'px',border:css.border,borderRadius:css.borderRadius,padding:css.padding,gap:css.gap,background:css.background,boxShadow:css.boxShadow,gridTemplateColumns:'repeat('+n+',minmax(0,1fr))',gridTemplateRows:'repeat('+n+',minmax(0,1fr))'});
  return copy;
@@ -142,15 +142,6 @@ addEventListener('click',ev=>{
  if(!ev.isTrusted||ev.target.closest?.('.board .sq'))return;
  boardFlightStop?.();motionCapture(ev.target);requestAnimationFrame(motionSettle);
 },true);
-
-// Waves over the board: a quiet ring when a stone lands, a wide one at the end.
-function boardWave(board,cell,reach=1.6,strength=.16,step=55){
- if(!motionOn()||!board||!cell)return Promise.resolve();
- const cells=Array.from(board.querySelectorAll('.sq')),n=Math.sqrt(cells.length),at=cells.indexOf(cell),batch=[];
- cells.forEach((el,i)=>{const d=Math.hypot(i%n-at%n,Math.floor(i/n)-Math.floor(at/n));if(!d||d>reach)return;
-  batch.push(el.animate([{filter:'brightness(1)'},{filter:'brightness('+(1+strength*(1-d/(reach+1)))+')'},{filter:'brightness(1)'}],{duration:320,delay:d*step,easing:'ease-out'}))});
- return Promise.allSettled(batch.map(m=>m.finished));
-}
 
 // Drag a stone. It drives the ordinary taps, so every rule stays in one place.
 let boardDrag=null;
