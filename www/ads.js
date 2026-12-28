@@ -8,7 +8,7 @@ function adsHome(){
  if([...document.querySelectorAll('.modal,#ruleModal,[role="dialog"][aria-modal="true"]')].some(adsVisible))return false;
  if(adsVisible($('puzzlePage')))return adsVisible($('puzzleHubView'))&&!adsVisible($('puzzleMatchHeader'));
  if(adsVisible($('onlinePage')))return $('onlinePage').dataset.view==='hub';
- return (adsVisible($('homeStage'))||adsVisible($('galleryStage')))&&!homeSheet()&&!adsVisible($('game'));
+ return adsVisible($('galleryStage'))&&!adsVisible($('setupStage'))&&!adsVisible($('game'));
 }
 function adsSchedule(){if(adsFrame)return;adsFrame=requestAnimationFrame(()=>{adsFrame=0;adsUpdate()})}
 async function adsUpdate(){

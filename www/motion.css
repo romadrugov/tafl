@@ -1,0 +1,76 @@
+/* Motion and helpers on top of the calm look. */
+.boardFlight{position:fixed;z-index:400;pointer-events:none;contain:layout style}
+.boardFlight *{pointer-events:none!important}
+.boardFlight .piece{will-change:transform;z-index:2}
+.dragGhost{position:fixed!important;z-index:400;margin:0!important;pointer-events:none;will-change:transform;box-shadow:0 .5em 1em #2a1c0a55!important}
+.dragging .sq.sel .piece{opacity:0!important}
+.board :is(button.sq):has(>.piece){touch-action:none}
+#constructorBoard .sq{touch-action:auto!important}
+
+/* A picked stone rises, its moves open outwards from it. */
+@keyframes stoneLift{from{transform:none}to{transform:translateY(-5%) scale(1.1)}}
+.sq.sel .piece{animation:stoneLift .18s cubic-bezier(.2,.9,.3,1.3) forwards;box-shadow:0 .4em .7em #2a1c0a4d!important}
+@keyframes dotOpen{from{transform:scale(0)}to{transform:scale(1)}}
+.sq .dot{animation:dotOpen .2s cubic-bezier(.2,.9,.3,1.4) backwards;animation-delay:calc(var(--d,1)*16ms)}
+.sq.dropCell{background-color:var(--cell-sel)!important}
+
+/* Hint and threats */
+.sq.hintFrom,.sq.hintTo{background-color:var(--cell-sel)!important}
+@keyframes hintCall{50%{transform:translateY(-6%) scale(1.1)}}
+.sq.hintFrom .piece{animation:hintCall 1.1s ease-in-out 3}
+.sq.hintTo::after{content:"";position:absolute;inset:26%;border-radius:50%;border:2px solid var(--action-ring);animation:dotOpen .3s ease-out backwards}
+.sq.threatCell,.sq.dangerCell{position:relative}
+.sq.threatCell::before,.sq.dangerCell::before{content:"";position:absolute;inset:5%;border-radius:50%;border:clamp(1.5px,.5vmin,3px) solid var(--threat);z-index:3;pointer-events:none;animation:dotOpen .28s cubic-bezier(.2,.9,.3,1.3) backwards}
+.sq.dangerCell::before{border-style:dashed}
+:root{--threat:#a63c22}:root[data-theme=dark]{--threat:#ff9b7c}
+.aiBottom #moveControls{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:auto}
+:root:root[data-theme] #assistThreats[aria-pressed=true]{background:var(--action-fill);color:var(--action-ink)}
+#moveControls{position:relative}
+#assistNote{position:absolute;right:0;top:calc(100% + 8px);padding:9px 14px;border-radius:14px;background:var(--action-fill);color:var(--action-ink);font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;z-index:6}
+@keyframes noteShow{0%{opacity:0;transform:translateY(-6px)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
+#assistNote.show{animation:noteShow 2s ease-out}
+
+/* Controls answer to the finger. */
+:root:root[data-theme] :is(button:not(.sq,.miniCell)){transition:background-color .2s,color .2s,transform .22s cubic-bezier(.2,.9,.3,1.3)}
+button:not(.sq,.miniCell,:disabled,.reviewKey):active{transform:scale(.965)}
+.segMotion::before{transition-duration:.36s!important;transition-timing-function:cubic-bezier(.2,.9,.25,1.12)!important}
+@keyframes sheetRise{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes veil{from{background-color:transparent}}
+.modal:not([hidden])>.sheet{animation:sheetRise .34s cubic-bezier(.2,.9,.25,1.05)!important}
+.modal:not([hidden]){animation:veil .25s ease-out}
+.matchReviewSheet[open]{animation:none}
+
+/* Review: the slider lies on the balance curve. */
+.matchReviewSheet[open]{grid-template-rows:auto minmax(0,1fr) auto auto minmax(70px,24%)!important}
+.reviewLine{position:relative;height:56px;margin:0 11px}
+.reviewLine svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.reviewLine path{vector-effect:non-scaling-stroke}
+.reviewZero{stroke:var(--line);stroke-width:1;fill:none}.reviewFill{fill:var(--action-ring);opacity:.16}
+.reviewCurve{fill:none;stroke:var(--action-ring);stroke-width:2;stroke-linejoin:round}
+.matchReviewSheet .reviewLine input{appearance:none;-webkit-appearance:none;position:absolute;inset:0 -11px;width:calc(100% + 22px);height:100%;margin:0;background:none;cursor:pointer;touch-action:none}
+.reviewLine input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:56px;border-radius:11px;border:0;background:linear-gradient(var(--action-fill),var(--action-fill)) center/3px 100% no-repeat}
+.reviewLine input::-moz-range-thumb{width:22px;height:56px;border:0;border-radius:11px;background:linear-gradient(var(--action-fill),var(--action-fill)) center/3px 100% no-repeat}
+:root:root[data-theme] .matchReviewSheet .reviewKey{position:absolute;z-index:2;width:28px;min-width:0;height:28px;min-height:0;margin:-14px;padding:0;border-radius:50%;background:radial-gradient(circle,var(--threat) 0 5px,transparent 6px)}
+.matchReviewSheet header .reviewHere{margin-left:auto}
+.matchReviewSheet header button:nth-child(2){font-size:14px!important}
+html[data-web-desktop=true] .matchReviewSheet[open]{grid-template-rows:auto auto auto minmax(0,1fr)!important}html[data-web-desktop=true] .matchReviewSheet .reviewBoard{grid-area:1/1/5/2!important}
+@media(orientation:landscape){.matchReviewSheet[open]{grid-template-rows:auto auto auto minmax(0,1fr)!important}.matchReviewSheet .reviewBoard{grid-area:1/1/5/2!important}}
+#constructorSymmetry{margin-left:auto}
+:root:root[data-theme] #constructorSymmetry[aria-pressed=true]{background:var(--action-fill);color:var(--action-ink)}
+
+/* Cards on the phone breathe with the scroll. */
+@supports(animation-timeline:view(inline)){@media(prefers-reduced-motion:no-preference){
+ @keyframes cardPass{0%,100%{transform:scale(.9);opacity:.55}50%{transform:none;opacity:1}}
+ :root:not([data-motion=off]) #galleryStage:not(.gridView) #variants .slide{animation:cardPass linear both;animation-timeline:view(inline)}
+}}
+
+/* Computer: bigger boards, and the main action stands with the settings. */
+html[data-web-desktop=true] .desktopGamePreview>.preview{width:100%!important;max-width:290px!important}
+html[data-web-desktop=true] #desktopGallery .desktopGameCard{transition:transform .3s cubic-bezier(.2,.9,.25,1.1)}
+html[data-web-desktop=true] #desktopGallery .desktopGameCard:hover{transform:translateY(-4px)}
+html[data-web-desktop=true] #setupScroll{max-width:1060px;grid-template-columns:minmax(260px,1.15fr) minmax(320px,1fr)}
+html[data-web-desktop=true] #setupScroll #setupPreview .preview{width:min(100%,460px,calc(100dvh - 210px))}
+html[data-web-desktop=true] #setupScroll{flex:0 1 auto;align-items:stretch}
+html[data-web-desktop=true] #setupScroll #setupPreview{display:grid;place-items:center}
+html[data-web-desktop=true] #setupActions{width:min(100%,1060px);align-items:flex-end;margin-inline:auto;margin-top:0}
+html[data-web-desktop=true] #setupActions #play{width:calc((100% - 24px)*.465);min-width:320px;min-height:48px;font-size:15px;margin-left:auto!important;margin-right:0!important}

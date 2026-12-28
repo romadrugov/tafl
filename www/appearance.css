@@ -389,6 +389,10 @@ main.inGame:not(.localGame) #gameActions.ended .status{font-size:clamp(18px,5vw,
 .aiSeat .playerCard.activePlayer{border-color:color-mix(in srgb,var(--gold) 38%,transparent);background:color-mix(in srgb,var(--gold) 8%,transparent)}
 .aiSeat .playerInfo,.aiSeat .playerCard.activePlayer .playerInfo{padding-left:9px}
 .aiSeat .playerCard .count{line-height:1.15}
+.matchResult{min-width:0;text-align:center;align-self:center;width:100%;padding:4px 0;overflow-wrap:anywhere}
+.matchResult[hidden]{display:none!important}
+#resultHeadline{font-size:clamp(17px,5vw,22px);font-weight:800;line-height:1.2}
+#resultReason{font-size:13px;color:var(--muted);line-height:1.25;margin-top:4px}
 main.inGame:not(.localGame) #gameActions.ended .statusWrap{display:none}
 main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(190px,calc(var(--match-height) - 340px)))}
 @media(max-width:350px),(max-height:550px) and (orientation:landscape){
@@ -397,15 +401,20 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 }
 @media(max-height:700px) and (orientation:portrait){
  main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(160px,calc(var(--match-height) - 365px)))}
+ #resultHeadline{font-size:17px}
+ #resultReason{font-size:12px}
 }
 @media(max-height:550px) and (orientation:landscape) and (min-width:500px){
  main.inGame:not(.localGame) #game{grid-template-rows:48px minmax(0,1fr) 48px;--match-board-width:min(100%,max(140px,calc(var(--match-height) - 168px)))}
  main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(140px,calc(var(--match-height) - 168px)))}
+ main.inGame:not(.localGame) #matchResult{grid-column:2;grid-row:2;align-self:start}
  main.inGame:not(.localGame).resultGame #gameActions{grid-row:2/4;align-self:end}
 }
 
 /* Tutorial: the same board and pieces as a regular match, with a single task. */
+.tutorialCard .slideHead{align-items:center;flex-wrap:wrap}
 .tutorialLearned{font-size:12px;font-weight:700;color:var(--win);white-space:nowrap}
+.tutorialCard .tutorialHide{background:transparent;border-color:transparent;color:var(--muted);font-size:13px;min-height:40px;font-weight:500}
 #tutorialPage[hidden]{display:none!important}
 #tutorialPage{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--text);display:flex;flex-direction:column;padding:var(--tafl-top,0px) var(--tafl-right,0px) var(--tafl-bottom,0px) var(--tafl-left,0px);overflow:auto}
 #tutorialPage .guideHead{flex-shrink:0;background:var(--panel);border-color:var(--line);grid-template-columns:44px 1fr 64px}
@@ -556,6 +565,11 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 #variants.galleryGrid .galleryCardTools button{width:32px;height:32px;min-width:32px;min-height:32px}
 #variants.galleryGrid .galleryCardTools svg{width:19px;height:19px}
 #variants.galleryGrid .preview{width:min(100%,220px);margin:0 auto;flex-shrink:0;border-width:3px}
+#variants.galleryGrid .slideActions{margin-top:auto;gap:5px;width:100%}
+#variants.galleryGrid .slideActions button{font-size:12px;line-height:1.25;min-height:38px;padding:7px 5px;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+#variants.galleryGrid .tutorialCard .slideHead{justify-content:flex-start}
+#variants.galleryGrid .tutorialCard .tutorialLearned{white-space:normal;font-size:11px}
+#variants.galleryGrid .tutorialCard .tutorialHide{font-size:11px}
 .galleryEmpty{grid-column:1/-1;width:100%;padding:44px 12px;text-align:center;color:var(--muted)}
 .galleryEmpty button{margin-top:8px}
 .galleryManageBtn{margin-top:12px;font-weight:650}
@@ -598,6 +612,8 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 #variants.galleryGrid .slide .preview{width:100%;max-width:220px;box-shadow:none}
 #variants.galleryGrid .galleryTileOpen{position:absolute;inset:0;z-index:1;border:0;background:transparent!important;box-shadow:none;padding:0;width:100%;height:100%;border-radius:14px}
 #variants.galleryGrid .galleryTileOpen:focus-visible{outline:2px solid var(--gold2);outline-offset:-3px}
+#variants.galleryGrid .tutorialCard .slideHead{min-height:83px}
+#galleryGameModal{z-index:38}
 .galleryGameSheet{max-height:calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 28px);overflow:auto}
 .galleryGameSheet .sheetHead{margin-bottom:5px}
 .galleryGameSheet .sheetHead h3{font-size:24px;line-height:1.2;overflow-wrap:anywhere}
@@ -626,6 +642,8 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 #variants.galleryGrid .slideHead h2{display:block;min-height:0;font-size:17px;line-height:1.18;font-weight:730;margin:0 0 4px;overflow-wrap:anywhere}
 #variants.galleryGrid .slideHead small{display:block;min-height:0;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
 #variants.galleryGrid .slide .preview{width:100%;max-width:220px;min-width:0;aspect-ratio:1;align-self:start;margin:0 auto}
+#variants.galleryGrid .tutorialCard .slideHead{min-height:0}
+#variants.galleryGrid .tutorialCard .galleryTileTop{justify-content:flex-start}
 #variants.galleryGrid .tutorialLearned{font-size:12px;white-space:normal}
 #variants.galleryFilterEnter{animation:taflAppear .24s ease-out}
 @media(max-width:350px){#brandHeader .brandMark{width:40px;height:40px;flex-basis:40px}#brandHeader .brandMark svg{width:32px;height:32px}#brandHeader .brand{gap:7px}#brandHeader .badge{font-size:9px;letter-spacing:.6px}#brandHeader h1{font-size:21px}#variants.galleryGrid .slide{padding:8px;gap:7px}#variants.galleryGrid .slideHead h2{font-size:16px}#variants.galleryGrid .slideHead small{font-size:11px}#galleryStage .galleryGrid .galleryCardTools button{width:32px;height:32px;min-width:32px;min-height:32px}}
@@ -671,18 +689,29 @@ main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(19
 .resultButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .resultButtons button{min-height:46px;padding:8px 10px;font-weight:650;font-size:14px;overflow-wrap:anywhere}
 .resultButtons #newGameAction{grid-column:1/-1;grid-row:1;font-size:16px}
+#matchResult{background:transparent;border:0;box-shadow:none}
+#resultHeadline,#resultReason{display:block}
 main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(190px,calc(var(--match-height) - 230px)))}
 @media(orientation:portrait){main.localGame.resultGame .boardWrap{width:min(100%,calc(100dvh - var(--tafl-top,0px) - var(--tafl-bottom,0px) - 240px))}}
 @media(max-height:550px) and (orientation:landscape){.resultSheet{gap:10px;padding:10px 16px}.resultHero{gap:3px}#resultMedal{display:none}#resultTitle{font-size:23px}.resultSummary{padding:8px}.resultTotals{padding-bottom:7px}.resultTotals strong{font-size:22px}.resultTableRow{min-height:27px}.resultTools button{width:36px;height:36px}.resultButtons{grid-template-columns:1fr 1fr 1fr}.resultButtons #newGameAction{grid-column:auto;grid-row:auto;order:-1}main.inGame:not(.localGame).resultGame #game{--match-board-width:min(100%,max(140px,calc(var(--match-height) - 168px)))}main.localGame.resultGame #game{padding-bottom:50px}}
 @media(max-width:350px){.resultSheet{padding:12px;gap:12px}.resultSummary{padding:9px}.resultTimed .resultTableHead,.resultTimed .resultTableRow{grid-template-columns:minmax(0,1fr) 36px 41px 47px}.resultTableHead{font-size:10px}.resultTableRow{font-size:13px}.resultButtons button{font-size:13px}}
 
 /* 0.12.6: independent result action grid and explicit reopen control. */
+#resultModal .resultButtons{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#resultModal .resultButtons>button{grid-column:1/-1;grid-row:auto;width:100%;min-width:0;min-height:46px;justify-self:stretch}
+#resultModal .resultButtons #newGameAction{grid-row:1}
+#resultModal .resultButtons #resultLog{grid-row:2}
+#resultModal .resultButtons #menuGameAction{grid-row:3}
 #resultReopenLabel[hidden]{display:none!important}
 .gameTop:has(#menuBtn.resultReopen),main.localGame .gameTop:has(#menuBtn.resultReopen),main.localGame.timedGame .gameTop:has(#menuBtn.resultReopen){grid-template-columns:minmax(0,1fr) auto}
 .gameTop #menuBtn.resultReopen{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;max-width:100%;padding:8px 12px;height:44px;min-height:44px;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
 .gameTop #menuBtn.resultReopen .pauseGlyph{display:none}
 .gameTop #menuBtn.resultReopen #resultReopenLabel{display:block}
 .gameTop:has(#menuBtn.resultReopen) h2{min-width:0;overflow-wrap:anywhere}
+@media(max-height:550px) and (orientation:landscape){
+ #resultModal .resultButtons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #resultModal .resultButtons #newGameAction,#resultModal .resultButtons #resultLog,#resultModal .resultButtons #menuGameAction{grid-column:auto;grid-row:1;min-height:44px;font-size:13px;order:0}
+}
 
 
 /* 0.13.1 — compact rolling week and header streak shortcut. */

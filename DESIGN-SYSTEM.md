@@ -34,21 +34,19 @@ A single track with transparent segments and a moving pale gold selection (#ead4
 
 ## Calm look (December 2026)
 
-`www/calm.css` follows the feature styles on Android and web, only `home.css` comes after it (the web build puts `web.css` before it). It holds paint and shape only: palette, bundled Commissioner font, corner radii, board and stones. Layout stays in the feature styles. It supersedes the radius, selection and outline values above.
+`www/calm.css` is the last stylesheet on Android and web (the web build puts `web.css` before it). It holds paint and shape only: palette, bundled Commissioner font, corner radii, board and stones. Layout stays in the feature styles. It supersedes the radius, selection and outline values above.
 
 - Wood appears on the board only. Panels are separated by tone, not by outlines or shadows.
 - No sharp corners: cards 22 px (18 on desktop), controls 15 px (12 on desktop), rounded cells and special-square marks.
 - One green accent for the main action and switches. Both themes define the same tokens.
 
-## Screens and the player's path (December 2026)
+## Motion and helpers
 
-`www/home.js` and `www/home.css` hold the shell; the shared engine, saves and rating are untouched.
+`www/motion.js` and `www/motion.css` load after `calm.css`. The screens keep their places; motion only connects them.
 
-- **Home** (`#homeStage`): one board, three remembered options (opponent, side, clock), Play. Swipe or the arrows change the game. Above the board there is at most one suggestion: an unfinished match, then the course for newcomers, then the daily puzzle.
-- **Options** open as a sheet over home on phones and tablets (`main.setupSheet`) and stand beside the board on wide desktop pages (`main.setupInline`). The last choice is stored in `tafl.play.v1`. Until the first finished AI match the default is a casual, easy game with undo; the player's own choice always wins.
-- **All games** (`#galleryStage`) is a catalogue only: a tile puts its game on the home board.
-- **Learn** (`#learnStage`) is a tab: the course and the rules of every game.
-- **Match**: the arrow saves and leaves without a question; pause keeps restart and leaving without saving. Labelled tools under the board: undo, redo, moves, rules. Moves and rules pause the clock and return straight to the match. Captured stones lie next to the player's name.
-- **Result** docks under the board (`.resultDock`) instead of covering it. The slider replays the match on the board and never changes it.
-- **Online** starts with "Create game" and a code field; the field takes a whole pasted invitation.
-- Dialogs sit above the options sheet (sheet `z-index` 15, dialogs 20 and up).
+- **Board flights:** a real click records the visible board. If another board is visible afterwards, a copy flies to it and stones take the shortest way to their new squares. The finished screen is already underneath and stays usable, and the computer answers after the landing. New screens need no code for this, only a `.board` or `.preview`. Boards that show a session (match, puzzle, lesson) have a key in `motionKey`, so moves inside it are not flights.
+- **Moves:** `animateBoardMove` lifts, carries and sets down a stone. The review window uses it in both directions.
+- **Dragging:** drives the ordinary taps on `button.sq`, so rules stay in the tap handlers.
+- **Motion off:** the app setting and the system preference switch all of this off.
+
+`www/assist.js` holds help for casual games against the computer: a hint, threatened stones, the balance curve with turning points in the review, and playing on from a reviewed position. Rated games never show it. Continuing from a position is always a new unrated game.

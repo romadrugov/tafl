@@ -45,6 +45,7 @@
  main.inGame:not(.localGame).resultGame .aiSeat { width:100%; min-width:0; }
  main.inGame:not(.localGame) #gameActions,
  main.inGame:not(.localGame).resultGame #gameActions { grid-column:2; grid-row:4; width:100%; max-width:none; align-self:end; }
+ main.inGame:not(.localGame) #matchResult:not([hidden]) { grid-column:2; grid-row:4; align-self:start; margin-bottom:12px; }
  main.inGame:not(.localGame).resultGame #game { grid-template-rows:auto auto auto minmax(100px,1fr) auto; }
  main.inGame:not(.localGame).resultGame .boardWrap { grid-row:1/6; }
  main.inGame:not(.localGame).resultGame #gameActions { grid-row:5; }
@@ -117,7 +118,7 @@
  .modal .resultSheet { width:min(100%,640px); }
 }
 @media (orientation:landscape) and (min-width:1200px) and (min-height:560px) {
- #variants.galleryGrid { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+ #variants.galleryGrid { grid-template-columns:repeat(5,minmax(0,1fr)); }
  #variants:not(.galleryGrid) .slide { flex-basis:calc((100% - 32px)/3); }
 }
 
