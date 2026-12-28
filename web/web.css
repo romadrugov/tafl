@@ -404,7 +404,7 @@ html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSet
  content:'';position:absolute!important;box-sizing:border-box!important;top:2px!important;left:2px!important;right:auto!important;bottom:auto!important;width:16px!important;height:16px!important;
  border:0!important;border-radius:50%!important;background:var(--muted)!important;transform:none!important;box-shadow:none!important;transition:left 120ms ease!important;
 }
-html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]:checked{background:var(--gold2)!important;border-color:var(--gold2)!important}
+html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]:checked{background:var(--ui-switch-fill)!important;border-color:var(--ui-switch-fill)!important}
 html[data-web-desktop=true] #settingsModal #desktopSettingsPage input.desktopSettingsSwitch[role=switch][type=checkbox]:checked::before{left:20px!important;background:#fff!important;transform:none!important}
 html[data-web-desktop=true] #desktopSettingsPage input.desktopSettingsSwitch:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 html[data-web-desktop=true] #guidePage.guideFromSettings .guideScroll{width:min(100%,760px);max-width:760px;padding:0 0 24px}

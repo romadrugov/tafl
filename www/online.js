@@ -79,7 +79,7 @@ async function onlineRefresh(show=true){
   if(changed&&onlineVisible()&&epoch===onlineEpoch){
    renderOnline();
    if(onlineView==='game'&&previous&&onlineState&&previousRoom?.id===onlineRoom?.id&&onlineState.log.length===previous.log.length+1){
-    const board=$('onlineBoard');if(board)animateBoardMove(previous,onlineState,board)
+    const board=$('onlineBoard');if(board){animateBoardMove(previous,onlineState,board);tone(onlineState.win?'lost':onlineState.cap.length?'capture':'move')}
    }
   }
   onlineSchedule()

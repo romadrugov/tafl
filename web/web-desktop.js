@@ -71,6 +71,8 @@
  const gallery=by('galleryStage'),heading=el('header','desktopGalleryHeading');heading.id='desktopGalleryHeading';
  const title=el('h1');heading.append(title);gallery.prepend(heading);
  const saved=el('section','desktopSavedSection');saved.id='desktopSavedSection';gallery.insertBefore(saved,gallery.querySelector('.galleryToolbar')||gallery.firstChild?.nextSibling||null);
+ // The chosen game lies large in front of the landscape; pointing at a card changes it.
+ const hero=el('section','desktopHero');hero.id='desktopHero';hero.hidden=true;gallery.append(hero);let heroSig=null,heroGame=null,heroTimer=0;
  const catalog=el('div','desktopGallery');catalog.id='desktopGallery';gallery.append(catalog);
  const learn=el('section','desktopLearnHome');learn.id='desktopLearnHome';gallery.append(learn);
  const tutorialList=el('aside','desktopLessonList');tutorialList.id='desktopLessonList';by('tutorialPage').querySelector('.tutorialContent').prepend(tutorialList);
@@ -293,8 +295,19 @@
   p.append(el('strong','',variants[d.mode]?.title||d.mode),el('small','',[n?n+'×'+n:'',d.opponent==='local'?t('vsLocal'):aiName(d.rating?.bot??BOT_RATINGS[d.level]),d.moves.length+' '+t('moves')].filter(Boolean).join(' · ')));
   row.append(p,btn(t('continue'),()=>{if(safeHub())resume(d.mode,d.opponent,d.gameId)},'desktopTextAction'));return row
  }
+ function showHero(k,fly=false){
+  if(!k||!variants[k]){hero.hidden=true;heroGame=null;return}
+  const old=hero.querySelector('.preview'),from=fly&&old&&typeof motionSnapshot==='function'?motionSnapshot(old):null;heroGame=k;hero.hidden=false;
+  const board=el('div','heroBoard'),text=el('div','heroText'),save=savedGames(k)[0],actions=el('div','heroActions');board.append(gamePreview(k));
+  text.append(el('h2','',variants[k].title),el('p','',sub(k)));
+  if(save)actions.append(btn(t('continue'),()=>resume(k,save.opponent,save.gameId),'primary'));
+  actions.append(btn(t('new'),()=>setup(k),save?'':'primary'));text.append(actions);hero.replaceChildren(text,board);
+  for(const card of catalog.children)card.classList.toggle('chosen',card.dataset.game===k);
+  if(from)flyBoard(from,board.firstChild,700);
+ }
  function buildCard(k){
   const card=el('article','desktopGameCard');card.dataset.game=k;
+  card.addEventListener('pointerenter',()=>{clearTimeout(heroTimer);heroTimer=setTimeout(()=>{if(heroGame!==k&&!hero.hidden&&safeHub())showHero(k,true)},140)});card.addEventListener('pointerleave',()=>clearTimeout(heroTimer));
   const board=el('div','desktopGamePreview'),p=preview(k);p.setAttribute('aria-hidden','true');board.append(p);
   const head=el('div','desktopGameHead'),name=el('div','desktopGameText');name.append(el('h2','',variants[k].title),el('p','',sub(k)));
   const tools=el('div','desktopGameTools'),star=favoriteButton(k);star.classList.add('desktopIconButton');
@@ -308,6 +321,7 @@
   setText(title,w(0));const saves=savedGames().filter(d=>currentGameMode(d.mode)),sig=JSON.stringify([lang,saves.map(d=>[d.gameId,d.updatedAt,d.moves.length])]);
   saved.hidden=!saves.length;if(sig!==savedSig){savedSig=sig;saved.replaceChildren(el('h2','desktopSectionTitle',w(7)));const list=el('div','desktopSavedGrid');for(const d of saves)list.append(savedRow(d));saved.append(list)}
   const keys=visibleGames(),next=JSON.stringify([lang,galleryPrefs.filter,keys.map(k=>[k,variants[k]?.title]),galleryPrefs.favorites]);
+  const heroNow=keys.length?JSON.stringify([next,sig]):'';if(heroNow!==heroSig){heroSig=heroNow;const last=galleryModes()[slideIndex];queueMicrotask(()=>showHero(keys.includes(heroGame)?heroGame:keys.includes(last)?last:keys[0]))}
   if(next===signature)return;signature=next;catalog.replaceChildren();
   for(const k of keys)catalog.append(buildCard(k));
   if(!keys.length){const empty=el('div','desktopEmpty');empty.append(el('p','',gt(galleryPrefs.filter==='my'?'emptyMy':galleryPrefs.filter==='favorites'?'empty':'emptyAll')),btn(galleryPrefs.filter==='my'?ct('create'):gt('all'),()=>galleryPrefs.filter==='my'?openConstructor():selectGalleryFilter('all'),'primary'));catalog.append(empty)}

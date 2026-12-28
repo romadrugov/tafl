@@ -114,15 +114,16 @@ function constructorBoardRender(){
  board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';board.replaceChildren();
  for(let i=0;i<L;i++){
   const p=c.initialBoard[i],b=constructorButton('',()=>{
-   if(constructorPiece===0){if(p)c.initialBoard[i]=0;else{c.escapeSquares=c.escapeSquares.filter(j=>j!==i);c.throneSquares=c.throneSquares.filter(j=>j!==i);c.throne=c.throneSquares.length>0}constructorBoardRender();constructorCheck();return}
-   if(typeof constructorPiece==='string'){const target=constructorPiece==='exit'?'escapeSquares':'throneSquares';const existed=target&&c[target].includes(i);for(const key of ['escapeSquares','throneSquares'])c[key]=c[key].filter(j=>j!==i);if(target&&!existed)c[target].push(i);c.throne=c.throneSquares.length>0;constructorBoardRender();constructorCheck();return}
+   const spots=constructorSymmetry&&constructorPiece!==3?symmetryCells(i,n):[i];
+   if(constructorPiece===0){for(const at of spots){if(p)c.initialBoard[at]=0;else{c.escapeSquares=c.escapeSquares.filter(j=>j!==at);c.throneSquares=c.throneSquares.filter(j=>j!==at)}}c.throne=c.throneSquares.length>0;constructorBoardRender();constructorCheck();return}
+   if(typeof constructorPiece==='string'){const target=constructorPiece==='exit'?'escapeSquares':'throneSquares';const existed=target&&c[target].includes(i);for(const key of ['escapeSquares','throneSquares'])c[key]=c[key].filter(j=>!spots.includes(j));if(target&&!existed)c[target].push(...spots);c.throne=c.throneSquares.length>0;constructorBoardRender();constructorCheck();return}
    if(constructorPiece===3){for(let j=0;j<L;j++)if(c.initialBoard[j]===3)c.initialBoard[j]=0}
-   c.initialBoard[i]=p===constructorPiece?0:constructorPiece;constructorBoardRender();constructorCheck();
+   for(const at of spots)if(at===i||c.initialBoard[at]!==3)c.initialBoard[at]=p===constructorPiece?0:constructorPiece;constructorBoardRender();constructorCheck();
   },'sq '+((i%n+Math.floor(i/n))%2?'alt ':'')+(eng.goal(i)?'goal ':'')+(eng.restricted(i)?'restricted ':''));
   b.dataset.index=i;b.setAttribute('aria-label','ABCDEFGHIJKLM'[i%n]+(n-Math.floor(i/n))+(p?' · '+ct(['empty','black','white','king','commander','knight'][p]):''));b.innerHTML=squareIcon(eng,i);
   if(p){const token=constructorEl('span','piece '+pieceClass(p));token.innerHTML=pieceIcon(p);b.append(token)}board.append(b);
  }
- $('constructorClear').disabled=!constructorHasBoard(c);$('constructorCounts').textContent=ct('black')+': '+c.initialBoard.filter(p=>p===1||p===4).length+' · '+ct('white')+': '+c.initialBoard.filter(p=>p===2||p===5).length+' · '+ct('king')+': '+c.initialBoard.filter(p=>p===3).length;
+ $('constructorSymmetry').textContent=asw('symmetry');$('constructorSymmetry').setAttribute('aria-pressed',String(constructorSymmetry));$('constructorClear').disabled=!constructorHasBoard(c);$('constructorCounts').textContent=ct('black')+': '+c.initialBoard.filter(p=>p===1||p===4).length+' · '+ct('white')+': '+c.initialBoard.filter(p=>p===2||p===5).length+' · '+ct('king')+': '+c.initialBoard.filter(p=>p===3).length;
 }
 function constructorRuleFieldsChanged(c){const initial=blankConfig();return customRuleFields.some(([k])=>c[k]!==initial[k])}
 function constructorRender(){
@@ -157,6 +158,7 @@ function closeConstructor(){
  const exit=()=>{$('constructorPage').hidden=true;constructorDraft=null;$('constructorBtn').focus({preventScroll:true})};if(constructorDraft&&constructorOriginal!==constructorState())constructorConfirm('discard',exit,{trigger:$('constructorBack')});else exit();
 }
 function initConstructor(){
+ $('constructorSymmetry').onclick=()=>{constructorSymmetry=!constructorSymmetry;$('constructorSymmetry').setAttribute('aria-pressed',String(constructorSymmetry))};
  $('constructorOfficerHelp').onclick=()=>constructorHelp('officers',$('constructorOfficerHelp'));
  $('constructorModalClose').onclick=()=>closeConstructorModal();$('constructorModal').onclick=e=>{if(e.target===$('constructorModal'))closeConstructorModal()};$('constructorBtn').onclick=()=>openConstructor();$('constructorBack').onclick=closeConstructor;
  $('constructorSave').onclick=()=>{const eng=constructorCheck();if(!eng)return;try{const q=putCustomGame(constructorDraft.title,eng.config,constructorDraft.id);finishConstructor(q.id)}catch{constructorFailure()}};

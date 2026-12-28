@@ -18,7 +18,7 @@ await page.locator('#menuBtn').click();await page.locator('#actionButtons button
 // Appearance preferences: explicit, live system changes, reload persistence and guide colors.
 await chooseSetting('themeSelect','light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
 await capture(page,{path:'previews/light-settings.png'});
-await page.locator('#aboutBtn').click();assert.equal(await page.locator('#guidePage').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(246, 237, 221)');await page.locator('#guideBack').click();
+await page.locator('#aboutBtn').click();assert.equal(await page.locator('#guidePage').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(228, 216, 193)');await page.locator('#guideBack').click();
 await chooseSetting('themeSelect','dark');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
 await chooseSetting('themeSelect','system');await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
 await chooseSetting('themeSelect','light');await page.locator('#animationEnabled').uncheck();await page.reload();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');assert.equal(await page.locator('html').getAttribute('data-motion'),'off');
@@ -54,8 +54,8 @@ await page.setViewportSize({width:360,height:640});const fit=await page.evaluate
 console.log('Local two-player mode, nine variants, separate autosaves, single-turn history and compact layout OK');
 for(const k of ['brandubh','tablut','hnefatafl','copenhagen','historical','ardri','tawlbwrdd','magpie','berserk']){
  await page.evaluate(k=>{mode=k;opponent='local';(ratedChoice=false,clearSave(mode,opponent),start())},k);
- const actual=await page.evaluate(()=>({goals:document.querySelectorAll('#board .goal .squareIcon').length,expected:Array.from({length:e.L},(_,i)=>i).filter(e.goal).length,throne:document.querySelectorAll('#board .throneMark').length,hasThrone:e.restricted(e.T),king:document.querySelectorAll('#board .king .pieceIcon').length,officers:document.querySelectorAll('#board .commander .pieceIcon,#board .knight .pieceIcon').length,plainSpecials:[...document.querySelectorAll('#board .goal,#board .restricted')].every(s=>getComputedStyle(s).backgroundColor===(s.classList.contains('alt')?'rgb(236, 212, 174)':'rgb(214, 181, 133)')),ink:getComputedStyle(document.querySelector('#board .goal .squareIcon')).color}));
- assert.equal(actual.goals,actual.expected);assert.equal(actual.throne,Number(actual.hasThrone));assert.equal(actual.king,1);assert.equal(actual.officers,k==='berserk'?5:0);assert.equal(actual.plainSpecials,true);assert.equal(actual.ink,'rgb(116, 87, 56)');
+ const actual=await page.evaluate(()=>({goals:document.querySelectorAll('#board .goal .squareIcon').length,expected:Array.from({length:e.L},(_,i)=>i).filter(e.goal).length,throne:document.querySelectorAll('#board .throneMark').length,hasThrone:e.restricted(e.T),king:document.querySelectorAll('#board .king .pieceIcon').length,officers:document.querySelectorAll('#board .commander .pieceIcon,#board .knight .pieceIcon').length,plainSpecials:[...document.querySelectorAll('#board .goal,#board .restricted')].every(s=>getComputedStyle(s).backgroundColor===getComputedStyle(document.querySelector('#board .sq:not(.goal):not(.restricted):not(.last):not(.sel):not(.cap)')).backgroundColor),ink:getComputedStyle(document.querySelector('#board .goal .squareIcon')).color}));
+ assert.equal(actual.goals,actual.expected);assert.equal(actual.throne,Number(actual.hasThrone));assert.equal(actual.king,1);assert.equal(actual.officers,k==='berserk'?5:0);assert.equal(actual.plainSpecials,true);assert.equal(actual.ink,'rgb(151, 41, 15)');
  await capture(page,{path:'previews/royal-'+k+'.png'});
 }
 console.log('Royal board SVG symbols on ordinary checkerboard squares verified in all nine variants');
@@ -378,8 +378,8 @@ console.log('Timed result rollback, timeout rollback, redo, clock restoration an
 // Result modal content, localization, small screens and animation completion.
 for(const theme of ['light','dark'])for(const locale of ['en','es','ru'])for(const [width,height] of [[320,640],[390,844],[844,390]]){
  await page.setViewportSize({width,height});
- const data=await page.evaluate(({theme,locale})=>{
-  document.documentElement.dataset.theme=theme;lang=locale;applyLanguage();render();openResult();
+ const data=await page.evaluate(async({theme,locale})=>{
+  document.documentElement.dataset.theme=theme;lang=locale;applyLanguage();render();openResult();await Promise.allSettled($('resultModal').getAnimations({subtree:true}).map(a=>a.finished));
   const box=$('resultModal').querySelector('.resultSheet').getBoundingClientRect(),undo=$('resultUndo').getBoundingClientRect();const actions=[...document.querySelectorAll('#resultModal .resultButtons button')].map(b=>b.getBoundingClientRect()),container=document.querySelector('#resultModal .resultButtons').getBoundingClientRect();const aligned=innerWidth<innerHeight?actions.every(b=>Math.abs(b.width-container.width)<1&&Math.abs(b.left-container.left)<1):actions.every(b=>Math.abs(b.width-actions[0].width)<1&&Math.abs(b.top-actions[0].top)<1);if(!aligned)throw Error('Misaligned result actions '+JSON.stringify(actions));
   return {visible:!$('resultModal').hidden,moves:$('resultTotalMoves').textContent,captures:$('resultTotalCaptures').textContent,undo:!$('resultUndo').disabled,fit:box.top>=0&&box.bottom<=innerHeight+1&&box.left>=0&&box.right<=innerWidth+1&&undo.right<=box.right,scroll:$('resultModal').querySelector('.resultSheet').scrollWidth<=$('resultModal').querySelector('.resultSheet').clientWidth+1};
  },{theme,locale});
@@ -491,7 +491,7 @@ console.log('All 54 localized reference layouts and special piece diagrams verif
   await fp.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   for(const id of ['opponents','familySizeChoices','sides','levels','clockChoices']){
    const style=await fp.locator('#'+id).evaluate(group=>{const active=group.querySelector('.active'),inactive=group.querySelector('button:not(.active)'),a=getComputedStyle(active),i=getComputedStyle(inactive),pill=getComputedStyle(group,'::before');return {active:a.color,inactive:i.color,border:i.borderTopWidth,background:i.backgroundColor,pill:pill.backgroundColor,width:parseFloat(pill.width)}});
-   assert.equal(style.border,'0px',id);assert.equal(style.background,'rgba(0, 0, 0, 0)',id);assert.equal(style.pill,theme==='light'?'rgb(234, 212, 165)':'rgb(227, 198, 143)',id);assert(style.width>0,id);
+   assert.equal(style.border,'0px',id);assert.equal(style.background,'rgba(0, 0, 0, 0)',id);assert.equal(style.pill,theme==='light'?'rgb(250, 244, 232)':'rgb(84, 69, 58)',id);assert(style.width>0,id);
   }
  }
  await fp.locator('#opponents [data-value=local]').click();await fp.locator('#play').click();
@@ -808,14 +808,14 @@ console.log('Ranked endless puzzles: navigation, reserve, restart, scoring, pers
   await ds.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   await ds.evaluate(()=>{setup('brandubh');opponent='ai';updateMenu()});
   const style=await ds.evaluate(()=>{const cs=id=>getComputedStyle($(id)),sw=cs('ratedChoice');return {radius:cs('setupCard').borderRadius,separator:cs('ratedPanel').borderTopWidth,footer:cs('setupActions').borderTopWidth,switchWidth:sw.width,switchHeight:sw.height,label:cs('ratedChoiceLabel').fontSize}});
-  assert.equal(style.radius,'16px');assert.equal(style.separator,'0px');assert.equal(style.footer,'0px');assert.equal(style.switchWidth,'44px');assert.equal(style.switchHeight,'26px');assert.equal(style.label,'13px');
+  assert.equal(style.radius,'22px');assert.equal(style.separator,'0px');assert.equal(style.footer,'0px');assert.equal(style.switchWidth,'44px');assert.equal(style.switchHeight,'26px');assert.equal(style.label,'13px');
   await capture(ds,{path:'previews/design-setup-'+theme+'.png'});
   await ds.evaluate(()=>menu());await ds.evaluate(()=>openSettings());
   for(const id of ['soundEnabled','hapticEnabled','animationEnabled','tutorialVisible']){const st=await ds.locator('#'+id).evaluate(x=>({role:x.getAttribute('role'),width:getComputedStyle(x).width,height:getComputedStyle(x).height}));assert.deepEqual(st,{role:'switch',width:'44px',height:'26px'})}
   assert(await ds.locator('#settingsModal .settingsLine').evaluateAll(xs=>xs.every(x=>getComputedStyle(x).borderBottomWidth==='0px')));
   await capture(ds,{path:'previews/design-settings-'+theme+'.png'});await ds.locator('#closeSettings').click();
   await ds.locator('#statsBtn').click();await ds.locator('#profileStatsTab').click();
-  const metrics=await ds.locator('#statsAi>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.equal(metrics.radius,'16px');assert.equal(metrics.padding,'12px');assert.equal(metrics.font,'26px');
+  const metrics=await ds.locator('#statsAi>div').first().evaluate(x=>({radius:getComputedStyle(x).borderRadius,padding:getComputedStyle(x).padding,font:getComputedStyle(x.querySelector('strong')).fontSize}));assert.equal(metrics.radius,'22px');assert.equal(metrics.padding,'12px');assert.equal(metrics.font,'26px');
   await capture(ds,{path:'previews/design-statistics-'+theme+'.png'});await ds.locator('#statsBack').click();
   await ds.locator('#puzzleOpen').click();assert(await ds.locator('.trainingHubMetrics').isVisible());assert.equal(await ds.locator('.trainingHubMetrics #proceduralCount').count(),1);assert(await ds.locator('#trainingHubRating').isVisible());assert.equal(await ds.locator('#dailyHubWeek .dailyResultDay').count(),7);assert.equal(await ds.locator('#puzzleRatingGraph').count(),0);await capture(ds,{path:'previews/design-puzzles-'+theme+'.png'});await ds.locator('#navGames').click();
  }
