@@ -60,7 +60,7 @@
 }
 :root:root[data-theme] .sq.last{background-color:var(--cell-last)}
 :root:root[data-theme] .sq.sel{background-color:var(--cell-sel);box-shadow:none}
-:root:root[data-theme] .sq.cap{box-shadow:inset 0 0 0 2px var(--danger)}
+:root:root[data-theme] .sq.cap{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--danger) 42%,transparent)}
 :root:root[data-theme] .sq .dot{background:var(--action-ring);opacity:.75;box-shadow:none}
 :root:root[data-theme] :is(.sq,.miniCell) .piece{border-color:transparent;box-shadow:0 .06em .1em #3b28103d,0 1px 2px #3b281033}
 :root:root[data-theme] :is(.sq,.miniCell) .piece.king .pieceIcon{fill:currentColor;stroke-width:2}
