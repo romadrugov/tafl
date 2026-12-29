@@ -29,7 +29,7 @@
 #galleryStage:not(.gridView) #variants .slide .slideActions{order:3;margin-top:16px}
 #galleryStage:not(.gridView) #variants .slideActions .primary{min-height:56px;font-size:17px;border-radius:28px!important}
 #galleryStage:not(.gridView) #variants .slideActions .primary~.primary:not([hidden]){background:var(--panel2);color:var(--text)}
-.aiSeat .playerInfo:has(>.takenStones>i){position:relative;min-width:112px}
+.aiSeat .playerInfo{position:relative;min-width:112px}
 .takenStones{position:absolute;left:62px;bottom:2px;display:flex;height:10px}
 .takenStones i{width:10px;height:10px;border-radius:50%;margin-right:-5px;box-shadow:0 0 0 1px #2a1c0a40;animation:dotOpen .3s cubic-bezier(.2,.9,.3,1.4)}
 .takenStones .black{background:#2b2421}.takenStones .white{background:#fbf5ea}
@@ -66,7 +66,15 @@ html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) #deskt
 html[data-web-desktop=true] #galleryStage .desktopGameCard.chosen{background:var(--panel);outline:2px solid var(--action-ring);outline-offset:-2px}
 /* Thumbnails: full-size stones */
 :root:root[data-theme] :is(.desktopGamePreview,.guideVariant,#desktopLearnHome) .preview .miniCell .piece{width:max(96%,3.4px);height:max(96%,3.4px);min-width:0;flex:none;border-width:0;box-shadow:none;margin:0}
-/* A wave draws the cells itself, from inside the first square */
-.waveCanvas{position:absolute;z-index:-1;pointer-events:none;max-width:none}
-:is(.sq,.miniCell):has(>.waveCanvas){overflow:visible!important}
-:root:root[data-theme] [data-waving]>:is(.sq,.miniCell){background-color:transparent!important}
+/* Rings of a landing are drawn over the board, which itself stays still. */
+.waveCanvas{position:absolute;z-index:0;pointer-events:none;max-width:none}
+:is(.sq,.miniCell):has(>.waveCanvas){overflow:visible!important;z-index:2}
+/* A turn changes colours on the seat, never its size. */
+.aiSeat .playerCard .count::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;visibility:hidden}
+.aiSeat .playerCard.activePlayer .count::after{visibility:visible}
+.aiBottom #moveControls #undo.waiting:disabled,#moveControls #undo.waiting:disabled{opacity:1}
+/* Narrow phones: the seat and the four tools share one row, the seat's colour alone marks the turn. */
+.takenStones i{flex:none}
+@media(max-width:430px){.aiSeat .playerInfo{min-width:98px}.aiSeat .playerCard .count::after,.aiSeat .playerCard.activePlayer .count::after{display:none}.takenStones{left:52px}}
+@media(max-width:380px){.aiSeat .playerInfo{min-width:84px}.aiBottom #moveControls{gap:4px}.aiBottom #moveControls .historyIcon{width:38px;min-width:38px}.takenStones i{margin-right:-7px}}
+@media(max-width:340px){.aiSeat .playerInfo{min-width:0}.takenStones{display:none}}

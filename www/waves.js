@@ -1,4 +1,5 @@
-// The board answers a stone like water: its cells and stones sway around the landing.
+// A stone that lands sends soft rings over the board and nudges its near neighbours.
+// The board itself never moves or changes colour: only thin rings are drawn above it.
 // Lobby boards stay still. The drawing sits inside the first square, so the board keeps exactly its own children.
 const waveBoards=new Map();
 let waveRunning=false;
@@ -6,22 +7,23 @@ function boardWave(board,cell,kind='move',taken=[]){
  if(!motionOn()||!board||!cell||board.matches('.preview'))return Promise.resolve();
  const now=performance.now(),state=waveBoards.get(board)||{waves:[],rings:[]},cells=board.querySelectorAll('.sq,.miniCell'),n=Math.sqrt(cells.length);
  const c=cells[1].offsetLeft-cells[0].offsetLeft,mid=el=>[el.offsetLeft-cells[0].offsetLeft,el.offsetTop-cells[0].offsetTop],[x,y]=mid(cell);if(!(c>0))return Promise.resolve();
- const add=(a,o={})=>state.waves.push({x:o.x??x,y:o.y??y,a:c*a,t0:now+(o.delay||0),v:c*(o.v||11),w:c*(o.w||.62),k:o.k||2.3,life:o.life||1500});
- const ring=(px,py,r0,r1,ms,w,delay=0)=>state.rings.push({x:px,y:py,r0:c*r0,r1:c*r1,t0:now+delay,ms,w});
- if(kind==='end'){for(let i=0;i<3;i++)add(.34-i*.08,{delay:i*230,v:9,w:1.1,k:1.2,life:2600});ring(x,y,.5,n*1.2,1700,3);ring(x,y,.5,n,1700,2,240)}
- else if(kind==='open')add(.1,{v:9,w:.8});
- else add(kind==='king'?.16:.11);
- taken.forEach((el,i)=>{const [px,py]=mid(el);ring(px,py,.3,.95,650,2,i*70);add(.09,{x:px,y:py,delay:60+i*70})});
- state.waves=state.waves.slice(-7);state.id=board.id;waveBoards.set(board,state);
+ // a: push of a stone beside the landing, in cells; reach: how far it fades, in cells.
+ const push=(px,py,a,reach,v=7,delay=0)=>state.waves.push({x:px,y:py,a:c*a,reach:c*reach,t0:now+delay,v:c*v,w:c*1.1,life:kind==='end'?2600:900});
+ const ring=(px,py,r1,ms,o,delay=0)=>state.rings.push({x:px,y:py,r0:c*.42,r1:c*r1,t0:now+delay,ms,o});
+ if(kind==='end'){push(x,y,.1,n);for(let i=0;i<3;i++)ring(x,y,n*(1.1-i*.2),1900,.7,i*240)}
+ else if(kind==='open'){ring(x,y,n*.6,1300,.4)}
+ else if(!taken.length){const king=kind==='king';push(x,y,king?.06:.045,1.5);ring(x,y,king?2.3:1.7,850,.55);ring(x,y,king?1.6:1.15,850,.4,130)}
+ taken.forEach((el,i)=>{const [px,py]=mid(el);push(px,py,.07,1.5,7,40+i*70);ring(px,py,1.7,850,.85,i*70);ring(px,py,1.15,850,.5,130+i*70)});
+ state.waves=state.waves.slice(-5);state.id=board.id;waveBoards.set(board,state);
  if(!waveRunning){waveRunning=true;requestAnimationFrame(waveFrame)}
  return new Promise(r=>setTimeout(r,kind==='end'?1100:kind==='move'?320:0));
 }
 function waveShift(waves,x,y,now){
  let ox=0,oy=0;
- for(const r of waves){const age=(now-r.t0)/1000;if(age<0)continue;const dx=x-r.x,dy=y-r.y,d=Math.hypot(dx,dy)||1,f=d-age*r.v;if(Math.abs(f)>r.w*2.6)continue;const a=r.a*Math.exp(-(f*f)/(r.w*r.w))*Math.exp(-age*r.k);ox+=dx/d*a;oy+=dy/d*a}
+ for(const r of waves){const age=(now-r.t0)/1000;if(age<0)continue;const dx=x-r.x,dy=y-r.y,d=Math.hypot(dx,dy);if(d<1)continue;const f=d-age*r.v;if(Math.abs(f)>r.w*2.6)continue;const a=r.a*Math.exp(-(f*f)/(r.w*r.w))*Math.exp(-d/r.reach);ox+=dx/d*a;oy+=dy/d*a}
  return [ox,oy];
 }
-function waveClear(board){delete board.dataset.waving;board.querySelector('.waveCanvas')?.remove();for(const el of board.querySelectorAll('.piece,.squareIcon'))el.style.translate=''}
+function waveClear(board){board.querySelector('.waveCanvas')?.remove();for(const el of board.querySelectorAll('.piece'))el.style.translate=''}
 function waveFrame(now){
  for(const [board,state] of [...waveBoards]){
   state.waves=state.waves.filter(r=>now-r.t0<r.life);state.rings=state.rings.filter(r=>now-r.t0<r.ms);
@@ -38,19 +40,16 @@ function waveDraw(board,{waves,rings},now){
  if(!canvas){canvas=document.createElement('canvas');canvas.className='waveCanvas';canvas.setAttribute('aria-hidden','true')}
  if(canvas.parentElement!==first)first.append(canvas);
  if(canvas.width!==Math.round(W*D)||canvas.height!==Math.round(H*D)){canvas.width=Math.round(W*D);canvas.height=Math.round(H*D)}
- Object.assign(canvas.style,{left:-first.offsetLeft-first.clientLeft+'px',top:-first.offsetTop-first.clientTop+'px',width:W+'px',height:H+'px'});
- board.dataset.waving='';
+ Object.assign(canvas.style,{left:-first.offsetLeft-first.clientLeft+'px',top:-first.offsetTop-first.clientTop+'px',width:W+'px',height:H+'px',borderRadius:css.borderRadius});
  const cx=canvas.getContext('2d');cx.setTransform(D,0,0,D,0,0);cx.globalAlpha=1;cx.clearRect(0,0,W,H);cx.translate(left,top);
- const half=first.clientWidth/2,round=first.offsetWidth*.17,paint=Object.fromEntries(['cell','cell-goal','cell-last','cell-sel'].map(k=>[k,css.getPropertyValue('--'+k)]));
+ cx.strokeStyle=css.getPropertyValue('--wave');
+ for(const r of rings){const q=(now-r.t0)/r.ms;if(q<0)continue;const e=1-(1-q)**3;cx.globalAlpha=r.o*(1-q)**1.5*Math.min(1,q*8);cx.lineWidth=c*(.05-.025*e);cx.beginPath();cx.arc(r.x,r.y,r.r0+(r.r1-r.r0)*e,0,Math.PI*2);cx.stroke()}
+ // Rings pass under the stones.
+ cx.globalAlpha=1;cx.globalCompositeOperation='destination-out';
  cells.forEach((cell,i)=>{
-  const x=i%n*c,y=Math.floor(i/n)*c,k=cell.classList,p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const px=x+a*half,py=y+b*half,[ox,oy]=waveShift(waves,px,py,now);return [px+ox,py+oy]});
-  cx.fillStyle=paint[k.contains('sel')?'cell-sel':k.contains('last')?'cell-last':k.contains('goal')||k.contains('restricted')?'cell-goal':'cell'];
-  cx.beginPath();cx.moveTo((p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2);for(const q of [1,2,3,0])cx.arcTo(...p[q],...p[(q+1)%4],round);cx.closePath();cx.fill()});
- cx.strokeStyle=css.getPropertyValue('--special-ink');
- for(const r of rings){const q=(now-r.t0)/r.ms;if(q<0)continue;const e=1-(1-q)**3;cx.globalAlpha=.9*(1-e);cx.lineWidth=r.w;cx.beginPath();cx.arc(r.x,r.y,r.r0+(r.r1-r.r0)*e,0,Math.PI*2);cx.stroke()}
- cells.forEach((cell,i)=>{
-  const [ox,oy]=waveShift(waves,i%n*c,Math.floor(i/n)*c,now),still=Math.abs(ox)+Math.abs(oy)<.05;
-  for(const el of cell.children)if(el.matches('.piece:not(.capturedGhost),.squareIcon')){const k=el.matches('.piece')?.8:1,v=still?'':ox*k+'px '+oy*k+'px';if(el.style.translate!==v)el.style.translate=v}});
+  const el=cell.querySelector('.piece:not(.capturedGhost)');if(!el)return;
+  const [ox,oy]=waveShift(waves,i%n*c,Math.floor(i/n)*c,now),v=Math.abs(ox)+Math.abs(oy)<.05?'':ox.toFixed(2)+'px '+oy.toFixed(2)+'px';if(el.style.translate!==v)el.style.translate=v;cx.beginPath();cx.arc(i%n*c+ox,Math.floor(i/n)*c+oy,el.offsetWidth/2,0,Math.PI*2);cx.fill()});
+ cx.globalCompositeOperation='source-over';
 }
 
 // Sounds of wood on wood. A move sounds when its stone lands.
