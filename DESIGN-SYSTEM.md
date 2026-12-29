@@ -46,14 +46,14 @@ A single track with transparent segments and a moving pale gold selection (#ead4
 
 - **Board flights:** a real click records the visible board. If another board is visible afterwards, a copy flies to it and stones take the shortest way to their new squares. The finished screen is already underneath and stays usable, and the computer answers after the landing. New screens need no code for this, only a `.board` or `.preview`. Boards that show a session (match, puzzle, lesson) have a key in `motionKey`, so moves inside it are not flights.
 - **Moves:** `animateBoardMove` lifts, carries and sets down a stone. The review window uses it in both directions.
-- **Waves and sound:** `www/waves.js` sways the lines and stones around a landing, rings a taken stone and runs a wide wave at the end. The drawing is a canvas inside the first square, so the board keeps exactly its own children. Sounds are wooden knocks made in Web Audio, and `toneLanding` times them to the landing.
+- **Waves and sound:** `www/waves.js` sways the cells and stones around a landing, rings a taken stone and runs a wide wave at the end. The drawing is a canvas inside the first square, so the board keeps exactly its own children. Sounds are wooden knocks made in Web Audio, and `toneLanding` times them to the landing.
 - **Dragging:** drives the ordinary taps on `button.sq`, so rules stay in the tap handlers.
 - **Motion off:** the app setting and the system preference switch all of this off.
 
-- **Landscape:** `www/scene.js` keeps one `#scene` behind every section. `SCENE_PLACES` sets where the mountains and the sun stand for a section, and a change of section glides between two places. The sun goes down when a game begins.
-- **Lying boards:** in the lobby the board has `--tilt` and lies in perspective. Flights measure stones on the plank itself, so a board can stand up or lie down on the way.
-- **Lobby board:** it shows the saved game, or quietly plays the weakest computer against itself in a worker. It rests when the page is hidden, a window is open or motion is off.
+- **Landscape:** `www/scene.js` keeps one `#scene` behind every section: a northern fjord with snowy mountains, a longship and a spruce shore, and northern lights in the dark theme. Tafl comes from the North, so nothing in it may look East Asian (no red disc, no ink-wash hills). `SCENE_PLACES` sets where the view and the sun stand for a section, and a change of section glides between two places. The sun goes down when a game begins.
+- **Boards face the player.** No tilt or perspective anywhere, the lobby included.
+- **Lobby board:** it shows the saved game, or quietly plays the weakest computer against itself in a worker. It makes no waves. It rests when the page is hidden, a window is open or motion is off.
 
-Colours are rice paper, honey wood, ink buttons and a cinnabar accent, set in `calm.css`; boards are drawn as crossings of thin lines in `scene.css`.
+Colours are linen, honey wood, dark buttons and a barn-red accent, set in `calm.css`; every stone stands inside its own rounded cell (`--cell`), and goals and the throne are darker cells (`--cell-goal`) with a mark.
 
 `www/assist.js` holds help for casual games against the computer: a hint, threatened stones, the balance curve with turning points in the review, and playing on from a reviewed position. Rated games never show it. Continuing from a position is always a new unrated game.

@@ -533,7 +533,10 @@ try{
   assert(await page.evaluate(()=>[...$('board').querySelectorAll('.piece,.squareIcon')].every(x=>!x.style.translate)),'stones return to their squares');
   // One landscape follows the player; the lobby board opens as a real game and shows the saved one.
   await page.evaluate(()=>{animationPreference=true;storeAppearance();menu()});await page.waitForFunction(()=>document.documentElement.dataset.place==='home');
-  assert.equal(await page.locator('#scene').count(),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'the lying board stays inside the window');
+  assert.equal(await page.locator('#scene').count(),1);
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#galleryStage .preview')).transform),'none','the lobby board faces the player');
+  assert.equal(await page.evaluate(async()=>{const b=document.querySelector('#galleryStage .preview');await boardWave(b,b.children[0]);return waveBoards.has(b)}),false,'the lobby board makes no waves');
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'the lobby board stays inside the window');
   if(!mobile){
    assert.equal(await page.locator('#desktopHero .preview').getAttribute('data-saved'),'true','the lobby board shows the saved game');
    await page.locator('.desktopGameCard[data-game=tablut]').hover();await page.locator('#desktopHero .preview[data-game=tablut]').waitFor();
