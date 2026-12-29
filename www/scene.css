@@ -73,3 +73,8 @@ html[data-web-desktop=true] #galleryStage .desktopGameCard.chosen{background:var
 .aiSeat .playerCard .count::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;visibility:hidden}
 .aiSeat .playerCard.activePlayer .count::after{visibility:visible}
 .aiBottom #moveControls #undo.waiting:disabled,#moveControls #undo.waiting:disabled{opacity:1}
+/* Narrow phones: the seat and the four tools share one row, the seat's colour alone marks the turn. */
+.takenStones i{flex:none}
+@media(max-width:430px){.aiSeat .playerInfo{min-width:98px}.aiSeat .playerCard .count::after,.aiSeat .playerCard.activePlayer .count::after{display:none}.takenStones{left:52px}}
+@media(max-width:380px){.aiSeat .playerInfo{min-width:84px}.aiBottom #moveControls{gap:4px}.aiBottom #moveControls .historyIcon{width:38px;min-width:38px}.takenStones i{margin-right:-7px}}
+@media(max-width:340px){.aiSeat .playerInfo{min-width:0}.takenStones{display:none}}
