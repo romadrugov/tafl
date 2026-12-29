@@ -708,10 +708,10 @@ function animateBoardMove(previous,next,trainingBoard=null){
  if(!from||!to||!piece)return Promise.resolve();
  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width||!b.width)return Promise.resolve();
  const drop=typeof boardDrop==='object'&&boardDrop?.board===board?boardDrop:null;
- const dx=drop?drop.x-b.left-b.width/2:from.offsetLeft-to.offsetLeft,dy=drop?drop.y-b.top-b.height/2:from.offsetTop-to.offsetTop,duration=drop?150:Math.min(430,230+Math.hypot(dx,dy)/a.width*26),captures=[];
+ const dx=drop?drop.x-b.left-b.width/2:from.offsetLeft-to.offsetLeft,dy=drop?drop.y-b.top-b.height/2:from.offsetTop-to.offsetTop,duration=drop?150:Math.min(430,270+Math.hypot(dx,dy)/a.width*26),captures=[];
  to.classList.add('movingCell');
- // The stone is lifted, carried and set down.
- const motion=piece.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+(drop?1.12:1)+')'},{transform:'translate('+dx*.5+'px,'+dy*.5+'px) scale(1.12)'},{transform:'none'}],{duration,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});
+ // The stone is lifted, carried over its cell and dropped into it.
+ const motion=piece.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+(drop?1.12:1)+')'},{transform:'translate('+dx*.35+'px,'+dy*.35+'px) scale(1.12)',offset:.4,easing:'cubic-bezier(.2,.6,.3,1)'},{transform:'translate(0,0) scale(1.1)',offset:.8,easing:'cubic-bezier(.5,0,1,.6)'},{transform:'none'}],{duration,fill:'both'});
  const batch=[motion];
  for(const i of next.cap||[]){const p=previous.b[i],sq=cell(i);if(!p||!sq)continue;const ghost=document.createElement('span');ghost.className='piece capturedGhost '+(p===3?'king':p===4?'black commander':p===5?'white knight':p===1?'black':'white');ghost.innerHTML=pieceIcon(p);ghost.setAttribute('aria-hidden','true');sq.append(ghost);captures.push(ghost);
   // Pushed away from the stone that took it, then gone.
