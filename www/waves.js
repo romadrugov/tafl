@@ -1,9 +1,9 @@
-// The board answers a stone like water: its lines and stones sway around the landing.
-// The drawing sits inside the first square, so the board keeps exactly its own children.
+// The board answers a stone like water: its cells and stones sway around the landing.
+// Lobby boards stay still. The drawing sits inside the first square, so the board keeps exactly its own children.
 const waveBoards=new Map();
 let waveRunning=false;
 function boardWave(board,cell,kind='move',taken=[]){
- if(!motionOn()||!board||!cell)return Promise.resolve();
+ if(!motionOn()||!board||!cell||board.matches('.preview'))return Promise.resolve();
  const now=performance.now(),state=waveBoards.get(board)||{waves:[],rings:[]},cells=board.querySelectorAll('.sq,.miniCell'),n=Math.sqrt(cells.length);
  const c=cells[1].offsetLeft-cells[0].offsetLeft,mid=el=>[el.offsetLeft-cells[0].offsetLeft,el.offsetTop-cells[0].offsetTop],[x,y]=mid(cell);if(!(c>0))return Promise.resolve();
  const add=(a,o={})=>state.waves.push({x:o.x??x,y:o.y??y,a:c*a,t0:now+(o.delay||0),v:c*(o.v||11),w:c*(o.w||.62),k:o.k||2.3,life:o.life||1500});
@@ -40,11 +40,12 @@ function waveDraw(board,{waves,rings},now){
  if(canvas.width!==Math.round(W*D)||canvas.height!==Math.round(H*D)){canvas.width=Math.round(W*D);canvas.height=Math.round(H*D)}
  Object.assign(canvas.style,{left:-first.offsetLeft-first.clientLeft+'px',top:-first.offsetTop-first.clientTop+'px',width:W+'px',height:H+'px'});
  board.dataset.waving='';
- const cx=canvas.getContext('2d'),span=c*(n-1),steps=(n-1)*3;cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);cx.translate(left,top);
- cx.strokeStyle=css.getPropertyValue('--board-line');cx.globalAlpha=.75;cx.lineWidth=Math.max(1,Math.min(1.6,Math.min(innerWidth,innerHeight)*.0026));cx.lineJoin='round';cx.beginPath();
- for(let i=0;i<n;i++)for(const flat of [true,false])for(let s=0;s<=steps;s++){
-  const u=span*s/steps,x=flat?u:i*c,y=flat?i*c:u,[ox,oy]=waveShift(waves,x,y,now);s?cx.lineTo(x+ox,y+oy):cx.moveTo(x+ox,y+oy)}
- cx.stroke();
+ const cx=canvas.getContext('2d');cx.setTransform(D,0,0,D,0,0);cx.globalAlpha=1;cx.clearRect(0,0,W,H);cx.translate(left,top);
+ const half=first.clientWidth/2,round=first.offsetWidth*.17,paint=Object.fromEntries(['cell','cell-goal','cell-last','cell-sel'].map(k=>[k,css.getPropertyValue('--'+k)]));
+ cells.forEach((cell,i)=>{
+  const x=i%n*c,y=Math.floor(i/n)*c,k=cell.classList,p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const px=x+a*half,py=y+b*half,[ox,oy]=waveShift(waves,px,py,now);return [px+ox,py+oy]});
+  cx.fillStyle=paint[k.contains('sel')?'cell-sel':k.contains('last')?'cell-last':k.contains('goal')||k.contains('restricted')?'cell-goal':'cell'];
+  cx.beginPath();cx.moveTo((p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2);for(const q of [1,2,3,0])cx.arcTo(...p[q],...p[(q+1)%4],round);cx.closePath();cx.fill()});
  cx.strokeStyle=css.getPropertyValue('--special-ink');
  for(const r of rings){const q=(now-r.t0)/r.ms;if(q<0)continue;const e=1-(1-q)**3;cx.globalAlpha=.9*(1-e);cx.lineWidth=r.w;cx.beginPath();cx.arc(r.x,r.y,r.r0+(r.r1-r.r0)*e,0,Math.PI*2);cx.stroke()}
  cells.forEach((cell,i)=>{
