@@ -528,6 +528,7 @@ try{
   await page.evaluate(()=>{animationPreference=false;storeAppearance()});await page.locator('#familySizeChoices [data-size="9"]').click();assert.equal(await page.locator('.boardFlight').count(),0);assert.equal(await page.locator('#setupPreview .miniCell').count(),81);
   // A wave crosses the board and leaves it as it was.
   await page.evaluate(()=>{animationPreference=true;storeAppearance();start();boardWave($('board'),$('board').children[0],'move')});await page.locator('#board .waveCanvas').waitFor();
+  assert.deepEqual(await page.evaluate(async()=>{const cell=$('board').children[8],look=()=>getComputedStyle(cell).backgroundColor+JSON.stringify(cell.getBoundingClientRect()),seen=new Set([look()]);for(let i=0;i<20;i++){await new Promise(requestAnimationFrame);seen.add(look())}return seen.size}),1,'a wave leaves the board itself still');
   assert.equal(await page.evaluate(()=>$('board').children.length),await page.evaluate(()=>e.L));
   await page.waitForFunction(()=>!waveBoards.size&&!document.querySelector('.waveCanvas,[data-waving]'));
   assert(await page.evaluate(()=>[...$('board').querySelectorAll('.piece,.squareIcon')].every(x=>!x.style.translate)),'stones return to their squares');
