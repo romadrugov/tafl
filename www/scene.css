@@ -78,3 +78,69 @@ html[data-web-desktop=true] #galleryStage .desktopGameCard.chosen{background:var
 @media(max-width:430px){.aiSeat .playerInfo{min-width:98px}.aiSeat .playerCard .count::after,.aiSeat .playerCard.activePlayer .count::after{display:none}.takenStones{left:52px}}
 @media(max-width:380px){.aiSeat .playerInfo{min-width:84px}.aiBottom #moveControls{gap:4px}.aiBottom #moveControls .historyIcon{width:38px;min-width:38px}.takenStones i{margin-right:-7px}}
 @media(max-width:340px){.aiSeat .playerInfo{min-width:0}.takenStones{display:none}}
+
+/* Phone lobby: all variants stand in a row under the open board. */
+.galleryStrip{display:flex;gap:4px;flex:0 0 auto;width:100%;overflow-x:auto;scrollbar-width:none;position:relative;padding:2px}
+.galleryStrip::-webkit-scrollbar{display:none}
+.galleryStrip[hidden],html[data-web-desktop=true] .galleryStrip{display:none!important}
+:root:root[data-theme] .stripGame{flex:1 0 66px;max-width:92px;min-width:0;min-height:0;width:auto;margin-inline:auto;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;border:0;border-radius:16px;box-shadow:none;color:var(--muted);transition:background-color .3s,color .3s}
+:root:root[data-theme] .stripGame[aria-current]{background:var(--panel2);color:var(--text)}
+.stripBoard{display:block;width:46px;opacity:.72;transform:scale(.92);transition:transform .4s cubic-bezier(.2,.9,.25,1.1),opacity .3s}
+.stripGame[aria-current] .stripBoard{opacity:1;transform:none}
+:root:root[data-theme] .stripBoard .preview{display:grid;width:46px;min-width:0;max-width:none;margin:0;aspect-ratio:1;border-width:2px;border-radius:8px;box-shadow:none;pointer-events:none}
+:root:root[data-theme] .stripBoard .miniCell .piece{width:max(96%,3.4px);height:max(96%,3.4px);min-width:0;flex:none;border-width:0;box-shadow:none;margin:0}
+.stripName{font-size:11px;letter-spacing:-.015em;font-weight:650;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stripGame:first-child:last-child{display:none}
+/* The open board takes exactly the room between the filters and the row, with or without a banner. */
+@media(orientation:portrait),(min-height:561px){
+ html:not([data-web-desktop=true]) main:has(#galleryStage:not([hidden],.gridView)>.galleryStrip:not([hidden])) #menu{flex:1 1 0;min-height:0}
+ html:not([data-web-desktop=true]) #galleryStage:not([hidden],.gridView):has(>.galleryStrip:not([hidden])){flex:1 1 0;min-height:0;gap:8px}
+ html:not([data-web-desktop=true]) #galleryStage:not(.gridView):has(>.galleryStrip:not([hidden])) .carousel{flex:1 1 0;min-height:0;margin-block:0;padding-block:0;container-type:size;align-items:center;overflow-y:hidden}
+ html:not([data-web-desktop=true]) #galleryStage:not(.gridView):has(>.galleryStrip:not([hidden])) #variants .slide{--under:176px;max-height:100%;overflow:visible}
+ html:not([data-web-desktop=true]) #galleryStage:not(.gridView):has(>.galleryStrip:not([hidden])) #variants .slide:has(.slideActions>button:not([hidden])~button:not([hidden])){--under:236px}
+ html:not([data-web-desktop=true]) #galleryStage:not(.gridView):has(>.galleryStrip:not([hidden])) #variants .slide .preview{width:min(93%,360px,max(96px,100cqh - var(--under)));margin:0 auto 16px}
+}
+@media(orientation:portrait) and (max-height:700px){html #galleryStage:not(.gridView) #variants .slideActions .primary{min-height:50px}html:not([data-web-desktop=true]) #galleryStage:not(.gridView):has(>.galleryStrip:not([hidden])) #variants .slide{--under:158px}}
+@media(orientation:landscape) and (max-height:560px){
+ .galleryStrip{display:none!important}
+ #galleryStage:not(.gridView) #variants .slide{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;align-items:center}
+ #galleryStage:not(.gridView) #variants .slide .preview{grid-column:1;grid-row:1/3;width:min(200px,44dvh);margin:0 26px 0 0}
+ #galleryStage:not(.gridView) #variants .slide .slideHead{grid-column:2;grid-row:1;align-self:end}
+ #galleryStage:not(.gridView) #variants .slide .slideActions{grid-column:2;grid-row:2;align-self:start;margin-top:6px}
+ #galleryStage:not(.gridView) #variants .slideActions .primary{min-height:46px}
+}
+
+/* The end of a game or a puzzle: the board steps back and the result stands below it. */
+html[data-dock] :is(.boardWrap,.puzzleBoardSlot){transform:translate(var(--dock-x,0px),var(--dock-y,0px)) scale(var(--dock-s,1));position:relative;z-index:3}
+:root:root[data-theme] :is(#resultModal,#puzzleResultModal){background:transparent;backdrop-filter:none;display:block;padding:0}
+:root:root[data-theme] :is(#resultModal,#puzzleResultModal)[hidden]{display:none}
+#resultModal .resultSheet.resultSheet,#puzzleResultModal .resultSheet.resultSheet{position:absolute;box-sizing:border-box;left:var(--dock-left,10px);width:var(--dock-width,calc(100% - 20px))!important;max-width:none;bottom:calc(10px + var(--tafl-bottom,0px));max-height:calc(100dvh - 190px - var(--tafl-top,0px) - var(--tafl-bottom,0px));padding:16px!important;gap:12px!important;border-radius:26px;animation:none!important;overflow:auto}
+:is(#resultModal,#puzzleResultModal) .resultHero.resultHero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;text-align:left;padding:0 88px 0 0!important;gap:2px 14px}
+#puzzleResultModal .resultHero.resultHero{padding-right:44px!important}
+:is(#resultModal,#puzzleResultModal) .resultHero>*{grid-column:2;text-align:left!important;margin:0!important}
+:root:root[data-theme] :is(#resultModal,#puzzleResultModal)[data-outcome] :is(#resultMedal,#puzzleResultMedal){display:grid;grid-column:1;grid-row:1/5;width:56px!important;height:56px!important;margin:0!important;box-shadow:none}
+:is(#resultMedal,#puzzleResultMedal) svg{width:32px!important;height:32px!important}
+#resultTitle.resultTitle,:is(#resultModal,#puzzleResultModal)[data-outcome] :is(#resultTitle,#puzzleResultTitle){font-size:clamp(19px,5.6vw,26px);line-height:1.15}
+#resultCause{font-size:14px;line-height:1.3}:is(#resultMeta,#puzzleResultMeta){font-size:12.5px!important}
+:is(#resultModal,#puzzleResultModal) .resultTools{position:absolute;top:12px;right:12px;flex-direction:row-reverse;gap:4px;z-index:1}
+:is(#resultModal,#puzzleResultModal) .resultTools button{width:40px;height:40px;min-height:0;border-radius:50%;background:transparent;border:0}
+#resultModal .resultTotals{display:none}
+#resultModal .resultSummary{padding:8px 12px}
+#resultModal .resultSideTable{padding-top:0}#resultModal .resultTableHead{padding:0}#resultModal .resultTableRow{min-height:28px}
+:root #resultModal .resultButtons.resultButtons{display:flex;flex-wrap:wrap;gap:8px}
+:root #resultModal .resultButtons.resultButtons>button{flex:1 1 0;width:auto;min-width:0;min-height:48px;font-size:12.5px;line-height:1.2;padding:6px 8px;order:2!important;border-radius:18px}
+:root #resultModal .resultButtons.resultButtons>#newGameAction{flex:1 0 100%;order:1!important;min-height:52px;font-size:16px;border-radius:26px!important}
+:root #puzzleResultModal .resultButtons.resultButtons{display:flex;gap:8px}
+:root #puzzleResultModal .resultButtons.resultButtons>button{flex:1 1 0;width:auto;min-height:50px}
+#dailyResultStreak:not([hidden]){padding:10px 12px;gap:10px}
+html[data-dock] :is(#puzzlePlayView,#onlineContent,#onlinePage,#game){overflow:visible!important}
+/* Everything else on the match screen makes room. */
+:is(#onlineHeading,#matchUpper,#matchLower,#localBlack,#localWhite,#gameActions,#onlineHead,#onlineContent>:not(.boardWrap),#puzzleMatchHeader,#puzzlePlayView .puzzleIntro,.puzzleFooter,#dailyPlayControls){transition:opacity .35s}
+#onlineMenuBtn:has(#onlineResultReopenLabel:not([hidden])) svg{display:none}
+html[data-dock] :is(#puzzleMatchHeader,#onlineHeading),html[data-dock=over] :is(.aiSeat,.gameTop,#matchResult,#matchUpper,#matchLower,#localBlack,#localWhite,#gameActions,#onlineHead,#onlineContent>:not(.boardWrap),#puzzleMatchHeader,#puzzlePlayView .puzzleIntro,.puzzleFooter,#dailyPlayControls,#puzzleFeedback){opacity:0;pointer-events:none}
+html[data-web-desktop=true] #resultModal .resultButtons.resultButtons{flex-wrap:nowrap}
+html[data-web-desktop=true] #resultModal .resultButtons.resultButtons>#newGameAction{flex:1.5 1 0;min-height:48px;font-size:14px}
+@media(orientation:landscape) and (max-height:560px){
+ #resultModal .resultSheet.resultSheet,#puzzleResultModal .resultSheet.resultSheet{max-height:calc(100dvh - 20px)}
+ :root #resultModal .resultButtons.resultButtons>button{min-height:44px}
+}
