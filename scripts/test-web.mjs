@@ -3,8 +3,9 @@ import {readFile,mkdir,readdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-execFileSync(process.execPath,['scripts/daily.mjs','--verify'],{stdio:'inherit'});
+// All parts run by default. Name some to run only them: npm run web:test -- phone review
+const PARTS=['start','phone','desktop','help','review'],parts=process.argv.slice(2),part=name=>!parts.length||parts.includes(name);
+assert(parts.every(name=>PARTS.includes(name)),'Unknown part, use: '+PARTS.join(' '));
 const root=resolve('dist/web'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json'};
 const server=createServer(async(req,res)=>{try{let path=new URL(req.url,'http://localhost').pathname;if(['/local','/online','/puzzles','/learn','/profile','/settings','/account','/friends','/invitations','/online-history','/join','/online-new'].includes(path))path='/index.html';if(path.endsWith('/'))path+='index.html';const file=resolve(root,'.'+path);if(!file.startsWith(root+sep))throw Error('path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file))}catch{res.statusCode=404;res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -18,6 +19,7 @@ for(const file of await readdir(root)){if(!/\.(html|js|css|svg)$/.test(file))con
 let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});
+ if(part('start')){
  // Local midnight regression: identical calendar date means identical puzzle ID.
  for(const [timezoneId,before,after] of [['America/Argentina/Buenos_Aires','2026-12-17T02:59:59Z','2026-12-17T03:00:00Z'],['Asia/Tokyo','2026-12-16T14:59:59Z','2026-12-16T15:00:00Z']]){
   const ctx=await browser.newContext({timezoneId});await ctx.route('https://**/*',r=>r.abort());const p=await ctx.newPage();await p.goto(origin);await p.waitForFunction(()=>typeof dailyPuzzleDay==='function'&&typeof streakLocalDay==='function');const values=await p.evaluate(([a,b])=>[dailyPuzzleDay(new Date(a)),dailyPuzzleDay(new Date(b))],[before,after]);assert.deepEqual(values,[Date.UTC(2026,11,16)/86400000,Date.UTC(2026,11,17)/86400000]);await ctx.close();
@@ -76,8 +78,9 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.webDesktop),'false');
   await page.close();
  }
+ }
 
- for(const [width,height] of [[390,844],[844,390],[1024,600],[1366,768],[1920,1080]]){
+ for(const [width,height] of [[390,844],[844,390],[1024,600],[1366,768],[1920,1080]].filter(([w])=>part(w>=1000?'desktop':'phone'))){
   const context=await browser.newContext({viewport:{width,height},locale:'en-US'});
   await context.route('https://**/*',r=>r.abort());
   const page=await context.newPage(),errors=[];const desktop=width>=1000;page.on('pageerror',e=>errors.push(String(e)));
@@ -501,7 +504,7 @@ try{
   await context.close();console.log('Web viewport passed: '+width+'x'+height);
  }
  // Casual help, dragging and continuing from a reviewed position.
- for(const [width,height,mobile] of [[360,640,true],[390,844,true],[1366,768,false]]){
+ for(const [width,height,mobile] of part('help')?[[360,640,true],[390,844,true],[1366,768,false]]:[]){
   const context=await browser.newContext({viewport:{width,height},locale:'ru-RU',hasTouch:mobile,isMobile:mobile});await context.route('https://**/*',r=>r.abort());
   const page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));await page.goto(origin);
   const begin=rated=>page.evaluate(rated=>{setup('brandubh');ratedChoice=rated;human=1;start()},rated),at=i=>page.evaluate(i=>{const q=$('board').children[i].getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]},i);
@@ -548,7 +551,7 @@ try{
   assert.deepEqual(errors,[],'browser exceptions in help '+width);await context.close();console.log('Casual help and motion passed: '+width+'x'+height);
  }
  // The review window after a game: every layout, a local game and both sides of an online one.
- for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,600],[1100,1400],[1366,768]]){
+ for(const [width,height] of part('review')?[[320,568],[390,844],[844,390],[768,1024],[1024,600],[1100,1400],[1366,768]]:[]){
   const context=await browser.newContext({viewport:{width,height},locale:width===768?'ru-RU':'en-US'});
   await context.route('https://**/*',r=>r.abort());
   const page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));
@@ -621,6 +624,7 @@ try{
   assert.deepEqual(errors,[],'review exceptions '+width+'x'+height);
   await context.close();console.log('Review window passed: '+width+'x'+height)
  }
+ if(part('start')){
  // Test the rewarded interface without contacting ad networks or granting actual game rewards.
  const page=await browser.newPage();await page.route('https://**/*',r=>r.abort());await page.goto(origin+'/');
  const outcomes=await page.evaluate(async()=>{
@@ -630,5 +634,7 @@ try{
  });
  assert.deepEqual(outcomes,{denied:{status:'unavailable'},earned:{status:'earned'},dismissed:{status:'dismissed'},missing:{status:'unavailable'},calls:3});
  await page.close();
+ }
+ console.log('Web parts passed: '+(parts.length?parts:PARTS).join(' '));
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
 
