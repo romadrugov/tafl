@@ -24,6 +24,7 @@ function motionKey(el){
 function motionPick(target,ignoreCover=false){
  const near=target?.closest?.('.slide,#desktopHero,.desktopGameCard,.dailyPuzzleCard,.desktopRuleCard,.onlineFamily,.galleryGameActions,#setupStage,article')?.querySelector(MOTION_BOARDS);
  if(near&&motionShown(near))return near;
+ const open=target?.closest?.('#lobbyPanel')&&$('variants').children[slideIndex]?.querySelector('.preview');if(open&&motionShown(open))return open;
  const hero=document.querySelector('#desktopHero .preview');if(hero&&motionShown(hero))return hero;
  const wanted=document.querySelector('#galleryStage [data-variant="'+CSS.escape(mode)+'"] .preview'),desktop=document.querySelector('#desktopGallery [data-game="'+CSS.escape(mode)+'"] .preview');
  for(const el of [desktop,wanted])if(el){const r=motionShown(el);if(r&&r.left>=-r.width/2&&r.right<=innerWidth+r.width/2&&motionTop(el,r))return el}
@@ -114,7 +115,7 @@ const MOTION_SCREENS=[
  ['#game','#game .playerCard,#game .seatInner,.gameTop,#desktopGameLog'],
  ['#setupStage','.setupHead,#setupCard,#setupActions'],
  ['#desktopLearnHome','.desktopCourse,.desktopRuleCard'],
- ['#galleryStage','.galleryToolbar,#variants .slide,#desktopHero .heroText,#desktopGallery .desktopGameCard,#desktopSavedSection']
+ ['#galleryStage','.galleryToolbar,#variants .slide,#lobbyPanel,#desktopHero .heroText,#desktopGallery .desktopGameCard,#desktopSavedSection']
 ];
 function motionScreen(){for(const row of MOTION_SCREENS){const el=document.querySelector(row[0]);if(el&&el.getClientRects().length)return row}return null}
 function settleScreen(row,board){

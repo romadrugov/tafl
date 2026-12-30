@@ -69,6 +69,7 @@ function selectGalleryFilter(filter){
  const box=$('variants');box.classList.remove('galleryFilterEnter');void box.offsetWidth;box.classList.add('galleryFilterEnter');
 }
 function initGallery(){
+ $('variants').addEventListener('scroll',lobbyFlow,{passive:true});addEventListener('resize',lobbyFlow);
  $('galleryGameClose').onclick=closeGalleryGame;$('savedGamesClose').onclick=closeSavedGames;$('savedGamesModal').onclick=ev=>{if(ev.target===$('savedGamesModal'))closeSavedGames()};
  $('galleryAll').onclick=()=>selectGalleryFilter('all');
  $('galleryFavorites').onclick=()=>selectGalleryFilter('favorites');$('galleryMy').onclick=()=>selectGalleryFilter('my');
@@ -133,26 +134,51 @@ function openGalleryGame(k){
  body.append(actions);$('galleryGameModal').hidden=false;
 }
 
-// Every variant at a glance under the open board: a small board and a name each.
-function renderGalleryStrip(){
- const strip=$('galleryStrip'),keys=galleryModes(),cards=[...$('variants').children];strip.replaceChildren();
- strip.hidden=galleryPrefs.view==='grid'||keys.length<2;if(strip.hidden)return;
- strip.setAttribute('aria-label',$('variants').getAttribute('aria-label')||'');
- keys.forEach((k,i)=>{
-  const b=document.createElement('button'),board=document.createElement('span'),name=document.createElement('span');
-  b.type='button';b.className='stripGame';b.dataset.game=k;board.className='stripBoard';board.setAttribute('aria-hidden','true');
-  const small=k==='tutorial'?cards[i]?.querySelector('.preview')?.cloneNode(true):preview(k);if(small){small.removeAttribute('data-game');board.append(small)}
-  name.className='stripName';name.textContent=k==='tutorial'?tw('title'):variants[k].title;
-  // The board stays in place and its stones take the new positions.
-  b.onclick=()=>goSlide(i,false);b.append(board,name);strip.append(b);
- });
- syncGalleryStrip();
+// Phone lobby: only the board is swiped. Its name, tools and buttons stand still in #lobbyPanel
+// and speak for the open card; the card keeps the real actions.
+let lobbyShown='';
+function lobbyCard(){return $('variants').children[slideIndex]}
+function renderLobby(){
+ const keys=galleryModes(),dots=$('lobbyDots');lobbyShown='';
+ $('lobbyPanel').hidden=galleryPrefs.view==='grid'||!keys.length;
+ dots.replaceChildren();dots.classList.toggle('single',keys.length<2);dots.setAttribute('aria-label',$('variants').getAttribute('aria-label')||'');
+ keys.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.className='lobbyDot';b.dataset.game=k;b.setAttribute('aria-label',k==='tutorial'?tw('title'):variants[k].title);b.onclick=()=>goSlide(i);dots.append(b)});
+ syncLobby();
 }
-function syncGalleryStrip(){
- const strip=$('galleryStrip');if(!strip||strip.hidden)return;
- [...strip.children].forEach((b,i)=>{
-  const on=i===slideIndex;if((b.getAttribute('aria-current')==='true')===on)return;
-  if(!on){b.removeAttribute('aria-current');return}
-  b.setAttribute('aria-current','true');strip.scrollTo?.({left:b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:typeof motionOn==='function'&&motionOn()?'smooth':'auto'});
+// The pill follows the finger: it flows from one dot to the next with the scroll.
+function lobbyFlow(){
+ const box=$('variants'),cards=[...box.children],dots=$('lobbyDots').children;if($('lobbyPanel').hidden||!cards.length||!dots.length)return;
+ const step=cards[1]?cards[1].offsetLeft-cards[0].offsetLeft:1,at=box.clientWidth?(box.scrollLeft+box.clientWidth/2-cards[0].offsetLeft-cards[0].offsetWidth/2)/step:slideIndex;
+ for(let i=0;i<dots.length;i++)dots[i].style.setProperty('--on',Math.max(0,1-Math.abs(i-at)).toFixed(3));
+}
+// One name turns into another: shared letters slide to their new places, the rest melt.
+function morphName(node,text){
+ if(node.dataset.text===text)return;
+ const old=node.dataset.text?[...node.children].filter(x=>!x.dataset.gone).map(x=>({ch:x.textContent,x:x.offsetLeft,node:x})):[];
+ node.dataset.text=text;node.setAttribute('aria-label',text);
+ const letters=[...text].map(ch=>{const x=document.createElement('span');x.setAttribute('aria-hidden','true');x.textContent=ch;return x});
+ node.replaceChildren(...letters);if(!old.length||typeof motionOn!=='function'||!motionOn())return;
+ const taken=new Set(),ease='cubic-bezier(.22,.8,.2,1)';let from=0;
+ letters.forEach((x,i)=>{
+  const j=old.findIndex((o,n)=>n>=from&&o.ch.toLowerCase()===x.textContent.toLowerCase());
+  if(j>=0&&x.textContent.trim()){from=j+1;taken.add(j);x.animate([{transform:'translateX('+(old[j].x-x.offsetLeft)+'px)'},{transform:'none'}],{duration:420,easing:ease})}
+  else x.animate([{opacity:0,transform:'translateY(.35em)',filter:'blur(4px)'},{opacity:1,transform:'none',filter:'none'}],{duration:360,delay:60+i*14,easing:ease,fill:'backwards'});
  });
+ old.forEach((o,j)=>{if(taken.has(j))return;const x=o.node;x.dataset.gone='1';x.style.cssText='position:absolute;top:0;left:'+o.x+'px';node.append(x);x.animate([{opacity:1,filter:'none'},{opacity:0,transform:'translateY(-.35em)',filter:'blur(4px)'}],{duration:240,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}).then(()=>x.remove())});
+}
+function lobbyFade(node,text){
+ if(node.textContent===text)return;const first=!node.textContent;node.textContent=text;
+ if(!first&&typeof motionOn==='function'&&motionOn())node.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
+}
+function syncLobby(){
+ const panel=$('lobbyPanel');if(!panel||panel.hidden)return;
+ const card=lobbyCard(),k=galleryModes()[slideIndex];if(!card||card.dataset.variant!==k)return;
+ [...$('lobbyDots').children].forEach((b,i)=>{if(i===slideIndex)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});lobbyFlow();
+ const lesson=k==='tutorial',main=card.querySelector(lesson?'.tutorialStart':'.newChoice'),more=[...card.querySelectorAll('.continueChoice,.continueLocalChoice,.customEdit,.tutorialHide')].filter(b=>!b.hidden);
+ const state=[k,lang,main?.textContent,galleryPrefs.favorites.includes(k),more.map(b=>b.className+b.textContent)].join('|');if(state===lobbyShown)return;lobbyShown=state;
+ panel.dataset.open=k;morphName($('lobbyName'),lesson?tw('title'):variants[k].title);lobbyFade($('lobbySub'),lesson?(tutorialProgress.done?'✓ '+tw('learned'):''):sub(k));
+ lobbyFade($('lobbyMain'),main?.textContent||'');$('lobbyMain').onclick=()=>main?.click();
+ const tools=$('lobbyTools');if(lesson)tools.classList.add('away');
+ else{const rules=card.querySelector('.rulesMini').cloneNode(true);rules.onclick=()=>openRules(k);tools.classList.remove('away');tools.replaceChildren(favoriteButton(k),rules)}
+ $('lobbyMore').replaceChildren(...more.map(source=>{const b=document.createElement('button');b.type='button';b.textContent=source.textContent;b.dataset.action=source.className;b.onclick=()=>source.click();return b}));
 }
