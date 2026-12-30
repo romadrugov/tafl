@@ -57,3 +57,9 @@ A single track with transparent segments and a moving pale gold selection (#ead4
 Colours are linen, honey wood, dark buttons and a barn-red accent, set in `calm.css`; every stone stands inside its own rounded cell (`--cell`), and goals and the throne are darker cells (`--cell-goal`) with a mark.
 
 `www/assist.js` holds help for casual games against the computer: a hint, threatened stones, the balance curve with turning points in the review, and playing on from a reviewed position. Rated games never show it. Continuing from a position is always a new unrated game.
+
+## Lobby row, result and mark (0.24.1)
+
+- Phone lobby: `#galleryStrip` shows every visible variant as a small board under the open one. The open board takes the room that is left (`100cqh`), so a banner or a short screen never hides the row. The grid view, the computer and a phone held sideways do not show it.
+- End of a game or puzzle: no popup. `dockSync` in `www/result.js` moves the finished board up and makes it smaller; the result sheet stands below it (beside it on a phone held sideways, in the column of the board on a computer). The board only gets a transform. Closing the result lets it grow back.
+- Mark: `www/icon.svg` is a light crown over a longship hull on barn red. The Android launcher, splash and monochrome icons are generated from it, so it keeps exactly one background path and two mark paths.
