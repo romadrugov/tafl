@@ -24,6 +24,10 @@ Workflow Web (.github/workflows/web-preview.yml) запускается на pul
 4. При использовании разрешённого разового запуска ограничь его одним точным родительским SHA, main, репозиторием, сообщением и конкретным проверенным артефактом. Сохрани все проверки, существующие разрешения и короткоживущую авторизацию. Проверь package, versionName, versionCode, подпись и хеши до загрузки. Не добавляй кавычки внутрь имени артефакта. Исключи повторный Android Build. После запуска верни исходные workflow, проверь diff и не затри параллельные правки. Не оставляй автопубликацию.
 5. Убедись по логу scripts/publish-play-closed.py, что Play принял нужный build после validate и commit. Отличай skipped от accepted, принятие от появления у тестеров. При неизвестном результате сначала проверь статус, затем решай, нужен ли повтор.
 
+## Картинки в Google Play
+
+Скриншоты, иконка и баннер лежат в store/graphics, подписи и показанные партии в store/graphics.json. После заметной смены вида: node scripts/store-graphics.mjs (можно указать языки), просмотреть глазами, слить. Затем Google Play Publishing: operation=graphics-check только проверяет и показывает, что сейчас в магазине, operation=graphics с confirm_write=true заменяет картинки. Тексты и треки не меняются. Старая operation=listing загружает прежние картинки вместе с текстами, не запускай её.
+
 ## Последний проверенный релиз на 30.12.2026
 
 - 0.24.2 (166), исходники 1e45991, [Android Build](https://github.com/romadrugov/tafl/actions/runs/52655483487), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.24.2), [closed Alpha](https://github.com/romadrugov/tafl/actions/runs/52657445729).

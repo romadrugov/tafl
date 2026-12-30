@@ -811,4 +811,4 @@ const TAFL_TUTORIAL_TRANSLATIONS={
   ]
  ]
 };
-function tutorialLocalizedCopy(lesson,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);if(i>=0&&TAFL_TUTORIAL_TRANSLATIONS[lesson.id])return TAFL_TUTORIAL_TRANSLATIONS[lesson.id][i];const offset=locale==='ru'?2:locale==='es'?4:0;return lesson.copy.slice(offset,offset+2)}
+function tutorialLocalizedCopy(lesson,locale=lang){const i=TAFL_PREVIEW_LOCALES.indexOf(locale);if(i>=0&&TAFL_TUTORIAL_TRANSLATIONS[lesson.id])return TAFL_TUTORIAL_TRANSLATIONS[lesson.id][i].map(x=>x.charAt(0).toUpperCase()+x.slice(1));const offset=locale==='ru'?2:locale==='es'?4:0;return lesson.copy.slice(offset,offset+2)}

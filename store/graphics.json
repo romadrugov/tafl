@@ -1,0 +1,15 @@
+{
+ "games": {"copenhagen":[[4,15],[58,25],[6,17],[25,27],[77,81],[82,85],[44,45],[85,96],[81,103],[71,82],[54,53],[59,58],[76,75],[96,63],[116,105],[82,83],[104,93],[83,82],[66,68],[58,69],[113,80],[60,57],[103,81],[82,84]],"tablut":[[3,12],[38,29],[45,47],[58,57],[75,66],[39,48],[12,30],[29,11],[47,20],[49,50],[4,2],[40,49],[5,32],[22,23],[20,56],[50,68],[67,58],[68,67],[56,58],[49,51],[66,69],[41,68],[76,67],[48,50],[53,52],[42,6],[30,33],[50,59],[13,49],[59,50],[58,60],[51,42],[37,41]],"berserk":[[4,15],[58,25],[6,17],[59,58],[16,27],[58,36],[113,58],[48,26],[3,4],[50,28],[44,48],[36,37],[54,50,39],[70,59],[7,51],[62,95],[77,81],[82,85],[66,70],[59,48],[15,14],[25,36],[87,86],[85,107]]},
+ "locales": {
+  "en-US": {"lang": "en", "captions": ["Save the king or capture him", "Four games of the North", "A new puzzle every day", "Play the computer or a friend", "See where the game turned", "Learn step by step", "Light or dark, as you like"]},
+  "ru-RU": {"lang": "ru", "captions": ["Спаси короля или захвати его", "Четыре игры Севера", "Новая головоломка каждый день", "Играй с компьютером или с другом", "Смотри, где решилась партия", "Учись шаг за шагом", "Светлая или тёмная тема"]},
+  "es-419": {"lang": "es", "captions": ["Salvá al rey o capturalo", "Cuatro juegos del Norte", "Un nuevo desafío cada día", "Contra la computadora o un amigo", "Mirá dónde cambió la partida", "Aprendé paso a paso", "Tema claro u oscuro"]},
+  "de-DE": {"lang": "de", "captions": ["Rette den König oder fange ihn", "Vier Spiele des Nordens", "Jeden Tag ein neues Rätsel", "Gegen den Computer oder Freunde", "Sieh, wo die Partie kippte", "Lerne Schritt für Schritt", "Hell oder dunkel, wie du magst"]},
+  "fr-FR": {"lang": "fr", "captions": ["Sauve le roi ou capture-le", "Quatre jeux du Nord", "Un nouveau puzzle chaque jour", "Contre l’ordinateur ou un ami", "Vois où la partie a basculé", "Apprends pas à pas", "Thème clair ou sombre"]},
+  "sv-SE": {"lang": "sv", "captions": ["Rädda kungen eller fånga honom", "Fyra spel från Norden", "Ett nytt pussel varje dag", "Spela mot datorn eller en vän", "Se var partiet vände", "Lär dig steg för steg", "Ljust eller mörkt tema"]},
+  "nb-NO": {"lang": "nb", "captions": ["Redd kongen eller fang ham", "Fire spill fra Norden", "En ny oppgave hver dag", "Spill mot datamaskinen eller en venn", "Se hvor partiet snudde", "Lær steg for steg", "Lyst eller mørkt tema"]},
+  "da-DK": {"lang": "da", "captions": ["Red kongen eller fang ham", "Fire spil fra Norden", "En ny opgave hver dag", "Spil mod computeren eller en ven", "Se hvor partiet vendte", "Lær trin for trin", "Lyst eller mørkt tema"]},
+  "pl-PL": {"lang": "pl", "captions": ["Ocal króla albo go schwytaj", "Cztery gry Północy", "Nowa łamigłówka każdego dnia", "Graj z komputerem lub znajomym", "Zobacz, gdzie odwrócił się los partii", "Ucz się krok po kroku", "Jasny lub ciemny motyw"]},
+  "uk": {"lang": "uk", "captions": ["Врятуй короля або захопи його", "Чотири гри Півночі", "Нова головоломка щодня", "Грай з комп’ютером або з другом", "Дивись, де вирішилася партія", "Вчися крок за кроком", "Світла або темна тема"]}
+ }
+}
