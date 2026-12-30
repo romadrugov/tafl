@@ -46,5 +46,51 @@ function initResult(){
  $('resultClose').onclick=closeResult;
  $('resultModal').onclick=ev=>{if(ev.target===$('resultModal'))closeResult()};
  $('resultUndo').onclick=adsRequestUndo;
- $('matchResult').onclick=openResult;
+ $('matchResult').onclick=openResult;initDock();
 }
+
+// The finished board steps back and the result stands under it (beside it on a phone held sideways).
+// The board only gets a transform, so its real size and every rule of its screen stay as they were.
+const dockResults=[['resultModal',()=>onlineVisible?.()&&onlineView==='game'?document.querySelector('#onlineContent .boardWrap'):$('boardWrap')],['puzzleResultModal',()=>document.querySelector('#puzzlePlayView .puzzleBoardSlot')]];
+let docked=null,dockLast='';
+function dockPose(){const css=getComputedStyle(docked.board()||document.body);return css.transform==='none'?'none':css.transform}
+function dockGlide(el,from,duration=640){return el.animate([{transform:from},{transform:getComputedStyle(el).transform}],{duration,easing:MOTION_EASE})}
+function dockPlace(){
+ if(!docked)return;const root=document.documentElement,sheet=docked.modal.querySelector('.resultSheet'),wrap=docked.board();if(!wrap)return;
+ const key=[innerWidth,innerHeight,sheet.offsetHeight,sheet.scrollHeight].join();if(key===dockLast)return;
+ const running=docked.motion?.playState==='running',rest=running?640-(docked.motion.currentTime||0):0,pose=running&&getComputedStyle(wrap).transform;
+ docked.motion?.cancel();for(const k of ['x','y','s'])root.style.removeProperty('--dock-'+k);
+ const box=docked.modal.getBoundingClientRect(),flat=wrap.getBoundingClientRect(),cs=getComputedStyle(root),top=(parseFloat(cs.getPropertyValue('--tafl-top'))||0)+12;
+ const side=innerWidth>innerHeight&&innerHeight<=560,wide=!side&&root.dataset.webDesktop==='true';
+ // On a computer the result keeps to the column of the board and leaves the move log in view.
+ let left=10,width=box.width-20;
+ if(side){width=Math.min(430,box.width*.54);left=box.width-width-14}
+ else{const most=wide?Math.max(flat.width,520):560;if(width>most){width=most;left=Math.max(10,Math.min(box.width-width-10,flat.left-box.left+(flat.width-width)/2))}}
+ sheet.style.setProperty('--dock-left',left+'px');sheet.style.setProperty('--dock-width',width+'px');
+ const s={left:box.left+left,right:box.left+left+width,top:box.top+sheet.offsetTop},area=side?{l:10,r:s.left-14,t:top,b:innerHeight-12}:{l:s.left,r:s.right,t:top+(wide?10:0),b:s.top-(wide?26:16)};
+ const k=Math.min(side?1.4:.9,(area.r-area.l)/flat.width,(area.b-area.t)/flat.height);
+ root.style.setProperty('--dock-x',(area.l+area.r)/2-flat.left-flat.width/2+'px');root.style.setProperty('--dock-y',(area.t+area.b)/2-flat.top-flat.height/2+'px');root.style.setProperty('--dock-s',Math.max(.2,k));
+ dockLast=[innerWidth,innerHeight,sheet.offsetHeight,sheet.scrollHeight].join();
+ // Late text can change the height of the result: the board bends its way instead of jumping.
+ if(running)docked.motion=dockGlide(wrap,pose,Math.max(200,rest));
+}
+function dockSync(){
+ const open=dockResults.find(([id])=>!$(id).hidden);
+ if((open?.[0]||null)===(docked?.modal.id||null))return;
+ const root=document.documentElement,moving=typeof motionOn==='function'&&motionOn();
+ if(docked){
+  const was=docked,wrap=was.board(),from=wrap&&dockPose();was.motion?.cancel();was.size.disconnect();docked=null;dockLast='';delete root.dataset.dock;
+  // Back to the same board: it grows into its place. Any other screen starts from its own layout.
+  if(moving&&wrap&&from!=='none'&&motionShown(wrap)&&motionKey(wrap.querySelector('.board'))===was.key)dockGlide(wrap,from);
+ }
+ if(!open)return;
+ const board=open[1],wrap=board();if(!wrap)return;
+ docked={modal:$(open[0]),board,key:motionKey(wrap.querySelector('.board')),size:new ResizeObserver(dockPlace)};
+ root.dataset.dock=root.dataset.webDesktop==='true'?'beside':'over';dockPlace();
+ const sheet=docked.modal.querySelector('.resultSheet');docked.size.observe(sheet);
+ if(!moving)return;
+ docked.motion=dockGlide(wrap,'none');
+ sheet.animate([{transform:'translateY(64px)',opacity:0},{transform:'none',opacity:1}],{duration:520,delay:90,easing:MOTION_EASE,fill:'backwards'});
+ [...sheet.children].forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:380,delay:180+i*55,easing:MOTION_EASE,fill:'backwards'}));
+}
+function initDock(){const watch=new MutationObserver(dockSync);for(const [id] of dockResults)watch.observe($(id),{attributes:true,attributeFilter:['hidden']});addEventListener('resize',dockPlace)}

@@ -41,7 +41,7 @@ mkdirSync(res+'/drawable',{recursive:true});
 const iconSvg=readFileSync('www/icon.svg','utf8');
 if(!iconSvg.includes('viewBox="0 0 108 108"'))throw Error('Unexpected icon viewport');
 const art=[...iconSvg.matchAll(/<path\s+([^>]*?)\s*\/>/g)].map(m=>Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map(x=>[x[1],x[2]])));
-if(art.length!==4||art[0].d!=='M0 0H108V108H0Z')throw Error('Unexpected crown asset structure');
+if(art.length!==3||art[0].d!=='M0 0H108V108H0Z')throw Error('Unexpected crown asset structure');
 const bg=art[0].fill,crown=art.slice(1);
 const ns='xmlns:android="http://schemas.android.com/apk/res/android"';
 const names={d:'pathData',fill:'fillColor',stroke:'strokeColor','stroke-width':'strokeWidth','stroke-linecap':'strokeLineCap','stroke-linejoin':'strokeLineJoin'};
@@ -53,9 +53,9 @@ const vector=content=>'<vector '+ns+' android:width="108dp" android:height="108d
 const group=(scale,content)=>'<group android:pivotX="54" android:pivotY="54" android:scaleX="'+scale+'" android:scaleY="'+scale+'">\n'+content+'\n</group>';
 const write=(file,xml)=>writeFileSync(res+'/'+file,xml);
 const symbol=crown.map(path).join('\n');
-// 0.70 × 83dp = 58.1dp total width: within the 66dp adaptive safe zone.
+// 0.72 × 66dp = 47.5dp total width: within the 66dp adaptive safe zone.
 // No background or baked-in mask in foreground or monochrome layers.
-write('drawable/tafl_crown_foreground.xml',vector(group(.70,symbol)));
+write('drawable/tafl_crown_foreground.xml',vector(group(.72,symbol)));
 write('drawable/tafl_crown_background.xml',vector(path(art[0])));
 // Native AndroidX launch screen uses the same crown and dark background as the WebView.
 const launchTile={d:'M24 0H84Q108 0 108 24V84Q108 108 84 108H24Q0 108 0 84V24Q0 0 24 0Z',fill:bg};
@@ -65,14 +65,14 @@ edit(res+'/values/styles.xml',s=>{
  if(!launch.test(s))throw Error('Missing Android launch theme');
  return s.replace(launch,'<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n        <item name="windowSplashScreenBackground">#1f1d19</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/tafl_launch_crown</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\n        <item name="android:windowBackground">#1f1d19</item>\n    </style>');
 });
-const mono={...crown.at(-1),stroke:'#ffffff'};
-write('drawable/tafl_crown_monochrome.xml',vector(group(.70,path(mono))));
+const mono=crown.map(a=>path({...a,fill:a.fill==='none'?'none':'#ffffff',stroke:'#ffffff'})).join('\n');
+write('drawable/tafl_crown_monochrome.xml',vector(group(.72,mono)));
 // Android 24/25 fallback: vectors are supported at our minSdk, including
 // a separate round shape. Modern launchers receive adaptive icon resources.
 for(const dir of ['mipmap-anydpi','mipmap-anydpi-v26','mipmap-anydpi-v33'])mkdirSync(res+'/'+dir,{recursive:true});
 const round={d:'M54 0A54 54 0 1 1 54 108A54 54 0 1 1 54 0Z',fill:bg};
 write('mipmap-anydpi/tafl_launcher.xml',vector(path(art[0])+'\n'+symbol));
-write('mipmap-anydpi/tafl_launcher_round.xml',vector(path(round)+'\n'+group(.94,symbol)));
+write('mipmap-anydpi/tafl_launcher_round.xml',vector(path(round)+'\n'+group(.84,symbol)));
 for(const api of [26,33]){
  const adaptive='<adaptive-icon '+ns+'>\n<background android:drawable="@drawable/tafl_crown_background"/>\n<foreground android:drawable="@drawable/tafl_crown_foreground"/>\n'+(api>=33?'<monochrome android:drawable="@drawable/tafl_crown_monochrome"/>\n':'')+'</adaptive-icon>\n';
  for(const name of ['tafl_launcher','tafl_launcher_round'])write('mipmap-anydpi-v'+api+'/'+name+'.xml',adaptive);

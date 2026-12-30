@@ -132,3 +132,27 @@ function openGalleryGame(k){
  }
  body.append(actions);$('galleryGameModal').hidden=false;
 }
+
+// Every variant at a glance under the open board: a small board and a name each.
+function renderGalleryStrip(){
+ const strip=$('galleryStrip'),keys=galleryModes(),cards=[...$('variants').children];strip.replaceChildren();
+ strip.hidden=galleryPrefs.view==='grid'||keys.length<2;if(strip.hidden)return;
+ strip.setAttribute('aria-label',$('variants').getAttribute('aria-label')||'');
+ keys.forEach((k,i)=>{
+  const b=document.createElement('button'),board=document.createElement('span'),name=document.createElement('span');
+  b.type='button';b.className='stripGame';b.dataset.game=k;board.className='stripBoard';board.setAttribute('aria-hidden','true');
+  const small=k==='tutorial'?cards[i]?.querySelector('.preview')?.cloneNode(true):preview(k);if(small){small.removeAttribute('data-game');board.append(small)}
+  name.className='stripName';name.textContent=k==='tutorial'?tw('title'):variants[k].title;
+  // The board stays in place and its stones take the new positions.
+  b.onclick=()=>goSlide(i,false);b.append(board,name);strip.append(b);
+ });
+ syncGalleryStrip();
+}
+function syncGalleryStrip(){
+ const strip=$('galleryStrip');if(!strip||strip.hidden)return;
+ [...strip.children].forEach((b,i)=>{
+  const on=i===slideIndex;if((b.getAttribute('aria-current')==='true')===on)return;
+  if(!on){b.removeAttribute('aria-current');return}
+  b.setAttribute('aria-current','true');strip.scrollTo?.({left:b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:typeof motionOn==='function'&&motionOn()?'smooth':'auto'});
+ });
+}
