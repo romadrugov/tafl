@@ -26,6 +26,7 @@ Workflow Web (.github/workflows/web-preview.yml) запускается на pul
 
 ## Последний проверенный релиз на 23.12.2026
 
+- 0.24.1 (165), исходники f1b36db, [Android Build](https://github.com/romadrugov/tafl/actions/runs/52644217995), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.24.1), без загрузки в Google Play.
 - 0.24.0 (164), исходники 64f9ca3, [Android Build](https://github.com/romadrugov/tafl/actions/runs/52622482701), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.24.0), [closed Alpha](https://github.com/romadrugov/tafl/actions/runs/52625016907).
 - 0.23.3 (163), исходники 33ffa29a, [Android Build](https://github.com/romadrugov/tafl/actions/runs/51381814600), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.23.3).
 - [Google Play Publishing](https://github.com/romadrugov/tafl/actions/runs/51384576549) — closed Alpha accepted, обычный workflow_dispatch с operation=closed-alpha, без разового коммита.
