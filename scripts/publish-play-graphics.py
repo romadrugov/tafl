@@ -7,7 +7,7 @@ from PIL import Image
 ROOT="https://androidpublisher.googleapis.com"
 BASE="/androidpublisher/v3/applications/com.taflclub/edits"
 DIR=pathlib.Path("store/graphics")
-SIZES={"icon":(512,512),"featureGraphic":(1024,500),"phoneScreenshots":(1080,1920),"tenInchScreenshots":(2560,1600),"sevenInchScreenshots":(2560,1600)}
+SIZES={"featureGraphic":(1024,500),"phoneScreenshots":(1080,1920),"tenInchScreenshots":(2560,1600),"sevenInchScreenshots":(2560,1600)}
 def api(method,path,body=None,media=None):
     data=body if media else json.dumps(body).encode() if body is not None else None
     req=urllib.request.Request(ROOT+path,data=data,method=method,headers={"Authorization":"Bearer "+os.environ["PLAY_TOKEN"],"Content-Type":media or "application/json"})
@@ -21,11 +21,11 @@ def collect():
     for folder in json.loads(pathlib.Path("store/graphics.json").read_text())["locales"]:
         phone,tablet=(sorted((DIR/folder/x).glob("*.jpg")) for x in ("phone","tablet"))
         assert len(phone)==7 and len(tablet)==4,(folder,len(phone),len(tablet))
-        groups["no-NO" if folder=="nb-NO" else folder]={"icon":[DIR/"icon-512.png"],"featureGraphic":[DIR/"feature-graphic.png"],"phoneScreenshots":phone,"tenInchScreenshots":tablet}
+        groups["no-NO" if folder=="nb-NO" else folder]={"featureGraphic":[DIR/"feature-graphic.png"],"phoneScreenshots":phone,"tenInchScreenshots":tablet}
     for sets in groups.values():
         for kind,files in sets.items():
             for f in files:
-                with Image.open(f) as im: assert im.size==SIZES[kind] and im.mode=="RGB" and f.stat().st_size<=(1024*1024 if kind=="icon" else 8*1024*1024),(str(f),im.size,im.mode)
+                with Image.open(f) as im: assert im.size==SIZES[kind] and im.mode=="RGB" and f.stat().st_size<=8*1024*1024,(str(f),im.size,im.mode)
     return groups
 def main():
     groups=collect();print("Images checked:",len(groups),"languages",flush=True)
