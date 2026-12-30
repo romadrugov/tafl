@@ -141,9 +141,11 @@ html[data-dock] :is(.boardWrap,.puzzleBoardSlot){transform:translate(var(--dock-
 :root #resultModal .resultButtons.resultButtons>#newGameAction{flex:1 0 100%;order:1!important;min-height:52px;font-size:16px;border-radius:26px!important}
 :root #puzzleResultModal .resultButtons.resultButtons{display:flex;gap:8px}
 :root #puzzleResultModal .resultButtons.resultButtons>button{flex:1 1 0;width:auto;min-height:50px}
+:root:root #puzzleResultModal .resultButtons.resultButtons:has(#puzzleResultRetry:not([hidden]))>button{padding:6px 4px;font-size:13px}
 #dailyResultStreak:not([hidden]){padding:10px 12px;gap:10px}
 html[data-dock] :is(#puzzlePlayView,#onlineContent,#onlinePage,#game){overflow:visible!important}
 /* Everything else on the match screen makes room. */
+#puzzlePage:has(#puzzleResultModal:not([hidden])) .puzzleFooter button{visibility:hidden;transition:none}
 :is(#onlineHeading,#matchUpper,#matchLower,#localBlack,#localWhite,#gameActions,#onlineHead,#onlineContent>:not(.boardWrap),#puzzleMatchHeader,#puzzlePlayView .puzzleIntro,.puzzleFooter,#dailyPlayControls){transition:opacity .35s}
 #onlineMenuBtn:has(#onlineResultReopenLabel:not([hidden])) svg{display:none}
 html[data-dock] :is(#puzzleMatchHeader,#onlineHeading),html[data-dock=over] :is(.aiSeat,.gameTop,#matchResult,#matchUpper,#matchLower,#localBlack,#localWhite,#gameActions,#onlineHead,#onlineContent>:not(.boardWrap),#puzzleMatchHeader,#puzzlePlayView .puzzleIntro,.puzzleFooter,#dailyPlayControls,#puzzleFeedback){opacity:0;pointer-events:none}
