@@ -26,7 +26,7 @@ assert(a.reserve.some(p=>a.puzzleCategory(p)==='black'),'black reserve');assert(
 
 // Shared rating + calendar regressions, independent of platform and network.
 const rankSrc=read('www/procedural-ui.js');
-vm.runInContext(['tactics-small','tactics-large','tactics-extra','procedural-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\n'+rankSrc.slice(rankSrc.indexOf('const ENDLESS_RESERVE'),rankSrc.indexOf('function readProcedural'))+'\n'+rankSrc.slice(rankSrc.indexOf('// Fixed schedule v1'),rankSrc.indexOf('function dailyActivityRows'))+'\nlet proceduralStore={progress:{},ledger:{},restartIds:[],legacyIds:[]};function saveProcedural(){};this.rankTest={reserve:ENDLESS_RESERVE,puzzleDifficulty,puzzleBaseDifficulty,dailyPuzzleFor,dailyPuzzleDifficulty,normalizePuzzleSnapshot,calibrationStart,calibrationFinish,store:proceduralStore,setSnapshot(v){puzzleSnapshot=normalizePuzzleSnapshot(v)},start:DAILY_ELO_START,ids:DAILY_ELO_IDS,ratings:DAILY_ELO_RATINGS};',ctx);
+vm.runInContext(['tactics-small','tactics-large','tactics-extra','procedural-reserve','win-reserve'].map(k=>read('www/'+k+'.js')).join('\n')+'\n'+rankSrc.slice(rankSrc.indexOf('const ENDLESS_RESERVE'),rankSrc.indexOf('function readProcedural'))+'\n'+rankSrc.slice(rankSrc.indexOf('// Fixed schedule v1'),rankSrc.indexOf('function dailyActivityRows'))+'\nlet proceduralStore={progress:{},ledger:{},restartIds:[],legacyIds:[]};function saveProcedural(){};this.rankTest={trainingReserve,isWinPuzzle,royalPuzzle,rankedChoose,royalDays:ROYAL_DAYS,studyStart:20822,reserve:ENDLESS_RESERVE,puzzleDifficulty,puzzleBaseDifficulty,dailyPuzzleFor,dailyPuzzleDifficulty,normalizePuzzleSnapshot,calibrationStart,calibrationFinish,store:proceduralStore,setSnapshot(v){puzzleSnapshot=normalizePuzzleSnapshot(v)},start:DAILY_ELO_START,ids:DAILY_ELO_IDS,ratings:DAILY_ELO_RATINGS};',ctx);
 const rt=ctx.rankTest;assert.equal(rt.ids.length,84);assert.equal(new Set(rt.ids).size,84);
 for(let i=0;i<84;i++){const p=rt.dailyPuzzleFor(rt.start+i);assert.equal(p.id,rt.ids[i]);assert.equal(rt.puzzleBaseDifficulty(p),rt.ratings[i]);if(i%7)assert(rt.ratings[i]>rt.ratings[i-1])}
 assert(rt.ids.some((id,i)=>i%7&&rt.dailyPuzzleFor(rt.start+i).depth<rt.dailyPuzzleFor(rt.start+i-1).depth));
@@ -35,3 +35,20 @@ rt.calibrationStart(session);rt.calibrationFinish(session,'failed');assert.equal
 const replay={...session,calibrationAt:undefined};rt.calibrationStart(replay);rt.calibrationFinish(replay,'solved');assert.equal(rt.store.progress['calibration-'+first.id].outcome,'failed');
 const second=rt.dailyPuzzleFor(rt.start+1),assisted={procedural:true,p:second,ratedEligible:true,ratingBefore:1000,assisted:true};rt.calibrationStart(assisted);rt.calibrationFinish(assisted,'solved');assert.equal(rt.store.progress['calibration-'+second.id].outcome,'excluded');
 rt.setSnapshot({ratings:{[first.id]:1300},calendar:{[rt.start+84]:{id:first.id,rating:1300}}});assert.equal(rt.puzzleDifficulty(first),1300);assert.equal(rt.dailyPuzzleDifficulty(rt.start,first),rt.ratings[0]);assert.equal(rt.dailyPuzzleFor(rt.start+84).id,first.id);assert.equal(rt.dailyPuzzleDifficulty(rt.start+84,first),1300);console.log('Shared calibration and fixed daily Elo calendar passed');
+
+// The player is only ever asked to win, in all four families and for both sides.
+// Exact proofs of these positions run in scripts/daily.mjs --verify.
+{
+ const bank=rt.trainingReserve(),days=rt.royalDays.slice(rt.studyStart-20805).map(rt.royalPuzzle);
+ for(const [name,list,share] of [['training',bank,.2],['daily',days,.2]]){
+  assert(list.every(p=>p.goal.kind==='force'&&p.depth>=2&&p.depth<=4&&rt.isWinPuzzle(p)),name+' goals');
+  for(const mode of a.FAMILY_MODES)assert(list.filter(p=>p.mode===mode).length>=share*list.length,name+' '+mode);
+  for(const side of [1,2])assert(list.filter(p=>p.turn===side).length>=.35*list.length,name+' side '+side);
+ }
+ assert(!rt.isWinPuzzle({goal:{kind:'material'}})&&!rt.isWinPuzzle({goal:{kind:'hold'}}));
+ assert(/request:\{depth,category,kind:'force'/.test(rankSrc),'Positions made on the device must be wins too');
+ // A run of training puzzles changes family instead of staying on one board.
+ const seen=[],modes=[];for(let i=0;i<40;i++){const c=rt.rankedChoose(bank,seen,new Set(),1000,(i*.37)%1,seen.at(-1));assert(!c.review);seen.push(c.puzzle.key);modes.push(c.puzzle.mode)}
+ assert(modes.every((m,i)=>i<1||m!==modes[i-1]),'Same family twice in a row');
+ console.log(JSON.stringify({training:bank.length,daily:days.length,onlyWins:true}));
+}

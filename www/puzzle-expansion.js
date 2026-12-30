@@ -121,3 +121,19 @@ function expansionGenerate(Engine,anchors,request={}){
   }
  }return {puzzle:null,attempts,ms:Date.now()-start};
 }
+
+// "Win in N" studies: [family, board, tree, rating]. A tree lists every winning
+// move as [move] or [move, best defence, next tree]. The goal is always to win.
+const studyConfigs=new Map();
+function studyTree(nodes){
+ const tree={};
+ for(const [m,reply,next] of nodes)tree[m.join()]=next?{reply,solutions:next.map(x=>x[0]),tree:studyTree(next)}:{done:true};
+ return tree;
+}
+function studyDepth(nodes){return nodes[0][2]?1+studyDepth(nodes[0][2]):1}
+function studyPuzzle([mode,board,nodes,rating]){
+ const n=Math.sqrt(board.length),turn='14'.includes(board[nodes[0][0][0]])?1:2,id=mode+n;
+ if(!studyConfigs.has(id))studyConfigs.set(id,familyEngine(mode,n).config);
+ const p={mode,config:{...studyConfigs.get(id),firstTurn:turn,initialBoard:board},kind:'force',goal:{kind:'force'},turn,depth:studyDepth(nodes),opening:[],board,solutions:nodes.map(x=>x[0]),tree:studyTree(nodes),theme:'combination',generated:1,expanded:1,studyRating:rating};
+ p.key=proceduralKey(p);p.id='procedural-'+proceduralHash(p.key);p.motif=proceduralMotif(p);return p;
+}
