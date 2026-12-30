@@ -4,9 +4,9 @@
 
 ## Веб
 
-Источник — main. Локально: npm ci, npm run web:build, npm run web:test. Выход dist/web, подробности в WEB-RELEASE.md.
+Источник — main. Локально: npm ci, npm run web:build, npm run web:test (части: -- start phone desktop help review). Календарь Daily проверяет отдельная команда npm run test:daily, она идёт несколько минут и нужна локально только при изменении движка или календаря. Выход dist/web, подробности в WEB-RELEASE.md.
 
-Workflow Web (.github/workflows/web-preview.yml) запускается на pull request и на push в main. После зелёных проверок job publish переносит проверенные исходники в web-0.21.12, Cloudflare Pages (проект tafl-play) публикует эту ветку, затем job сверяет https://play.taflclub.com/build.json со своей сборкой. Если сайт уже отдаёт ту же сборку, публикации нет. При красных тестах сайт не меняется. Прямой push в web-0.21.12 обходит проверки, не делай его. Папку .github в этой ветке публикация не обновляет.
+Workflow Web (.github/workflows/web-preview.yml) запускается на pull request и на push в main, тесты идут параллельно. Успешный запуск на pull request оставляет отметку web-tested-<git tree>. Push в main с точно теми же файлами тесты не повторяет (scripts/ci-tested.sh) и сразу публикует. Если main успел измениться или отметки нет, тесты идут полностью. Android Build устроен так же, отметка android-tested. После зелёных проверок job publish переносит проверенные исходники в web-0.21.12, Cloudflare Pages (проект tafl-play) публикует эту ветку, затем job сверяет https://play.taflclub.com/build.json со своей сборкой. Если сайт уже отдаёт ту же сборку, публикации нет. При красных тестах сайт не меняется. Прямой push в web-0.21.12 обходит проверки, не делай его. Папку .github в этой ветке публикация не обновляет.
 
 Ссылки разделов (/puzzles, /online и другие) обслуживает запасная выдача приложения Cloudflare Pages. Не добавляй 404.html и правила на /index.html: Cloudflare отвечает на них переходом на главную.
 
@@ -14,7 +14,7 @@ Workflow Web (.github/workflows/web-preview.yml) запускается на pul
 
 1. Проверь актуальные package.json, package-lock.json, www/index.html, scripts/prepare-android.mjs и .github/workflows/android-build.yml в main. Увеличь версию и androidVersionCode относительно уже использованных, включая загруженные в Play. Проверь meta tafl-version и тесты. Не меняй application ID и ключ подписи.
 2. Android Build запускается на pull request (без подписи) и на push в main (с подписью), кроме изменений только веба и документации. Следи по SHA с event=push, затем по run ID, jobs и logs. Не отключай проверки. При изменении текста UI проверь ожидания тестов. Если упала только публикация, сначала проверь наличие подписанного артефакта.
-3. Проверь обе стадии build и publish, подпись и SHA256SUMS. Если тег версии уже есть, publish завершится без нового релиза: подними версию и androidVersionCode. APK — для установки, подписанный AAB — для Play.
+3. Проверь стадии verify, build и publish, подпись и SHA256SUMS. Если тег версии уже есть, publish завершится без нового релиза: подними версию и androidVersionCode. APK — для установки, подписанный AAB — для Play.
 
 ## Google Play
 
@@ -24,8 +24,9 @@ Workflow Web (.github/workflows/web-preview.yml) запускается на pul
 4. При использовании разрешённого разового запуска ограничь его одним точным родительским SHA, main, репозиторием, сообщением и конкретным проверенным артефактом. Сохрани все проверки, существующие разрешения и короткоживущую авторизацию. Проверь package, versionName, versionCode, подпись и хеши до загрузки. Не добавляй кавычки внутрь имени артефакта. Исключи повторный Android Build. После запуска верни исходные workflow, проверь diff и не затри параллельные правки. Не оставляй автопубликацию.
 5. Убедись по логу scripts/publish-play-closed.py, что Play принял нужный build после validate и commit. Отличай skipped от accepted, принятие от появления у тестеров. При неизвестном результате сначала проверь статус, затем решай, нужен ли повтор.
 
-## Последний проверенный релиз на 23.12.2026
+## Последний проверенный релиз на 30.12.2026
 
+- 0.24.2 (166), исходники 1e45991, [Android Build](https://github.com/romadrugov/tafl/actions/runs/52655483487), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.24.2), [closed Alpha](https://github.com/romadrugov/tafl/actions/runs/52657445729).
 - 0.24.1 (165), исходники f1b36db, [Android Build](https://github.com/romadrugov/tafl/actions/runs/52644217995), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.24.1), без загрузки в Google Play.
 - 0.24.0 (164), исходники 64f9ca3, [Android Build](https://github.com/romadrugov/tafl/actions/runs/52622482701), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.24.0), [closed Alpha](https://github.com/romadrugov/tafl/actions/runs/52625016907).
 - 0.23.3 (163), исходники 33ffa29a, [Android Build](https://github.com/romadrugov/tafl/actions/runs/51381814600), [релиз](https://github.com/romadrugov/tafl/releases/tag/v0.23.3).

@@ -1,6 +1,6 @@
 {
   "name": "tafl",
-  "version": "0.24.2",
+  "version": "0.24.3",
   "private": true,
   "description": "TAFL Club — Games of the North",
   "scripts": {
@@ -16,6 +16,7 @@
     "generate:expanded": "node scripts/expand-puzzles.mjs",
     "test:expanded": "node scripts/expansion-test.mjs",
     "benchmark:puzzles": "node scripts/procedural-benchmark.mjs",
+    "test:daily": "node scripts/daily.mjs --verify",
     "test:ui": "node scripts/screenshots.mjs",
     "web:build": "node scripts/build-web.mjs",
     "web:test": "node scripts/test-web-banner.mjs && node scripts/test-web.mjs"
@@ -34,5 +35,5 @@
   "engines": {
     "node": ">=22"
   },
-  "androidVersionCode": 166
+  "androidVersionCode": 167
 }
