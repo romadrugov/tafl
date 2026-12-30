@@ -1,15 +1,15 @@
 {
  "games": {"tablut":[[3,12],[38,29],[45,47],[58,57],[75,66],[39,48],[12,30],[29,11],[47,20],[49,50],[4,2],[40,49],[5,32],[22,23],[20,56],[50,68],[67,58],[68,67],[56,58],[49,51],[66,69],[41,68],[76,67],[48,50],[53,52],[42,6],[30,33],[50,59],[13,49],[59,50],[58,60],[51,42],[37,41]]},
  "locales": {
-  "en-US": {"lang": "en", "captions": ["One king. Two armies.", "Four ways to play", "Endless tactical puzzles", "Challenge a friend online", "Learn by playing", "See where the game turned", "Create your own board"]},
-  "ru-RU": {"lang": "ru", "captions": ["Один король. Две армии.", "Четыре варианта игры", "Бесконечные головоломки", "Играй с друзьями онлайн", "Учись в игре", "Смотри, где решилась партия", "Создавай свои доски"]},
-  "es-419": {"lang": "es", "captions": ["Un rey. Dos ejércitos.", "Cuatro formas de jugar", "Desafíos sin fin", "Jugá con amigos online", "Aprendé jugando", "Mirá dónde cambió la partida", "Creá tu propio tablero"]},
-  "de-DE": {"lang": "de", "captions": ["Ein König. Zwei Heere.", "Vier Spielvarianten", "Endlose Taktikrätsel", "Spiele online mit Freunden", "Lerne beim Spielen", "Sieh, wo die Partie kippte", "Erstelle eigene Bretter"]},
-  "fr-FR": {"lang": "fr", "captions": ["Un roi. Deux armées.", "Quatre variantes", "Des défis sans fin", "Joue en ligne avec tes amis", "Apprends en jouant", "Vois où la partie a basculé", "Crée ton propre plateau"]},
-  "sv-SE": {"lang": "sv", "captions": ["En kung. Två arméer.", "Fyra spelvarianter", "Oändliga taktikpussel", "Spela online med vänner", "Lär dig genom att spela", "Se var partiet vände", "Skapa egna bräden"]},
-  "nb-NO": {"lang": "nb", "captions": ["Én konge. To hærer.", "Fire spillvarianter", "Endeløse oppgaver", "Spill på nett med venner", "Lær mens du spiller", "Se hvor partiet snudde", "Lag dine egne brett"]},
-  "da-DK": {"lang": "da", "captions": ["Én konge. To hære.", "Fire spilvarianter", "Uendelige taktikopgaver", "Spil online med venner", "Lær ved at spille", "Se hvor partiet vendte", "Skab dine egne brætter"]},
-  "pl-PL": {"lang": "pl", "captions": ["Jeden król. Dwie armie.", "Cztery warianty gry", "Niekończące się łamigłówki", "Graj online ze znajomymi", "Ucz się przez grę", "Zobacz, gdzie odwrócił się los partii", "Twórz własne plansze"]},
-  "uk": {"lang": "uk", "captions": ["Один король. Дві армії.", "Чотири варіанти гри", "Нескінченні головоломки", "Грай з друзями онлайн", "Навчайся у грі", "Дивись, де вирішилася партія", "Створюй власні дошки"]}
+  "en-US": {"lang": "en", "captions": {"save": "Save the king", "hunt": "Or hunt him down", "trap": "Close the trap", "duel": "Challenge a friend online", "turn": "See where the game turned", "build": "Create your own board"}},
+  "ru-RU": {"lang": "ru", "captions": {"save": "Спаси короля", "hunt": "Или поймай его", "trap": "Захлопни ловушку", "duel": "Играй с друзьями онлайн", "turn": "Смотри, где решилась партия", "build": "Создавай свои доски"}},
+  "es-419": {"lang": "es", "captions": {"save": "Salvá al rey", "hunt": "O atrapalo", "trap": "Cerrá la trampa", "duel": "Jugá con amigos online", "turn": "Mirá dónde cambió la partida", "build": "Creá tu propio tablero"}},
+  "de-DE": {"lang": "de", "captions": {"save": "Rette den König", "hunt": "Oder fang ihn", "trap": "Schließ die Falle", "duel": "Spiele online mit Freunden", "turn": "Sieh, wo die Partie kippte", "build": "Erstelle eigene Bretter"}},
+  "fr-FR": {"lang": "fr", "captions": {"save": "Sauve le roi", "hunt": "Ou capture-le", "trap": "Referme le piège", "duel": "Joue en ligne avec tes amis", "turn": "Vois où la partie a basculé", "build": "Crée ton propre plateau"}},
+  "sv-SE": {"lang": "sv", "captions": {"save": "Rädda kungen", "hunt": "Eller fånga honom", "trap": "Slå igen fällan", "duel": "Spela online med vänner", "turn": "Se var partiet vände", "build": "Skapa egna bräden"}},
+  "nb-NO": {"lang": "nb", "captions": {"save": "Redd kongen", "hunt": "Eller fang ham", "trap": "Lukk fellen", "duel": "Spill på nett med venner", "turn": "Se hvor partiet snudde", "build": "Lag dine egne brett"}},
+  "da-DK": {"lang": "da", "captions": {"save": "Red kongen", "hunt": "Eller fang ham", "trap": "Luk fælden", "duel": "Spil online med venner", "turn": "Se hvor partiet vendte", "build": "Skab dine egne brætter"}},
+  "pl-PL": {"lang": "pl", "captions": {"save": "Ocal króla", "hunt": "Albo go schwytaj", "trap": "Zatrzaśnij pułapkę", "duel": "Graj online ze znajomymi", "turn": "Zobacz, gdzie odwrócił się los partii", "build": "Twórz własne plansze"}},
+  "uk": {"lang": "uk", "captions": {"save": "Врятуй короля", "hunt": "Або спіймай його", "trap": "Зачини пастку", "duel": "Грай з друзями онлайн", "turn": "Дивись, де вирішилася партія", "build": "Створюй власні дошки"}}
  }
 }

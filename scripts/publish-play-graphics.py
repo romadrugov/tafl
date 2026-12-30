@@ -7,7 +7,7 @@ from PIL import Image
 ROOT="https://androidpublisher.googleapis.com"
 BASE="/androidpublisher/v3/applications/com.taflclub/edits"
 DIR=pathlib.Path("store/graphics")
-SIZES={"featureGraphic":(1024,500),"phoneScreenshots":(1080,1920),"tenInchScreenshots":(2560,1600),"sevenInchScreenshots":(2560,1600)}
+SIZES={"featureGraphic":(1024,500),"phoneScreenshots":(1080,1920),"tenInchScreenshots":(2560,1440),"sevenInchScreenshots":(2560,1440)}
 def api(method,path,body=None,media=None):
     data=body if media else json.dumps(body).encode() if body is not None else None
     req=urllib.request.Request(ROOT+path,data=data,method=method,headers={"Authorization":"Bearer "+os.environ["PLAY_TOKEN"],"Content-Type":media or "application/json"})
