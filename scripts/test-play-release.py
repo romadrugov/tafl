@@ -44,6 +44,20 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(self.committed(calls))
             self.assertEqual(calls[-1][0], "DELETE")
         with self.assertRaises(ValueError): p.run("production", "", self.fake()[1])
+    def test_notes_keep_the_live_build(self):
+        live = {**ALPHA, "releaseNotes": [{"language": "en-US", "text": "old"}]}
+        calls, api = self.fake(production=[live])
+        p.run("release-notes", "1.0.0", api)
+        self.assertEqual(self.writes(calls), ["/tracks/production"])
+        release = next(body for method, path, body in calls if method == "PUT")["releases"][0]
+        self.assertEqual({**release, "releaseNotes": 0}, {**live, "releaseNotes": 0})
+        self.assertEqual(release["releaseNotes"], p.notes())
+        self.assertTrue(self.committed(calls))
+        for version, production in (("1.0.1", [live]), ("1.0.0", []), ("1.0.0", [{**live, "status": "inProgress"}]), ("1.0.0", [live, live])):
+            calls, api = self.fake(production=production)
+            with self.assertRaises(RuntimeError): p.run("release-notes", version, api)
+            self.assertEqual(self.writes(calls), [])
+            self.assertFalse(self.committed(calls))
     def test_texts_leave_tracks_alone(self):
         calls, api = self.fake()
         p.run("store-texts", "", api)
