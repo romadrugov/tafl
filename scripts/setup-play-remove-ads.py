@@ -39,29 +39,50 @@ def money(cents):
     return {"currencyCode":"USD", "units":str(cents // 100),
             "nanos":(cents % 100) * 10_000_000}
 
+FLOOR_CENTS = 299
+
+def amount(price):
+    return int(price.get("units", 0)) * 1_000_000_000 + int(price.get("nanos", 0))
+
 def plan(config, api):
     assert config["packageName"] == "com.taflclub"
     assert config["productId"] == "remove_ads"
     assert config["purchaseOptionId"] == "buy"
     default = config["defaultUsdCents"]
     tiers = config["regionalUsdCents"]
-    assert default == 499 and all(299 <= c <= default for c in tiers.values())
+    assert default == 499 and all(FLOOR_CENTS <= c <= default for c in tiers.values())
     assert len({x["languageCode"] for x in config["listings"]}) == 10
-    conversions = {c: api("POST", APP + "/pricing:convertRegionPrices",
-                          {"price":money(c)}) for c in sorted({default, *tiers.values()})}
+    conversions = {}
+    def convert(cents):
+        if cents not in conversions:
+            conversions[cents] = api("POST", APP + "/pricing:convertRegionPrices", {"price":money(cents)})
+        return conversions[cents]
+    # Google rounds local prices. A hundredfold price shows the rate without that rounding.
+    reference = convert(FLOOR_CENTS * 100)["convertedRegionPrices"]
+    for cents in {default, *tiers.values()}:
+        convert(cents)
+    def regional(region):
+        for cents in range(tiers.get(region, default), default + 1, 10):
+            price = convert(cents)["convertedRegionPrices"][region]["price"]
+            floor = reference[region]["price"]
+            if price.get("currencyCode") != floor.get("currencyCode"):
+                raise RuntimeError("Currency differs for " + region)
+            if amount(price) * 100 >= amount(floor):
+                return price
+        raise RuntimeError("No price at or above the minimum for " + region)
     base = conversions[default]
     version = base["regionVersion"]["version"]
-    if any(x["regionVersion"]["version"] != version for x in conversions.values()):
-        raise RuntimeError("Google pricing region versions differ")
     regions = []
     for region, item in sorted(base["convertedRegionPrices"].items()):
-        price = conversions[tiers.get(region, default)]["convertedRegionPrices"][region]["price"]
+        price = regional(region)
         # Keep the stated US sticker price, rather than a converted rounding.
         if region == "US":
             price = money(default)
         if not price.get("currencyCode"):
             raise RuntimeError("Missing currency for " + region)
         regions.append({"regionCode":region,"price":price,"availability":"AVAILABLE"})
+    if any(x["regionVersion"]["version"] != version for x in conversions.values()):
+        raise RuntimeError("Google pricing region versions differ")
     if not regions or "US" not in {r["regionCode"] for r in regions}:
         raise RuntimeError("Google returned incomplete regional pricing")
     missing = set(tiers) - {r["regionCode"] for r in regions}
