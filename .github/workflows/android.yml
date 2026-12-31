@@ -18,12 +18,13 @@ on:
           - setup-remove-ads
           - release-check
           - store-texts
+          - release-notes
           - production
       run_id:
         description: 'Successful Android Build run ID (internal / closed-alpha only)'
         type: string
       version:
-        description: 'Exact signed artifact version (internal / closed-alpha / production)'
+        description: 'Exact signed artifact version (internal / closed-alpha / release-notes / production)'
         type: string
       confirm_write:
         description: 'Confirm Google Play write (not needed for check, listing-probe or graphics-check)'
@@ -259,7 +260,7 @@ jobs:
 
   # Public release. release-check only reads; production moves the build testers already have.
   release:
-    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && (inputs.operation == 'release-check' || (inputs.confirm_write && (inputs.operation == 'store-texts' || inputs.operation == 'production')))
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && (inputs.operation == 'release-check' || (inputs.confirm_write && (inputs.operation == 'store-texts' || inputs.operation == 'release-notes' || inputs.operation == 'production')))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
