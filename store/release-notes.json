@@ -1,12 +1,12 @@
 {
-  "en-US": "• Premium now belongs to your game account: sign in with Google and it follows you to every device\n• The tutorial no longer comes back after a reinstall if you have already played\n• Google sign-in is more reliable",
-  "ru-RU": "• Премиум теперь привязан к игровому аккаунту: войди через Google, и он будет на всех твоих устройствах\n• Обучение больше не появляется снова после переустановки, если в аккаунте уже есть партии\n• Вход через Google стал надёжнее",
-  "es-419": "• Premium ahora pertenece a tu cuenta del juego: ingresá con Google y te acompaña en todos tus dispositivos\n• El tutorial ya no vuelve a aparecer al reinstalar si ya jugaste\n• El ingreso con Google es más confiable",
-  "de-DE": "• Premium gehört jetzt zu deinem Spielkonto: Melde dich mit Google an und nutze es auf allen Geräten\n• Das Tutorial erscheint nach einer Neuinstallation nicht mehr, wenn du schon gespielt hast\n• Die Google-Anmeldung ist zuverlässiger",
-  "fr-FR": "• Premium est maintenant lié à ton compte de jeu : connecte-toi avec Google et retrouve-le sur tous tes appareils\n• Le tutoriel ne revient plus après une réinstallation si tu as déjà joué\n• La connexion Google est plus fiable",
-  "sv-SE": "• Premium hör nu till ditt spelkonto: logga in med Google så följer det med till alla dina enheter\n• Handledningen kommer inte tillbaka efter en ominstallation om du redan har spelat\n• Google-inloggningen är pålitligare",
-  "nb-NO": "• Premium hører nå til spillkontoen din: logg inn med Google, så følger det med til alle enhetene dine\n• Veiledningen kommer ikke tilbake etter en ny installasjon hvis du allerede har spilt\n• Google-innloggingen er mer pålitelig",
-  "da-DK": "• Premium hører nu til din spilkonto: log ind med Google, så følger det med til alle dine enheder\n• Vejledningen kommer ikke tilbage efter en geninstallation, hvis du allerede har spillet\n• Google-login er mere pålideligt",
-  "pl-PL": "• Premium należy teraz do twojego konta w grze: zaloguj się przez Google, a będzie na wszystkich urządzeniach\n• Samouczek nie wraca po ponownej instalacji, jeśli już grasz\n• Logowanie przez Google działa pewniej",
-  "uk": "• Преміум тепер належить твоєму ігровому акаунту: увійди через Google, і він буде на всіх твоїх пристроях\n• Навчання більше не з’являється після перевстановлення, якщо в акаунті вже є партії\n• Вхід через Google став надійнішим"
+  "en-US": "Bug fixes and small improvements.",
+  "ru-RU": "Исправления ошибок и небольшие улучшения.",
+  "es-419": "Corrección de errores y pequeñas mejoras.",
+  "de-DE": "Fehlerbehebungen und kleine Verbesserungen.",
+  "fr-FR": "Corrections de bugs et petites améliorations.",
+  "sv-SE": "Buggfixar och små förbättringar.",
+  "nb-NO": "Feilrettinger og små forbedringer.",
+  "da-DK": "Fejlrettelser og små forbedringer.",
+  "pl-PL": "Poprawki błędów i drobne ulepszenia.",
+  "uk": "Виправлення помилок і невеликі покращення."
 }
