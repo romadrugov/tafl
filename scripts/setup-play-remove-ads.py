@@ -9,6 +9,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 APP = "/androidpublisher/v3/applications/com.taflclub"
 PRODUCT = APP + "/onetimeproducts/remove_ads"
+# Google spells the path differently for reading; the PATCH spelling answers 404 to GET.
+READ_PRODUCT = APP + "/oneTimeProducts/remove_ads"
 ACTIVATE = APP + "/oneTimeProducts/remove_ads/purchaseOptions:batchUpdateStates"
 
 class ApiError(RuntimeError):
@@ -100,7 +102,7 @@ def plan(config, api):
 
 def get_product(api):
     try:
-        return api("GET", PRODUCT)
+        return api("GET", READ_PRODUCT)
     except ApiError as exc:
         if exc.status != 404:
             raise
