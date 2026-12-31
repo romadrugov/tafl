@@ -16,7 +16,7 @@ class CatalogTests(unittest.TestCase):
         calls = []
         def api(method, path, body=None):
             calls.append((method,path))
-            if path == p.PRODUCT and method == "GET":
+            if path.endswith("/oneTimeProducts/remove_ads") and method == "GET":
                 if state["product"] is None: raise p.ApiError(404,"not found")
                 return copy.deepcopy(state["product"])
             if "convertRegionPrices" in path:
@@ -24,7 +24,7 @@ class CatalogTests(unittest.TestCase):
                 return {"regionVersion":{"version":"2026/01"},
                         "convertedRegionPrices":{r:{"price":price} for r in ["US","AR","PL","DE"]},
                         "convertedOtherRegionsPrice":{"usdPrice":price,"eurPrice":{**price,"currencyCode":"EUR"}}}
-            if method == "PATCH":
+            if method == "PATCH" and path.split("?")[0].endswith("/onetimeproducts/remove_ads"):
                 state["product"] = copy.deepcopy(body)
                 option = state["product"]["purchaseOptions"][0]
                 option["state"] = "DRAFT"
