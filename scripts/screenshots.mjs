@@ -1026,6 +1026,16 @@ assert.deepEqual(errs,[]);console.log('Guide, all variants and locales, setup an
  const expectedHash=await p.evaluate(async nonce=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))),b=>b.toString(16).padStart(2,'0')).join(''),nativeExchange.nonce);
  assert.equal(await p.evaluate(()=>nativeMock.hash),expectedHash);assert.equal(await p.evaluate(()=>startupMock.opens.length),0);
  assert.equal(await p.evaluate(()=>accountLinked()&&onlineStored()?.access_token==='startup-token'),true);assert.deepEqual(errors,[]);
+ // A Google refusal in the native dialog and a revoked guest session both continue in the browser.
+ await p.route('https://nzwzqodtaizvdvrafdul.supabase.co/auth/v1/token?grant_type=refresh_token',route=>route.fulfill({status:400,json:{error_code:'refresh_token_not_found'}}));
+ await p.evaluate(()=>{localStorage.clear()});await p.reload();await p.locator('#startupGoogle').waitFor();
+ await p.evaluate(()=>{
+  onlineSession=null;localStorage.setItem(ONLINE_SESSION,JSON.stringify({access_token:'old',refresh_token:'revoked',expires_at:1}));
+  Capacitor.Plugins.App.getInfo=async()=>({id:'com.taflclub'});
+  Capacitor.Plugins.TaflGoogleAuth={signIn:async()=>{throw Object.assign(Error('Google sign-in failed'),{code:'GOOGLE_SIGN_IN_FAILED'})},clear:async()=>{}};
+ });
+ await p.locator('#startupGoogle').click();await p.waitForFunction(()=>!accountBusy&&startupMock.opens.length===1);
+ assert.equal(await p.evaluate(()=>accountPending()?.mode),'login');assert(await p.locator('#startupCancel').isVisible());assert.deepEqual(errors,[]);
  await context.close();
  console.log('Native startup: first run, Google launch/cancel/success, callback failure, process death, guest, upgrade, reload and sign-out passed');
 }

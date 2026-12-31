@@ -54,7 +54,10 @@ async function accountNativeLogin(){
 }
 async function accountMergeTicket(){
  if(!(onlineSession||onlineStored()))return null;
- const session=await onlineAuth(),user=await accountReadUser(session);
+ let session,user;
+ try{session=await onlineAuth();user=await accountReadUser(session)}
+ // A guest session restored from a device backup may already be revoked: nothing is left to merge on the server.
+ catch(e){if(/^(refresh_token_not_found|refresh_token_already_used|session_not_found|session_expired|user_not_found)$/.test(e?.message))return null;throw e}
  if(!user.is_anonymous){if(!accountLinked(user))throw Error('MERGE_FAILED');return null}
  let proof;try{proof=await cloudRpc('merge_ticket',{},session)}catch(e){if(e.message!=='ACCOUNT_MERGED')throw e}
  if(!proof)return null;if(!proof.ticket)throw Error('MERGE_FAILED');return proof.ticket;
@@ -65,10 +68,12 @@ async function accountNativeExchange(){
  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
  const nonce=hex(crypto.getRandomValues(new Uint8Array(32)));
  const hashedNonce=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))));
- const result=await accountGoogleNative().signIn({nonce:hashedNonce});
- if(!result?.idToken)throw Error('NETWORK');
+ let result;
+ try{result=await accountGoogleNative().signIn({nonce:hashedNonce})}
+ catch(e){if(e?.code==='CANCELLED'||e?.message==='CANCELLED')throw e;return false}
+ if(!result?.idToken)return false;
  const data=await onlineFetch('/auth/v1/token?grant_type=id_token',{provider:'google',id_token:result.idToken,nonce});
- await accountAcceptSession(data,{mode:'login',mergeTicket});
+ await accountAcceptSession(data,{mode:'login',mergeTicket});return true;
 }
 
 async function accountRedirect(){if(window.TAFL_WEB?.enabled&&!accountNative())return window.TAFL_WEB.redirect();const id=(await accountApp().getInfo()).id;if(!['com.taflclub','com.taflclub.test'].includes(id))throw Error('native');return id+'://auth-callback'}
@@ -121,7 +126,8 @@ async function accountBegin(mode){
   const web=window.TAFL_WEB?.enabled&&!accountNative();if(!web&&(!accountNative()||!accountApp()))throw Error('native');
   if(accountCheckTask)await accountCheckTask;
   if(onlineVisible())closeOnline();
-  if(!web&&mode==='login'&&await accountNativeLogin()){await accountNativeExchange();return}
+  // Google can refuse the native dialog on a device or signing key; the system browser still works.
+  if(!web&&mode==='login'&&await accountNativeLogin()&&await accountNativeExchange())return;
   if(!web&&!accountExternal())throw Error('native');
   const redirect=await accountRedirect(),{verifier,challenge}=await accountPkce();
   let url,expected=null,mergeTicket=null;
