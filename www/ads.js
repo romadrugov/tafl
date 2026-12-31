@@ -105,12 +105,12 @@ function adsRequestHint(message=''){
 }
 
 // Count only completed distinct puzzles. Persist the pacing locally, not in player ratings.
-const ADS_PACING_KEY='tafl.ads.pacing.v1',ADS_PUZZLES_EVERY=5;
+const ADS_PACING_KEY='tafl.ads.pacing.v1',ADS_PUZZLES_EVERY=5,ADS_INTERSTITIAL_GAP=300000;
 let adsInterstitialPending=false;
 function adsReadPacing(){try{const x=JSON.parse(localStorage.getItem(ADS_PACING_KEY)||'{}');return {count:Math.max(0,Math.min(ADS_PUZZLES_EVERY,Number.isInteger(x.count)?x.count:0)),last:Number.isFinite(x.last)?x.last:0,seen:Array.isArray(x.seen)?x.seen.filter(v=>typeof v==='string').slice(-2000):[]}}catch{return {count:0,last:0,seen:[]}}}
 function adsWritePacing(s){try{localStorage.setItem(ADS_PACING_KEY,JSON.stringify(s))}catch{}}
 function adsCountPuzzle(s){if(!s?.procedural||s.dailyDay!=null||!s.finished||!s.p?.id)return;const p=adsReadPacing();if(p.seen.includes(s.p.id))return;p.seen.push(s.p.id);p.seen=p.seen.slice(-2000);p.count=Math.min(ADS_PUZZLES_EVERY,p.count+1);adsWritePacing(p)}
-function adsInterstitialDue(placement,p){return placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY}
+function adsInterstitialDue(placement,p){const since=Date.now()-p.last;if(since>=0&&since<ADS_INTERSTITIAL_GAP)return false;return placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY}
 function adsWarmInterstitial(){if(billingOwned)return;try{const b=adsBridge();if(b?.prepareInterstitial)Promise.resolve(b.prepareInterstitial()).catch(()=>{})}catch{}}
 function adsBetween(placement,stillCurrent,proceed){
  if(adsInterstitialPending||adsUndoPending||adsHintPending)return;
