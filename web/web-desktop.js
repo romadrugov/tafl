@@ -311,9 +311,11 @@
   const board=el('div','desktopGamePreview'),p=preview(k);p.setAttribute('aria-hidden','true');board.append(p);
   const head=el('div','desktopGameHead'),name=el('div','desktopGameText');name.append(el('h2','',variants[k].title),el('p','',sub(k)));
   const tools=el('div','desktopGameTools'),star=favoriteButton(k);star.classList.add('desktopIconButton');
-  const rules=btn('?',()=>openRules(k),'desktopIconButton');rules.title=t('rules');rules.setAttribute('aria-label',t('rules')+' '+variants[k].title);tools.append(star,rules);head.append(name,tools);
+  const rules=btn('?',()=>openRules(k),'desktopIconButton');rules.title=t('rules');rules.setAttribute('aria-label',t('rules')+' '+variants[k].title);tools.append(star,rules);head.append(name);
   const actions=el('div','desktopGameActions');actions.append(btn(t('new'),()=>setup(k),'primary'));
-  if(isCustom(k))actions.append(btn(ct('edit'),()=>openConstructor(k),'desktopTextAction'));
+  if(isCustom(k)){const edit=btn('',()=>openConstructor(k),'desktopIconButton');edit.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/></svg>';edit.title=ct('edit');edit.setAttribute('aria-label',ct('edit')+' '+variants[k].title);tools.prepend(edit)}
+  // Beside the name the icons covered long titles; next to the button they never compete with it.
+  actions.append(tools);
   card.append(board,head,actions);return card
  }
  function renderLocal(){
