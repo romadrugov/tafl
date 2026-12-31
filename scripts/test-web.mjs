@@ -99,7 +99,7 @@ try{
   await page.locator('#guidePage .premiumContent').waitFor();
   assert(await page.locator('#actionModal').isHidden());assert(await page.locator('#settingsModal').isHidden());
   assert.equal(await page.locator('#guideTitle').textContent(),'Premium');assert.equal(await page.locator('.premiumBenefit').count(),3);
-  assert.match(await page.locator('.premiumNote').textContent(),/not available yet/);
+  assert.match((await page.locator('.premiumNote').allTextContents()).join(' '),/Sign in with Google.*Android app/);
   assert(await page.locator('#guideScroll').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await page.locator('#guideBack').click();await premium.waitFor();assert(await page.locator('#guidePage').isHidden());
   await page.goto(origin+'/');await page.locator(desktop?'#desktopGallery .desktopGameCard':'.slide').first().waitFor();

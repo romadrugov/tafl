@@ -142,50 +142,59 @@ function adsInitConsent(bridge){
 const billingWords={"Remove ads":{"ru":"Убрать рекламу","es":"Quitar anuncios"},"Ads removed":{"ru":"Реклама отключена","es":"Sin anuncios"},"Restore purchases":{"ru":"Восстановить покупки","es":"Restaurar compras"},"One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.":{"ru":"Разовая покупка. Без баннеров и видеорекламы, бесплатная отмена хода и одна рейтинговая подсказка за задачу.","es":"Compra única. Sin banners ni videos, deshacer gratis y una pista con puntuación por problema."},"Purchase unavailable":{"ru":"Покупка недоступна","es":"Compra no disponible"},"Payment pending":{"ru":"Ожидается оплата","es":"Pago pendiente"},"No purchase found":{"ru":"Покупка не найдена","es":"No se encontró ninguna compra"},"Purchase restored":{"ru":"Покупка восстановлена","es":"Compra restaurada"}};
 let billingTestAllowed=false;
 let billingOwned=false,billingPrice='',billingReady=false,billingPending=false,billingMessage='';
-let billingServerMode=false,billingServerSessionSent=null,billingRecovery=null,billingLastAuthAttempt=0,billingInitialized=false;
-async function billingRecover(force=false){
- if(!billingServerMode||navigator.onLine===false||document.hidden||accountBusy||accountDeleting||accountResetting||billingRecovery)return;
- const current=onlineSession||onlineStored();
- if(!current?.access_token||!current.refresh_token)return; // never create an account merely on reconnect
- const needsAuth=force||!Number.isFinite(current.expires_at)||current.expires_at<=Date.now()/1000+90;
- if(needsAuth&&Date.now()-billingLastAuthAttempt<30000)return;
- if(needsAuth)billingLastAuthAttempt=Date.now();
- billingRecovery=(async()=>{
+let billingInitialized=false;
+// Premium belongs to the game account. Google Play sells it and always counts on the
+// device where it was bought; the server links that purchase to the signed-in account.
+const PREMIUM_CACHE='tafl.premium.v1',PREMIUM_KEEP=30*86400000,PREMIUM_EVERY=3600000,PREMIUM_RETRY=60000;
+let billingPlayOwned=false,premiumLink='',premiumTask=null,premiumSent=null,premiumNext={user:'',at:0};
+function premiumUser(session=onlineSession||onlineStored()){try{return JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch{return ''}}
+function premiumUntil(){try{const c=JSON.parse(localStorage.getItem(PREMIUM_CACHE)||'null'),user=premiumUser();return user&&c?.user===user&&c.until>Date.now()&&c.until<=Date.now()+PREMIUM_KEEP+86400000?c.until:0}catch{return 0}}
+function premiumApply(){
+ const until=premiumUntil(),bridge=billingBridge();
+ if(!bridge){if(window.TAFL_WEB?.enabled&&billingOwned!==until>0){billingOwned=until>0;billingRender()}return}
+ if(!bridge.setAccountPremium||until===premiumSent)return;
+ premiumSent=until;
+ Promise.resolve(bridge.setAccountPremium({until})).then(billingAccept).catch(()=>{if(premiumSent===until)premiumSent=null});
+}
+// Guests are skipped: their purchase stays with Google Play until they sign in.
+async function premiumSync(force=false){
+ if(premiumTask){if(!force)return premiumTask;await premiumTask}
+ const user=accountLinked()?accountUser.id:'';
+ if(!user||premiumUser()!==user||navigator.onLine===false||accountBusy||accountDeleting||accountResetting)return;
+ if(!force&&premiumNext.user===user&&Date.now()<premiumNext.at)return;
+ premiumTask=(async()=>{
+  await null;let wait=PREMIUM_RETRY;
   try{
-   if(needsAuth){
-    const refreshed=await onlineAuth(force);
-    const latest=onlineSession||onlineStored();
-    if(accountBusy||accountDeleting||accountResetting||latest?.access_token!==refreshed?.access_token)return;
+   const token=(await onlineAuth()).access_token,bridge=billingBridge();
+   let state=await onlineFetch('/rest/v1/rpc/tafl_premium_status',{},token);
+   if(typeof state?.owned!=='boolean')throw Error('PREMIUM_STATE');
+   if(!state.owned&&billingPlayOwned&&bridge?.receipt){
+    const paid=await bridge.receipt();
+    if(paid?.receipt)state=await onlineFetch('/functions/v1/tafl-premium',{receipt:paid.receipt,signature:paid.signature},token);
    }
-   billingSessionChanged();
-   const bridge=billingBridge();
-   if(bridge?.serverRefresh)await bridge.serverRefresh();
-  }catch{}
+   if(premiumUser()!==user||typeof state?.owned!=='boolean')return;
+   localStorage.setItem(PREMIUM_CACHE,JSON.stringify({user,until:state.owned?Date.now()+PREMIUM_KEEP:0}));
+   premiumLink=state.state||'';wait=PREMIUM_EVERY;
+  }catch{}finally{premiumNext={user,at:Date.now()+wait}} // an unreachable server never removes Premium
  })();
- try{await billingRecovery}finally{billingRecovery=null}
+ try{await premiumTask}finally{premiumTask=null}
+ premiumApply();billingRender();
 }
-function billingSessionChanged(){
- if(!billingServerMode)return;
- const bridge=billingBridge(),session=onlineSession||onlineStored();
- const token=typeof session?.access_token==='string'?session.access_token:'';
- if(!bridge?.setServerSession||token===billingServerSessionSent)return;
- billingServerSessionSent=token;
- Promise.resolve(bridge.setServerSession({accessToken:token})).then(state=>{if(billingServerSessionSent===token)billingAccept(state)}).catch(()=>{if(billingServerSessionSent===token)billingServerSessionSent=null});
-}
+function billingSessionChanged(){premiumApply();premiumSync()}
 
 function billingWord(k){return billingWords[k]?.[lang]||previewText(k)}
 function billingBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflBilling:null}
 const premiumCopy={
- en:['Premium','Active','One-time purchase','No ads','Play without banners or video ads.','Free undo','Undo moves in eligible offline games without watching ads.','Rated hints','One rated hint per puzzle without a video ad.','Purchase in the Android app. Web checkout and purchase verification are not available yet.'],
- ru:['Премиум','Активен','Разовая покупка','Без рекламы','Играйте без баннеров и видеорекламы.','Отмена хода','Отменяйте ходы в доступных офлайн-играх без рекламы.','Рейтинговые подсказки','Одна рейтинговая подсказка на задачу без видеорекламы.','Покупка доступна в приложении Android. Оплата и проверка покупки в веб-версии пока недоступны.'],
- es:['Premium','Activo','Compra única','Sin anuncios','Juega sin banners ni anuncios de video.','Deshacer gratis','Deshaz movimientos en partidas sin conexión compatibles sin anuncios.','Pistas con puntuación','Una pista con puntuación por problema sin video.','Compra en la app de Android. El pago y la verificación web aún no están disponibles.'],
- de:['Premium','Aktiv','Einmaliger Kauf','Keine Werbung','Spiele ohne Banner und Videowerbung.','Kostenlos rückgängig','Züge in geeigneten Offline-Partien ohne Werbung zurücknehmen.','Gewertete Hinweise','Ein gewerteter Hinweis pro Aufgabe ohne Video.','Kauf in der Android-App. Web-Zahlung und Kaufprüfung noch nicht verfügbar.'],
- fr:['Premium','Actif','Achat unique','Sans publicité','Jouez sans bannières ni vidéos publicitaires.','Annulation gratuite','Annulez des coups hors ligne compatibles sans publicité.','Indices avec classement','Un indice avec classement par énigme sans vidéo.','Achat dans l’application Android. Paiement et vérification web indisponibles pour le moment.'],
- sv:['Premium','Aktiv','Engångsköp','Ingen reklam','Spela utan banners eller videoreklam.','Ångra gratis','Ångra drag i kompatibla offlinespel utan reklam.','Rankade ledtrådar','En rankad ledtråd per pussel utan video.','Köp i Android-appen. Webbköp och verifiering är ännu inte tillgängliga.'],
- nb:['Premium','Aktiv','Engangskjøp','Ingen annonser','Spill uten bannere eller videoannonser.','Angre gratis','Angre trekk i støttede offlinepartier uten annonser.','Rangerte hint','Ett rangert hint per oppgave uten video.','Kjøp i Android-appen. Nettbetaling og verifisering er ikke tilgjengelig ennå.'],
- da:['Premium','Aktiv','Engangskøb','Ingen reklamer','Spil uden bannere eller videoreklamer.','Fortryd gratis','Fortryd træk i understøttede offlinespil uden reklamer.','Ratede hints','Ét ratet hint pr. opgave uden video.','Køb i Android-appen. Webbetaling og verifikation er endnu ikke tilgængelige.'],
- pl:['Premium','Aktywny','Jednorazowy zakup','Bez reklam','Graj bez banerów i reklam wideo.','Darmowe cofanie','Cofaj ruchy w obsługiwanych grach offline bez reklam.','Podpowiedzi rankingowe','Jedna podpowiedź rankingowa na zadanie bez wideo.','Zakup w aplikacji Android. Płatności i weryfikacja w sieci nie są jeszcze dostępne.'],
- uk:['Преміум','Активний','Одноразова покупка','Без реклами','Грайте без банерів і відеореклами.','Скасування ходу','Скасовуйте ходи в доступних офлайн-іграх без реклами.','Рейтингові підказки','Одна рейтингова підказка на задачу без відео.','Покупка в застосунку Android. Оплата і перевірка покупки у вебверсії поки недоступні.']
+ en:['Premium','Active','One-time purchase','No ads','Play without banners or video ads.','Free undo','Undo moves in eligible offline games without watching ads.','Rated hints','One rated hint per puzzle without a video ad.','Buy Premium in the Android app. It also works here once you sign in to the same game account.','Sign in with Google and Premium will stay with your game account on every device.','Premium is linked to your game account and works on every device where you sign in.','This purchase is linked to another game account. Premium still works on this device.'],
+ ru:['Премиум','Активен','Разовая покупка','Без рекламы','Играйте без баннеров и видеорекламы.','Отмена хода','Отменяйте ходы в доступных офлайн-играх без рекламы.','Рейтинговые подсказки','Одна рейтинговая подсказка на задачу без видеорекламы.','Премиум покупается в приложении Android. Здесь он тоже заработает, если войти в тот же игровой аккаунт.','Войди через Google, и премиум останется на твоём игровом аккаунте на любом устройстве.','Премиум привязан к твоему игровому аккаунту и работает на всех устройствах, где ты в него войдёшь.','Эта покупка привязана к другому игровому аккаунту. На этом устройстве премиум всё равно работает.'],
+ es:['Premium','Activo','Compra única','Sin anuncios','Juega sin banners ni anuncios de video.','Deshacer gratis','Deshaz movimientos en partidas sin conexión compatibles sin anuncios.','Pistas con puntuación','Una pista con puntuación por problema sin video.','Premium se compra en la app de Android. También funciona acá si entrás con la misma cuenta del juego.','Ingresá con Google y Premium quedará en tu cuenta del juego en todos tus dispositivos.','Premium está vinculado a tu cuenta del juego y funciona en todos los dispositivos donde ingreses.','Esta compra está vinculada a otra cuenta del juego. Premium sigue funcionando en este dispositivo.'],
+ de:['Premium','Aktiv','Einmaliger Kauf','Keine Werbung','Spiele ohne Banner und Videowerbung.','Kostenlos rückgängig','Züge in geeigneten Offline-Partien ohne Werbung zurücknehmen.','Gewertete Hinweise','Ein gewerteter Hinweis pro Aufgabe ohne Video.','Premium gibt es in der Android-App. Hier gilt es auch, wenn du dich mit demselben Spielkonto anmeldest.','Melde dich mit Google an, dann bleibt Premium auf jedem Gerät bei deinem Spielkonto.','Premium ist mit deinem Spielkonto verknüpft und gilt auf jedem Gerät, auf dem du dich anmeldest.','Dieser Kauf ist mit einem anderen Spielkonto verknüpft. Auf diesem Gerät gilt Premium weiterhin.'],
+ fr:['Premium','Actif','Achat unique','Sans publicité','Jouez sans bannières ni vidéos publicitaires.','Annulation gratuite','Annulez des coups hors ligne compatibles sans publicité.','Indices avec classement','Un indice avec classement par énigme sans vidéo.','Premium s’achète dans l’application Android. Il fonctionne aussi ici avec le même compte de jeu.','Connecte-toi avec Google et Premium restera sur ton compte de jeu sur tous tes appareils.','Premium est lié à ton compte de jeu et fonctionne sur tous les appareils où tu te connectes.','Cet achat est lié à un autre compte de jeu. Premium fonctionne toujours sur cet appareil.'],
+ sv:['Premium','Aktiv','Engångsköp','Ingen reklam','Spela utan banners eller videoreklam.','Ångra gratis','Ångra drag i kompatibla offlinespel utan reklam.','Rankade ledtrådar','En rankad ledtråd per pussel utan video.','Premium köps i Android-appen. Det gäller även här när du loggar in på samma spelkonto.','Logga in med Google så följer Premium med ditt spelkonto på alla enheter.','Premium är kopplat till ditt spelkonto och fungerar på alla enheter där du loggar in.','Köpet är kopplat till ett annat spelkonto. Premium fungerar fortfarande på den här enheten.'],
+ nb:['Premium','Aktiv','Engangskjøp','Ingen annonser','Spill uten bannere eller videoannonser.','Angre gratis','Angre trekk i støttede offlinepartier uten annonser.','Rangerte hint','Ett rangert hint per oppgave uten video.','Premium kjøpes i Android-appen. Det gjelder også her når du logger inn på samme spillkonto.','Logg inn med Google, så følger Premium spillkontoen din på alle enheter.','Premium er knyttet til spillkontoen din og virker på alle enheter der du logger inn.','Kjøpet er knyttet til en annen spillkonto. Premium virker fortsatt på denne enheten.'],
+ da:['Premium','Aktiv','Engangskøb','Ingen reklamer','Spil uden bannere eller videoreklamer.','Fortryd gratis','Fortryd træk i understøttede offlinespil uden reklamer.','Ratede hints','Ét ratet hint pr. opgave uden video.','Premium købes i Android-appen. Det gælder også her, når du logger ind på samme spilkonto.','Log ind med Google, så følger Premium din spilkonto på alle enheder.','Premium er knyttet til din spilkonto og virker på alle enheder, hvor du logger ind.','Købet er knyttet til en anden spilkonto. Premium virker stadig på denne enhed.'],
+ pl:['Premium','Aktywny','Jednorazowy zakup','Bez reklam','Graj bez banerów i reklam wideo.','Darmowe cofanie','Cofaj ruchy w obsługiwanych grach offline bez reklam.','Podpowiedzi rankingowe','Jedna podpowiedź rankingowa na zadanie bez wideo.','Premium kupisz w aplikacji na Androida. Działa też tutaj po zalogowaniu na to samo konto gry.','Zaloguj się przez Google, a Premium zostanie na Twoim koncie gry na każdym urządzeniu.','Premium jest powiązane z Twoim kontem gry i działa na każdym urządzeniu, na którym się zalogujesz.','Ten zakup jest powiązany z innym kontem gry. Na tym urządzeniu Premium nadal działa.'],
+ uk:['Преміум','Активний','Одноразова покупка','Без реклами','Грайте без банерів і відеореклами.','Скасування ходу','Скасовуйте ходи в доступних офлайн-іграх без реклами.','Рейтингові підказки','Одна рейтингова підказка на задачу без відео.','Преміум купується в застосунку Android. Тут він теж працюватиме, якщо увійти в той самий ігровий акаунт.','Увійди через Google, і преміум залишиться у твоєму ігровому акаунті на будь-якому пристрої.','Преміум прив’язаний до твого ігрового акаунта й працює на всіх пристроях, де ти в нього увійдеш.','Цю покупку прив’язано до іншого ігрового акаунта. На цьому пристрої преміум усе одно працює.']
 };
 function premiumText(){return premiumCopy[lang]||premiumCopy.en}
 function premiumCrown(){
@@ -202,21 +211,23 @@ function renderPremiumInfo(root){
  const hero=node('div','premiumHero'),mark=node('div','premiumMark');mark.append(premiumCrown());hero.append(mark,node('strong','premiumBrand','Tafl Club Premium'),node('span','premiumPlan',billingOwned?c[1]:c[2]));root.append(hero);
  const list=node('div','premiumBenefits');for(const [i,path] of [[3,'<path d="M12 17v4" /><path d="M17 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 1.184-1.826" /><path d="m2 2 20 20" /><path d="M8 21h8" /><path d="M8.656 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-.293 1.042" />'],[5,'<path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />'],[7,'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" />']]){const row=node('div','premiumBenefit'),mark=node('span','premiumBenefitIcon'),copy=node('div','premiumBenefitCopy');mark.append(icon(path));copy.append(node('strong','',c[i]),node('small','',c[i+1]));row.append(mark,copy);list.append(row)}root.append(list);
  // The browser has no store purchase; show the plan note there instead.
- if(!billingBridge()){const note=node('div','premiumNote',c[9]);note.setAttribute('role','note');root.append(note);return}
+ const say=text=>{const note=node('div','premiumNote',text);note.setAttribute('role','note');root.append(note)};
+ if(premiumUntil())say(c[11]);else if(!accountLinked())say(c[10]);else if(billingPlayOwned&&premiumLink==='other_account')say(c[12]);
+ if(!billingBridge()){if(!billingOwned)say(c[9]);return}
  const manage=node('button','primary',billingWord(billingOwned?'Ads removed':'Remove ads')+(!billingOwned&&billingPrice?' · '+billingPrice:''));
  manage.type='button';manage.onclick=billingDialog;manage.disabled=billingPending;root.append(manage);
 }
 function billingRender(){const b=$('settingsRemoveAds');if(!b)return;const web=!!billingBridge()||window.TAFL_WEB?.enabled===true;b.hidden=!web;const content=document.querySelector?.('#guideScroll .premiumContent');if(content)renderPremiumInfo(content);b.disabled=billingPending;$('settingsRemoveAdsLabel').textContent=web?premiumText()[0]:billingWord(billingOwned?'Ads removed':'Remove ads');$('settingsRemoveAdsValue').textContent=web?(billingOwned?premiumText()[1]:''):(billingOwned?'✓':billingPrice);if(web&&b.querySelector('svg')&&!b.querySelector('.premiumCrown')){const crown=premiumCrown();crown.classList.add('settingsIcon');b.querySelector('svg').replaceWith(crown)}}
-function billingAccept(state){if(!state)return;billingTestAllowed=state.qaAllowed===true;billingServerMode=state.serverMode===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();billingSessionChanged();if(state.serverAuthRequired===true)billingRecover(true);if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
+function billingAccept(state){if(!state)return;billingTestAllowed=state.qaAllowed===true;const bought=state.playOwned===true&&!billingPlayOwned;billingPlayOwned=state.playOwned===true;const changed=billingOwned!==(state.owned===true);billingOwned=state.owned===true;billingPrice=typeof state.price==='string'?state.price:'';billingReady=state.available===true;billingPending=state.busy===true;billingMessage=state.status||'';if(changed){adsLast='';adsFailed=false;adsSchedule();try{Promise.resolve(adsBridge()?.entitlementChanged()).catch(()=>{})}catch{}}billingRender();if(bought)premiumSync(true);if(!billingPending&&!$('actionModal').hidden&&$('actionModal').classList.contains('billingDialog'))billingDialog()}
 function billingDialog(){
  const bridge=billingBridge();if(!bridge||billingPending)return;const buttons=[];
  if(!billingOwned&&billingReady&&billingPrice)buttons.push([billingWord('Remove ads')+' · '+billingPrice,'primary',async()=>{billingPending=true;billingRender();closeAction();try{billingAccept(await bridge.buy())}catch{billingPending=false;billingMessage='error';billingRender()}}]);
- buttons.push([billingWord('Restore purchases'),'adsFreeHint',async()=>{billingPending=true;billingRender();closeAction();try{billingAccept(await bridge.restore());if(!$('settingsModal').hidden)billingDialog()}catch{billingPending=false;billingMessage='error';billingRender();billingDialog()}}],[t('cancel'),'',()=>closeAction()]);
- const messages={pending:'Payment pending',empty:'No purchase found',restored:'Purchase restored',error:'Purchase unavailable',setup:'Purchase unavailable',unavailable:'Purchase unavailable'};
+ buttons.push([billingWord('Restore purchases'),'adsFreeHint',async()=>{billingPending=true;billingRender();closeAction();try{billingAccept(await bridge.restore());await premiumSync(true);if(!$('settingsModal').hidden)billingDialog()}catch{billingPending=false;billingMessage='error';billingRender();billingDialog()}}],[t('cancel'),'',()=>closeAction()]);
+ const messages={pending:'Payment pending',empty:billingOwned?'Purchase restored':'No purchase found',restored:'Purchase restored',error:'Purchase unavailable',setup:'Purchase unavailable',unavailable:'Purchase unavailable'};
  const desc=billingWord('One-time purchase. No banners or video ads, free undo and one rated hint per puzzle.')+(messages[billingMessage]?'\n\n'+billingWord(messages[billingMessage]):!billingOwned&&!billingReady?'\n\n'+billingWord('Purchase unavailable'):'');
  showAction(billingWord(billingOwned?'Ads removed':'Remove ads'),desc,buttons);$('actionModal').classList.add('billingDialog');$('closeAction').hidden=true;
 }
-function billingInit(){const bridge=billingBridge();if(!bridge||billingInitialized)return;billingInitialized=true;window.addEventListener('online',()=>billingRecover());document.addEventListener('visibilitychange',()=>{if(!document.hidden)billingRecover()});const b=$('settingsRemoveAds');if(b)b.onclick=()=>{if(window.openPremiumPage)window.openPremiumPage();else billingDialog();billingRecover();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}
+function billingInit(){const bridge=billingBridge();if(!bridge||billingInitialized)return;billingInitialized=true;window.addEventListener('online',()=>premiumSync());const b=$('settingsRemoveAds');if(b)b.onclick=()=>{if(window.openPremiumPage)window.openPremiumPage();else billingDialog();premiumSync();try{Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}};billingRender();try{Promise.resolve(bridge.addListener('billingState',billingAccept)).catch(()=>{});Promise.resolve(bridge.refresh()).then(billingAccept).catch(()=>{})}catch{}}
 
 /* Deliberately hidden test gesture; the native billing plugin enforces eligibility. */
 function billingBindTestPremium(version){

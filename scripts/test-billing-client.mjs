@@ -1,33 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(p,'utf8');
-const source=read('native/TaflBilling.java'),prepared=read('android/app/src/main/java/com/taflclub/TaflBilling.java'),transport=read('native/TaflBillingServer.java');
-assert.equal(JSON.parse(read('config/billing.json')).serverEnabled,false);
-assert.match(prepared,/SERVER_MODE=false/);
-assert.match(source,/if\(binding.isEmpty\(\)\)\{remember\(p\);acknowledge\(p\);return true;\}/);
-assert.match(source,/if\(SERVER_MODE&&binding.equals\(serverBinding\)\)/);
-assert.match(source,/if\(epoch==serverEpoch\)/);
-assert.match(source,/resetGrant\(\);serverReady=false;serverBinding="";serverTokens.clear\(\)/);
-assert.match(source,/flow.setObfuscatedAccountId\(serverBinding\)/);
-assert.match(source,/boolean grantOwned=Boolean.TRUE.equals\(confirmedOwned\)/);
-assert.match(transport,/setInstanceFollowRedirects\(false\)/);
-assert.match(transport,/tafl-billing"/);
+const source=read('native/TaflBilling.java'),prepared=read('android/app/src/main/java/com/taflclub/TaflBilling.java');
+assert.doesNotMatch(prepared,/__TAFL_/);
+// The account only adds Premium; the purchase known to Google Play keeps working on its own.
+assert.match(source,/return localOwns\(context\)\|\|accountOwns\(context\)/);
+assert.match(source,/Math.min\(until,System.currentTimeMillis\(\)\+ACCOUNT_MAX_MS\)/);
 assert.match(read('www/online.js'),/billingSessionChanged\(\)/);
 assert.match(read('www/account.js'),/billingSessionChanged\(\)/);
-console.log('Staged Android billing wiring checks passed; device behavior still requires QA.');
-
-assert.match(source,/serverAuthRequired=expired&&access.equals\(serverAccess\)/);
-assert.match(source,/cancelServerRetry\(\);serverEpoch\+\+/);
-assert.match(source,/handleOnPause\(\)\{serverForeground=false;cancelServerRetry\(\);\}/);
-assert.match(source,/serverTokens.removeAll\(completed\)/);
-assert.match(read('www/ads.js'),/window.addEventListener\('online',\(\)=>billingRecover\(\)\)/);
-assert.match(read('www/ads.js'),/if\(!current\?\.access_token\|\|!current.refresh_token\)return/);
-assert.match(transport,/throw new HttpError\(status\)/);
-
-assert.match(source,/TaflOfflineGrant.expiry\(confirmedGrant/);
-assert.match(source,/SystemClock.elapsedRealtime\(\)<serverOwnedElapsedUntil/);
-assert.match(source,/if\(!initial\)grantPrefs\(\).edit\(\).clear\(\).apply\(\)/);
-assert.equal(JSON.parse(read('config/billing.json')).offlinePublicKey,'');
 
 const metadata=JSON.parse(read('package.json'));
 assert.match(metadata.version,/^\d+\.\d+\.\d+(?:\.\d+)?$/);
@@ -43,8 +23,6 @@ assert.equal(admob.mode,'live');
 assert.doesNotMatch(ads,/__TAFL_/);
 assert(ads.includes('LIVE={"'+['home_banner','undo_rewarded','hint_rewarded','games_interstitial','puzzles_interstitial'].map(k=>admob.units[k]).join('","')+'"}'));
 assert.match(ads,/"com.taflclub".equals\(getActivity\(\).getPackageName\(\)\)&&\(getActivity\(\).getApplicationInfo\(\).flags&ApplicationInfo.FLAG_DEBUGGABLE\)==0/);
-assert.match(source,/if\(!SERVER_MODE\)return/);
-assert.match(source,/return localOwns\(context\)\|\|\(SERVER_MODE&&serverOwned/);
 
 assert.match(prepared,/QA_TEST_BUILD=false/);
 assert.match(source,/private static boolean qaAllowed\(Context context\)\{return QA_TEST_BUILD;\}/);
@@ -74,3 +52,36 @@ console.log('QA premium gesture timing, cancellation and native build flag verif
 
 assert.ok(read('android/app/src/main/res/values/styles.xml').includes('name="windowSplashScreenAnimatedIcon">@drawable/tafl_launch_crown</item>'));
 assert.ok(read('android/app/src/main/res/values/styles.xml').includes('name="windowSplashScreenBackground">#1f1d19</item>'));
+
+// Follow one purchase through sign-in, another account, a dead server and a refund.
+{
+ const ads=read('www/ads.js'),premium=ads.slice(ads.indexOf('let billingInitialized'),ads.indexOf('function billingWord(k)'));
+ const jwt=sub=>'x.'+Buffer.from(JSON.stringify({sub})).toString('base64url')+'.x';
+ const store=new Map(),owners=new Map(),calls=[];let play=true,down=false,refunded=false,native=0;
+ const c={window:{},atob,Date,Math,JSON,navigator:{onLine:true},onlineSession:null,accountUser:null,accountBusy:false,accountDeleting:false,accountResetting:false,billingOwned:false,
+  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},onlineStored:()=>null,billingRender(){},
+  accountLinked:()=>!!c.accountUser&&!c.accountUser.is_anonymous,onlineAuth:async()=>c.onlineSession,
+  billingBridge:()=>({setAccountPremium:async({until})=>{native=until;return {owned:play||until>0,playOwned:play}},receipt:async()=>play?{receipt:'r',signature:'s'}:{}}),
+  billingAccept(state){c.billingOwned=state.owned},
+  onlineFetch:async(path,body,token)=>{
+   calls.push(path);if(down)throw Error('NETWORK');const user=JSON.parse(atob(token.split('.')[1])).sub,owned=()=>!refunded&&owners.get('r')===user;
+   if(path.endsWith('status'))return {owned:owned()};
+   if(!owners.has('r'))owners.set('r',user);return {owned:owned(),state:refunded?'voided':owners.get('r')===user?'linked':'other_account'};
+  }};
+ runInNewContext(premium+'\n;globalThis.api={sync:premiumSync,changed:billingSessionChanged,play:v=>{billingPlayOwned=v},link:()=>premiumLink}',c);
+ const as=async(id,guest=false)=>{c.onlineSession=id?{access_token:jwt(id)}:null;c.accountUser=id?{id,is_anonymous:guest}:null;c.api.changed();await c.api.sync(true);await new Promise(r=>setImmediate(r))};
+ c.api.play(true);
+ await as('guest',true);assert.equal(calls.length,0,'a guest never links a purchase');assert.equal(c.billingOwned,true);
+ await as('anna');assert.equal(owners.get('r'),'anna');assert(native>Date.now());
+ await as('boris');assert.equal(c.api.link(),'other_account');assert.equal(native,0);assert.equal(c.billingOwned,true,'the buying device keeps Premium');
+ // Another Google Play account on the phone: no purchase there, the game account still has it.
+ play=false;c.api.play(false);c.billingAccept({owned:native>0}); // Google Play reports the change itself
+ await as('boris');assert.equal(c.billingOwned,false);
+ await as('anna');assert.equal(c.billingOwned,true);
+ down=true;await as('anna');assert.equal(c.billingOwned,true,'an unreachable server never removes Premium');
+ down=false;const before=calls.length;await c.api.sync();assert.equal(calls.length,before,'checks are paced');
+ refunded=true;await as('anna');assert.equal(c.billingOwned,false);
+ refunded=false;await as('anna');assert.equal(c.billingOwned,true);
+ await as(null);assert.equal(c.billingOwned,false,'signing out ends account Premium');
+ console.log('Premium follows the game account, not the Google Play account.');
+}
