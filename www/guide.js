@@ -44,7 +44,7 @@ function card(parent,item){const idx=lang==='ru'?1:lang==='es'?2:0,c=el('article
 const legalTexts={
  en:{titles:{privacy:'Privacy policy',terms:'Terms of use'},privacy:[
  ['Information used','TAFL Club stores your settings, profile, saved games, results, ratings and puzzle progress on your device. Online play uses an account identifier, public player ID, nickname, game moves, results, invitations and friendships. When you connect Google, your account information (including name, email and profile picture) is used for sign-in and profile features. If you choose a custom avatar it can be synced with your profile.'],
- ['Online services','Supabase provides authentication, multiplayer and cloud synchronization. Google Sign-In authenticates your Google account; Firebase Cloud Messaging uses a device token and notification preferences to deliver enabled notifications. Other players can see your public profile and online game information, not your private email.'],
+ ['Online services','Supabase provides authentication, multiplayer and cloud synchronization. Google Sign-In authenticates your Google account; Firebase Cloud Messaging uses a device token and notification preferences to deliver enabled notifications. If you buy Premium, we store a one-way hash of the purchase with your account so that Premium works on your other devices. Other players can see your public profile and online game information, not your private email.'],
  ['Your choices','Offline play does not require Google sign-in. You can change your nickname and avatar, sign out, or disable notifications in Settings. Uninstalling or clearing app data removes local information, but does not necessarily delete server records. For account deletion or privacy questions, contact the project maintainer at support.taflclub@gmail.com.'],
  ['Changes','This notice may be updated when features or data practices change.']],
  terms:[['Using TAFL Club','TAFL Club is provided for personal play and practice. Follow the game rules and applicable law. Do not abuse online services, impersonate others, harass players, cheat in online games or attempt unauthorized access.'],
@@ -53,7 +53,7 @@ const legalTexts={
  ['Changes and contact','Features and these terms may change. Contact the maintainer at support.taflclub@gmail.com with questions.']]},
  ru:{titles:{privacy:'Политика конфиденциальности',terms:'Условия использования'},privacy:[
  ['Какие данные используются','TAFL Club хранит на устройстве настройки, профиль, сохранённые партии, результаты, рейтинги и прогресс головоломок. Онлайн-игра использует идентификатор аккаунта, публичный ID игрока, имя, ходы, результаты, приглашения и список друзей. При подключении Google данные аккаунта (в том числе имя, электронная почта и фотография) используются для входа и функций профиля. Выбранный пользователем аватар может синхронизироваться с профилем.'],
- ['Онлайн-сервисы','Supabase обеспечивает авторизацию, онлайн-игру и облачную синхронизацию. Google Sign-In используется для входа через Google, Firebase Cloud Messaging — для доставки включённых уведомлений с использованием токена устройства и настроек уведомлений. Другим игрокам видны публичный профиль и информация об онлайн-партиях, но не личная электронная почта.'],
+ ['Онлайн-сервисы','Supabase обеспечивает авторизацию, онлайн-игру и облачную синхронизацию. Google Sign-In используется для входа через Google, Firebase Cloud Messaging — для доставки включённых уведомлений с использованием токена устройства и настроек уведомлений. Если ты купишь премиум, мы сохраним при аккаунте необратимый хеш покупки, чтобы премиум работал на других твоих устройствах. Другим игрокам видны публичный профиль и информация об онлайн-партиях, но не личная электронная почта.'],
  ['Управление данными','Для офлайн-игры вход через Google не требуется. В настройках можно изменить имя и аватар, выйти из аккаунта и отключить уведомления. Удаление приложения или очистка его данных удаляет локальную информацию, но не обязательно серверные записи. Для вопросов о конфиденциальности или удаления аккаунта обратитесь к разработчику по адресу support.taflclub@gmail.com.'],
  ['Изменения','Политика может обновляться при изменении функций или порядка обработки данных.']],
  terms:[['Использование TAFL Club','Приложение предназначено для личной игры и тренировок. Соблюдайте правила игры и применимое законодательство. Запрещены злоупотребление онлайн-сервисами, выдача себя за других, оскорбления игроков, нечестная игра в онлайн-режиме и попытки несанкционированного доступа.'],
@@ -62,7 +62,7 @@ const legalTexts={
  ['Изменения и связь','Функции и условия могут изменяться. С вопросами обращайтесь к разработчику по адресу support.taflclub@gmail.com.']]},
  es:{titles:{privacy:'Política de privacidad',terms:'Términos de uso'},privacy:[
  ['Datos utilizados','TAFL Club guarda en tu dispositivo los ajustes, perfil, partidas guardadas, resultados, puntuaciones y progreso de desafíos. El juego en línea utiliza un identificador de cuenta, ID público, nombre, jugadas, resultados, invitaciones y amistades. Al conectar Google, se utiliza la información de la cuenta (incluidos nombre, correo electrónico y foto) para iniciar sesión y gestionar el perfil. El avatar personalizado puede sincronizarse con tu perfil.'],
- ['Servicios en línea','Supabase proporciona autenticación, juego en línea y sincronización en la nube. Google Sign-In permite iniciar sesión con Google; Firebase Cloud Messaging usa un token del dispositivo y tus preferencias para enviar las notificaciones activadas. Otros jugadores pueden ver tu perfil público e información de partidas en línea, no tu correo privado.'],
+ ['Servicios en línea','Supabase proporciona autenticación, juego en línea y sincronización en la nube. Google Sign-In permite iniciar sesión con Google; Firebase Cloud Messaging usa un token del dispositivo y tus preferencias para enviar las notificaciones activadas. Si comprás Premium, guardamos con tu cuenta un hash irreversible de la compra para que Premium funcione en tus otros dispositivos. Otros jugadores pueden ver tu perfil público e información de partidas en línea, no tu correo privado.'],
  ['Tus opciones','No hace falta iniciar sesión con Google para jugar sin conexión. En los ajustes podés cambiar el nombre y avatar, cerrar sesión o desactivar notificaciones. Desinstalar la aplicación o borrar sus datos elimina la información local, pero no necesariamente los registros del servidor. Para consultas de privacidad o eliminación de cuenta, contactá al responsable en support.taflclub@gmail.com.'],
  ['Cambios','Este aviso puede actualizarse si cambian las funciones o el tratamiento de datos.']],
  terms:[['Uso de TAFL Club','La aplicación está destinada al juego y entrenamiento personal. Respetá las reglas y las leyes aplicables. No abuses de los servicios en línea, suplantes a otros, acoses a jugadores, hagas trampa en línea ni intentes accesos no autorizados.'],
@@ -83,7 +83,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Online-Dienste",
-    "Supabase stellt die Authentifizierung, das Mehrspielerspiel und die Cloud-Synchronisierung bereit. Google Sign-In authentifiziert dein Google-Konto; Firebase Cloud Messaging nutzt ein Gerätetoken und Benachrichtigungseinstellungen, um aktivierte Benachrichtigungen zuzustellen. Andere Spieler können dein öffentliches Profil und Informationen zu Online-Partien sehen, nicht deine private E-Mail-Adresse."
+    "Supabase stellt die Authentifizierung, das Mehrspielerspiel und die Cloud-Synchronisierung bereit. Google Sign-In authentifiziert dein Google-Konto; Firebase Cloud Messaging nutzt ein Gerätetoken und Benachrichtigungseinstellungen, um aktivierte Benachrichtigungen zuzustellen. Wenn du Premium kaufst, speichern wir bei deinem Konto einen nicht umkehrbaren Hash des Kaufs, damit Premium auf deinen anderen Geräten gilt. Andere Spieler können dein öffentliches Profil und Informationen zu Online-Partien sehen, nicht deine private E-Mail-Adresse."
    ],
    [
     "Deine Wahlmöglichkeiten",
@@ -125,7 +125,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Services en ligne",
-    "Supabase fournit l’authentification, le multijoueur et la synchronisation dans le cloud. Google Sign-In authentifie votre compte Google ; Firebase Cloud Messaging utilise un jeton d’appareil et vos préférences de notification pour envoyer les notifications activées. Les autres joueurs peuvent voir votre profil public et les informations sur vos parties en ligne, mais pas votre adresse e-mail privée."
+    "Supabase fournit l’authentification, le multijoueur et la synchronisation dans le cloud. Google Sign-In authentifie votre compte Google ; Firebase Cloud Messaging utilise un jeton d’appareil et vos préférences de notification pour envoyer les notifications activées. Si tu achètes Premium, nous conservons avec ton compte une empreinte irréversible de l’achat afin que Premium fonctionne sur tes autres appareils. Les autres joueurs peuvent voir votre profil public et les informations sur vos parties en ligne, mais pas votre adresse e-mail privée."
    ],
    [
     "Vos choix",
@@ -167,7 +167,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Onlinetjänster",
-    "Supabase tillhandahåller autentisering, flerspelarläge och molnsynkronisering. Google Sign-In autentiserar ditt Google-konto; Firebase Cloud Messaging använder en enhetstoken och aviseringsinställningar för att leverera aktiverade notiser. Andra spelare kan se din offentliga profil och information om onlinepartier, inte din privata e-postadress."
+    "Supabase tillhandahåller autentisering, flerspelarläge och molnsynkronisering. Google Sign-In autentiserar ditt Google-konto; Firebase Cloud Messaging använder en enhetstoken och aviseringsinställningar för att leverera aktiverade notiser. Om du köper Premium sparar vi en oåterkallelig hash av köpet med ditt konto så att Premium fungerar på dina andra enheter. Andra spelare kan se din offentliga profil och information om onlinepartier, inte din privata e-postadress."
    ],
    [
     "Dina val",
@@ -209,7 +209,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Nettjenester",
-    "Supabase leverer autentisering, flerspillerspill og skysynkronisering. Google Sign-In autentiserer Google-kontoen din; Firebase Cloud Messaging bruker en enhetstoken og varslingsinnstillinger for å levere aktiverte varsler. Andre spillere kan se den offentlige profilen din og informasjon om nettpartier, men ikke din private e-postadresse."
+    "Supabase leverer autentisering, flerspillerspill og skysynkronisering. Google Sign-In autentiserer Google-kontoen din; Firebase Cloud Messaging bruker en enhetstoken og varslingsinnstillinger for å levere aktiverte varsler. Hvis du kjøper Premium, lagrer vi en ikke-reversibel hash av kjøpet sammen med kontoen din, slik at Premium virker på de andre enhetene dine. Andre spillere kan se den offentlige profilen din og informasjon om nettpartier, men ikke din private e-postadresse."
    ],
    [
     "Dine valg",
@@ -251,7 +251,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Onlinetjenester",
-    "Supabase leverer autentificering, flerspillerspil og skysynkronisering. Google Sign-In autentificerer din Google-konto; Firebase Cloud Messaging bruger en enhedstoken og notifikationsindstillinger til at levere aktiverede notifikationer. Andre spillere kan se din offentlige profil og oplysninger om onlinepartier, men ikke din private e-mailadresse."
+    "Supabase leverer autentificering, flerspillerspil og skysynkronisering. Google Sign-In autentificerer din Google-konto; Firebase Cloud Messaging bruger en enhedstoken og notifikationsindstillinger til at levere aktiverede notifikationer. Hvis du køber Premium, gemmer vi en ikke-reversibel hash af købet sammen med din konto, så Premium virker på dine andre enheder. Andre spillere kan se din offentlige profil og oplysninger om onlinepartier, men ikke din private e-mailadresse."
    ],
    [
     "Dine valg",
@@ -293,7 +293,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Usługi online",
-    "Supabase zapewnia uwierzytelnianie, grę wieloosobową i synchronizację w chmurze. Google Sign-In uwierzytelnia konto Google; Firebase Cloud Messaging używa tokena urządzenia i ustawień powiadomień do dostarczania włączonych powiadomień. Inni gracze widzą publiczny profil i informacje o partiach online, ale nie prywatny adres e-mail."
+    "Supabase zapewnia uwierzytelnianie, grę wieloosobową i synchronizację w chmurze. Google Sign-In uwierzytelnia konto Google; Firebase Cloud Messaging używa tokena urządzenia i ustawień powiadomień do dostarczania włączonych powiadomień. Jeśli kupisz Premium, zapisujemy przy Twoim koncie nieodwracalny skrót zakupu, aby Premium działało na Twoich pozostałych urządzeniach. Inni gracze widzą publiczny profil i informacje o partiach online, ale nie prywatny adres e-mail."
    ],
    [
     "Twoje wybory",
@@ -335,7 +335,7 @@ Object.assign(legalTexts,{
    ],
    [
     "Онлайн-сервіси",
-    "Supabase забезпечує автентифікацію, багатокористувацьку гру та хмарну синхронізацію. Google Sign-In автентифікує твій обліковий запис Google; Firebase Cloud Messaging використовує токен пристрою й налаштування сповіщень для доставки увімкнених сповіщень. Інші гравці можуть бачити публічний профіль та інформацію про онлайн-партії, але не приватну електронну пошту."
+    "Supabase забезпечує автентифікацію, багатокористувацьку гру та хмарну синхронізацію. Google Sign-In автентифікує твій обліковий запис Google; Firebase Cloud Messaging використовує токен пристрою й налаштування сповіщень для доставки увімкнених сповіщень. Якщо ти придбаєш преміум, ми збережемо з акаунтом незворотний хеш покупки, щоб преміум працював на інших твоїх пристроях. Інші гравці можуть бачити публічний профіль та інформацію про онлайн-партії, але не приватну електронну пошту."
    ],
    [
     "Твій вибір",
