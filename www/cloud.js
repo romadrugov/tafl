@@ -93,6 +93,12 @@ function cloudManagedKey(k){return k.startsWith(SAVE_ID)||[RESULTS,PROCEDURAL_KE
 function cloudApplyAtomic(entries){const original=Object.fromEntries(Object.keys(localStorage).filter(cloudManagedKey).map(k=>[k,localStorage.getItem(k)]));try{cloudApply(entries)}catch(e){for(const k of Object.keys(localStorage).filter(cloudManagedKey))localStorage.removeItem(k);for(const [k,v] of Object.entries(original))localStorage.setItem(k,v);localProfile=loadProfile();proceduralStore=readProcedural();for(const k of Object.keys(customGames))delete customGames[k];loadCustomGames();throw e}}
 function cloudSafe(){const idlePuzzles=$('puzzlePage').hidden||(puzzleArea==='hub'&&!puzzleSession);return $('game').hidden&&idlePuzzles&&$('constructorPage').hidden&&stage==='gallery'&&!onlineVisible()}
 async function cloudRpc(action,payload,session){const x=await onlineFetch('/rest/v1/rpc/tafl_account_action',{action,payload},session.access_token);if(x?.error)throw Error(x.error);return x}
+// The tutorial switch lives on the device. After a reinstall, an account that has already played does not need the lesson again.
+function cloudHideTutorial(){
+ if(localStorage.getItem('tafl.tutorial.v1')!==null||!tutorialProgress.visible)return;
+ const puzzles=cloudJson(PROCEDURAL_KEY,{});
+ if(readResults().length||Object.keys({...puzzles.ledger,...puzzles.progress}).length)setTutorialVisible(false);
+}
 async function cloudSync(session=null,user=accountUser,force=false){
  if(cloudTask)return cloudTask;
  if(!accountLinked(user))return false;
@@ -107,6 +113,7 @@ async function cloudSync(session=null,user=accountUser,force=false){
    if(accountUser?.id!==owner||cloudHash(initialLocal)!==cloudHash(cloudCollect())){retryWhenSafe=accountUser?.id===owner;cloudStatus='';return false}
    const applied=safe&&cloudSafe();retryWhenSafe=!applied&&cloudSafe();
    if(applied){const visible=Object.fromEntries(Object.entries(remote).filter(([k,v])=>cloudKey(k)&&v?.value!==null&&v?.value!==undefined).map(([k,v])=>[k,v.value]));if(cloudHash(visible)!==cloudHash(initialLocal))cloudApplyAtomic(remote)}
+   if(applied)cloudHideTutorial();
    const now=cloudCollect(),next=applied?{}:{...baseline};
    for(const [k,v] of Object.entries(remote))if(applied||cloudHash(now[k]??null)===cloudHash(v.value??null))next[k]={rev:v.rev,hash:cloudHash(now[k]??null)};
    // Missing local-only keys were never uploaded, so don't mark them synced.
