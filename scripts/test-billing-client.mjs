@@ -38,11 +38,15 @@ assert.equal(Number(gradle.match(/versionCode\s+(\d+)/)?.[1]),metadata.androidVe
 assert.equal(gradle.match(/versionName\s+["']([^"']+)["']/)?.[1],metadata.version);
 assert.match(read('.github/workflows/android-build.yml'),/androidVersionCode/);
 assert.doesNotMatch(read('.github/workflows/android-build.yml'),/androidpublisher|setup-play-remove-ads\.py\s*$/m);
-assert.equal(JSON.parse(read('config/admob.json')).mode,'test');
+const admob=JSON.parse(read('config/admob.json')),ads=read('android/app/src/main/java/com/taflclub/TaflAds.java');
+assert.equal(admob.mode,'live');
+assert.doesNotMatch(ads,/__TAFL_/);
+assert(ads.includes('LIVE={"'+['home_banner','undo_rewarded','hint_rewarded','games_interstitial','puzzles_interstitial'].map(k=>admob.units[k]).join('","')+'"}'));
+assert.match(ads,/"com.taflclub".equals\(getActivity\(\).getPackageName\(\)\)&&\(getActivity\(\).getApplicationInfo\(\).flags&ApplicationInfo.FLAG_DEBUGGABLE\)==0/);
 assert.match(source,/if\(!SERVER_MODE\)return/);
 assert.match(source,/return localOwns\(context\)\|\|\(SERVER_MODE&&serverOwned/);
 
-assert.match(prepared,/QA_TEST_BUILD=true/);
+assert.match(prepared,/QA_TEST_BUILD=false/);
 assert.match(source,/private static boolean qaAllowed\(Context context\)\{return QA_TEST_BUILD;\}/);
 assert.doesNotMatch(source,/getInstallerPackageName|com\.android\.vending/);
 assert.match(source,/if\(!qaAllowed\(getActivity\(\)\)\|\|busy\)/);

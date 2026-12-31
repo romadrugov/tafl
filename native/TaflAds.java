@@ -12,6 +12,7 @@ import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.RequestConfiguration;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.AdError;
@@ -28,8 +29,12 @@ import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 @CapacitorPlugin(name="TaflAds")
 public class TaflAds extends Plugin {
+ // Real units only in the store package. The debug package always gets Google's test units.
+ private static final String[] LIVE={"__TAFL_BANNER__","__TAFL_REWARDED_UNDO__","__TAFL_REWARDED_HINT__","__TAFL_INTERSTITIAL_GAMES__","__TAFL_INTERSTITIAL_PUZZLES__"};
  private static final String TEST_BANNER="ca-app-pub-3940256099942544/9214589741";
  private static final String TEST_REWARDED="ca-app-pub-3940256099942544/5224354917";
+ private static final int BANNER=0,REWARDED=1,INTERSTITIAL=3;
+ private static final long BANNER_RETRY=60000L;
  private final RewardedAd[] rewardedAds=new RewardedAd[2];
  private static final String TEST_INTERSTITIAL="ca-app-pub-3940256099942544/1033173712";
  private final InterstitialAd[] interstitialAds=new InterstitialAd[2];
@@ -43,10 +48,15 @@ public class TaflAds extends Plugin {
  private int consentEpoch=0;
  private AdView banner;
  private int bannerWidth=0;
+ private long bannerRetryAt=0;
  private boolean ready=false, initializing=false, requested=false, loaded=false, failed=false, foreground=true, desired=false;
  private double scale(PluginCall call) {
   Double viewport=call.getDouble("viewportWidth",0.0);
   return viewport>0 ? getBridge().getWebView().getWidth()/viewport : 0;
+ }
+ private String unit(int index){
+  boolean store="com.taflclub".equals(getActivity().getPackageName())&&(getActivity().getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)==0;
+  return store?LIVE[index]:index==BANNER?TEST_BANNER:index<INTERSTITIAL?TEST_REWARDED:TEST_INTERSTITIAL;
  }
  private AdSize size(int width) { return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(getActivity(),width); }
  private int widthDp(PluginCall call,double scale) {
@@ -58,7 +68,7 @@ public class TaflAds extends Plugin {
     double scale=scale(call); int w=widthDp(call,scale);
     JSObject result=new JSObject(); result.put("height",scale>0&&w>=200?Math.ceil(size(w).getHeightInPixels(getActivity())/scale):0);
     call.resolve(result);
-   } catch(Exception e){call.reject("Cannot measure test banner");}
+   } catch(Exception e){call.reject("Cannot measure banner");}
   });
  }
  private void destroyBanner(){
@@ -85,18 +95,20 @@ public class TaflAds extends Plugin {
     int available=(int)Math.floor(call.getDouble("height",0.0)*scale);
     if(pxH<=0||pxH>available+1||x<0||y<0||x+pxW>root.getWidth()+1||y+pxH>root.getHeight()+1){desired=false;updateVisibility();call.resolve();return;}
     if(banner==null||bannerWidth!=w){
-     destroyBanner();bannerWidth=w;banner=new AdView(getActivity());banner.setAdUnitId(TEST_BANNER);banner.setAdSize(adSize);
+     destroyBanner();bannerWidth=w;banner=new AdView(getActivity());banner.setAdUnitId(unit(BANNER));banner.setAdSize(adSize);
      final AdView current=banner;banner.setAdListener(new AdListener(){
       @Override public void onAdLoaded(){if(banner!=current)return;loaded=true;updateVisibility();}
-      @Override public void onAdFailedToLoad(LoadAdError error){if(banner!=current)return;failed=true;loaded=false;updateVisibility();notifyListeners("bannerUnavailable",new JSObject());}
+      @Override public void onAdFailedToLoad(LoadAdError error){if(banner!=current)return;failed=true;loaded=false;bannerRetryAt=android.os.SystemClock.elapsedRealtime()+BANNER_RETRY;updateVisibility();notifyListeners("bannerUnavailable",new JSObject());}
      });
      banner.setVisibility(View.INVISIBLE);root.addView(banner,new FrameLayout.LayoutParams(pxW,pxH));
     }
     FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(pxW,pxH,Gravity.TOP|Gravity.LEFT);lp.leftMargin=x;lp.topMargin=y;
     banner.setLayoutParams(lp);updateVisibility();
+    // No ad to show is ordinary: ask again after a pause.
+    if(failed&&android.os.SystemClock.elapsedRealtime()>=bannerRetryAt){failed=false;requested=false;}
     ensureInitialized();
     loadIfReady();call.resolve();
-   }catch(Exception e){desired=false;updateVisibility();call.reject("Cannot display test banner");}
+   }catch(Exception e){desired=false;updateVisibility();call.reject("Cannot display banner");}
   });
  }
  private boolean canRequestAds(){return !TaflBilling.owns(getActivity())&&!destroyed&&consentSettled&&!privacyFormOpen&&consentInformation!=null&&consentInformation.canRequestAds();}
@@ -152,6 +164,8 @@ public class TaflAds extends Plugin {
  private void ensureInitialized(){
   if(destroyed||!canRequestAds()||ready||initializing)return;
   initializing=true;
+  // The game is rated for everyone, so its ads must be too.
+  MobileAds.setRequestConfiguration(new RequestConfiguration.Builder().setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
   MobileAds.initialize(getActivity(),status->getActivity().runOnUiThread(()->{
    if(destroyed)return;
    ready=true;initializing=false;loadIfReady();loadRewarded(0);loadRewarded(1);loadInterstitial(0);loadInterstitial(1);
@@ -163,7 +177,7 @@ public class TaflAds extends Plugin {
   if(rewardedAds[slot]!=null&&now-rewardedLoadedAt[slot]<50*60*1000L)return;
   rewardedAds[slot]=null;if(now<rewardedRetryAt[slot])return;rewardedLoading[slot]=true;final int epoch=consentEpoch;
   try{
-   RewardedAd.load(getActivity(),TEST_REWARDED,new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
+   RewardedAd.load(getActivity(),unit(REWARDED+slot),new AdRequest.Builder().build(),new RewardedAdLoadCallback(){
     @Override public void onAdLoaded(RewardedAd ad){if(epoch!=consentEpoch)return;rewardedLoading[slot]=false;if(destroyed)return;rewardedAds[slot]=ad;rewardedLoadedAt[slot]=android.os.SystemClock.elapsedRealtime();}
     @Override public void onAdFailedToLoad(LoadAdError error){if(epoch!=consentEpoch)return;rewardedLoading[slot]=false;rewardedAds[slot]=null;rewardedRetryAt[slot]=android.os.SystemClock.elapsedRealtime()+30000L;}
    });
@@ -198,7 +212,7 @@ public class TaflAds extends Plugin {
   long now=android.os.SystemClock.elapsedRealtime();
   if(interstitialAds[slot]!=null&&now-interstitialLoadedAt[slot]<50*60*1000L)return;
   interstitialAds[slot]=null;if(now<interstitialRetryAt[slot])return;interstitialLoading[slot]=true;final int epoch=consentEpoch;
-  try{InterstitialAd.load(getActivity(),TEST_INTERSTITIAL,new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
+  try{InterstitialAd.load(getActivity(),unit(INTERSTITIAL+slot),new AdRequest.Builder().build(),new InterstitialAdLoadCallback(){
    @Override public void onAdLoaded(InterstitialAd ad){if(epoch!=consentEpoch)return;interstitialLoading[slot]=false;if(destroyed)return;interstitialAds[slot]=ad;interstitialLoadedAt[slot]=android.os.SystemClock.elapsedRealtime();}
    @Override public void onAdFailedToLoad(LoadAdError error){if(epoch!=consentEpoch)return;interstitialLoading[slot]=false;interstitialAds[slot]=null;interstitialRetryAt[slot]=android.os.SystemClock.elapsedRealtime()+30000L;}
   });}catch(Exception e){interstitialLoading[slot]=false;interstitialRetryAt[slot]=now+30000L;}

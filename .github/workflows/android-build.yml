@@ -50,7 +50,7 @@ jobs:
       matrix:
         include:
           - name: rules
-            run: npm test && npm run test:expanded && npm run test:families && python3 scripts/test-play-internal.py && python3 scripts/test-play-remove-ads.py && python3 scripts/test-play-closed.py
+            run: npm test && npm run test:expanded && npm run test:families && python3 scripts/test-play-internal.py && python3 scripts/test-play-remove-ads.py && python3 scripts/test-play-closed.py && python3 scripts/test-play-release.py
           - name: ai
             run: npm run test:ai
           - name: ui

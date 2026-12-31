@@ -1,4 +1,4 @@
-// Test-only Android banner, shared across the three home tabs.
+// Android banner, shared across the three home tabs.
 let adsSlot=null,adsFrame=0,adsMeasureKey='',adsHeight=0,adsBusy=false,adsPending=false,adsLast='',adsFailed=false;
 function adsBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflAds:window.TAFL_WEB?.enabled?window.TAFL_WEB_ADS?.bridge()||null:null}
 function adsVisible(el){return !!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}
@@ -34,7 +34,7 @@ function initAds(){
  adsSlot=document.createElement('div');adsSlot.id='homeAdSlot';adsSlot.hidden=true;adsSlot.setAttribute('aria-hidden','true');$('bottomNav').before(adsSlot);
  const observer=new MutationObserver(()=>adsSchedule());observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-view','class','aria-current']});
  window.addEventListener('resize',adsSchedule);document.addEventListener('visibilitychange',adsSchedule);window.addEventListener('scroll',adsSchedule,true);
- bridge.addListener('bannerUnavailable',()=>{adsFailed=true;adsSchedule()});bridge.addListener('bannerResume',()=>{adsLast='';adsSchedule()});adsSchedule();
+ bridge.addListener('bannerUnavailable',()=>{adsFailed=true;adsSchedule();setTimeout(()=>{adsFailed=false;adsLast='';adsSchedule()},65000)});bridge.addListener('bannerResume',()=>{adsLast='';adsSchedule()});adsSchedule();
 }
 
 const adsUndoCopy={"Undo move?":{"ru":"Отменить ход?","es":"¿Deshacer jugada?"},"Watch an ad to undo your last move.":{"ru":"Посмотри рекламу, чтобы отменить последний ход.","es":"Mirá un anuncio para deshacer tu última jugada."},"Watch ad to undo":{"ru":"Смотреть рекламу для отмены","es":"Ver anuncio para deshacer"}};

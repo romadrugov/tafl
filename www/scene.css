@@ -23,7 +23,7 @@
 
 /* Phone: the same cards without frames */
 :root:root[data-theme] #galleryStage:not(.gridView) #variants .slide{background:none;box-shadow:none;border-color:transparent;overflow:visible;gap:0;padding-inline:6px}
-#galleryStage:not(.gridView) #variants .slide .preview{order:1;width:min(93%,360px,46dvh);margin:max(-6%,min(9dvh,calc((100dvh - 700px)*.4))) auto 20px}
+#galleryStage:not(.gridView) #variants .slide .preview{order:1;flex-shrink:0;width:min(93%,360px,46dvh);margin:max(-6%,min(9dvh,calc((100dvh - 700px)*.4))) auto 20px}
 #galleryStage:not(.gridView) #variants .slide .slideHead{order:2;margin-top:2px;align-items:center}
 #galleryStage:not(.gridView) #variants .slide .slideHead h2{font-size:27px;letter-spacing:-.01em}
 #galleryStage:not(.gridView) #variants .slide .slideActions{order:3;margin-top:16px}
@@ -110,7 +110,12 @@ html[data-web-desktop=true] #galleryStage .desktopGameCard.chosen{background:var
 }}
 @media(min-width:640px){#galleryStage:not(.gridView) #variants{mask-image:linear-gradient(90deg,#0000,#000 24px calc(100% - 24px),#0000)}}
 @media(orientation:portrait) and (max-height:700px){#lobbyPanel{gap:8px}:root:root[data-theme] #lobbyMain{min-height:50px}#lobbyName{font-size:25px}.lobbyHead{min-height:50px}}
-@media(orientation:landscape) and (min-width:900px) and (min-height:560px){#lobbyPanel{display:none}}
+@media(orientation:landscape) and (min-width:900px) and (min-height:560px){
+ #lobbyPanel{display:none}
+ /* The board gives way to the name and buttons under it, and stays square. */
+ html:not([data-web-desktop=true]) #galleryStage:not(.gridView) #variants{container-type:size}
+ html:not([data-web-desktop=true]) #galleryStage:not(.gridView) #variants .slide .preview{width:min(93%,360px,max(120px,100cqh - 218px))}
+}
 @media(orientation:landscape) and (max-height:559px){
  html:not([data-web-desktop=true]) #galleryStage:not([hidden],.gridView){display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.2fr);gap:4px 20px}
  #galleryStage:not(.gridView) .galleryToolbar{grid-column:1/-1}
