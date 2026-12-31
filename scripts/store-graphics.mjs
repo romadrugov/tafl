@@ -180,9 +180,14 @@ async function picture(kind,{lang='en',caption,width,height,path,png=false}){
  await page.evaluate(async()=>{await document.fonts.ready;const h=document.querySelector('#poster h1');if(h){let s=innerWidth>innerHeight?190:150;do h.style.fontSize=s--+'px';while(s>50&&(h.scrollHeight>h.clientHeight||h.scrollWidth>h.clientWidth))}});
  await page.waitForTimeout(150);await page.screenshot({path,type:png?'png':'jpeg',...(png?{}:{quality:88})});await context.close();
 }
+// The store icon is the mark of the installed app, edge to edge: Google Play rounds the corners itself.
+async function icon(){
+ const page=await browser.newPage({viewport:{width:512,height:512}});await page.goto(origin+'/icon.svg');
+ await page.screenshot({path:out+'/icon-512.png'});await page.close();
+}
 const PHONE=['ancient','save','hunt','trap','puzzle','duel','turn','build'],TABLET=['ancient','save','hunt','puzzle','duel'];
 const jobs=[];
-if(!wanted.length||wanted.includes('shared'))jobs.push(()=>picture('banner',{width:1024,height:500,path:out+'/feature-graphic.png',png:true}));
+if(!wanted.length||wanted.includes('shared'))jobs.push(icon,()=>picture('banner',{width:1024,height:500,path:out+'/feature-graphic.png',png:true}));
 for(const l of names){const {lang,captions}=locales[l];await mkdir(`${out}/${l}/phone`,{recursive:true});await mkdir(`${out}/${l}/tablet`,{recursive:true});
  for(const [dir,kinds,width,height] of [['phone',PHONE,1080,1920],['tablet',TABLET,2560,1440]])kinds.forEach((k,i)=>jobs.push(()=>picture(k,{lang,caption:captions[k],width,height,path:`${out}/${l}/${dir}/${String(i+1).padStart(2,'0')}.jpg`})))}
 const total=jobs.length;await Promise.all(Array.from({length:4},async()=>{for(let j;j=jobs.shift();)await j()}));

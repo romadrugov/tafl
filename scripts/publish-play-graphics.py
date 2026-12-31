@@ -2,12 +2,12 @@
 
 Without GRAPHICS_WRITE=true it only checks the files and prints what the store has now.
 """
-import json, os, pathlib, urllib.error, urllib.request
+import hashlib, json, os, pathlib, urllib.error, urllib.request
 from PIL import Image
 ROOT="https://androidpublisher.googleapis.com"
 BASE="/androidpublisher/v3/applications/com.taflclub/edits"
 DIR=pathlib.Path("store/graphics")
-SIZES={"featureGraphic":(1024,500),"phoneScreenshots":(1080,1920),"tenInchScreenshots":(2560,1440),"sevenInchScreenshots":(2560,1440)}
+SIZES={"icon":(512,512),"featureGraphic":(1024,500),"phoneScreenshots":(1080,1920),"tenInchScreenshots":(2560,1440),"sevenInchScreenshots":(2560,1440)}
 def api(method,path,body=None,media=None):
     data=body if media else json.dumps(body).encode() if body is not None else None
     req=urllib.request.Request(ROOT+path,data=data,method=method,headers={"Authorization":"Bearer "+os.environ["PLAY_TOKEN"],"Content-Type":media or "application/json"})
@@ -21,7 +21,7 @@ def collect():
     for folder in json.loads(pathlib.Path("store/graphics.json").read_text())["locales"]:
         phone,tablet=(sorted((DIR/folder/x).glob("*.jpg")) for x in ("phone","tablet"))
         assert len(phone)==8 and len(tablet)==5,(folder,len(phone),len(tablet))
-        groups["no-NO" if folder=="nb-NO" else folder]={"featureGraphic":[DIR/"feature-graphic.png"],"phoneScreenshots":phone,"tenInchScreenshots":tablet}
+        groups["no-NO" if folder=="nb-NO" else folder]={"icon":[DIR/"icon-512.png"],"featureGraphic":[DIR/"feature-graphic.png"],"phoneScreenshots":phone,"tenInchScreenshots":tablet}
     for sets in groups.values():
         for kind,files in sets.items():
             for f in files:
@@ -34,19 +34,22 @@ def main():
         have={x["language"] for x in api("GET",path+"/listings").get("listings",[])}
         print("Languages in the store:",sorted(have),flush=True)
         assert not set(groups)-have,("no listing for",sorted(set(groups)-have))
-        write=os.environ.get("GRAPHICS_WRITE")=="true"
+        write=os.environ.get("GRAPHICS_WRITE")=="true";changed=0
         for locale,sets in groups.items():
             lp=path+"/listings/"+locale+"/"
-            now={kind:len(api("GET",lp+kind).get("images",[])) for kind in SIZES}
-            print(locale,now,flush=True)
-            if not write: continue
+            have={kind:[x["sha256"] for x in api("GET",lp+kind).get("images",[])] for kind in SIZES}
             # Old 7-inch images would keep showing the old look.
-            if now["sevenInchScreenshots"]: sets["sevenInchScreenshots"]=sets["tenInchScreenshots"]
-            for kind,files in sets.items():
+            if have["sevenInchScreenshots"]: sets["sevenInchScreenshots"]=sets["tenInchScreenshots"]
+            # Only what differs is sent again.
+            todo={k:v for k,v in sets.items() if have[k]!=[hashlib.sha256(f.read_bytes()).hexdigest() for f in v]};changed+=len(todo)
+            print(locale,{k:len(v) for k,v in have.items()},"to replace:",list(todo),flush=True)
+            if not write: continue
+            for kind,files in todo.items():
                 api("DELETE",lp+kind)
                 ids=[api("POST","/upload"+lp+kind+"?uploadType=media",f.read_bytes(),"image/png" if f.suffix==".png" else "image/jpeg")["image"]["id"] for f in files]
                 assert [x["id"] for x in api("GET",lp+kind).get("images",[])]==ids,(locale,kind,"order or count differs")
         if not write: return print("Check only, nothing changed.")
+        if not changed: return print("The store already has these images.")
         # A review that is already running must not be interrupted. Never repeat an unclear commit blindly.
         api("POST",path+":commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW");committed=True
         print("COMMITTED: images only. Google may review them before they show.",flush=True)
