@@ -17,5 +17,11 @@ def api(label, url, token, body=None):
     return {"voidedPurchases": [{"purchaseToken": "a"}], "tokenPagination": {"nextPageToken": "next"}}
 assert refunds.sync("play", "write", api) == 2
 assert sent == [hashlib.sha256(x).hexdigest() for x in (b"a", b"b")]
-assert refunds.sync("play", "write", lambda *a: {}) == 0
+assert refunds.sync("play", "write", lambda label, *a: {"ok": True} if label == "Game server" else {}) == 0
+try:
+    refunds.sync("play", "write", lambda *a: {})
+except SystemExit:
+    pass
+else:
+    raise AssertionError("a silent server must fail the run")
 print("Refund sync checks passed.")

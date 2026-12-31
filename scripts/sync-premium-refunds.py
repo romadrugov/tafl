@@ -30,7 +30,8 @@ def sync(play_token, write_token, api=request):
     while True:
         result = api("Google Play", VOIDED + ("?" + urllib.parse.urlencode({"token": page}) if page else ""), play_token)
         hashes = [hashlib.sha256(p["purchaseToken"].encode()).hexdigest() for p in result.get("voidedPurchases", [])]
-        if hashes and api("Game server", SERVER, write_token, {"voided": hashes}) != {"ok": True}:
+        # An empty list is sent too: it proves that the server function and its table work.
+        if api("Game server", SERVER, write_token, {"voided": hashes}) != {"ok": True}:
             raise SystemExit("Game server: unexpected answer")
         total += len(hashes)
         following = result.get("tokenPagination", {}).get("nextPageToken")
