@@ -84,7 +84,11 @@ for(const api of [26,33]){
 edit('android/app/src/main/AndroidManifest.xml',s=>{
  const manifest=s.replace(/android:icon="[^"]*"/,'android:icon="@mipmap/tafl_launcher"').replace(/android:roundIcon="[^"]*"/,'android:roundIcon="@mipmap/tafl_launcher_round"');
  if(!manifest.includes('android:icon="@mipmap/tafl_launcher"')||!manifest.includes('android:roundIcon="@mipmap/tafl_launcher_round"'))throw Error('Missing launcher icon manifest attributes');
- return manifest;
+ // Android can restore old data after the first launch and close the running game.
+ // Google players get progress from the cloud; guests start fresh after a reinstall.
+ const withoutBackup=manifest.replace(/android:allowBackup="[^"]*"/,'android:allowBackup="false"');
+ if(!withoutBackup.includes('android:allowBackup="false"'))throw Error('Missing allowBackup manifest attribute');
+ return withoutBackup;
 });
 // The system browser handles Google OAuth. Debug and release use distinct callback schemes.
 const javaDir='android/app/src/main/java/com/taflclub';
