@@ -48,8 +48,8 @@
 
 /* Computer */
 @media(max-width:1199px){html[data-web-desktop=true] #galleryStage #desktopGallery .desktopGameText h2{font-size:14px}html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) #desktopGallery .desktopGamePreview{width:52px}html[data-web-desktop=true] #galleryStage:has(#desktopHero:not([hidden])) #desktopGallery .desktopGameCard{grid-template-columns:52px minmax(0,1fr)}}
-html[data-web-desktop=true] #desktopGallery .desktopGameText h2{font-size:16px;overflow-wrap:normal}
-html[data-web-desktop=true] #desktopGallery .desktopGameText p{overflow-wrap:normal}
+html[data-web-desktop=true] #desktopGallery .desktopGameText h2{font-size:16px;overflow-wrap:break-word}
+html[data-web-desktop=true] #desktopGallery .desktopGameText p{overflow-wrap:break-word}
 html[data-web-desktop=true] #desktopGallery .desktopGameTools{gap:0;flex:0 0 auto}
 html[data-web-desktop=true] #desktopGallery .desktopGameTools button{width:28px;min-width:28px;padding:0}
 #desktopHero{display:none}
