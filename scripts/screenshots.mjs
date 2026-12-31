@@ -934,6 +934,9 @@ const np=await browser.newPage();let registrations=[];await np.route('https://nz
  await syncPage.waitForFunction(()=>dailyStreakSummary().current===4&&!cloudTask);
  assert.equal(await syncPage.locator('#dailyHubStreakCount').textContent(),'4');
  assert.deepEqual(errors,[]);
+ // The account has already played, so a fresh device hides the tutorial, and the player's own choice stays.
+ assert.equal(await syncPage.evaluate(()=>JSON.parse(localStorage.getItem('tafl.tutorial.v1')||'{}').visible),false);
+ assert.equal(await syncPage.evaluate(()=>{setTutorialVisible(true);cloudHideTutorial();return tutorialProgress.visible}),true);
  await syncPage.close();console.log('Daily cloud sync: automatic hub download, upload and active-session isolation passed');
 }
 
