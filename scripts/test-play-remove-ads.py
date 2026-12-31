@@ -54,6 +54,15 @@ class CatalogTests(unittest.TestCase):
     def test_permission_error_is_not_missing(self):
         def api(*args): raise p.ApiError(403,"forbidden")
         with self.assertRaises(p.ApiError): p.setup(config,api)
+    def test_rounding_never_goes_below_minimum(self):
+        def api(method, path, body=None):
+            cents = p.amount(body["price"]) // 10_000_000
+            local = {"currencyCode":"ARS","units":str(cents // 100),"nanos":0}
+            return {"regionVersion":{"version":"2026/01"},
+                    "convertedRegionPrices":{"US":{"price":body["price"]},"AR":{"price":local}},
+                    "convertedOtherRegionsPrice":{"usdPrice":body["price"],"eurPrice":body["price"]}}
+        product, _ = p.plan(config, api)
+        self.assertEqual(p.region_prices(p.option_of(product))["AR"][0], ("ARS",3,0))
     def test_minimum(self):
         c = copy.deepcopy(config)
         c["regionalUsdCents"]["AR"]=199
