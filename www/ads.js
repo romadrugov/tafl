@@ -1,4 +1,4 @@
-// Test-only Android banner, shared across the three home tabs.
+// Android banner, shared across the three home tabs.
 let adsSlot=null,adsFrame=0,adsMeasureKey='',adsHeight=0,adsBusy=false,adsPending=false,adsLast='',adsFailed=false;
 function adsBridge(){return window.Capacitor?.isNativePlatform?.()?window.Capacitor?.Plugins?.TaflAds:window.TAFL_WEB?.enabled?window.TAFL_WEB_ADS?.bridge()||null:null}
 function adsVisible(el){return !!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}
@@ -34,7 +34,7 @@ function initAds(){
  adsSlot=document.createElement('div');adsSlot.id='homeAdSlot';adsSlot.hidden=true;adsSlot.setAttribute('aria-hidden','true');$('bottomNav').before(adsSlot);
  const observer=new MutationObserver(()=>adsSchedule());observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','data-view','class','aria-current']});
  window.addEventListener('resize',adsSchedule);document.addEventListener('visibilitychange',adsSchedule);window.addEventListener('scroll',adsSchedule,true);
- bridge.addListener('bannerUnavailable',()=>{adsFailed=true;adsSchedule()});bridge.addListener('bannerResume',()=>{adsLast='';adsSchedule()});adsSchedule();
+ bridge.addListener('bannerUnavailable',()=>{adsFailed=true;adsSchedule();setTimeout(()=>{adsFailed=false;adsLast='';adsSchedule()},65000)});bridge.addListener('bannerResume',()=>{adsLast='';adsSchedule()});adsSchedule();
 }
 
 const adsUndoCopy={"Undo move?":{"ru":"Отменить ход?","es":"¿Deshacer jugada?"},"Watch an ad to undo your last move.":{"ru":"Посмотри рекламу, чтобы отменить последний ход.","es":"Mirá un anuncio para deshacer tu última jugada."},"Watch ad to undo":{"ru":"Смотреть рекламу для отмены","es":"Ver anuncio para deshacer"}};
@@ -105,12 +105,12 @@ function adsRequestHint(message=''){
 }
 
 // Count only completed distinct puzzles. Persist the pacing locally, not in player ratings.
-const ADS_PACING_KEY='tafl.ads.pacing.v1',ADS_PUZZLES_EVERY=5;
+const ADS_PACING_KEY='tafl.ads.pacing.v1',ADS_PUZZLES_EVERY=5,ADS_INTERSTITIAL_GAP=300000;
 let adsInterstitialPending=false;
 function adsReadPacing(){try{const x=JSON.parse(localStorage.getItem(ADS_PACING_KEY)||'{}');return {count:Math.max(0,Math.min(ADS_PUZZLES_EVERY,Number.isInteger(x.count)?x.count:0)),last:Number.isFinite(x.last)?x.last:0,seen:Array.isArray(x.seen)?x.seen.filter(v=>typeof v==='string').slice(-2000):[]}}catch{return {count:0,last:0,seen:[]}}}
 function adsWritePacing(s){try{localStorage.setItem(ADS_PACING_KEY,JSON.stringify(s))}catch{}}
 function adsCountPuzzle(s){if(!s?.procedural||s.dailyDay!=null||!s.finished||!s.p?.id)return;const p=adsReadPacing();if(p.seen.includes(s.p.id))return;p.seen.push(s.p.id);p.seen=p.seen.slice(-2000);p.count=Math.min(ADS_PUZZLES_EVERY,p.count+1);adsWritePacing(p)}
-function adsInterstitialDue(placement,p){return placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY}
+function adsInterstitialDue(placement,p){const since=Date.now()-p.last;if(since>=0&&since<ADS_INTERSTITIAL_GAP)return false;return placement==='games'||placement==='puzzles'&&p.count>=ADS_PUZZLES_EVERY}
 function adsWarmInterstitial(){if(billingOwned)return;try{const b=adsBridge();if(b?.prepareInterstitial)Promise.resolve(b.prepareInterstitial()).catch(()=>{})}catch{}}
 function adsBetween(placement,stillCurrent,proceed){
  if(adsInterstitialPending||adsUndoPending||adsHintPending)return;

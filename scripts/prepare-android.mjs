@@ -21,9 +21,11 @@ const firebase=JSON.parse(readFileSync('firebase/google-services.json','utf8'));
 cpSync('firebase/google-services.json','android/app/google-services.json');
 run('npx',['cap','sync','android']);
 edit('android/app/build.gradle',s=>s.replace(/versionCode\s+\d+/,'versionCode '+androidVersionCode).replace(/versionName\s+["'][^"']+["']/,'versionName "'+version+'"'));
-// Phase 0.21.7: compile only the test ad implementation. Production requests are not possible.
+// Live units go only to the store package; the debug package keeps Google test units (native/TaflAds.java).
 const admob=JSON.parse(readFileSync('config/admob.json','utf8'));
-if(admob.mode!=='test')throw Error('Live ads are not enabled before consent and billing are ready');
+if(!['test','live'].includes(admob.mode))throw Error('Unknown AdMob mode');
+const adUnits=['home_banner','undo_rewarded','hint_rewarded','games_interstitial','puzzles_interstitial'].map(k=>(admob.mode==='live'?admob.units:admob.test)[k]);
+if(admob.mode==='live'&&(new Set(adUnits).size!==5||adUnits.some(u=>!new RegExp('^ca-app-'+admob.publisherId+'/\\d{10}$').test(u))))throw Error('Invalid live AdMob units');
 edit('android/app/build.gradle',s=>s.includes('com.google.android.gms:play-services-ads:')?s:s.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "com.google.android.gms:play-services-ads:25.5.0"'));
 edit('android/app/build.gradle',s=>s.includes('com.google.android.ump:user-messaging-platform:')?s:s.replace(/dependencies\s*\{/, 'dependencies {\n    implementation "com.google.android.ump:user-messaging-platform:4.0.0"'));
 edit('android/app/src/main/AndroidManifest.xml',s=>s.includes('com.google.android.gms.ads.APPLICATION_ID')?s.replace(/(<meta-data\s+android:name="com.google.android.gms.ads.APPLICATION_ID"\s+android:value=")[^"]+("\s*\/>)/,'$1'+admob.appId+'$2'):s.replace('</application>','<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'+admob.appId+'"/></application>'));
@@ -103,7 +105,7 @@ public class MainActivity extends BridgeActivity {
  }
 }
 `);
-cpSync('native/TaflAds.java',javaDir+'/TaflAds.java');
+writeFileSync(javaDir+'/TaflAds.java',['BANNER','REWARDED_UNDO','REWARDED_HINT','INTERSTITIAL_GAMES','INTERSTITIAL_PUZZLES'].reduce((s,k,i)=>s.replace('__TAFL_'+k+'__',adUnits[i]),readFileSync('native/TaflAds.java','utf8')));
 cpSync('native/TaflGoogleAuth.java',javaDir+'/TaflGoogleAuth.java');
 edit('android/app/build.gradle',s=>s.includes('androidx.credentials:credentials:')?s:s.replace(/dependencies\s*\{/,'dependencies {\n    implementation "androidx.credentials:credentials:1.5.0"\n    implementation "androidx.credentials:credentials-play-services-auth:1.5.0"\n    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"'));
 cpSync('native/TaflReview.java',javaDir+'/TaflReview.java');
