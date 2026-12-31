@@ -1,5 +1,5 @@
 {
-  "mode": "test",
+  "mode": "live",
   "appId": "ca-app-pub-2460598908007697~4623339814",
   "publisherId": "pub-2460598908007697",
   "units": {
@@ -20,7 +20,7 @@
   "policy": {
     "gamesEvery": 1,
     "puzzlesEvery": 5,
-    "interstitialCooldownSeconds": 0,
+    "interstitialCooldownSeconds": 300,
     "freeUndoPerGame": 1,
     "ratedHintPerPuzzle": 1
   },

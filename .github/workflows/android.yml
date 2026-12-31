@@ -16,11 +16,14 @@ on:
           - graphics-check
           - graphics
           - setup-remove-ads
+          - release-check
+          - store-texts
+          - production
       run_id:
         description: 'Successful Android Build run ID (internal / closed-alpha only)'
         type: string
       version:
-        description: 'Exact signed artifact version (internal / closed-alpha only)'
+        description: 'Exact signed artifact version (internal / closed-alpha / production)'
         type: string
       confirm_write:
         description: 'Confirm Google Play write (not needed for check, listing-probe or graphics-check)'
@@ -253,3 +256,35 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: python3 scripts/setup-play-remove-ads.py
+
+  # Public release. release-check only reads; production moves the build testers already have.
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362' && (inputs.operation == 'release-check' || (inputs.confirm_write && (inputs.operation == 'store-texts' || inputs.operation == 'production')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-play-release.py
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Run the requested release step
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          OPERATION: ${{ inputs.operation }}
+          VERSION: ${{ inputs.version }}
+        run: python3 scripts/publish-play-release.py
