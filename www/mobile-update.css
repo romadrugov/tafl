@@ -11,7 +11,7 @@
 #puzzleResultModal[data-daily=true][data-outcome=loss] .puzzleResultSheet{width:min(100%,400px);max-height:100%;overflow:auto}
 #puzzleResultModal[data-daily=true][data-outcome=loss] .dailyStreakMain>svg{color:var(--muted)}
 
-.premiumCrown{display:block;width:22px;height:22px;flex:none;color:var(--gold2);stroke:none}
+.premiumCrown{display:block;width:22px;height:22px;flex:none;color:var(--gold2);stroke:currentColor}
 #desktopSetting_settingsRemoveAds .premiumCrown{margin-inline-end:10px}
 #desktopSetting_settingsRemoveAds .desktopSettingArrow{margin-inline-start:auto}
 #guideScroll .premiumContent{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;text-align:left;overflow-wrap:anywhere;line-height:1.45;color:var(--text)}
