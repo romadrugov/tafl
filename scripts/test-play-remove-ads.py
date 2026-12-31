@@ -16,7 +16,7 @@ class CatalogTests(unittest.TestCase):
         calls = []
         def api(method, path, body=None):
             calls.append((method,path))
-            if path == p.PRODUCT and method == "GET":
+            if path.endswith("/oneTimeProducts/remove_ads") and method == "GET":
                 if state["product"] is None: raise p.ApiError(404,"not found")
                 return copy.deepcopy(state["product"])
             if "convertRegionPrices" in path:
@@ -24,7 +24,7 @@ class CatalogTests(unittest.TestCase):
                 return {"regionVersion":{"version":"2026/01"},
                         "convertedRegionPrices":{r:{"price":price} for r in ["US","AR","PL","DE"]},
                         "convertedOtherRegionsPrice":{"usdPrice":price,"eurPrice":{**price,"currencyCode":"EUR"}}}
-            if method == "PATCH":
+            if method == "PATCH" and path.split("?")[0].endswith("/onetimeproducts/remove_ads"):
                 state["product"] = copy.deepcopy(body)
                 option = state["product"]["purchaseOptions"][0]
                 option["state"] = "DRAFT"
@@ -54,6 +54,15 @@ class CatalogTests(unittest.TestCase):
     def test_permission_error_is_not_missing(self):
         def api(*args): raise p.ApiError(403,"forbidden")
         with self.assertRaises(p.ApiError): p.setup(config,api)
+    def test_rounding_never_goes_below_minimum(self):
+        def api(method, path, body=None):
+            cents = p.amount(body["price"]) // 10_000_000
+            local = {"currencyCode":"ARS","units":str(cents // 100),"nanos":0}
+            return {"regionVersion":{"version":"2026/01"},
+                    "convertedRegionPrices":{"US":{"price":body["price"]},"AR":{"price":local}},
+                    "convertedOtherRegionsPrice":{"usdPrice":body["price"],"eurPrice":body["price"]}}
+        product, _ = p.plan(config, api)
+        self.assertEqual(p.region_prices(p.option_of(product))["AR"][0], ("ARS",3,0))
     def test_minimum(self):
         c = copy.deepcopy(config)
         c["regionalUsdCents"]["AR"]=199
