@@ -81,14 +81,44 @@ function draw({kind,caption,W,H,tablut}){
   const [wx,wy]=[mx+30*u,my-335*u];wake(mx,my,wx,wy,205*u,'#fff6e2',.9);stone(2,wx,wy,226*u,{lift:1.5,shadow:.3});
   stone(1,wide?W*.98:W*.03,H*.99,270*u,{lift:1,blur:14});
  }
+ if(kind==='ancient'){
+  // A longship under the northern lights: its sea is the board, its shields are the stones.
+  night();const k=wide?1.22:.93,X=wide?W*.69:W/2-34,Y=wide?H*.76:H*.725,hz=Y-(wide?130:95),q=(x,z)=>[X+x*(wide?150:120)/z,hz-8+(wide?270:290)/z+Math.sin(x*.9+z*2.4)*(wide?20:22)/z];
+  glow(X,hz-60,wide?900:760,'#ffb45e',.95);
+  for(const [o,c,h] of [[0,'#1d4a45',230],[60,'#123230',150]]){let d=`M-40 ${hz+20}`;for(let x=-40;x<=W+90;x+=90)d+=`L${x} ${f(hz-h*(.25+.75*Math.abs(Math.sin(x*.0043+o)))-rnd()*60)}`;add(`<path d="${d}L${W+90} ${hz+20}Z" fill="${c}"/>`)}
+  add(`<rect y="${hz}" width="${W}" height="${H-hz}" fill="${linear(0,hz,0,H,[[0,'#a8672c'],[1,'#8f5a2a']])}"/>`);
+  for(let j=0;j<64;j++)for(let i=-40;i<=40;i++){const z=.36+j*.1*(1+j*.012),g=.075,D=.1*(1+j*.024),P=[q(i-.5+g,z+D*.1),q(i+.5-g,z+D*.1),q(i+.5-g,z+D*.9),q(i-.5+g,z+D*.9)];if(P.every(t=>t[0]<0)||P.every(t=>t[0]>W))continue;
+   add(`<path d="M${P.map(t=>t.map(f).join(' ')).join('L')}Z" fill="${(i*7+j*5)%11===0?'#c48f50':'#edcd98'}" stroke="${(i*7+j*5)%11===0?'#c48f50':'#edcd98'}" stroke-width="${f(7/z)}" stroke-linejoin="round"/>`)}
+  add(`<rect y="${hz}" width="${W}" height="${H-hz}" fill="${linear(0,hz,0,H,[[0,'#ffb45e',.6],[.3,'#b5521c',.16],[1,'#2a0f05',.62]])}"/>`);
+  const g=(x,y)=>[X+x*k,Y+y*k];
+  add(`<ellipse cx="${X}" cy="${f(Y+92*k)}" rx="${f(470*k)}" ry="${f(46*k)}" fill="#1a0d05" opacity=".7" filter="url(#b14)"/>`);
+  add(`<g transform="translate(${X} ${Y}) rotate(-7) scale(${k})" stroke-linejoin="round" stroke-linecap="round">`+
+   `<path d="M0 0V-800" stroke="#4a2a16" stroke-width="24"/><path d="M0 -800L-440 -120M0 -800L440 -120" stroke="#2a160b" stroke-width="5"/>`+
+   (()=>{defs.push('<clipPath id="sail"><path d="M-318 -742Q0 -776 318 -742C392 -590 384 -380 322 -196Q0 -118 -322 -196C-262 -380 -254 -590 -318 -742Z"/></clipPath>');let t='<g clip-path="url(#sail)"><rect x="-400" y="-800" width="800" height="700" fill="#f6ead3"/>';for(let i=-4;i<4;i+=2)t+=`<path d="M${i*82+22} -800C${i*82+110} -600 ${i*82+100} -300 ${i*82+20} -100H${i*82+102}C${i*82+182} -300 ${i*82+192} -600 ${i*82+104} -800Z" fill="#b8391f"/>`;
+    return t+`<rect x="-400" y="-800" width="800" height="700" fill="${linear(-330,0,390,0,[[0,'#3a1206',.5],[.35,'#3a1206',0],[.7,'#fff',.14],[1,'#3a1206',.34]])}"/></g>`})()+
+   `<circle cx="28" cy="-462" r="176" fill="#f6ead3"/><circle cx="28" cy="-462" r="154" fill="none" stroke="#a8321a" stroke-width="13"/><g transform="translate(28 -462) scale(6.1) translate(-24 -24)" fill="#a8321a" stroke="#a8321a" stroke-width="3" color="#a8321a"><path d="${piecePaths[3]}"/></g>`+
+   `<path d="M-340 -746Q0 -782 340 -746" fill="none" stroke="#4a2a16" stroke-width="24"/>`+
+   // Hull with a dragon at the bow and a curled stern.
+   `<path d="M-398 -50C-470 -130 -500 -250 -470 -340C-452 -396 -388 -402 -374 -356C-364 -318 -408 -300 -424 -326" fill="none" stroke="#5a3018" stroke-width="34"/>`+
+   `<path d="M396 -46C462 -120 486 -220 462 -330" fill="none" stroke="#5a3018" stroke-width="46"/><path d="M436 -318C430 -384 462 -424 512 -420L596 -392C612 -386 608 -368 592 -366L536 -360L588 -342C598 -336 592 -322 580 -322L516 -320C494 -318 486 -306 484 -290Z" fill="#5a3018"/><path d="M462 -404L430 -452L490 -424Z" fill="#5a3018"/><circle cx="502" cy="-392" r="8" fill="#ffce86"/>`+
+   `<path d="M-430 -84C-300 -22 300 -22 430 -84C410 20 330 104 200 112H-200C-330 104 -410 20 -430 -84Z" fill="${linear(0,-60,0,112,[[0,'#8a4d26'],[1,'#3a1c0d']])}"/><path d="M-408 -20C-290 34 290 34 408 -20M-370 40C-270 78 270 78 370 40" fill="none" stroke="#2a130a" stroke-width="6" opacity=".7"/><path d="M-432 -84C-300 -22 300 -22 432 -84" fill="none" stroke="#c48a4c" stroke-width="15"/></g>`);
+  const t=-7*Math.PI/180;for(let i=-4;i<=4;i++){const x=i*84,y=-34-i*i*2.1+16;stone(i===0?3:i%2?1:2,...g(x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)),47*k,{shadow:.45,rot:-7})}
+  // Foam at the waterline.
+  for(const [x,y,w,o] of [[60,112,820,.8],[-160,140,600,.5],[230,152,420,.45]]){const [a,b]=g(x-w/2,y);add(`<path d="M${f(a)} ${f(b)}q${f(w*k/4)} ${f(20*k)} ${f(w*k/2)} 0t${f(w*k/2)} 0" fill="none" stroke="#fff6e2" stroke-width="${f(9*k)}" stroke-linecap="round" opacity="${o}"/>`)}
+  sparks(...g(420,90),34,20,230*k,'#fff6e2',8);
+  shade('#0d1413',.62);stone(1,wide?W*.985:W*.99,H*.985,230*u,{lift:1,blur:14});stone(2,wide?W*.45:W*.03,H*.99,190*u,{lift:1,blur:6});
+ }
  if(kind==='puzzle'){
-  night();const n=7,s=(wide?178:140),cx=wide?W*.68:W/2-6,cy=wide?H*.53:H*.64;glow(cx+s*3,cy-s*3,900*u,'#ffc46a',.9);const at=board(cx,cy,n,s,wide?-4:-5),B=['.......','2...1..','..11...','.......','...1.1.','.......','.2.....'];
-  vignette('#0c0705',.55);const P=[at(2,3),at(6,3),at(6,0)],d='M'+P.map(p=>p.map(f).join(' ')).join('L'),[gx,gy]=P[2];
-  glow(gx,gy,430,'#ffd483',1);rays(gx,gy,22,60,620,'#ffe9bd',.38);
-  add(`<path d="${d}" fill="none" stroke="#ff9a3d" stroke-width="${s*.62}" stroke-linecap="round" stroke-linejoin="round" opacity=".5" filter="url(#b14)"/><path d="${d}" fill="none" stroke="${linear(...P[0],...gy<0?P[1]:P[2],[[0,'#e0572f',.25],[1,'#ffb347',1]])}" stroke-width="${s*.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff3d6" stroke-width="${s*.07}" stroke-linecap="round" stroke-dasharray="1 ${s*.24}"/>`);
-  B.forEach((r,j)=>[...r].forEach((c,i)=>c!=='.'&&stone(+c,...at(i,j),s*.38)));
-  for(const [k,a] of [[at(2,3),.35],[at(4,3),.5],[at(6,3),.65]]){add(`<g opacity="${a}">`);stone(3,...k,s*.38,{shadow:.2});add('</g>')}
-  sparks(gx,gy,70,90,520,'#ffe2a6',11);stone(3,gx-s*.12,gy+s*.1,s*.86,{lift:1.1,rot:8});shade('#0d1413',.9);
+  // Many tasks in the air, one in front: the king has three ways to go.
+  add(`<rect width="${W}" height="${H}" fill="${linear(0,0,0,H,[[0,'#17352f'],[.55,'#2c6a5a'],[1,'#0f211d']])}"/>`);const cx=wide?W*.67:W/2,cy=wide?H*.56:H*.665,s=wide?150:138;glow(cx,cy-300*u,900*u,'#ffd483',.75);
+  const fill=(at,rows,z,skip)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>c!=='0'&&c!==skip&&stone(+c,...at(i,j),z*.38)));
+  for(const [x,y,z,r,rows] of [[cx-(wide?560:330),cy-(wide?330:520),wide?84:80,-24,['0300010','0010000','0000000','0000000','0000000','0110100','0000000']],[cx+(wide?640:350),cy-(wide?360:490),wide?84:80,21,['0001000','0001000','0002000','1100011','3000000','0000000','0100010']],[cx+(wide?60:10),cy-(wide?560:590),wide?84:80,4,['0030000','0010000','0000000','0000000','0100000','0010100','0001000']]])fill(board(x,y,7,z,r),rows,z);
+  vignette('#0a1a16',.7);glow(cx,cy,820*u,'#ffd483',.6);
+  const at=board(cx,cy,7,s,-6),K=at(3,4),ways=[at(0,4),at(6,4),at(3,5)];
+  for(const w of ways){const a=linear(...K,...w,[[0,'#e0572f',.95],[1,'#ffb347',.75]]);add(`<path d="M${K.map(f).join(' ')}L${w.map(f).join(' ')}" stroke="#ff9a3d" stroke-width="${s*.6}" stroke-linecap="round" opacity=".45" filter="url(#b14)"/><path d="M${K.map(f).join(' ')}L${w[0].toFixed(1)} ${(w[1]+.01).toFixed(2)}" stroke="${a}" stroke-width="${s*.36}" stroke-linecap="round"/><path d="M${K.map(f).join(' ')}L${w.map(f).join(' ')}" stroke="#fff3d6" stroke-width="${s*.075}" stroke-linecap="round" stroke-dasharray="1 ${s*.25}"/><circle cx="${f(w[0])}" cy="${f(w[1])}" r="${s*.3}" fill="#fff3d6"/><text x="${f(w[0])}" y="${f(w[1]+s*.16)}" text-anchor="middle" font-size="${s*.46}" font-weight="850" fill="#a8321a">?</text>`)}
+  sparks(...K,46,s*.9,s*3,'#ffe9bd',9);
+  fill(at,['0001000','0001000','0002000','1100011','0003000','0000000','0001010'],s,'3');
+  stone(3,K[0],K[1]-s*.22,s*.72,{lift:1.1,rot:-8});shade('#122a25',.9);
  }
  if(kind==='duel'){
   const cx=FX,cy=FY,s=250*u;add(`<rect width="${W}" height="${H}" fill="#241a14"/>`);const at=board(cx,cy,9,s,-20);
@@ -138,7 +168,7 @@ function draw({kind,caption,W,H,tablut}){
  }
  document.head.insertAdjacentHTML('beforeend',`<style>#poster{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#111;font-family:var(--calm-font)}#poster svg{position:absolute;inset:0;font-family:var(--calm-font)}#poster h1{position:absolute;margin:0;color:${ink};font-weight:850;line-height:1;letter-spacing:-.03em;white-space:pre-line;text-wrap:balance;text-shadow:0 6px 34px #0009;display:grid;${wide?`left:110px;width:${W*.36}px;top:0;height:100%;place-content:center start`:'left:84px;right:84px;top:86px;height:290px;place-content:center;text-align:center'}}</style>`);
  const poster=document.createElement('div');poster.id='poster';poster.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs.join('')}</defs>${out.join('')}</svg>`;
- if(caption!==undefined){const h=document.createElement('h1');h.textContent=(caption||puzzleObjectiveText({strictDaily:true,depth:2},2)).replace(/(^| )(\p{L}) /gu,'$1$2\u00a0');poster.append(h)}
+ if(caption!==undefined){const h=document.createElement('h1');h.textContent=caption.replace(/(^| )(\p{L}) /gu,'$1$2\u00a0');poster.append(h)}
  document.body.append(poster);
 }
 async function picture(kind,{lang='en',caption,width,height,path,png=false}){
@@ -150,10 +180,10 @@ async function picture(kind,{lang='en',caption,width,height,path,png=false}){
  await page.evaluate(async()=>{await document.fonts.ready;const h=document.querySelector('#poster h1');if(h){let s=innerWidth>innerHeight?190:150;do h.style.fontSize=s--+'px';while(s>50&&(h.scrollHeight>h.clientHeight||h.scrollWidth>h.clientWidth))}});
  await page.waitForTimeout(150);await page.screenshot({path,type:png?'png':'jpeg',...(png?{}:{quality:88})});await context.close();
 }
-const PHONE=['save','hunt','trap','puzzle','duel','turn','build'],TABLET=['save','hunt','puzzle','duel'];
+const PHONE=['ancient','save','hunt','trap','puzzle','duel','turn','build'],TABLET=['ancient','save','hunt','puzzle','duel'];
 const jobs=[];
 if(!wanted.length||wanted.includes('shared'))jobs.push(()=>picture('banner',{width:1024,height:500,path:out+'/feature-graphic.png',png:true}));
 for(const l of names){const {lang,captions}=locales[l];await mkdir(`${out}/${l}/phone`,{recursive:true});await mkdir(`${out}/${l}/tablet`,{recursive:true});
- for(const [dir,kinds,width,height] of [['phone',PHONE,1080,1920],['tablet',TABLET,2560,1440]])kinds.forEach((k,i)=>jobs.push(()=>picture(k,{lang,caption:captions[k]??'',width,height,path:`${out}/${l}/${dir}/${String(i+1).padStart(2,'0')}.jpg`})))}
+ for(const [dir,kinds,width,height] of [['phone',PHONE,1080,1920],['tablet',TABLET,2560,1440]])kinds.forEach((k,i)=>jobs.push(()=>picture(k,{lang,caption:captions[k],width,height,path:`${out}/${l}/${dir}/${String(i+1).padStart(2,'0')}.jpg`})))}
 const total=jobs.length;await Promise.all(Array.from({length:4},async()=>{for(let j;j=jobs.shift();)await j()}));
 await browser.close();server.close();console.log('Store artwork ready:',total,'images');

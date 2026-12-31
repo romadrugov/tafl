@@ -20,7 +20,7 @@ def collect():
     groups={}
     for folder in json.loads(pathlib.Path("store/graphics.json").read_text())["locales"]:
         phone,tablet=(sorted((DIR/folder/x).glob("*.jpg")) for x in ("phone","tablet"))
-        assert len(phone)==7 and len(tablet)==4,(folder,len(phone),len(tablet))
+        assert len(phone)==8 and len(tablet)==5,(folder,len(phone),len(tablet))
         groups["no-NO" if folder=="nb-NO" else folder]={"featureGraphic":[DIR/"feature-graphic.png"],"phoneScreenshots":phone,"tenInchScreenshots":tablet}
     for sets in groups.values():
         for kind,files in sets.items():
