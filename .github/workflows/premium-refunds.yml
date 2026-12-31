@@ -1,0 +1,40 @@
+name: Premium Refunds
+# Daily: a purchase refunded in Google Play stops giving Premium to its game account.
+on:
+  schedule:
+    - cron: '41 9 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: tafl-premium-refunds
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-premium-refunds.py
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Send refunded purchases to the game server
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          WRITE_TOKEN: ${{ secrets.TAFL_ADVERTISING_WRITE_TOKEN }}
+        run: python3 scripts/sync-premium-refunds.py

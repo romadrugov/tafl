@@ -2,7 +2,7 @@
 Target 0.22.0. Do not promote production automatically.
 
 ## Code and automated tests
-- [x] Game rules, AI, puzzles, save migrations, ratings, tutorial, online UI, notifications, local streak, review, billing staging, telemetry event allowlist have existing regression suites.
+- [x] Game rules, AI, puzzles, save migrations, ratings, tutorial, online UI, notifications, local streak, review, telemetry event allowlist have existing regression suites.
 - [ ] Run unsigned 0.21.10 preflight, then signed internal build only after success.
 - [ ] Device: fresh install/update from 0.21.9, offline and airplane mode, low-memory/background/rotation, phone/tablet portrait and landscape; verify progress/saves survive.
 - [ ] Review localization of full UI, tutorial, legal, system notifications and listing in all 10 locales; automated coverage is not native-language proofreading.
