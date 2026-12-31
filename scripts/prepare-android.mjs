@@ -123,11 +123,7 @@ edit('android/app/src/main/AndroidManifest.xml',s=>{
 });
 const billing=JSON.parse(readFileSync('config/billing.json','utf8'));
 if(billing.productId!=='remove_ads'||!/^[A-Za-z0-9+/=]*$/.test(billing.publicKey))throw Error('Invalid Play Billing config');
-writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_SERVER_BILLING_ENABLED__',String(billing.serverEnabled===true)).replace('__TAFL_OFFLINE_PUBLIC_KEY__',billing.offlinePublicKey||'').replace('__TAFL_QA_PREMIUM_ENABLED__',String(admob.mode==='test'&&billing.qaPremiumEnabled===true)));
-if(billing.offlinePublicKey&&!/^[A-Za-z0-9+/=]+$/.test(billing.offlinePublicKey))throw Error('Invalid offline signing public key');
-if(billing.serverEnabled===true&&!billing.offlinePublicKey)throw Error('Server mode requires offline signing public key');
-cpSync('native/TaflBillingServer.java',javaDir+'/TaflBillingServer.java');
-cpSync('native/TaflOfflineGrant.java',javaDir+'/TaflOfflineGrant.java');
+writeFileSync(javaDir+'/TaflBilling.java',readFileSync('native/TaflBilling.java','utf8').replace('__TAFL_PLAY_PUBLIC_KEY__',billing.publicKey).replace('__TAFL_QA_PREMIUM_ENABLED__',String(admob.mode==='test'&&billing.qaPremiumEnabled===true)));
 // Optional telemetry in production; initial collection remains disabled until consent.
 const telemetry=JSON.parse(readFileSync('config/telemetry.json','utf8'));
 if(telemetry.collectionEnabled!==true||telemetry.testCollectionEnabled!==true)throw Error('Unexpected telemetry rollout configuration');
