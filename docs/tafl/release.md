@@ -24,6 +24,10 @@ Workflow Web (.github/workflows/web-preview.yml) запускается на pul
 4. При использовании разрешённого разового запуска ограничь его одним точным родительским SHA, main, репозиторием, сообщением и конкретным проверенным артефактом. Сохрани все проверки, существующие разрешения и короткоживущую авторизацию. Проверь package, versionName, versionCode, подпись и хеши до загрузки. Не добавляй кавычки внутрь имени артефакта. Исключи повторный Android Build. После запуска верни исходные workflow, проверь diff и не затри параллельные правки. Не оставляй автопубликацию.
 5. Убедись по логу scripts/publish-play-closed.py, что Play принял нужный build после validate и commit. Отличай skipped от accepted, принятие от появления у тестеров. При неизвестном результате сначала проверь статус, затем решай, нужен ли повтор.
 
+## Установки из Google Play
+
+Workflow Play Installs (.github/workflows/play-installs.yml) читает отчёты об установках за месяц. Логи репозитория публичны, поэтому ответ печатается зашифрованным. Создай временную пару `openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=stats -keyout k.pem -out c.pem`, запусти workflow на main с bucket, month (YYYYMM) и certificate=`base64 -w0 c.pem`, вырежи из лога блок CMS и открой его `openssl cms -decrypt -inform PEM -inkey k.pem`. Ключ не коммить. Google выкладывает данные с задержкой 3–7 дней. Сервисному аккаунту публикации нужно право на просмотр информации о приложениях для всего аккаунта Play Console.
+
 ## Публичный релиз
 
 Один и тот же проверенный build идёт из closed Alpha в Production, заново он не собирается. Все операции в Google Play Publishing (.github/workflows/android.yml), скрипт scripts/publish-play-release.py.
