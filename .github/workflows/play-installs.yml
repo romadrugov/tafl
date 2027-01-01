@@ -1,0 +1,53 @@
+name: Play Installs
+# On request: install reports for one month, printed encrypted because logs here are public.
+on:
+  workflow_dispatch:
+    inputs:
+      bucket:
+        description: 'Cloud Storage URI of the Play Console reports (gs://pubsite_prod…)'
+        type: string
+        required: true
+      month:
+        description: 'YYYYMM'
+        type: string
+        required: true
+      certificate:
+        description: 'base64 of the PEM certificate that the answer is encrypted for'
+        type: string
+        required: true
+permissions: {}
+concurrency:
+  group: tafl-play-installs
+  cancel-in-progress: false
+jobs:
+  read:
+    if: github.ref == 'refs/heads/main' && github.repository_id == '1473999362'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test-play-installs.py
+      - name: Authenticate with Google Cloud
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: tafl-publishing
+          workload_identity_provider: projects/949508304401/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: tafl-play-publisher@tafl-publishing.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/devstorage.read_only
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Read install reports
+        env:
+          PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          BUCKET: ${{ inputs.bucket }}
+          MONTH: ${{ inputs.month }}
+          CERTIFICATE: ${{ inputs.certificate }}
+        run: python3 scripts/read-play-installs.py
